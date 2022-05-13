@@ -1,0 +1,106 @@
+import React from "react";
+import SwiperCore, {Navigation, Pagination} from "swiper";
+import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
+import { ProductInterface } from "../Dashboard";
+
+SwiperCore.use([Navigation, Pagination]);
+
+interface Props {
+    products: ProductInterface[];
+    onDelete: () => void;
+}
+
+const Swiper = (props: Props) => {
+    const { products, onDelete } = props;
+    return (
+        <>
+            <SwiperView
+                slidesPerView={2}
+                slidesPerGroup={1}
+                centeredSlides={true}
+                loop={false}
+                autoHeight={true}
+                navigation={{
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                }}
+                className="swiper-container"
+                breakpoints={{
+                    300: {
+                        slidesPerView: 1,
+                        slidesPerGroup: 1,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+                    340: {
+                        slidesPerView: 2,
+                        slidesPerGroup: 2,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+
+                    // when window width is >= 600px
+                    600: {
+                        slidesPerView: 2,
+                        slidesPerGroup: 2,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+                    // when window width is >= 900px
+                    900: {
+                        slidesPerView: 3,
+                        slidesPerGroup: 3,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+                    // when window width is >= 1200px
+                    1200: {
+                        slidesPerView: 4,
+                        slidesPerGroup: 4,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+                    // when window width is >= 1500px
+                    1500: {
+                        slidesPerView: 5,
+                        slidesPerGroup: 5,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    },
+                    // when window width is >= 1800px
+                    1800: {
+                        slidesPerView: 5,
+                        slidesPerGroup: 5,
+                        spaceBetween: 15,
+                        centeredSlides: false
+                    }
+                }}>
+
+                {products && products.map((product :ProductInterface, index :number)=>{
+                    return(
+                        <SwiperSlide key={index}>
+                            <div className="slider-inner">
+                                <img src={product.url} alt=""/>
+                                <div className="overlay-text">
+                                    <button className="delete-icon">
+                                        <img src="images/delete.svg" alt=""/>
+                                    </button>
+                                    <p>{product.name}</p>
+                                    <span>{product.type}</span>
+                                </div>
+                            </div>
+                        </SwiperSlide>
+                    )
+                })}
+                 <div className="swiper-button-next">
+                    <img src="images/Chevron_Right.svg" alt=""/>
+                </div>
+                <div className="swiper-button-prev">
+                    <img src="images/Chevron_Right.svg" alt=""/>
+                </div>
+            </SwiperView>
+        </>
+    );
+};
+
+export default Swiper;

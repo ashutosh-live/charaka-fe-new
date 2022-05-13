@@ -1,0 +1,114 @@
+import React, {useState} from "react";
+
+type productStateType = {
+    imageFile: File | null;
+}
+
+const AddProduct = () => {
+    const [state, setState] = useState<productStateType>({imageFile: null});
+    const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const {files} = e.target;
+        if (files) {
+            setState(prevState => ({...prevState, imageFile: files[0]}))
+        }
+    };
+
+    const { imageFile } = state;
+
+    return (
+        <>
+            <section className="main-section">
+                <div className="container">
+                    <div className="inner-section">
+                        <div className="d-flex w-100 mb-5 flex-wrap heading">
+                            <h2>
+                                <a href="#">
+                                    <img src="images/Chevron_LEft.svg" className="me-3"/>
+                                </a> Add Product
+                            </h2>
+                        </div>
+
+                        <div className="row">
+                            <div className="col-sm-3 uploadImage">
+                                <div className="uploadImageInner">
+                                    <img src="images/dummy.svg"/>
+                                    <span>UPLOAD PHOTO</span>
+                                    <img id="frame" src={imageFile ? URL.createObjectURL(imageFile) : ""}
+                                         className="img-fluid"/>
+                                </div>
+
+                                <input className="form-control"
+                                       type="file"
+                                       id="formFile"
+                                       onChange={uploadImage}/>
+
+                                <label className="uploadBtn" htmlFor="formFile">
+                                    Upload Product Photo
+                                    <img src="images/upload.svg"/>
+                                </label>
+                            </div>
+
+                            <div className="col-sm-9 form-section-outer">
+                                <form className="row">
+                                    <div className="col-sm-5">
+                                        <div className="form-outline mb-4 formInput">
+
+                                            <label className="form-label" htmlFor="form2Example1">
+                                                Email address
+                                            </label>
+
+                                            <input type="email"
+                                                   id="form2Example1"
+                                                   placeholder="Enter Email Address"
+                                                   className="form-control"/>
+                                        </div>
+
+                                        <div className="form-outline mb-4 formInput">
+                                            <label className="form-label" htmlFor="form2Example1">
+                                                Product Category
+                                            </label>
+
+                                            <select className="form-select"
+                                                    aria-label="Default select example">
+                                                <option selected>Select Product Category</option>
+                                                <option value="1">One</option>
+                                                <option value="2">Two</option>
+                                                <option value="3">Three</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="col-sm-7">
+                                        <div className="form-outline mb-4 formInput">
+                                            <label className="form-label"
+                                                   htmlFor="form2Example1">
+                                                Product Description
+                                            </label>
+                                            <textarea className="form-control"
+                                                      id="exampleFormControlTextarea1"
+                                                      rows="5">
+                                            </textarea>
+                                        </div>
+                                    </div>
+
+
+                                    <div
+                                        className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                        <button className="btn-primary disabledBtn">Next</button>
+                                        {/*<button className="btn-primary  ms-3 mb-2">Update</button>*/}
+                                        {/*<button className="btn-outline ms-3 ">Edit Additives</button> */}
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </section>
+        </>
+    )
+}
+
+
+export default AddProduct;

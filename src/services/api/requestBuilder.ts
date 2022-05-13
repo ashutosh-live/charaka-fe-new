@@ -1,0 +1,65 @@
+import axios, { AxiosError, AxiosPromise, AxiosRequestConfig } from 'axios';
+
+export type HTTPMethod = 'get' | 'post' | 'delete' | 'put' | 'patch';
+
+export interface JsonBody {
+    // tslint:disable-next-line no-any
+    [key: string]: any;
+}
+
+const apiUrl = `http://${process.env.API_HOST}:${process.env.API_PORT}/api/V1`;
+
+export interface Request {
+    method: HTTPMethod;
+    url: string;
+    body?: JsonBody;
+}
+
+const buildRequest = (request: Request) => {
+    const { body, method, url, params } = request;
+
+    const contentType = body instanceof FormData ? 'multipart/form-data' : 'application/json';
+
+    const headers = {
+        'content-type': contentType,
+    };
+
+    const requestConfig: AxiosRequestConfig = {
+        baseURL: apiUrl,
+        data: body,
+        headers,
+        method,
+        url,
+        params
+    };
+
+    return requestConfig;
+};
+
+export const defaultResponse: Partial<AxiosError['response']> = {
+    status: 500,
+    data: {
+        message: 'Server error',
+    },
+};
+
+export const formatError = (responseError: AxiosError) => {
+    const response = responseError.response || defaultResponse;
+    const errors = response.data && response.data.message;
+    return {
+        code: response.status,
+        message: errors,
+    };
+};
+
+export const makeRequest = async (request: Request) => {
+    const requestConfig = buildRequest(request);
+    return new Promise((resolve, reject) => {
+        const axiosRequest: AxiosPromise = axios(requestConfig);
+        axiosRequest
+            .then(resolve)
+            .catch((error: AxiosError) => {
+                reject(formatError(error));
+            });
+    });
+};

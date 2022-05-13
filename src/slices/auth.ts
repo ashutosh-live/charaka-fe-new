@@ -1,0 +1,153 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+
+import type { RootState, AppDispatch } from '../store';
+import * as AuthService from '../services/auth';
+
+export enum AUTH_STATUS {
+  SUCCESS,
+  FAILED,
+  INPROGRESS,
+}
+
+interface UserDetails {
+  name: string;
+  email: string;
+}
+
+// Define a type for the slice state
+interface AuthState {
+  status: AUTH_STATUS;
+  userDetails: UserDetails | null;
+  errorMsg: string;
+  successMsg: string;
+}
+
+// Define the initial state using that type
+const initialState: AuthState = {
+  status: AUTH_STATUS.FAILED,
+  userDetails: null,
+  errorMsg: '',
+  successMsg: '',
+};
+
+export const authSlice = createSlice({
+  name: 'auth',
+  // `createSlice` will infer the state type from the `initialState` argument
+  initialState,
+  reducers: {
+    clearError: (state) => {
+      state.errorMsg = '';
+    },
+    logout: () => {
+      // We do not need to make any changes in state as we remove session storage completely in store.ts
+      // return initialState;
+    },
+    // Use the PayloadAction type to declare the contents of `action.payload`
+    authError: (state, action: PayloadAction<string>) => {
+      state.successMsg = '';
+      state.errorMsg = action.payload;
+      state.status = AUTH_STATUS.FAILED;
+    },
+    loginFailed: (state, action: PayloadAction<string>) => {
+      state.errorMsg = action.payload;
+      state.userDetails = null;
+      state.status = AUTH_STATUS.FAILED;
+    },
+    loginSucceeded: (state, action: PayloadAction<UserDetails | null>) => {
+      state.userDetails = action.payload;
+      state.status = AUTH_STATUS.SUCCESS;
+    },
+    serviceInProgress: (state) => {
+      state.errorMsg = '';
+      state.successMsg = '';
+      state.userDetails = null;
+      state.status = AUTH_STATUS.INPROGRESS;
+    },
+    forgotPasswordResult: (
+      state,
+      action: PayloadAction<Partial<AuthState>>
+    ) => {
+      state.successMsg = action.payload.successMsg || '';
+      state.errorMsg = action.payload.errorMsg || '';
+      state.status = AUTH_STATUS.FAILED;
+    },
+    verifyOtpResult: (
+      state,
+      action: PayloadAction<Partial<AuthState>>
+    ) => {
+      state.successMsg = action.payload.successMsg || '';
+      state.errorMsg = action.payload.errorMsg || '';
+      state.status = AUTH_STATUS.FAILED;
+    },
+    resetPasswordResult: (
+      state,
+      action: PayloadAction<Partial<AuthState>>
+    ) => {
+      state.successMsg = action.payload.successMsg || '';
+      state.errorMsg = action.payload.errorMsg || '';
+      state.status = AUTH_STATUS.FAILED;
+    },
+  },
+});
+
+export const {
+  clearError,
+  logout,
+  loginFailed,
+  authError,
+  loginSucceeded,
+  serviceInProgress,
+  forgotPasswordResult,
+  verifyOtpResult,
+  resetPasswordResult,
+} = authSlice.actions;
+
+
+export const login = (email: string, password: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+    dispatch(serviceInProgress());
+    const response = await AuthService.login({email, password});
+    if (!response.status) {
+      dispatch(loginFailed(response.message));
+    } else {
+      dispatch(loginSucceeded(response.data));
+      callback();
+    }
+}
+
+export const forgotPassword = (email: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+  dispatch(serviceInProgress());
+  const response = await AuthService.forgotPassword({email});
+  console.log(response, "responseeeee")
+  if (!response.status) {
+    dispatch(forgotPasswordResult(response));
+  } else {
+    dispatch(forgotPasswordResult(response));
+    callback();
+  }
+}
+
+export const verifyOtp = (email: string, otp: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+  dispatch(serviceInProgress());
+  const response = await AuthService.verifyOtp({email, otp});
+  if (!response.status) {
+    dispatch(verifyOtpResult(response));
+  } else {
+    callback();
+  }
+}
+
+export const resetPassword = (email: string, otp: string, newPassword: string, confirmPassword: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+  dispatch(serviceInProgress());
+  const response = await AuthService.resetPassword({email, otp, newPassword, confirmPassword});
+  if (!response.status) {
+    dispatch(resetPasswordResult(response));
+  } else {
+    callback();
+  }
+};
+
+
+// Other code such as selectors can use the imported `RootState` type
+export const selectAuthStatus = (state: RootState) => state.auth.status;
+
+export default authSlice.reducer;

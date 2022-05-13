@@ -1,0 +1,19 @@
+const errors = {
+    'email.required': 'Email is required.',
+    'email.invalid': 'Email is invalid.',
+    'password.required': 'Password is required.',
+    'newPassword.required': 'New Password is required.',
+    'newPassword.validation_failed': 'New Password must be at least 6 characters in length, one lowercase/uppercase letter, one digit and a special character(@$.!%*#?&).',
+    'confirmPassword.required': 'Confirm Password is required.',
+    'confirmPassword.not_matched': 'Confirm Password do not match.',
+    'otp.required': 'OTP is required.',
+    'otp.expired': 'Otp has been expired.',
+};
+
+export const convertError = (value: string) => {
+    if (errors.hasOwnProperty(value)) {
+        // tslint:disable-next-line:no-any
+        return (errors as any)[value];
+    }
+    return value;
+};
