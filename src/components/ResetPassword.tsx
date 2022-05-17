@@ -1,11 +1,12 @@
 import React, {useEffect, useState} from 'react';
 import Alert from '@mui/material/Alert';
-import {resetPassword, authError, AUTH_STATUS, logout} from '../slices/auth';
+import { resetPassword, AUTH_STATUS, setDefaultState } from '../slices/auth';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { validatePassword } from "../utils/validator";
 import { convertError } from "../utils/convertError";
 import { useCookies } from "react-cookie";
 import { useNavigate } from "react-router-dom";
+import { pushAlertMessage } from "../slices/alerts";
 
 type ResetPasswordStateType = {
     newPassword: string;
@@ -25,7 +26,7 @@ const ResetPassword = () => {
 
     useEffect(() => {
         // Update the document title using the browser API
-        dispatch(logout());
+        dispatch(setDefaultState());
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -92,8 +93,8 @@ const ResetPassword = () => {
         event.preventDefault();
         const email = cookies.email_address, otp = cookies.email_otp;
         if(!email || !otp){
+            dispatch(pushAlertMessage({type: 'error', message: "otp.expired"}));
             navigate('/forgotPassword', {replace: true});
-            dispatch(authError(convertError("otp.expired")));
         } else if (validate()) {
             dispatch(resetPassword(email, otp, newPassword, confirmPassword, ()=>{
                 clearCookies("email_address");

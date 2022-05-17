@@ -46,10 +46,7 @@ export const forgotPassword = async (params: ForgotPasswordParams) => {
             };
         })
         .catch((error) => {
-            return {
-                status: false,
-                errorMsg: error.message,
-            };
+            return { errorMsg: error.message };
         });
 };
 
@@ -64,7 +61,6 @@ export const verifyOtp = async (params: VerifyOtpParams) => {
         })
         .catch((error) => {
             return {
-                status: false,
                 errorMsg: error.message,
             };
         });

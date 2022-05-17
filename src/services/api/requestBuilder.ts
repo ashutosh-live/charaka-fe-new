@@ -7,7 +7,9 @@ export interface JsonBody {
     [key: string]: any;
 }
 
-const apiUrl = `http://${process.env.API_HOST}:${process.env.API_PORT}/api/V1`;
+// const apiUrl = `http://${}:${process.env.API_PORT}/api/V1`;
+
+const apiUrl = process.env.API_URL;
 
 export interface Request {
     method: HTTPMethod;

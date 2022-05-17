@@ -13,15 +13,17 @@ import {
 
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
-// ...
+import alertReducer from './slices/alerts';
 
 const persistConfig = {
   key: 'root',
   storage: sessionStorage,
+  whitelist: ["auth"]
 };
 
 const appReducer = combineReducers({
   auth: authReducer,
+  alerts: alertReducer,
 });
 
 const rootReducer = (state: any, action: AnyAction) => {

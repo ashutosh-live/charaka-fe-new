@@ -14,7 +14,8 @@ import { Provider } from 'react-redux';
 import { store } from './store';
 import App from './App';
 import theme from './theme';
-
+import Toaster from "./components/Toaster";
+import './css/toaster.css'
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);
@@ -27,7 +28,8 @@ root.render(
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <BrowserRouter>
-          <App />
+            <Toaster />
+            <App />
         </BrowserRouter>
       </PersistGate>
     </Provider>

@@ -8,9 +8,8 @@ const Products = () => {
                 <div className="container">
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-2 flex-wrap heading">
-                            <h2><a href="#">
-                                <img src="images/Chevron_LEft.svg" className="me-3" alt=""/>
-                            </a> My Products (16)
+                            <h2>
+                                My Products ({products.length})
                             </h2>
                             <form className="search-form ms-auto position-relative">
                                 <input type="text" placeholder="Search a Product"/>

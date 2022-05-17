@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { validateEmail } from "../utils/validator";
 import { useCookies } from 'react-cookie';
 import Alert from '@mui/material/Alert';
-import {forgotPassword, AUTH_STATUS, logout} from '../slices/auth';
+import {forgotPassword, AUTH_STATUS, setDefaultState} from '../slices/auth';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { convertError } from "../utils/convertError";
 
@@ -22,7 +22,7 @@ const ForgotPassword = () => {
 
   useEffect(() => {
     // Update the document title using the browser API
-    dispatch(logout());
+    dispatch(setDefaultState());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

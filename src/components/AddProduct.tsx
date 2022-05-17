@@ -1,17 +1,31 @@
 import React, {useState} from "react";
+import Select from "./Select";
 
 type productStateType = {
     imageFile: File | null;
+    productCategory: string;
+    productCategoryOptions: object[];
 }
 
 const AddProduct = () => {
-    const [state, setState] = useState<productStateType>({imageFile: null});
+
+    const [state, setState] = useState<productStateType>({
+        imageFile: null,
+        productCategory: "",
+        productCategoryOptions: [{label: "Select Product Category", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+    });
+
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = e.target;
         if (files) {
             setState(prevState => ({...prevState, imageFile: files[0]}))
         }
     };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const {name, value} = e.target;
+        setState(prevState => ({...prevState, [name]: value}))
+    }
 
     const { imageFile } = state;
 
@@ -68,13 +82,11 @@ const AddProduct = () => {
                                                 Product Category
                                             </label>
 
-                                            <select className="form-select"
-                                                    aria-label="Default select example">
-                                                <option selected>Select Product Category</option>
-                                                <option value="1">One</option>
-                                                <option value="2">Two</option>
-                                                <option value="3">Three</option>
-                                            </select>
+                                            <Select selected={state.productCategory}
+                                                    name="productCategory"
+                                                    onChange={handleChange}
+                                                    options={state.productCategoryOptions}
+                                                    className="form-select"/>
                                         </div>
                                     </div>
 

@@ -82,17 +82,24 @@ const Swiper = (props: Props) => {
                             <div className="slider-inner">
                                 <img src={product.url} alt=""/>
                                 <div className="overlay-text">
-                                    <button className="delete-icon">
+                                    <button className="delete-icon" onClick={onDelete}>
                                         <img src="images/delete.svg" alt=""/>
                                     </button>
                                     <p>{product.name}</p>
                                     <span>{product.type}</span>
+                                    {
+                                        product.sharedBy &&
+                                        <div className="shared">
+                                            <div className="share-by">Shared By</div>
+                                            <div className="share-Name">{product.sharedBy}</div>
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         </SwiperSlide>
                     )
                 })}
-                 <div className="swiper-button-next">
+                <div className="swiper-button-next">
                     <img src="images/Chevron_Right.svg" alt=""/>
                 </div>
                 <div className="swiper-button-prev">

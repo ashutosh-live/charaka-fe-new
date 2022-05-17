@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { validateEmail } from "../utils/validator";
 import { useAppSelector, useAppDispatch } from '../hooks';
-import { login, logout, AUTH_STATUS } from '../slices/auth';
+import { login, setDefaultState, AUTH_STATUS } from '../slices/auth';
 import Alert from '@mui/material/Alert';
 import {convertError} from "../utils/convertError";
 
@@ -31,7 +31,7 @@ const LogIn = () => {
 
     useEffect(() => {
         // Update the document title using the browser API
-        dispatch(logout());
+        dispatch(setDefaultState());
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

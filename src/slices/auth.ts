@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { RootState, AppDispatch } from '../store';
 import * as AuthService from '../services/auth';
+import { pushAlertMessage } from "./alerts";
 
 export enum AUTH_STATUS {
   SUCCESS,
@@ -37,6 +38,12 @@ export const authSlice = createSlice({
   reducers: {
     clearError: (state) => {
       state.errorMsg = '';
+    },
+    setDefaultState: (state) => {
+      state.errorMsg = '';
+      state.successMsg = '';
+      state.userDetails = null;
+      state.status = AUTH_STATUS.FAILED;
     },
     logout: () => {
       // We do not need to make any changes in state as we remove session storage completely in store.ts
@@ -93,6 +100,7 @@ export const authSlice = createSlice({
 export const {
   clearError,
   logout,
+  setDefaultState,
   loginFailed,
   authError,
   loginSucceeded,
@@ -107,8 +115,10 @@ export const login = (email: string, password: string, callback: VoidFunction) =
     dispatch(serviceInProgress());
     const response = await AuthService.login({email, password});
     if (!response.status) {
+      dispatch(pushAlertMessage({type: 'error', message: response.message}));
       dispatch(loginFailed(response.message));
     } else {
+      dispatch(pushAlertMessage({type: 'success', message: response.message}));
       dispatch(loginSucceeded(response.data));
       callback();
     }
@@ -117,10 +127,11 @@ export const login = (email: string, password: string, callback: VoidFunction) =
 export const forgotPassword = (email: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
   dispatch(serviceInProgress());
   const response = await AuthService.forgotPassword({email});
-  console.log(response, "responseeeee")
   if (!response.status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
     dispatch(forgotPasswordResult(response));
   } else {
+    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
     dispatch(forgotPasswordResult(response));
     callback();
   }
@@ -130,8 +141,10 @@ export const verifyOtp = (email: string, otp: string, callback: VoidFunction) =>
   dispatch(serviceInProgress());
   const response = await AuthService.verifyOtp({email, otp});
   if (!response.status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
     dispatch(verifyOtpResult(response));
   } else {
+    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
     callback();
   }
 }
@@ -140,12 +153,13 @@ export const resetPassword = (email: string, otp: string, newPassword: string, c
   dispatch(serviceInProgress());
   const response = await AuthService.resetPassword({email, otp, newPassword, confirmPassword});
   if (!response.status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
     dispatch(resetPasswordResult(response));
   } else {
+    dispatch(pushAlertMessage({type: 'success', message: response.message}));
     callback();
   }
 };
-
 
 // Other code such as selectors can use the imported `RootState` type
 export const selectAuthStatus = (state: RootState) => state.auth.status;

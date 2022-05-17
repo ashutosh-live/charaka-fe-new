@@ -1,0 +1,24 @@
+div.toaster-main-div {
+    position: fixed;
+    right: 10px;
+    top: 50px;
+    z-index: 10000;
+}
+
+.snackbar-error {
+    background: rgba(240, 97, 80, 0.8) !important;
+}
+
+.snackbar-success {
+    background: rgba(0, 199, 137, 0.8) !important;
+}
+
+.snackbar-warning {
+    background: rgba(255, 235, 59, 0.8) !important;
+    color: black;
+}
+
+.snackbar-message {
+    display: flex;
+    align-items: center;
+}

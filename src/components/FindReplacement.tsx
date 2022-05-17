@@ -1,388 +1,430 @@
-import React from "react";
+import React, {useState} from "react";
+import "../css/slick-theme.css";
+import "../css/slick.css";
+import Slider from "react-slick";
+import Select from "./Select";
+
+
+const sliderSetting = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    fade: true,
+    cssEase: 'linear'
+}
+
+type FindReplacementState = {
+    search1: boolean;
+    search2: boolean;
+    search3: boolean;
+    productCategory: string;
+    productCategoryOptions: object[];
+    foodCategory: string;
+    foodCategoryOptions: object[];
+    functionalities: string;
+    functionalityOptions: object[];
+    smell: string;
+    smellOptions: object[];
+    flavour: string;
+    flavourOptions: object[];
+    moderateViscosity: string;
+    moderateViscosityOptions: object[];
+}
 
 const FindReplacement = () => {
+
+    const [state, setState] = useState<FindReplacementState>({
+        search1: true,
+        search2: true,
+        search3: true,
+        productCategory: "",
+        productCategoryOptions: [{label: "Select Product Category", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+        foodCategory: "",
+        foodCategoryOptions: [{label: "Select Food Category", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+        functionalities: "",
+        functionalityOptions: [{label: "Select Functionalities", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+        smell: "",
+        smellOptions: [{label: "Select Smell", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+        flavour: "",
+        flavourOptions: [{label: "Select Flavour", value: ""}, {label: "One", value: 1}, {label: "Two", value: 2}, {label: "Three", value: 3}],
+        moderateViscosity: "",
+        moderateViscosityOptions: [{label: "Moderate Viscosity", value: ""}, {label: "High Viscosity", value: 1},
+            {label: "Moderate Viscosity", value: 2}, {label: "Low Viscosity", value: 3}],
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const {name, value} = e.target;
+        setState(prevState => ({...prevState, [name]: value}))
+    }
+
+    const toggleValue = (name: string) => {
+        setState(prevState => ({...prevState, [name]: !state[name]}));
+    }
+
+
     return (
         <>
-            <section className="main-section">
+            <section className="search-banner">
+                <img className="leaf" src="images/leaf.svg"/>
+                <img className="shape11" src="images/shape1.svg"/>
+                <img className="shape21" src="images/shape2.svg"/>
+                <img className="shape31" src="images/shape3.svg"/>
                 <div className="container">
-                    <div className="inner-section">
-                        <div className="d-flex w-100 mb-5 flex-wrap heading">
-                            <h2>
-                                <a href="#">
-                                    <img src="images/Chevron_LEft.svg" className="me-3" alt=""/>
-                                </a> Upload Label
-                            </h2>
+                    <div className="d-flex mb-4">
+                        <a href="#" className="backBtn">
+                            <i className="fa-solid fa-angle-left me-2"/> Back
+                        </a>
+                    </div>
+                    <div className="searchHeading d-flex flex-wrap mb-3">
+                        <div className="searchText">Ice Cream</div>
+                    </div>
+
+                    <div className="searchTags">
+                        <div className="searchTagBtn">
+                            <a href="#"> Benzaldehyde Propylene Glycol Acetal
+                                <img src="images/share1.svg" alt=""/>
+                            </a>
+                            <input type="checkbox"
+                                   className="btn-check"
+                                   name={'search1'}
+                                   onChange={() => toggleValue('search1')}
+                                   checked={state.search1}/>
+                            <label className="btn btn-outline-secondary checkIcon" htmlFor="search1">
+                                <img src="images/check.svg" alt=""/>
+                            </label>
                         </div>
 
+                        <div className="searchTagBtn">
+                            <a href="#"> Acetic And Fatty Acid Esters Of Glycerol
+                                <img src="images/share1.svg" alt=""/>
+                            </a>
+                            <input type="checkbox"
+                                   className="btn-check"
+                                   name="search2"
+                                   checked={state.search2}
+                                   onChange={() => toggleValue('search2')}
+                                   autoComplete="off"/>
 
-                        <div className="row">
-                            <div className="col-sm-3 productImg">
-                                <div className="upImg">
-                                    <img src="images/pexels-photo-3002099 1.jpg" alt=""/>
-                                </div>
+                            <label className="btn btn-outline-secondary checkIcon" htmlFor="search2">
+                                <img src="images/check.svg" alt=""/>
+                            </label>
+                        </div>
+
+                        <div className="searchTagBtn">
+
+                            <a href="#"> Acetylated Oxidized Starch
+                                <img src="images/share1.svg" alt=""/>
+                            </a>
+                            <input type="checkbox"
+                                   className="btn-check"
+                                   name="search3"
+                                   checked={state.search3}
+                                   onChange={() => toggleValue('search3')}
+                                   autoComplete="off"/>
+
+                            <label className="btn btn-outline-secondary checkIcon" htmlFor="search3"><img
+                                src="images/check.svg"/></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section className="searchResults">
+                <div className="container">
+                    <div className="row">
+                        <div className="col-sm-3 searchLeft">
+                            <div className="filterHeading">
+                                <a href="#" className="filterToggle">
+                                    <img src="images/longleft.svg" className="me-2"/> Filters
+                                </a>
+                                <a href="#" className="ToggleIcon">
+                                    <img className="ms-2" src="images/toggles.svg"/>
+                                </a>
                             </div>
-                            <div className="col-sm-9 productDetail">
-                                <h4>Product Name</h4>
-                                <p>Ice Cream</p>
-                                <span>Dessert</span>
-                                <div className="productBtnOuter">
-                                    <a href="#" className="productBtn">
-                                        Edit Product 
-                                        <img src="images/edit.svg" alt=""/>
-                                    </a>
-                                    <a href="#" className="productBtn">Delete Product <img src="images/dlt.svg" alt=""/></a>
-                                    <a href="#" className="productBtn">Share Product <img src="images/share.svg" alt=""/></a>
+
+                            <div className="searchCardBox">
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Product Category</label>
+                                    <Select selected={state.productCategory}
+                                            name="productCategory"
+                                            onChange={handleChange}
+                                            options={state.productCategoryOptions}
+                                            className="form-select"/>
+                                </div>
+
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Food Category</label>
+                                    <Select selected={state.foodCategory}
+                                            name="foodCategory"
+                                            onChange={handleChange}
+                                            options={state.foodCategoryOptions}
+                                            className="form-select"/>
+                                </div>
+
+
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Functionalities</label>
+                                    <Select selected={state.functionalities}
+                                            name="foodCategory"
+                                            onChange={handleChange}
+                                            options={state.functionalityOptions}
+                                            className="form-select"/>
+                                </div>
+
+
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Smell</label>
+                                    <Select selected={state.smell}
+                                            name="smell"
+                                            onChange={handleChange}
+                                            options={state.smellOptions}
+                                            className="form-select"/>
+                                </div>
+
+
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Flavour</label>
+                                    <Select selected={state.flavour}
+                                            name="flavour"
+                                            onChange={handleChange}
+                                            options={state.flavourOptions}
+                                            className="form-select"/>
+                                </div>
+
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">Viscosity</label>
+                                    <Select selected={state.moderateViscosity}
+                                            name="moderateViscosity"
+                                            onChange={handleChange}
+                                            options={state.moderateViscosityOptions}
+                                            className="form-select"/>
+                                </div>
+
+
+                                <div className="form-check mb-4 mt-2 CustomCHeckbox">
+                                    <input className="form-check-input" type="checkbox" value=""
+                                           id="flexCheckChecked71"/>
+                                    <label className="form-check-label" htmlFor="flexCheckChecked71">
+                                        O/W emulsion
+                                    </label>
+                                </div>
+
+                                <div className="form-check mb-4 CustomCHeckbox">
+                                    <input className="form-check-input" type="checkbox" value=""
+                                           id="flexCheckChecked72"/>
+                                    <label className="form-check-label" htmlFor="flexCheckChecked72">
+                                        O/W emulsion
+                                    </label>
+                                </div>
+
+                                <div className="form-check mb-4 CustomCHeckbox">
+                                    <input className="form-check-input" type="checkbox" value=""
+                                           id="flexCheckChecked73"/>
+                                    <label className="form-check-label" htmlFor="flexCheckChecked73">
+                                        Neutral
+                                    </label>
+                                </div>
+
+
+                                <div className="rangeSLider">
+                                    <label htmlFor="customRange3" className="form-label">Nutritional Score</label>
+                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
+                                           id="customRange3"/>
+                                </div>
+                                <div className="rangeSLider">
+                                    <label htmlFor="customRange3" className="form-label">Shelf-Life Score</label>
+                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
+                                           id="customRange3"/>
+                                </div>
+                                <div className="rangeSLider">
+                                    <label htmlFor="customRange3" className="form-label">Sustainability Score</label>
+                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
+                                           id="customRange3"/>
+                                </div>
+
+                                <div className="rangeSLider">
+                                    <label htmlFor="customRange3" className="form-label">Match Score</label>
+                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
+                                           id="customRange3"/>
+                                </div>
+
+                                <div className="rangeSLider">
+                                    <label htmlFor="customRange3" className="form-label">HLB Score</label>
+                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
+                                           id="customRange3"/>
                                 </div>
                             </div>
                         </div>
-
-                        <div className="row">
-                            <div className="col-sm-7 uiTabs">
-                                <div className="tabsInner">
-                                    <div className="mb-3 d-flex align-items-baseline">
-                                        <img src="images/info-icon.svg" className="me-2"/>
-                                        Please use any of the below method to start finding replacements
+                        <div className="col searchRight">
+                            <div className="d-flex align-items-center mb-3 flex-wrap">
+                                <h4 className=" col">
+                                    <a href="#" className="ToggleIcon">
+                                        <img className="me-2" src="images/toggles1.svg"/>
+                                    </a> Search Results (5)
+                                </h4>
+                                <div className="searchBoxNEw">
+                                    <form>
+                                        <input type="text" placeholder="Keayword Search"/>
+                                        <img src="images/searchIcon.svg"/>
+                                    </form>
+                                    <button className="btn-primary">Continue to Analysis</button>
+                                </div>
+                            </div>
+                            <div className="SearchBox">
+                                <div className="searchIMg">
+                                    <img src="images/banana.jpg"/>
+                                </div>
+                                <div className="searchContent">
+                                    <h6 className="d-flex flex-wrap align-items-start">
+                                        <div className="col">Banana</div>
+                                        <a href="#" className="addList">
+                                            <img className="me-2" src="images/plus-circle.svg"/>
+                                            Add to list
+                                        </a>
+                                    </h6>
+                                    <div className="catagoryText">
+                                        <span>Food Category:</span>
+                                        Sweetener, Flavouring
                                     </div>
-                                    <ul className="nav nav-tabs" id="myTab" role="tablist">
-                                        <li className="nav-item" role="presentation">
-                                            <button className="nav-link" id="home-tab" data-bs-toggle="tab"
-                                                    data-bs-target="#home" type="button" role="tab"
-                                                    aria-controls="home" aria-selected="true">
-                                                <div className="img-section">
-                                                    <img className="darkImg" src="images/uploadlabelgreen.svg" alt=""/>
-                                                    <img className="lightImg" src="images/uploadlabellight.svg" alt=""/>
-                                                </div>
-                                                <span><img src="images/download-black.svg" alt=""/> Upload Label</span>
-                                            </button>
-                                        </li>
-                                        <li className="nav-item" role="presentation">
-                                            <button className="nav-link" id="profile-tab" data-bs-toggle="tab"
-                                                    data-bs-target="#profile" type="button" role="tab"
-                                                    aria-controls="profile" aria-selected="false">
-                                                <div className="img-section">
-                                                    <img className="darkImg" src="images/scan.svg" alt=""/>
-                                                    <img className="lightImg" src="images/scan-light.svg" alt=""/>
-                                                </div>
-                                                <span><img src="images/scan-black.svg" alt=""/> Scan Label</span>
-                                            </button>
-                                        </li>
-                                        <li className="nav-item" role="presentation">
-                                            <button className="nav-link" id="messages-tab" data-bs-toggle="tab"
-                                                    data-bs-target="#messages" type="button" role="tab"
-                                                    aria-controls="messages" aria-selected="false">
-                                                <div className="img-section">
-                                                    <img className="darkImg" src="images/manual.svg" alt=""/>
-                                                    <img className="lightImg" src="images/manual-light.svg" alt=""/>
-                                                </div>
-                                                <span><img src="images/plus.svg" alt=""/> Add Manual</span>
-                                            </button>
-                                        </li>
+                                    <div className="catagoryText">
+                                        <span>Functionalities:</span>
+                                        Texturizer, Emulsifier, Anticaking agent, Bulking agent
+                                    </div>
+
+
+                                    <div className="tagBOx">
+                                        <span>Benzaldehyde Propylene Glycol Acetal</span>
+                                        <span>Acetic And Fatty Acid Esters Of Glycerol</span>
+                                        <span>Acetylated Oxidized Starch</span>
+                                    </div>
+                                </div>
+                                <div className="contentRight">
+                                    <ul>
+                                        <li><span>Match Score</span> 20 - 80</li>
+                                        <li><span>Viscosity</span> Low Viscosity</li>
+                                        <li><span>HLB Score</span> 11-25</li>
+                                        <li><span>Smell</span> Neutral</li>
+                                        <li><span>Flavour</span> Sweet</li>
+                                        <li><span>pH</span> 0-14</li>
+                                        <li><span>Nutritional Score</span> 10 - 50</li>
+                                        <li><span>Shelf Life Score</span> 20 - 60</li>
+                                        <li><span>Sustainability Score</span> 30 - 70</li>
                                     </ul>
                                 </div>
                             </div>
-                            <div className="col-sm-5 TabsContent">
-                                <div className="tab-content">
-                                    <div className="tab-pane active" id="home1" role="tabpanel"
-                                         aria-labelledby="home-tab">
-                                        <div className="SeePreview">
-                                            <img src="images/thumnail.svg" alt=""/>
-                                            <span>
-					Add products <br/>
-					to see preview
-					</span>
-                                        </div>
-                                    </div>
-                                    <div className="tab-pane" id="home" role="tabpanel" aria-labelledby="home-tab">
-                                        <label>Label preview</label>
-                                        <div className="labelPreview">
-                                            <img src="images/image 5.jpg"/>
-                                        </div>
-                                        <div
-                                            className="d-flex justify-content-center   flex-wrap align-items-center mt-5 labelBTn">
-                                            <button className="btn-outline">Upload Again</button>
-                                            <button className="btn-primary">Identify Additives</button>
-                                        </div>
-                                    </div>
-                                    <div className="tab-pane" id="profile" role="tabpanel"
-                                         aria-labelledby="profile-tab">
-                                        <label>Label preview</label>
-                                        <div className="labelPreview">
-                                            <img src="images/image 8.jpg"/>
-                                        </div>
-                                        <div
-                                            className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                                            <button className="btn-primary">
-                                                <img className="me-2" src="images/camera.svg" alt=""/> Scan photo
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="tab-pane" id="messages" role="tabpanel"
-                                         aria-labelledby="messages-tab">
-                                        <label>Ingredients preview</label>
-
-                                        <div className="form-group Tag">
-                                            <input type="text"
-                                                   onChange={()=>{}}
-                                                   value="COCOA (PROCESSED WITH ALKALI), ALMONDS, COCOA POWDER, SUNFLOWER LECITHIN, GUAR GUM, VANILLA EXTRACT"
-                                                   data-role="tagsinput" className="form-control"/>
-                                        </div>
 
 
-                                        <div
-                                            className="d-flex justify-content-center   flex-wrap align-items-center mt-5 labelBTn">
-                                            <button className="btn-primary">Submit</button>
+                            <div className="SearchBox">
+                                <div className="searchIMg">
+                                    <Slider {...sliderSetting} className="slider single-item">
+                                        <div>
+                                            <img src="images/banana.jpg"/>
+                                            <div className="sliderOverlay">Fig</div>
                                         </div>
+                                        <div>
+                                            <img src="images/img1.jpg"/>
+                                            <div className="sliderOverlay">Fig1</div>
+                                        </div>
+                                        <div>
+                                            <div className="sliderOverlay">Fig2</div>
+                                            <img src="images/banana.jpg"/>
+                                        </div>
+                                    </Slider>
+                                </div>
+
+                                <div className="searchContent">
+                                    <h6 className="d-flex flex-wrap align-items-start">
+                                        <div className="col">Banana</div>
+                                        <a href="#" className="addList"><img className="me-2"
+                                                                             src="images/plus-circle.svg"/> Add to list</a>
+                                    </h6>
+
+                                    <div className="catagoryText"><span>Food Category:</span> Sweetener, Flavouring
+                                    </div>
+                                    <div className="catagoryText"><span>Functionalities:</span> Texturizer, Emulsifier,
+                                        Anticaking agent, Bulking agent
+                                    </div>
+
+
+                                    <div className="tagBOx">
+                                        <span>Benzaldehyde Propylene Glycol Acetal</span>
+                                        <span>Acetic And Fatty Acid Esters Of Glycerol</span>
+                                        <span>Acetylated Oxidized Starch</span>
                                     </div>
                                 </div>
+                                <div className="contentRight">
+                                    <ul>
+                                        <li><span>Match Score</span> 20 - 80</li>
+                                        <li><span>Viscosity</span> Low Viscosity</li>
+                                        <li><span>HLB Score</span> 11-25</li>
+                                        <li><span>Smell</span> Neutral</li>
+                                        <li><span>Flavour</span> Sweet</li>
+                                        <li><span>pH</span> 0-14</li>
+                                        <li><span>Nutritional Score</span> 10 - 50</li>
+                                        <li><span>Shelf Life Score</span> 20 - 60</li>
+                                        <li><span>Sustainability Score</span> 30 - 70</li>
+                                    </ul>
+                                </div>
                             </div>
-                        </div>
+
+                            <div className="SearchBox">
+                                <div className="searchIMg">
+                                    <Slider {...sliderSetting} className="slider single-item">
+                                        <div>
+                                            <img src="images/banana.jpg"/>
+                                            <div className="sliderOverlay">Fig</div>
+                                        </div>
+                                        <div>
+                                            <img src="images/img1.jpg"/>
+                                            <div className="sliderOverlay">Fig1</div>
+                                        </div>
+                                        <div>
+                                            <div className="sliderOverlay">Fig2</div>
+                                            <img src="images/banana.jpg"/>
+                                        </div>
+                                    </Slider>
+                                </div>
+                                <div className="searchContent">
+                                    <h6 className="d-flex flex-wrap align-items-start">
+                                        <div className="col"><span>Lady's Bedstraw,</span> Yellow Spring bedstraw,
+                                            Wirtgen's bedstraw , Yellow Spring bedstraw
+                                        </div>
+                                        <a href="#" className="addList"><img className="me-2"
+                                                                             src="images/plus-circle.svg"/> Add to list</a>
+                                    </h6>
+                                    <div className="catagoryText"><span>Food Category:</span> Sweetener, Flavouring
+                                    </div>
+                                    <div className="catagoryText"><span>Functionalities:</span> Texturizer, Emulsifier,
+                                        Anticaking agent, Bulking agent
+                                    </div>
 
 
-                        <h4>Additives List</h4>
-
-                        <div className="addTables">
-                            <div className="table-responsive">
-                                <table className="table table-striped">
-                                    <thead>
-                                    <tr>
-                                        <th scope="col">
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={() => {}}
-                                                       id="flexCheckChecked"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked">
-                                                    Additives
-                                                </label>
-                                            </div>
-                                        </th>
-                                        <th scope="col">E-Number</th>
-                                        <th scope="col">Functionality</th>
-                                        <th scope="col" className="text-end">
-                                            <a href="#" className="addADDItive">
-                                                <img className="me-2" src="images/plus-green.svg" alt=""/> Add
-                                                Additives
-                                            </a>
-                                        </th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked0"/>
-                                                <label className="form-check-label "
-                                                       htmlFor="flexCheckChecked0">
-                                                    ALMOND MILK (WATER ALMONDS)
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>E501</td>
-                                        <td>Lorem ipsum dolor sit amet.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked1"/>
-                                                <label className="form-check-label  orange"
-                                                       htmlFor="flexCheckChecked1">
-                                                    LIQUID SUGAR (SUGAR, WATER)
-                                                </label>
-                                                <i className="ms-2 fa-solid fa-circle-info"/>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked2"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked2">
-                                                    COCONUT OIL
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Excepteur sint occaecat cupidatat non proident.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked4"/>
-                                                <label className="form-check-label red"
-                                                       htmlFor="flexCheckChecked4">
-                                                    ALMOND MILK (WATER ALMONDS)
-                                                </label>
-                                                <i className="ms-2 fa-solid fa-circle-info"/>
-                                            </div>
-                                        </td>
-                                        <td>E501</td>
-                                        <td>Lorem ipsum dolor sit amet.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked5"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked5">
-                                                    LIQUID SUGAR (SUGAR, WATER)
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked6"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked6">
-                                                    COCONUT OIL
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Excepteur sint occaecat cupidatat non proident.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked7"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked7">
-                                                    ALMOND MILK (WATER ALMONDS)
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>E501</td>
-                                        <td>Lorem ipsum dolor sit amet.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked8"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked8">
-                                                    LIQUID SUGAR (SUGAR, WATER)
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                            <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>
-                                            <div className="form-check">
-                                                <input className="form-check-input"
-                                                       type="checkbox"
-                                                       onChange={()=> {}}
-                                                       id="flexCheckChecked9"/>
-                                                <label className="form-check-label"
-                                                       htmlFor="flexCheckChecked9">
-                                                    COCONUT OIL
-                                                </label>
-                                            </div>
-                                        </td>
-                                        <td>Allergen</td>
-                                        <td>Excepteur sint occaecat cupidatat non proident.</td>
-                                        <td className="text-end">
-                                            <a className="tableBtn" href="#">
-                                                <img src="images/edit.svg" alt=""/>
-                                            </a>
-                                            <a className="tableBtn" href="#">
-                                                <img src="images/dlt.svg" alt=""/>
-                                            </a>
-                                        </td>
-                                    </tr>
-
-                                    </tbody>
-                                </table>
+                                    <div className="tagBOx">
+                                        <span>Benzaldehyde Propylene Glycol Acetal</span>
+                                        <span>Acetic And Fatty Acid Esters Of Glycerol</span>
+                                        <span>Acetylated Oxidized Starch</span>
+                                    </div>
+                                </div>
+                                <div className="contentRight">
+                                    <ul>
+                                        <li><span>Match Score</span> 20 - 80</li>
+                                        <li><span>Viscosity</span> Low Viscosity</li>
+                                        <li><span>HLB Score</span> 11-25</li>
+                                        <li><span>Smell</span> Neutral</li>
+                                        <li><span>Flavour</span> Sweet</li>
+                                        <li><span>pH</span> 0-14</li>
+                                        <li><span>Nutritional Score</span> 10 - 50</li>
+                                        <li><span>Shelf Life Score</span> 20 - 60</li>
+                                        <li><span>Sustainability Score</span> 30 - 70</li>
+                                    </ul>
+                                </div>
                             </div>
-                        </div>
-
-                        <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
-                            <button className="btn-outline mb-2">Save Details</button>
-                            <button className="btn-primary ms-3">Save and Search Plant Replacement</button>
                         </div>
                     </div>
                 </div>
             </section>
         </>
-)
+    )
 }
 
 export default FindReplacement;

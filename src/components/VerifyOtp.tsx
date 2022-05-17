@@ -1,10 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
-import {verifyOtp, AUTH_STATUS, logout, authError, forgotPassword} from '../slices/auth';
+import {verifyOtp, AUTH_STATUS, setDefaultState, authError, forgotPassword} from '../slices/auth';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { convertError } from "../utils/convertError";
 import {useCookies} from "react-cookie";
+import {pushAlertMessage} from "../slices/alerts";
 
 type VerifyOtpStateType = {
   otp: string;
@@ -23,7 +24,7 @@ const VerifyOtp = () => {
 
   useEffect(() => {
     // Update the document title using the browser API
-    dispatch(logout());
+    dispatch(setDefaultState());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -60,7 +61,7 @@ const VerifyOtp = () => {
     event.preventDefault();
     const email = cookies.email_address;
     if(!email) {
-      dispatch(authError(convertError("otp.expired")));
+      dispatch(pushAlertMessage({type: 'error', message: "otp.expired"}));
       navigate('/forgotPassword', {replace: true});
     } else if(validate()) {
       const email = cookies.email_address;

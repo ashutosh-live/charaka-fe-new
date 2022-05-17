@@ -63,6 +63,7 @@ export const BaseLayout = () => {
 
 export const PrivateLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
+    const user = useAppSelector((state) => state.auth.userDetails);
     const location = useLocation();
     const dispatch = useAppDispatch();
 
@@ -79,36 +80,59 @@ export const PrivateLayout = () => {
         dispatch(logout());
     }
 
+    let userFullName = "";
+    if(user){
+        userFullName = `${user.firstName.toString()} ${user.lastName.toString()}`;
+    }
+
     return (
         <>
-            <header className="p-3">
-                <div className="container">
-                    <div className="d-flex header-inner align-items-center  justify-content-lg-start">
+            <header className="header--charaka bg-white">
+                <nav className="navbar navbar-expand-lg navbar-light p-0">
+                    <div className="container-fluid">
                         <Link to={'/'}
                               className="d-flex align-items-center mb-lg-0 me-5 text-dark text-decoration-none col-auto">
                             <img src="images/logo.svg" alt="logo"/>
                         </Link>
-                        <ul className="nav col-lg-auto me-lg-auto mb-2 ms-5 justify-content-center mb-md-0">
-                            <li><Link className="nav-link" to={'/findReplacement'}>Find Replacements</Link></li>
-                            <li><Link className="nav-link" to={'/product'}>My Products</Link></li>
-                        </ul>
-
-                        <div className="dropdown text-end ms-auto">
-                            <a href="#" className="d-block link-dark text-decoration-none dropdown-toggle "
-                               id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
-                                <img src="https://github.com/mdo.png" alt="mdo" width="32" height="32"
-                                     className="rounded-circle me-2"/> Jane Goodall
-                            </a>
-                            <ul className="dropdown-menu text-small" aria-labelledby="dropdownUser1">
-                                <li><Link className="dropdown-item" to={'/'}>Change Password</Link></li>
-                                <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link>
-                                </li>
-                            </ul>
+                        <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                                aria-expanded="false" aria-label="Toggle navigation">
+                            <span className="navbar-toggler-icon"/>
+                        </button>
+                        <div className="header-nav">
+                            <div className="collapse navbar-collapse" id="navbarSupportedContent">
+                                <ul className="navbar-nav me-auto mb-lg-0">
+                                    <li className="nav-item">
+                                        <Link className="nav-link active" to={'/AddProduct'}>Add Product</Link>
+                                    </li>
+                                    <li className="nav-item">
+                                        <Link className="nav-link" to={'/product'}>My Products</Link>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div className="d-flex">
+                            <div className="dropdown text-end ms-auto">
+                                <Link className="d-block link-dark text-decoration-none dropdown-toggle"
+                                      data-bs-toggle="dropdown"
+                                      aria-expanded="false"
+                                      to={'#'}>
+                                    <img src="https://github.com/mdo.png" alt="mdo" width="32" height="32"
+                                         className="rounded-circle me-2"/> {userFullName}
+                                </Link>
+                                <ul className="dropdown-menu text-small dropdown-menu-end" aria-labelledby="dropdownUser1">
+                                    <li><Link className="dropdown-item" to={'/'}>Change Password</Link></li>
+                                    <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </nav>
             </header>
+
             <Outlet/>
+
             <Helmet>
                 <script src="https://code.jquery.com/jquery-2.2.0.min.js" type="text/javascript"/>
                 <script src={"/js/popper.min.js"} type="text/javascript"/>
