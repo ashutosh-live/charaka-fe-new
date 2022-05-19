@@ -8,6 +8,7 @@ const errors = {
     'confirmPassword.not_matched': 'Confirm Password do not match.',
     'otp.required': 'OTP is required.',
     'otp.expired': 'Otp has been expired.',
+    'product.deleted': 'Product deleted successfully.',
 };
 
 export const convertError = (value: string) => {

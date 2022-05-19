@@ -16,6 +16,7 @@ import App from './App';
 import theme from './theme';
 import Toaster from "./components/Toaster";
 import './css/toaster.css'
+import DialogContainer from "./components/Dialog/DialogContainer";
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);
@@ -29,6 +30,7 @@ root.render(
       <PersistGate loading={null} persistor={persistor}>
         <BrowserRouter>
             <Toaster />
+            <DialogContainer />
             <App />
         </BrowserRouter>
       </PersistGate>

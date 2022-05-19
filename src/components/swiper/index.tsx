@@ -7,7 +7,7 @@ SwiperCore.use([Navigation, Pagination]);
 
 interface Props {
     products: ProductInterface[];
-    onDelete: () => void;
+    onDelete: (id: number) => void;
 }
 
 const Swiper = (props: Props) => {
@@ -80,9 +80,9 @@ const Swiper = (props: Props) => {
                     return(
                         <SwiperSlide key={index}>
                             <div className="slider-inner">
-                                <img src={product.url} alt=""/>
+                                <img src={product.image_url} alt=""/>
                                 <div className="overlay-text">
-                                    <button className="delete-icon" onClick={onDelete}>
+                                    <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                         <img src="images/delete.svg" alt=""/>
                                     </button>
                                     <p>{product.name}</p>

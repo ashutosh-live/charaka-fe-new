@@ -1,4 +1,6 @@
 import axios, { AxiosError, AxiosPromise, AxiosRequestConfig } from 'axios';
+import {useAppSelector} from "../../hooks";
+import { store } from "../../store";
 
 export type HTTPMethod = 'get' | 'post' | 'delete' | 'put' | 'patch';
 
@@ -20,11 +22,13 @@ export interface Request {
 
 const buildRequest = (request: Request) => {
     const { body, method, url, params } = request;
+    const { auth: {userDetails} } = store.getState();
 
     const contentType = body instanceof FormData ? 'multipart/form-data' : 'application/json';
 
     const headers = {
         'content-type': contentType,
+        token: userDetails?.token
     };
 
     const requestConfig: AxiosRequestConfig = {

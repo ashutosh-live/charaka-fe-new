@@ -51,7 +51,4 @@ export const pushAlertMessage = (payload: Alert, time: number | null) => async (
   setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
 }
 
-// Other code such as selectors can use the imported `RootState` type
-export const selectAuthStatus = (state: RootState) => state.alerts.status;
-
 export default alertSlice.reducer;

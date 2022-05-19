@@ -1,137 +1,36 @@
-import Swiper from "./swiper";
-import {Link} from "react-router-dom";
+import Swiper from "./Swiper";
+import { Link } from "react-router-dom";
+import {useAppDispatch, useAppSelector} from "../hooks";
+import {useEffect} from "react";
+import { deleteProduct, getProducts, getSharedProducts, closeDialog, openDialog } from "../slices";
+import {CONFIRMATION_BOX} from "./DialogComponents";
 
-export interface ProductInterface {
-    id: number;
-    url: string;
-    name: string;
-    type: string;
-    sharedBy?: string;
-}
-
-export const products: ProductInterface[] = [
-    {
-        id: 1,
-        url: 'https://swiperjs.com/demos/images/nature-1.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 2,
-        url: 'https://swiperjs.com/demos/images/nature-2.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 3,
-        url: 'https://swiperjs.com/demos/images/nature-3.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 4,
-        url: 'https://swiperjs.com/demos/images/nature-4.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 5,
-        url: 'https://swiperjs.com/demos/images/nature-5.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 6,
-        url: 'https://swiperjs.com/demos/images/nature-6.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 7,
-        url: 'https://swiperjs.com/demos/images/nature-7.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 8,
-        url: 'https://swiperjs.com/demos/images/nature-8.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    },
-    {
-        id: 9,
-        url: 'https://swiperjs.com/demos/images/nature-9.jpg',
-        name: "Ice Cream",
-        type: "Dessert"
-    }
-]
-
-export const sharedProducts: ProductInterface[] = [
-    {
-        id: 1,
-        url: 'https://swiperjs.com/demos/images/nature-1.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 2,
-        url: 'https://swiperjs.com/demos/images/nature-2.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 3,
-        url: 'https://swiperjs.com/demos/images/nature-3.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 4,
-        url: 'https://swiperjs.com/demos/images/nature-4.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 5,
-        url: 'https://swiperjs.com/demos/images/nature-5.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 6,
-        url: 'https://swiperjs.com/demos/images/nature-6.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 7,
-        url: 'https://swiperjs.com/demos/images/nature-7.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 8,
-        url: 'https://swiperjs.com/demos/images/nature-8.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    },
-    {
-        id: 9,
-        url: 'https://swiperjs.com/demos/images/nature-9.jpg',
-        name: "Ice Cream",
-        type: "Dessert",
-        sharedBy: "Austin Mcbroom"
-    }
-]
 const Dashboard = () => {
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        dispatch(getProducts());
+        dispatch(getSharedProducts());
+    })
+
+    const products = useAppSelector((state) => state.products.products);
+    const sharedProducts = useAppSelector((state) => state.sharedProducts.products);
+
+    const deleteProductItem = (id: number) => {
+        dispatch(openDialog({
+            config: CONFIRMATION_BOX,
+            options: {
+                confirmationText: "Are you sure you want to delete this product?",
+                submit: ()=> softDelete(id)
+            }
+        }));
+    }
+
+    const softDelete = (id: number) =>{
+        dispatch(deleteProduct({id: id}));
+        dispatch(closeDialog());
+    }
+
     return(
         <>
             <section className="slider-section">
@@ -143,7 +42,7 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg" alt=""/>
                         </Link>
                     </h2>
-                    <Swiper products={products} onDelete={()=> {}}/>
+                    <Swiper products={products} onDelete={deleteProductItem}/>
                 </div>
             </section>
 
@@ -152,7 +51,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Shared Products
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg"/>
+                            <img src="images/arrowRight.svg" alt="alt"/>
                         </a>
                     </h2>
                     <Swiper products={sharedProducts} onDelete={()=> {}}/>

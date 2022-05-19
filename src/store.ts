@@ -14,6 +14,12 @@ import {
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
 import alertReducer from './slices/alerts';
+import dialogReducer from './slices/dialog';
+import productReducer from './slices/products';
+import sharedProductsSlice from './slices/sharedProducts';
+
+import { } from "./slices"
+
 
 const persistConfig = {
   key: 'root',
@@ -24,6 +30,9 @@ const persistConfig = {
 const appReducer = combineReducers({
   auth: authReducer,
   alerts: alertReducer,
+  dialog: dialogReducer,
+  products: productReducer,
+  sharedProducts: sharedProductsSlice
 });
 
 const rootReducer = (state: any, action: AnyAction) => {
@@ -42,9 +51,10 @@ export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
+      serializableCheck: false,
+      // serializableCheck: {
+      //   ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      // },
     }),
   devTools: process.env.NODE_ENV !== 'production',
 });
