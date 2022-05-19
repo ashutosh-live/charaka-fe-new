@@ -7,13 +7,17 @@ import { login, setDefaultState, AUTH_STATUS } from '../slices/auth';
 import Alert from '@mui/material/Alert';
 import {convertError} from "../utils/convertError";
 
-type LocationState = {
+interface LocationState {
     from: {
         pathname: string;
     };
 };
 
-type LoginStateType = {
+interface IObjectKeys {
+    [key: string]: any;
+}
+
+interface LoginStateType extends IObjectKeys {
     email: string;
     emailError: string;
     password: string;
@@ -154,7 +158,7 @@ const LogIn = () => {
                         </div>
 
                         <div className="col d-flex">
-                            <Link to={!loading && '/forgotPassword'}
+                            <Link to={!loading ? '' : '/forgotPassword'}
                                   className="right ms-auto forgot-btn">
                                 Forgot password?
                             </Link>

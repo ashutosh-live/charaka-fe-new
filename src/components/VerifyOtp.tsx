@@ -7,17 +7,21 @@ import { convertError } from "../utils/convertError";
 import {useCookies} from "react-cookie";
 import {pushAlertMessage} from "../slices/alerts";
 
-type VerifyOtpStateType = {
+interface IObjectKeys {
+  [key: string]: any;
+}
+
+interface VerifyOtpStateType extends IObjectKeys {
   otp: string;
   otpError: string;
-  verifyLoader: string;
+  verifyLoader: boolean;
 }
 
 const VerifyOtp = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
   const errorMsg = useAppSelector((state) => state.auth.errorMsg);
   const successMsg = useAppSelector((state) => state.auth.successMsg);
-  const [cookies, setCookie] = useCookies(['email_address']);
+  const [cookies, setCookie] = useCookies(['email_address', 'email_otp']);
   const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
@@ -91,7 +95,7 @@ const VerifyOtp = () => {
       <>
         <div className="form-section">
           <div className="back-btn mb-4">
-            <Link to={!loading && '/forgotPassword'} className="d-flex align-content-center">
+            <Link to={!loading ? '' : '/forgotPassword'} className="d-flex align-content-center">
               <img src="images/back.svg" className="me-2" alt=""/> Back
             </Link>
           </div>

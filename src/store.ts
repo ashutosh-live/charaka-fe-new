@@ -14,11 +14,9 @@ import {
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
 import alertReducer from './slices/alerts';
+import dashboardReducer from "./slices/dashboard";
 import dialogReducer from './slices/dialog';
 import productReducer from './slices/products';
-import sharedProductsSlice from './slices/sharedProducts';
-
-import { } from "./slices"
 
 
 const persistConfig = {
@@ -30,10 +28,10 @@ const persistConfig = {
 const appReducer = combineReducers({
   auth: authReducer,
   alerts: alertReducer,
+  dashboard: dashboardReducer,
   dialog: dialogReducer,
-  products: productReducer,
-  sharedProducts: sharedProductsSlice
-});
+  product: productReducer,
+})
 
 const rootReducer = (state: any, action: AnyAction) => {
   if (action.type === 'auth/logout') {

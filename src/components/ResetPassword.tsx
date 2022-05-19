@@ -8,7 +8,11 @@ import { useCookies } from "react-cookie";
 import { useNavigate } from "react-router-dom";
 import { pushAlertMessage } from "../slices/alerts";
 
-type ResetPasswordStateType = {
+interface IObjectKeys {
+    [key: string]: any;
+}
+
+interface ResetPasswordStateType extends IObjectKeys {
     newPassword: string;
     newPasswordError: string;
     confirmPassword: string;

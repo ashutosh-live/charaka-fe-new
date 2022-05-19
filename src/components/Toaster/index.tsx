@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { convertError } from "../../utils/convertError";
 import { SnackbarContent } from "@mui/material";
@@ -18,7 +17,7 @@ const Toaster = () => {
             {
                 alerts.map((record, k) => {
                     return(
-                        <div key={k} onClick={() => deleteAlert(k)}>
+                        <div key={k} onClick={() => deleteAlert(k)} className="toaster-class">
                             <ToasterMessage message={convertError(record.message)}
                                             type={record.type as 'error' | 'warning' | 'success'} />
                         </div>

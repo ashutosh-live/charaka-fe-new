@@ -31,6 +31,8 @@
     "@reduxjs/toolkit": "^1.8.1",
     "@types/lodash": "^4.14.182",
     "@types/react-helmet": "^6.1.5",
+    "@types/react-infinite-scroller": "^1.2.3",
+    "@types/react-slick": "^0.23.8",
     "axios": "^0.26.1",
     "dotenv-webpack": "^7.1.0",
     "react": "^18.0.0",

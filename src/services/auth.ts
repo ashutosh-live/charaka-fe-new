@@ -42,11 +42,16 @@ export const forgotPassword = async (params: ForgotPasswordParams) => {
         .then((data) => {
             return {
                 status: data.status,
-                successMsg: data?.data?.message ?? data.message
+                successMsg: data?.data?.message ?? data.message,
+                errorMsg: "",
             };
         })
         .catch((error) => {
-            return { errorMsg: error.message };
+            return { 
+                status: false,
+                successMsg: "",
+                errorMsg: error.message
+             };
         });
 };
 
@@ -56,12 +61,15 @@ export const verifyOtp = async (params: VerifyOtpParams) => {
         .then((data) => {
             return {
                 status: data.status,
-                successMsg: data?.data?.message ?? data.message
+                successMsg: data?.data?.message ?? data.message,
+                errorMsg: "",
             };
         })
         .catch((error) => {
             return {
-                errorMsg: error.message,
+                status: false,
+                successMsg: "",
+                errorMsg: error.message
             };
         });
 };
@@ -73,10 +81,15 @@ export const resetPassword = async (params: ResetPasswordParams) => {
         .then((data) => {
             return {
                 status: data.status,
-                successMsg: data?.data?.message ?? data.message
+                successMsg: data?.data?.message ?? data.message,
+                errorMsg: "",
             };
         })
         .catch((error) => {
-            return {errorMsg: error.message};
+            return {
+                status: false,
+                successMsg: "",
+                errorMsg: error.message
+            };
         });
 };
