@@ -6,6 +6,13 @@ div.toaster-main-div {
     z-index: 10000;
 }
 
+div.toaster-class {
+    margin-bottom: 10px;
+    min-width: 250px !important;
+    max-width: 300px !important;
+    width: "30%";
+}
+
 .snackbar-error {
     background: rgba(240, 97, 80, 0.8) !important;
 }

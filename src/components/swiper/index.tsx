@@ -1,7 +1,6 @@
-import React from "react";
 import SwiperCore, {Navigation, Pagination} from "swiper";
 import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
-import { ProductInterface } from "../Dashboard";
+import { ProductInterface } from "../../slices";
 
 SwiperCore.use([Navigation, Pagination]);
 
@@ -76,7 +75,7 @@ const Swiper = (props: Props) => {
                     }
                 }}>
 
-                {products && products.map((product :ProductInterface, index :number)=>{
+                {products && products.map((product: ProductInterface, index: number)=>{
                     return(
                         <SwiperSlide key={index}>
                             <div className="slider-inner">
@@ -88,7 +87,7 @@ const Swiper = (props: Props) => {
                                     <p>{product.name}</p>
                                     <span>{product.type}</span>
                                     {
-                                        product.sharedBy &&
+                                        product?.sharedBy &&
                                         <div className="shared">
                                             <div className="share-by">Shared By</div>
                                             <div className="share-Name">{product.sharedBy}</div>

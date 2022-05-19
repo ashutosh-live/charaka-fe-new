@@ -3,6 +3,7 @@ import React from "react";
 type CustomProps = {
     label: string;
     errorMessage: string;
+    className: string
 }
 
 export const InputWithLabel = (props: CustomProps) =>{
@@ -12,7 +13,7 @@ export const InputWithLabel = (props: CustomProps) =>{
             <label className="form-label" htmlFor="form2Example1">
                 {label}
             </label>
-            <input className={`${className} ${errorMessage ? "error" : ""}`} {...otherProps}/>
+            <input className={`${className ?? ""} ${errorMessage ? "error" : ""}`} {...otherProps}/>
             {errorMessage && <p className="mt-1 ms-1 text-danger">{errorMessage}</p>}
         </>
     )

@@ -7,7 +7,7 @@ import {forgotPassword, AUTH_STATUS, setDefaultState} from '../slices/auth';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { convertError } from "../utils/convertError";
 
-type forgotPasswordStateType = {
+interface ForgotPasswordInterface {
   email: string;
   emailError: string;
 }
@@ -26,7 +26,7 @@ const ForgotPassword = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [state, setState] = useState<forgotPasswordStateType>({email: "", emailError: ""})
+  const [state, setState] = useState<ForgotPasswordInterface>({email: "", emailError: ""})
 
   const handleChange = (e :React.ChangeEvent<HTMLInputElement>) => {
     const {name, value} = e.target;
@@ -76,7 +76,7 @@ const ForgotPassword = () => {
       <>
         <div className="form-section">
           <div className="back-btn mb-4">
-            <Link to={!loading && '/login'} className="d-flex align-content-center">
+            <Link to={!loading ? "" : '/login'} className="d-flex align-content-center">
               <img src="images/back.svg" className="me-2" alt=""/> Back
             </Link>
           </div>

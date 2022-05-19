@@ -1,10 +1,15 @@
 import React, {useState} from "react";
 import Select from "./Select";
 
-type productStateType = {
+interface OptionType {
+    label: string;
+    value: string | number;
+} 
+
+interface productStateType {
     imageFile: File | null;
     productCategory: string;
-    productCategoryOptions: object[];
+    productCategoryOptions: OptionType[];
 }
 
 const AddProduct = () => {
@@ -22,7 +27,7 @@ const AddProduct = () => {
         }
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const {name, value} = e.target;
         setState(prevState => ({...prevState, [name]: value}))
     }
@@ -84,7 +89,7 @@ const AddProduct = () => {
 
                                             <Select selected={state.productCategory}
                                                     name="productCategory"
-                                                    onChange={handleChange}
+                                                    onChange={handleSelect}
                                                     options={state.productCategoryOptions}
                                                     className="form-select"/>
                                         </div>
@@ -98,7 +103,7 @@ const AddProduct = () => {
                                             </label>
                                             <textarea className="form-control"
                                                       id="exampleFormControlTextarea1"
-                                                      rows="5">
+                                                      rows={5}>
                                             </textarea>
                                         </div>
                                     </div>

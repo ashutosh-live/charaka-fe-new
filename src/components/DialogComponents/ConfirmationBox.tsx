@@ -1,5 +1,3 @@
-import React from "react";
-
 type Props = {
     submit: ()=> void;
     close: ()=> void;

@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-import type { RootState, AppDispatch } from '../store';
+import type { AppDispatch } from '../store';
 
 // Define a type for the slice state
 interface Alert {
@@ -33,6 +33,7 @@ export const alertSlice = createSlice({
       state.alerts = [...state.alerts.slice(1, state.alerts.length)];
     },
     deleteAlertByIndex: (state, action: PayloadAction<number>) => {
+      console.log(action.payload, "p iii");
       state.alerts = [...state.alerts.slice(0, action.payload).concat(...state.alerts.slice(action.payload + 1))];
     },
   },
@@ -45,10 +46,9 @@ export const {
   deleteAlertByIndex
 } = alertSlice.actions;
 
-
-export const pushAlertMessage = (payload: Alert, time: number | null) => async (dispatch: AppDispatch) => {
+export const pushAlertMessage = (payload: Alert, time?: number | null) => async (dispatch: AppDispatch) => {
   dispatch(addAlert(payload));
-  setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
+  // setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
 }
 
 export default alertSlice.reducer;

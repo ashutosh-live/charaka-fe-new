@@ -12,7 +12,10 @@ export enum AUTH_STATUS {
 
 interface UserDetails {
   name: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  token: string;
 }
 
 // Define a type for the slice state
@@ -126,8 +129,8 @@ export const login = (email: string, password: string, callback: VoidFunction) =
 
 export const forgotPassword = (email: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
   dispatch(serviceInProgress());
-  const response = await AuthService.forgotPassword({email});
-  if (!response.status) {
+  const { status, ...response } = await AuthService.forgotPassword({email});
+  if (!status) {
     dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
     dispatch(forgotPasswordResult(response));
   } else {
@@ -139,8 +142,8 @@ export const forgotPassword = (email: string, callback: VoidFunction) => async (
 
 export const verifyOtp = (email: string, otp: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
   dispatch(serviceInProgress());
-  const response = await AuthService.verifyOtp({email, otp});
-  if (!response.status) {
+  const { status, ...response} = await AuthService.verifyOtp({email, otp});
+  if (!status) {
     dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
     dispatch(verifyOtpResult(response));
   } else {
@@ -151,12 +154,12 @@ export const verifyOtp = (email: string, otp: string, callback: VoidFunction) =>
 
 export const resetPassword = (email: string, otp: string, newPassword: string, confirmPassword: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
   dispatch(serviceInProgress());
-  const response = await AuthService.resetPassword({email, otp, newPassword, confirmPassword});
-  if (!response.status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  const { status, ...response } = await AuthService.resetPassword({email, otp, newPassword, confirmPassword});
+  if (!status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
     dispatch(resetPasswordResult(response));
   } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.message}));
+    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
     callback();
   }
 };

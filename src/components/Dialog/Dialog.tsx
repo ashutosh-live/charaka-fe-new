@@ -15,19 +15,17 @@ const Dialog = (props: any) => {
     const { className, component, ...otherProps } = props;
 
     useEffect(() => {
-        document.activeElement.blur();
         document.body.style.overflowX = 'hidden';
         document.addEventListener('keyup', closeOnEscape);
-
         return () => {
             document.body.style.overflowX = 'scroll';
             document.removeEventListener('keyup', closeOnEscape);
         }
-    });
+    }, []);
 
 
-    const closeOnEscape = (data: React.MouseEvent<Element, NativeMouseEvent> | React.KeyboardEvent<Element>) => {
-        if (data?.keyCode === 27) {
+    const closeOnEscape = (event: any) => {
+        if (event?.keyCode === 27) {
             close();
         }
     }
@@ -48,4 +46,3 @@ const Dialog = (props: any) => {
 }
 
 export default Dialog;
-

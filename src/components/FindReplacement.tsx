@@ -4,6 +4,10 @@ import "../css/slick.css";
 import Slider from "react-slick";
 import Select from "./Select";
 
+type SelectOption = {
+    label: string;
+    value: string | number;
+}
 
 const sliderSetting = {
     dots: true,
@@ -13,22 +17,26 @@ const sliderSetting = {
     cssEase: 'linear'
 }
 
-type FindReplacementState = {
+interface IObjectKeys {
+    [key: string]: any;
+}
+  
+interface FindReplacementState extends IObjectKeys {
     search1: boolean;
     search2: boolean;
     search3: boolean;
     productCategory: string;
-    productCategoryOptions: object[];
+    productCategoryOptions: SelectOption[];
     foodCategory: string;
-    foodCategoryOptions: object[];
+    foodCategoryOptions: SelectOption[];
     functionalities: string;
-    functionalityOptions: object[];
+    functionalityOptions: SelectOption[];
     smell: string;
-    smellOptions: object[];
+    smellOptions: SelectOption[];
     flavour: string;
-    flavourOptions: object[];
+    flavourOptions: SelectOption[];
     moderateViscosity: string;
-    moderateViscosityOptions: object[];
+    moderateViscosityOptions: SelectOption[];
 }
 
 const FindReplacement = () => {
@@ -52,12 +60,12 @@ const FindReplacement = () => {
             {label: "Moderate Viscosity", value: 2}, {label: "Low Viscosity", value: 3}],
     });
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const {name, value} = e.target;
         setState(prevState => ({...prevState, [name]: value}))
     }
 
-    const toggleValue = (name: string) => {
+    const toggleValue = (name: any) => {
         setState(prevState => ({...prevState, [name]: !state[name]}));
     }
 
@@ -147,7 +155,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Product Category</label>
                                     <Select selected={state.productCategory}
                                             name="productCategory"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.productCategoryOptions}
                                             className="form-select"/>
                                 </div>
@@ -156,7 +164,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Food Category</label>
                                     <Select selected={state.foodCategory}
                                             name="foodCategory"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.foodCategoryOptions}
                                             className="form-select"/>
                                 </div>
@@ -166,7 +174,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Functionalities</label>
                                     <Select selected={state.functionalities}
                                             name="foodCategory"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.functionalityOptions}
                                             className="form-select"/>
                                 </div>
@@ -176,7 +184,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Smell</label>
                                     <Select selected={state.smell}
                                             name="smell"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.smellOptions}
                                             className="form-select"/>
                                 </div>
@@ -186,7 +194,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Flavour</label>
                                     <Select selected={state.flavour}
                                             name="flavour"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.flavourOptions}
                                             className="form-select"/>
                                 </div>
@@ -195,7 +203,7 @@ const FindReplacement = () => {
                                     <label className="form-label" htmlFor="form2Example1">Viscosity</label>
                                     <Select selected={state.moderateViscosity}
                                             name="moderateViscosity"
-                                            onChange={handleChange}
+                                            onChange={handleSelect}
                                             options={state.moderateViscosityOptions}
                                             className="form-select"/>
                                 </div>

@@ -1,10 +1,9 @@
-import React, {useEffect, useState} from "react";
+import { useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroller';
-import {deleteProduct, getPaginatedProducts, getProducts, ProductInterface} from "../slices/products";
+import { deleteProduct, getPaginatedProducts, getProducts, ProductInterface } from "../slices";
 import { openDialog, closeDialog } from "../slices/dialog";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { CONFIRMATION_BOX } from "./DialogComponents";
-
 
 const Products = () => {
 
@@ -12,10 +11,10 @@ const Products = () => {
 
     useEffect(() => {
         dispatch(getProducts());
-    })
+    },[])
 
-    const products = useAppSelector((state) => state.products.products);
-    const totalProducts = useAppSelector((state) => state.products.count);
+    const products = useAppSelector((state) => state.product.products);
+    const totalProducts = useAppSelector((state) => state.product.count);
 
     const loadNextData = (offset: number) =>{
         dispatch(getPaginatedProducts({offset: offset + 1}));
@@ -54,8 +53,7 @@ const Products = () => {
                         <InfiniteScroll pageStart={0}
                                         className="row"
                                         loadMore={loadNextData}
-                                        hasMore={products.length < totalProducts}
-                                        loader={""}>
+                                        hasMore={products.length < totalProducts}>
                             <ProductItems products={products} onDelete={deleteProductItem} />
                         </InfiniteScroll>
 
@@ -67,31 +65,35 @@ const Products = () => {
 }
 
 
-type Props = {
+interface ProductItemsProps {
     products: ProductInterface[];
     onDelete: (id :number) => void;
 }
-const ProductItems = (props :Props) =>{
-
+const ProductItems = (props: ProductItemsProps) =>{
     const { products, onDelete } = props;
 
     return(
-        products && products.map((product :ProductInterface, index :number)=>{
-            return(
-                <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
-                    <div className="slider-inner">
-                        <img src={product.image_url} className="w-100" alt=""/>
-                        <div className="overlay-text">
-                            <button className="delete-icon" onClick={()=> onDelete(product.id)}>
-                                <img src="images/delete.svg" alt=""/>
-                            </button>
-                            <p>{product.name}</p>
-                            <span>{product.type}</span>
-                        </div>
-                    </div>
-                </div>
-            )
-        })
+        <>
+            {
+                        products && products.map((product :ProductInterface, index :number)=>{
+                            return(
+                                <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
+                                    <div className="slider-inner">
+                                        <img src={product.image_url} className="w-100" alt=""/>
+                                        <div className="overlay-text">
+                                            <button className="delete-icon" onClick={()=> onDelete(product.id)}>
+                                                <img src="images/delete.svg" alt=""/>
+                                            </button>
+                                            <p>{product.name}</p>
+                                            <span>{product.type}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )
+                        })
+                
+            }
+        </>
     )
 }
 

@@ -75,7 +75,7 @@ export const PrivateLayout = () => {
         return <Navigate to="/login" state={{from: location}} replace/>;
     }
 
-    const logoutUser = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const logoutUser = (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
         event.preventDefault();
         dispatch(logout());
     }

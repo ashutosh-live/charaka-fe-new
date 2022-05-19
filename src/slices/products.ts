@@ -1,15 +1,8 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { RootState, AppDispatch } from '../store';
-import { pushAlertMessage } from "./alerts";
+import type { AppDispatch } from '../store';
+import { pushAlertMessage, ProductInterface } from ".";
 import * as ProductService from '../services/products';
 
-// Define a type for the slice state
-export interface ProductInterface {
-  id: number;
-  image_url: string;
-  name: string;
-  type: string;
-}
 
 // default products
 const products: ProductInterface[] = [
@@ -76,8 +69,8 @@ interface ProductState {
 
 // Define the initial state using that type
 const initialState: ProductState = {
-  products: products,
-  count: 99
+  products: [],
+  count: 0
 }
 
 interface SaveProductPayload {
@@ -94,17 +87,17 @@ interface GetProductPayload {
   offset: number;
 }
 
-export const productsSlice = createSlice({
-  name: 'products',
+export const productSlice = createSlice({
+  name: 'product',
   initialState,
   reducers: {
     savePaginatedProducts: (state, action: PayloadAction<SaveProductPayload>) => {
       state.products = state.products.concat(action.payload.products);
-      state.count = action.payload.count || state.count
+      state.count = action.payload.count || state.count;
     },
     saveProductData: (state, action: PayloadAction<SaveProductPayload>) => {
-      state.product = action.payload.products || []
-      state.count = action.payload.count || state.count
+      state.products = action.payload.products || [];
+      state.count = action.payload.count || state.count;
     },
     removeProduct: (state, action: PayloadAction<ProductPayload>) => {
       const count = (state.products.filter(obj => (action.payload.id === obj.id))).length;
@@ -118,7 +111,7 @@ export const {
   savePaginatedProducts,
   saveProductData,
   removeProduct
-} = productsSlice.actions;
+} = productSlice.actions;
 
 
 export const getPaginatedProducts = (payload: GetProductPayload) => async (dispatch: AppDispatch) => {
@@ -128,7 +121,7 @@ export const getPaginatedProducts = (payload: GetProductPayload) => async (dispa
 
 export const getProducts = () => async (dispatch: AppDispatch) => {
   // const response = await ProductService.getProducts();
-  dispatch(saveProductData({products: products}));
+  dispatch(saveProductData({products: products, count: 99}));
 }
 
 export const deleteProduct = (payload: ProductPayload) => async (dispatch: AppDispatch) => {
@@ -137,4 +130,4 @@ export const deleteProduct = (payload: ProductPayload) => async (dispatch: AppDi
   dispatch(pushAlertMessage({message: "product.deleted", type: "success"}));
 }
 
-export default productsSlice.reducer;
+export default productSlice.reducer;
