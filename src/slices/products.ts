@@ -1,66 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { pushAlertMessage, ProductInterface } from ".";
+import { pushAlertMessage, ProductInterface, products } from ".";
 import * as ProductService from '../services/products';
-
-
-// default products
-const products: ProductInterface[] = [
-  {
-    id: 1,
-    image_url: 'https://swiperjs.com/demos/images/nature-1.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 2,
-    image_url: 'https://swiperjs.com/demos/images/nature-2.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 3,
-    image_url: 'https://swiperjs.com/demos/images/nature-3.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 4,
-    image_url: 'https://swiperjs.com/demos/images/nature-4.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 5,
-    image_url: 'https://swiperjs.com/demos/images/nature-5.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 6,
-    image_url: 'https://swiperjs.com/demos/images/nature-6.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 7,
-    image_url: 'https://swiperjs.com/demos/images/nature-7.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 8,
-    image_url: 'https://swiperjs.com/demos/images/nature-8.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  },
-  {
-    id: 9,
-    image_url: 'https://swiperjs.com/demos/images/nature-9.jpg',
-    name: "Ice Cream",
-    type: "Dessert"
-  }
-]
 
 interface ProductState {
   products: ProductInterface[];
@@ -84,7 +25,8 @@ interface ProductPayload {
 }
 
 interface GetProductPayload {
-  offset: number;
+  page?: number;
+  keyword?: string;
 }
 
 export const productSlice = createSlice({
@@ -115,13 +57,21 @@ export const {
 
 
 export const getPaginatedProducts = (payload: GetProductPayload) => async (dispatch: AppDispatch) => {
-  // const response = await ProductService.getProducts(payload);
-  dispatch(savePaginatedProducts({products: products}));
+  const response = await ProductService.getProducts(payload);
+  if(!response.status){
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  } else {
+    dispatch(savePaginatedProducts({products: response.data, count: response?.count}));
+  }
 }
 
 export const getProducts = () => async (dispatch: AppDispatch) => {
-  // const response = await ProductService.getProducts();
-  dispatch(saveProductData({products: products, count: 99}));
+  const response = await ProductService.getProducts();
+  if(!response.status){
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  } else {
+    dispatch(saveProductData({products: response.data, count: response.data.length}));
+  }
 }
 
 export const deleteProduct = (payload: ProductPayload) => async (dispatch: AppDispatch) => {

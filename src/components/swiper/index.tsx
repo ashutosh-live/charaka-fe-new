@@ -1,16 +1,18 @@
 import SwiperCore, {Navigation, Pagination} from "swiper";
 import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
-import { ProductInterface } from "../../slices";
+import { ProductCategoryInterface, ProductInterface } from "../../slices";
+import { GetCateoryName } from "../../helper";
 
 SwiperCore.use([Navigation, Pagination]);
 
 interface Props {
     products: ProductInterface[];
+    productCategories: ProductCategoryInterface[];
     onDelete: (id: number) => void;
 }
 
 const Swiper = (props: Props) => {
-    const { products, onDelete } = props;
+    const { products, onDelete, productCategories } = props;
     return (
         <>
             <SwiperView
@@ -84,8 +86,8 @@ const Swiper = (props: Props) => {
                                     <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                         <img src="images/delete.svg" alt=""/>
                                     </button>
-                                    <p>{product.name}</p>
-                                    <span>{product.type}</span>
+                                    <p>{product.product_name}</p>
+                                    <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                     {
                                         product?.sharedBy &&
                                         <div className="shared">

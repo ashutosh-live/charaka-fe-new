@@ -2,21 +2,33 @@ import Swiper from "./Swiper";
 import { Link } from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "../hooks";
 import { useEffect } from "react";
-import {getSharedProductData, getProductData, getPopularReplacementProductData, getAdditivesData, getPlantsData, getTrendingReplacementData} from "../slices";
+import { 
+    getSharedProductData, 
+    getProductData, 
+    getPopularReplacementProductData, 
+    getAdditivesData, 
+    getPlantsData, 
+    getTrendingReplacementData, 
+    getProductCategories
+} from "../slices";
 
 const Dashboard = () => {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        dispatch(getProductData());
-        dispatch(getSharedProductData());
-        dispatch(getPopularReplacementProductData());
-        dispatch(getAdditivesData());
-        dispatch(getPlantsData());
-        dispatch(getTrendingReplacementData());
+        async function UseEffect() {
+            await dispatch(getProductCategories());
+            await dispatch(getProductData());
+            await dispatch(getSharedProductData());
+            await dispatch(getPopularReplacementProductData());
+            await dispatch(getAdditivesData());
+            await dispatch(getPlantsData());
+            await dispatch(getTrendingReplacementData());
+        }
+        UseEffect();
     }, []);
 
-
+    const productCategories = useAppSelector((state) => state.productCategories.data);
     const { products, sharedProducts, popularReplacement, additives, plants, trendingReplacement } = useAppSelector((state) => state.dashboard);
 
     return(
@@ -30,7 +42,9 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg" alt=""/>
                         </Link>
                     </h2>
-                    <Swiper products={products} onDelete={()=> {}}/>
+                    <Swiper products={products} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
                 </div>
             </section>
 
@@ -42,7 +56,9 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg" alt="alt"/>
                         </a>
                     </h2>
-                    <Swiper products={sharedProducts} onDelete={()=> {}}/>
+                    <Swiper products={sharedProducts} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
                 </div>
             </section>
 
@@ -54,7 +70,9 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={popularReplacement} onDelete={()=> {}}/>
+                    <Swiper products={popularReplacement} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
                 </div>
             </section>
 
@@ -66,7 +84,10 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={additives} onDelete={()=> {}}/>
+                    <Swiper products={additives} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
+
                 </div>
             </section>
 
@@ -78,7 +99,10 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={plants} onDelete={()=> {}}/>
+                    <Swiper products={plants} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
+
                 </div>
             </section>
 
@@ -90,7 +114,9 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={trendingReplacement} onDelete={()=> {}}/>
+                    <Swiper products={trendingReplacement} 
+                            productCategories={productCategories}
+                            onDelete={()=> {}}/>
                 </div>
             </section>
         </>

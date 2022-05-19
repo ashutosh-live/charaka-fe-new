@@ -1,23 +1,27 @@
 import { useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroller';
-import { deleteProduct, getPaginatedProducts, getProducts, ProductInterface } from "../slices";
-import { openDialog, closeDialog } from "../slices/dialog";
+import { deleteProduct, getPaginatedProducts, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../slices";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { CONFIRMATION_BOX } from "./DialogComponents";
+import { GetCateoryName } from "../helper";
 
 const Products = () => {
 
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        dispatch(getProducts());
+        async function getData(){
+            await dispatch(getProductCategories());
+            await dispatch(getProducts());
+        }
+        getData();
     },[])
 
-    const products = useAppSelector((state) => state.product.products);
-    const totalProducts = useAppSelector((state) => state.product.count);
+    const productCategories = useAppSelector((state) => state.productCategories.data);
+    const { products, count: totalProducts } = useAppSelector((state) => state.product);
 
     const loadNextData = (offset: number) =>{
-        dispatch(getPaginatedProducts({offset: offset + 1}));
+        dispatch(getPaginatedProducts({page: offset + 1}));
     }
 
     const deleteProductItem = (id: number) => {
@@ -54,7 +58,9 @@ const Products = () => {
                                         className="row"
                                         loadMore={loadNextData}
                                         hasMore={products.length < totalProducts}>
-                            <ProductItems products={products} onDelete={deleteProductItem} />
+                            <ProductItems products={products} 
+                                          onDelete={deleteProductItem}
+                                          productCategories={productCategories} />
                         </InfiniteScroll>
 
                     </div>
@@ -68,9 +74,10 @@ const Products = () => {
 interface ProductItemsProps {
     products: ProductInterface[];
     onDelete: (id :number) => void;
+    productCategories: ProductCategoryInterface[];
 }
 const ProductItems = (props: ProductItemsProps) =>{
-    const { products, onDelete } = props;
+    const { products, onDelete, productCategories } = props;
 
     return(
         <>
@@ -84,8 +91,8 @@ const ProductItems = (props: ProductItemsProps) =>{
                                             <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                                 <img src="images/delete.svg" alt=""/>
                                             </button>
-                                            <p>{product.name}</p>
-                                            <span>{product.type}</span>
+                                            <p>{product.product_name}</p>
+                                            <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                         </div>
                                     </div>
                                 </div>
