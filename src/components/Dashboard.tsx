@@ -1,4 +1,4 @@
-import Swiper from "./Swiper";
+import Swiper from "./swiper";
 import {Link} from "react-router-dom";
 
 export interface ProductInterface {

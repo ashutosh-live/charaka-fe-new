@@ -15,6 +15,7 @@ export interface Request {
     method: HTTPMethod;
     url: string;
     body?: JsonBody;
+    params?: any;
 }
 
 const buildRequest = (request: Request) => {
