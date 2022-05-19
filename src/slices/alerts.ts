@@ -48,7 +48,7 @@ export const {
 
 export const pushAlertMessage = (payload: Alert, time?: number | null) => async (dispatch: AppDispatch) => {
   dispatch(addAlert(payload));
-  // setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
+  setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
 }
 
 export default alertSlice.reducer;
