@@ -12,6 +12,10 @@ body {
 html, body {
 }
 
+a.disabled {
+  pointer-events: none !important;  
+}
+
 a:hover
 {
   text-decoration: none;

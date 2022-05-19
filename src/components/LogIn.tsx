@@ -158,8 +158,8 @@ const LogIn = () => {
                         </div>
 
                         <div className="col d-flex">
-                            <Link to={!loading ? '' : '/forgotPassword'}
-                                  className="right ms-auto forgot-btn">
+                            <Link to={'/forgotPassword'}
+                                  className={`right ms-auto forgot-btn ${loading ? "disabled" : ""}`}>
                                 Forgot password?
                             </Link>
                         </div>
