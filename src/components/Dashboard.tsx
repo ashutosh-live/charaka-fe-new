@@ -1,4 +1,4 @@
-import Swiper from "./Swiper";
+import Swiper from "./swiper";
 import { Link } from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "../hooks";
 import { useEffect } from "react";
