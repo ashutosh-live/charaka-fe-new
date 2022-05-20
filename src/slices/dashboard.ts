@@ -1,136 +1,40 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
+import * as ProductService from '../services/products';
+import { pushAlertMessage } from '.';
 
 // Define a type for the slice state
 export interface ProductInterface {
   id: number;
   image_url: string;
-  name: string;
-  type: string;
+  product_name: string;
+  product_category_id: number;
+  user_id: number;
+  description: string;
+  status: number;
+  created_at: string;
   sharedBy?: string;
 }
 
-const sharedProducts: ProductInterface[] = [
-  {
-    id: 1,
-    image_url: 'https://swiperjs.com/demos/images/nature-1.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 2,
-    image_url: 'https://swiperjs.com/demos/images/nature-2.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 3,
-    image_url: 'https://swiperjs.com/demos/images/nature-3.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 4,
-    image_url: 'https://swiperjs.com/demos/images/nature-4.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 5,
-    image_url: 'https://swiperjs.com/demos/images/nature-5.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 6,
-    image_url: 'https://swiperjs.com/demos/images/nature-6.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 7,
-    image_url: 'https://swiperjs.com/demos/images/nature-7.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 8,
-    image_url: 'https://swiperjs.com/demos/images/nature-8.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  },
-  {
-    id: 9,
-    image_url: 'https://swiperjs.com/demos/images/nature-9.jpg',
-    name: "Ice Cream",
-    type: "Dessert",
-    sharedBy: "Austin Mcbroom"
-  }
-]
+const productData = {
+  product_name: "Ice Cream",
+  product_category_id: 2,
+  description: "123",
+  status: 1,
+  user_id: 16,
+  created_at: "",
+}
 
 export const products: ProductInterface[] = [
-    {
-      id: 1,
-      image_url: 'https://swiperjs.com/demos/images/nature-1.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 2,
-      image_url: 'https://swiperjs.com/demos/images/nature-2.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 3,
-      image_url: 'https://swiperjs.com/demos/images/nature-3.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 4,
-      image_url: 'https://swiperjs.com/demos/images/nature-4.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 5,
-      image_url: 'https://swiperjs.com/demos/images/nature-5.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 6,
-      image_url: 'https://swiperjs.com/demos/images/nature-6.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 7,
-      image_url: 'https://swiperjs.com/demos/images/nature-7.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 8,
-      image_url: 'https://swiperjs.com/demos/images/nature-8.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    },
-    {
-      id: 9,
-      image_url: 'https://swiperjs.com/demos/images/nature-9.jpg',
-      name: "Ice Cream",
-      type: "Dessert",
-    }
+  {id: 1, image_url: 'https://swiperjs.com/demos/images/nature-1.jpg', ...productData},
+  {id: 2, image_url: 'https://swiperjs.com/demos/images/nature-2.jpg', ...productData},
+  {id: 3, image_url: 'https://swiperjs.com/demos/images/nature-3.jpg', ...productData},
+  {id: 4, image_url: 'https://swiperjs.com/demos/images/nature-4.jpg', ...productData},
+  {id: 5, image_url: 'https://swiperjs.com/demos/images/nature-5.jpg', ...productData},
+  {id: 6, image_url: 'https://swiperjs.com/demos/images/nature-6.jpg', ...productData},
+  {id: 7, image_url: 'https://swiperjs.com/demos/images/nature-7.jpg', ...productData},
+  {id: 8, image_url: 'https://swiperjs.com/demos/images/nature-8.jpg', ...productData},
+  {id: 9, image_url: 'https://swiperjs.com/demos/images/nature-9.jpg', ...productData}
 ]
 
 interface ProductState {
@@ -146,7 +50,7 @@ interface ProductState {
 // Define the initial state using that type
 const initialState: ProductState = {
   products: products,
-  sharedProducts: sharedProducts,
+  sharedProducts: products,
   popularReplacement: products,
   additives: products,
   plants: products,
@@ -165,8 +69,8 @@ export const dashboardSlice = createSlice({
   name: 'dashboard',
   initialState,
   reducers: {
-    saveDashboardSharedProductData: (state, action: PayloadAction<SaveSharedProductPayload>) => {
-        state.sharedProducts = action.payload.sharedProducts || []
+    saveDashboardSharedProductData: (state, action: PayloadAction<SaveProductPayload>) => {
+        state.sharedProducts = action.payload.products || []
     },
     saveDashboardProductData: (state, action: PayloadAction<SaveProductPayload>) => {
       state.products = action.payload.products || []
@@ -196,7 +100,12 @@ const {
 } = dashboardSlice.actions;
 
 export const getProductData = () => async (dispatch: AppDispatch) => {
-  dispatch(saveDashboardProductData({products: products}));
+  const response = await ProductService.getProducts();
+  if(!response.status){
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  } else {
+    dispatch(saveDashboardProductData({products: response.data}));
+  }
 }
 
 export const getPopularReplacementProductData = () => async (dispatch: AppDispatch) => {
@@ -216,7 +125,7 @@ export const getTrendingReplacementData = () => async (dispatch: AppDispatch) =>
 }
 
 export const getSharedProductData = () => async (dispatch: AppDispatch) => {
-    dispatch(saveDashboardSharedProductData({sharedProducts: sharedProducts}));
+    dispatch(saveDashboardSharedProductData({products: products}));
 }
   
 export default dashboardSlice.reducer;

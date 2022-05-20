@@ -3,3 +3,4 @@ export * from "./auth";
 export * from "./dashboard";
 export * from "./dialog";
 export * from "./products";
+export * from "./productCategory";
