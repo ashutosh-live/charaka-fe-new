@@ -583,11 +583,10 @@ footer a {
 	line-height: 22px;
 	color: #4F4F4F;
 }
-.search-form img 
-{
+.search-form img {
 	position: absolute;
-    right: 18px;
-    top: 12px;
+    right: 23px;
+        top: 11px;
 }
 .products 
 {

@@ -8,11 +8,12 @@ SwiperCore.use([Navigation, Pagination]);
 interface Props {
     products: ProductInterface[];
     productCategories: ProductCategoryInterface[];
-    onDelete: (id: number) => void;
+    onDelete?: (id: number) => void;
+    showDelete: boolean;
 }
 
 const Swiper = (props: Props) => {
-    const { products, onDelete, productCategories } = props;
+    const { products, onDelete, productCategories, showDelete } = props;
     return (
         <>
             <SwiperView
@@ -83,9 +84,9 @@ const Swiper = (props: Props) => {
                             <div className="slider-inner">
                                 <img src={product.image_url} alt=""/>
                                 <div className="overlay-text">
-                                    <button className="delete-icon" onClick={()=> onDelete(product.id)}>
+                                    {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                         <img src="images/delete.svg" alt=""/>
-                                    </button>
+                                    </button>}
                                     <p>{product.product_name}</p>
                                     <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                     {
