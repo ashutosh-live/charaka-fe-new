@@ -76,7 +76,7 @@ const ForgotPassword = () => {
       <>
         <div className="form-section">
           <div className="back-btn mb-4">
-            <Link to={!loading ? "" : '/login'} className="d-flex align-content-center">
+            <Link to={'/login'} className={`d-flex align-content-center ${loading ? "disabled" : ""}`}>
               <img src="images/back.svg" className="me-2" alt=""/> Back
             </Link>
           </div>
