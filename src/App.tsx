@@ -1,7 +1,4 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import "./css/style.css";
-import "./css/bootstrap.min.css";
-
 import LogIn from './components/LogIn';
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
