@@ -95,7 +95,7 @@ export const PrivateLayout = () => {
                     <div className="container-fluid">
                         <Link to={'/'}
                               className="d-flex align-items-center mb-lg-0 me-5 text-dark text-decoration-none col-auto">
-                            <img src="images/logo.svg" alt="logo"/>
+                            <img src={Logo} alt="logo" />
                         </Link>
                         <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"

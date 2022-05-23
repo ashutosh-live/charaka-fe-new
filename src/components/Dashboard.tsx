@@ -11,6 +11,7 @@ import {
     getTrendingReplacementData, 
     getProductCategories
 } from "../slices";
+import ArrowRight from '../images/arrowRight.svg';
 
 const Dashboard = () => {
     const dispatch = useAppDispatch();
@@ -39,7 +40,7 @@ const Dashboard = () => {
                         My Products
                         <Link to="/product">
                             <span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg" alt=""/>
+                            <img src={ArrowRight} alt="" />
                         </Link>
                     </h2>
                     <Swiper
@@ -55,7 +56,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Shared Products
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg" alt="alt"/>
+                            <img src={ArrowRight} alt="alt" />
                         </a>
                     </h2>
                     <Swiper
@@ -71,7 +72,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Popular Replacements
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg"/>
+                            <img src={ArrowRight} />
                         </a>
                     </h2>
                     <Swiper
@@ -87,7 +88,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Additives
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg"/>
+                            <img src={ArrowRight} />
                         </a>
                     </h2>
                     <Swiper
@@ -104,7 +105,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Plants
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg"/>
+                            <img src={ArrowRight} />
                         </a>
                     </h2>
                     <Swiper
@@ -121,7 +122,7 @@ const Dashboard = () => {
                     <h2 className="mb-3 d-flex align-items-center">
                         Trending Replacements
                         <a href="#"><span className="me-3">View All</span>
-                            <img src="images/arrowRight.svg"/>
+                            <img src={ArrowRight} />
                         </a>
                     </h2>
                     <Swiper
