@@ -6,17 +6,21 @@ import * as ProductService from '../services/products';
 interface ProductState {
   products: ProductInterface[];
   count: number;
+  currentPage: number;
 }
 
 // Define the initial state using that type
 const initialState: ProductState = {
-  products: [],
-  count: 0
+  products: [] as ProductInterface[],
+  count: 0,
+  currentPage: 0
 }
 
-interface SaveProductPayload {
+interface ListProductsPayload {
   products: ProductInterface[];
   count?: number;
+  currentPage?: number;
+  hasSearched?: boolean;
 }
 
 
@@ -25,59 +29,54 @@ interface ProductPayload {
 }
 
 interface GetProductPayload {
+  limit?: number;
   page?: number;
   keyword?: string;
+  hasSearched?: boolean;
 }
 
 export const productSlice = createSlice({
   name: 'product',
   initialState,
   reducers: {
-    savePaginatedProducts: (state, action: PayloadAction<SaveProductPayload>) => {
-      state.products = state.products.concat(action.payload.products);
-      state.count = action.payload.count || state.count;
-    },
-    saveProductData: (state, action: PayloadAction<SaveProductPayload>) => {
-      state.products = action.payload.products || [];
-      state.count = action.payload.count || state.count;
+    ListProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
+      state.count = action.payload.count || 0;
+      if (action.payload.hasSearched) {
+        state.products = action.payload.products;
+      } else {
+        state.products = !(action.payload.products.length < state.count) ? action.payload.products : [...state.products, ...action.payload.products];
+      }
+      state.currentPage = action.payload.currentPage ? action.payload.currentPage : 0;
     },
     removeProduct: (state, action: PayloadAction<ProductPayload>) => {
-      const count = (state.products.filter(obj => (action.payload.id === obj.id))).length;
       state.products = state.products.filter(obj => (action.payload.id !== obj.id));
-      state.count -= count;
+      state.count = state.count - 1;
     }
   },
 });
 
 export const {
-  savePaginatedProducts,
-  saveProductData,
+  ListProductsData,
   removeProduct
 } = productSlice.actions;
 
-
-export const getPaginatedProducts = (payload: GetProductPayload) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProducts(payload);
+export const getProducts = (query: GetProductPayload) => async (dispatch: AppDispatch) => {
+  const response = await ProductService.getProducts(query);
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));
   } else {
-    dispatch(savePaginatedProducts({products: response.data, count: response?.count}));
-  }
-}
-
-export const getProducts = () => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProducts();
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(saveProductData({products: response.data, count: response.data.length}));
+    dispatch(ListProductsData({ products: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
   }
 }
 
 export const deleteProduct = (payload: ProductPayload) => async (dispatch: AppDispatch) => {
-  // const response = await ProductService.deleteProduct(payload);
-  dispatch(removeProduct(payload));
-  dispatch(pushAlertMessage({message: "product.deleted", type: "success"}));
+  const response: any = await ProductService.deleteProduct(payload);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else {
+    dispatch(removeProduct(payload));
+    dispatch(pushAlertMessage({ message: "product.deleted", type: "success" }));
+  }
 }
 
 export default productSlice.reducer;

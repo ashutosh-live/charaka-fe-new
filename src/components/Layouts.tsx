@@ -5,6 +5,9 @@ import Footer from "./Footer";
 import Copyright from './Copyright';
 import Helmet from 'react-helmet';
 import React from "react";
+import LeafImage from '../images/leaf.png';
+import Logo from '../images/white-logo.svg';
+import ShapesImage from '../images/shapes.png';
 
 export const BaseLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
@@ -29,10 +32,10 @@ export const BaseLayout = () => {
                     </div>
                     <div className="d-flex  w-100 shapes--bottom">
                         <div className="shape4">
-                            <img src="images/leaf.png" alt={""}/>
+                            <img src={LeafImage} alt={""} />
                         </div>
                         <div className="shape5 ">
-                            <img src="images/shapes.png" alt={""}/>
+                            <img src={ShapesImage} alt={""} />
                         </div>
                     </div>
                 </div>
@@ -41,7 +44,7 @@ export const BaseLayout = () => {
                         <div className="row">
                             <div className="col-md-6">
                                 <Link to={'/login'} className="logo-white">
-                                    <img src="images/white-logo.svg" alt="logo"/>
+                                    <img src={Logo} alt="logo" />
                                 </Link>
                                 <h1>The <span>Live Green Co</span> is a foodtech company, with the vision of
                                     accelerating the world's transition to healthy and sustainable food using

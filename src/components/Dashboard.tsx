@@ -42,9 +42,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg" alt=""/>
                         </Link>
                     </h2>
-                    <Swiper products={products} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={products}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
                 </div>
             </section>
 
@@ -56,9 +58,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg" alt="alt"/>
                         </a>
                     </h2>
-                    <Swiper products={sharedProducts} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={sharedProducts}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
                 </div>
             </section>
 
@@ -70,9 +74,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={popularReplacement} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={popularReplacement}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
                 </div>
             </section>
 
@@ -84,9 +90,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={additives} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={additives}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
 
                 </div>
             </section>
@@ -99,9 +107,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={plants} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={plants}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
 
                 </div>
             </section>
@@ -114,9 +124,11 @@ const Dashboard = () => {
                             <img src="images/arrowRight.svg"/>
                         </a>
                     </h2>
-                    <Swiper products={trendingReplacement} 
-                            productCategories={productCategories}
-                            onDelete={()=> {}}/>
+                    <Swiper
+                        products={trendingReplacement}
+                        productCategories={productCategories}
+                        showDelete={false}
+                    />
                 </div>
             </section>
         </>

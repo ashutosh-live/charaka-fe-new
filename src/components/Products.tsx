@@ -1,6 +1,6 @@
-import { useEffect } from "react";
-import InfiniteScroll from 'react-infinite-scroller';
-import { deleteProduct, getPaginatedProducts, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../slices";
+import React, { useEffect, useState } from "react";
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../slices";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { CONFIRMATION_BOX } from "./DialogComponents";
 import { GetCateoryName } from "../helper";
@@ -8,20 +8,26 @@ import { GetCateoryName } from "../helper";
 const Products = () => {
 
     const dispatch = useAppDispatch();
+    const [search, setSearch] = useState<string>("");
 
     useEffect(() => {
         async function getData(){
             await dispatch(getProductCategories());
-            await dispatch(getProducts());
+            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true }));
         }
-        getData();
-    },[])
+        if (!search) {
+            getData();
+        }
+    }, [search])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const { products, count: totalProducts } = useAppSelector((state) => state.product);
+    const { products, count: totalProducts, currentPage } = useAppSelector((state) => state.product);
 
-    const loadNextData = (offset: number) =>{
-        dispatch(getPaginatedProducts({page: offset + 1}));
+    const loadNextData = () => {
+        let keyword = search ? search : undefined;
+        setTimeout(() => {
+            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
+        }, 500);
     }
 
     const deleteProductItem = (id: number) => {
@@ -39,6 +45,18 @@ const Products = () => {
         dispatch(closeDialog());
     }
 
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = event.target;
+        setSearch(value);
+    }
+
+    const handleSearch = (event: React.FormEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        if (search) {
+            dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+        }
+    }
+
     return(
         <>
             <section className="main-section">
@@ -49,16 +67,20 @@ const Products = () => {
                                 My Products ({totalProducts})
                             </h2>
                             <form className="search-form ms-auto position-relative">
-                                <input type="text" placeholder="Search a Product"/>
-                                    <img src="images/search.svg" alt=""/>
+                                <input type="text" placeholder="Search a Product" name="search" onChange={handleChange} />
+                                <button onClick={handleSearch}><img src="images/search.svg" alt="" /></button>
                             </form>
                         </div>
 
-                        <InfiniteScroll pageStart={0}
-                                        className="row"
-                                        loadMore={loadNextData}
-                                        hasMore={products.length < totalProducts}>
-                            <ProductItems products={products} 
+                        <InfiniteScroll
+                            className="row"
+                            dataLength={products.length || 0}
+                            next={loadNextData}
+                            hasMore={products.length !== totalProducts}
+                            loader={<></>}
+                        >
+                            <ProductItems
+                                products={products} 
                                           onDelete={deleteProductItem}
                                           productCategories={productCategories} />
                         </InfiniteScroll>
@@ -82,7 +104,7 @@ const ProductItems = (props: ProductItemsProps) =>{
     return(
         <>
             {
-                        products && products.map((product :ProductInterface, index :number)=>{
+                products.length > 0 ? products.map((product: ProductInterface, index: number) => {
                             return(
                                 <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
                                     <div className="slider-inner">
@@ -97,7 +119,10 @@ const ProductItems = (props: ProductItemsProps) =>{
                                     </div>
                                 </div>
                             )
-                        })
+                }) :
+                    (<div className="col-12 text-center">
+                        <h3>No Data Found</h3>
+                    </div>)
                 
             }
         </>

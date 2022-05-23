@@ -9,8 +9,9 @@ export type DeleteProductPayload = {
     id: number;
 }
 
-export const getProducts = (params?: ProductPayload) => {
-    return API.get(`/products/list`, params)
+export const getProducts = ({ keyword, page, limit }: ProductPayload) => {
+    const url = keyword ? `/products/list?keyword=${keyword}&page=${page}&limit=${limit}` : `/products/list?page=${page}&limit=${limit}`;
+    return API.get(url)
         .then((response) => response.data)
         .then((data) => {
             return data;
@@ -37,8 +38,8 @@ export const getProductCategories = () => {
         });
 }
 
-export const deleteProduct = async (params: DeleteProductPayload) => {
-    return API.delete(`/product/delete/`,params)
+export const deleteProduct = async ({ id }: DeleteProductPayload) => {
+    return API.delete(`/product/delete/${id}`)
         .then((response) => response.data)
         .then((data) => {
             return {

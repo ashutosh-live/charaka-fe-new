@@ -49,7 +49,7 @@ interface ProductState {
 
 // Define the initial state using that type
 const initialState: ProductState = {
-  products: products,
+  products: [] as ProductInterface[],
   sharedProducts: products,
   popularReplacement: products,
   additives: products,
@@ -100,11 +100,11 @@ const {
 } = dashboardSlice.actions;
 
 export const getProductData = () => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProducts();
+  const response = await ProductService.getProducts({ page: 1, limit: 10 });
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));
   } else {
-    dispatch(saveDashboardProductData({products: response.data}));
+    dispatch(saveDashboardProductData({ products: response.data.rows }));
   }
 }
 
