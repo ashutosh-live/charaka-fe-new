@@ -1,5 +1,8 @@
 import React, {useState} from "react";
 import Select from "./Select";
+import Dummy from '../images/dummy.svg';
+import ChevronLeft from '../images/Chevron_LEft.svg';
+import UploadedImage from '../images/upload.svg';
 
 interface OptionType {
     label: string;
@@ -41,8 +44,8 @@ const AddProduct = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
-                                <a href="#">
-                                    <img src="images/Chevron_LEft.svg" className="me-3"/>
+                                <a href="/dashboard">
+                                    <img src={ChevronLeft} className="me-3" />
                                 </a> Add Product
                             </h2>
                         </div>
@@ -50,7 +53,7 @@ const AddProduct = () => {
                         <div className="row">
                             <div className="col-sm-3 uploadImage">
                                 <div className="uploadImageInner">
-                                    <img src="images/dummy.svg"/>
+                                    <img src={Dummy} />
                                     <span>UPLOAD PHOTO</span>
                                     <img id="frame" src={imageFile ? URL.createObjectURL(imageFile) : ""}
                                          className="img-fluid"/>
@@ -63,7 +66,7 @@ const AddProduct = () => {
 
                                 <label className="uploadBtn" htmlFor="formFile">
                                     Upload Product Photo
-                                    <img src="images/upload.svg"/>
+                                    <img src={UploadedImage} />
                                 </label>
                             </div>
 
