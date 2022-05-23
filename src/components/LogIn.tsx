@@ -6,6 +6,7 @@ import { useAppSelector, useAppDispatch } from '../hooks';
 import { login, setDefaultState, AUTH_STATUS } from '../slices/auth';
 import Alert from '@mui/material/Alert';
 import {convertError} from "../utils/convertError";
+import EyeIcon from '../images/eye.svg';
 
 interface LocationState {
     from: {
@@ -112,7 +113,7 @@ const LogIn = () => {
                 )}
 
                 <form id={"login-form"} role="form">
-                    <div className="form-outline mb-2 position-relative">
+                    <div className="form-outline mb-4 position-relative">
                         <label className="form-label" htmlFor="form2Example1">
                             Email address
                         </label>
@@ -128,23 +129,23 @@ const LogIn = () => {
                         {emailError && <p className="mt-1 ms-3 text-danger">{emailError}</p>}
                     </div>
 
-                    <div className="form-outline mb-2 position-relative">
+                    <div className="form-outline mb-4 position-relative">
                         <label className="form-label" htmlFor="form2Example2">Password</label>
                         <input type={showPassword ? "text" : "password"}
                                className={`form-control ${passwordError ? "error" : ""}`}
                                name="password"
-                               placeholder="Enter password"
+                            placeholder="Enter Password"
                                value={password}
                                onFocus={resetErrorMessage}
                                onBlur={checkValidation}
                                onChange={handleChange}
                                disabled={loading}/>
-                        <img src="images/eye.svg" className="eye-icon" onClick={() => toggleValue('showPassword')} alt=""/>
+                        <img src={EyeIcon} className="eye-icon" onClick={() => toggleValue('showPassword')} alt="" />
                         {passwordError && <p className="mt-1 ms-3 text-danger">{passwordError}</p>}
                     </div>
 
 
-                    <div className="row mb-2">
+                    <div className="row mb-4">
                         <div className="col d-flex justify-content-center">
                             <div className="form-check">
                                 <input className="form-check-input"
@@ -169,8 +170,7 @@ const LogIn = () => {
                             onClick={handleSubmit}
                             disabled={loading}>
                         Sign In
-                        <i className="fa fa-refresh fa-spin"
-                           style={{opacity: loading ? 10 : 0}}/>
+                        {loading && <i className="fa fa-refresh fa-spin ms-2" />}
                     </button>
                 </form>
             </div>

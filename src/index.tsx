@@ -1,8 +1,3 @@
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
-
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -15,8 +10,10 @@ import { store } from './store';
 import App from './App';
 import theme from './theme';
 import Toaster from "./components/Toaster";
-import './css/toaster.css'
 import DialogContainer from "./components/Dialog/DialogContainer";
+import "./css/bootstrap.min.css";
+import './css/toaster.css';
+import "./css/style.css";
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);

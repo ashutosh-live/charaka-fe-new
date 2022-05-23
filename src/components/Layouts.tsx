@@ -1,9 +1,8 @@
-import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { AUTH_STATUS, logout } from '../slices/auth';
 import Footer from "./Footer";
 import Copyright from './Copyright';
-import Helmet from 'react-helmet';
 import React from "react";
 import LeafImage from '../images/leaf.png';
 import Logo from '../images/white-logo.svg';
@@ -62,7 +61,6 @@ export const BaseLayout = () => {
     )
 
 }
-
 
 export const PrivateLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
@@ -134,13 +132,7 @@ export const PrivateLayout = () => {
                 </nav>
             </header>
 
-            <Outlet/>
-
-            <Helmet>
-                <script src="https://code.jquery.com/jquery-2.2.0.min.js" type="text/javascript"/>
-                <script src={"/js/popper.min.js"} type="text/javascript"/>
-                <script src={"/js/bootstrap.min.js"} type="text/javascript"/>
-            </Helmet>
+            <Outlet />
             <footer>
                 <div className="container-fluid">
                     <div className="row">
