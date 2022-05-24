@@ -20,8 +20,7 @@ export interface Request {
     params?: any;
 }
 export interface HeaderRequest {
-    'Content-Type':string,
-    token?: string
+    'Content-Type':string
 }
 
 const buildRequest = (request: Request) => {
@@ -33,9 +32,6 @@ const buildRequest = (request: Request) => {
     const headers: HeaderRequest = {
         'Content-Type': contentType
     };
-    if(userDetails?.token){
-        headers[`token`] = userDetails?.token;
-    }
 
     const requestConfig: AxiosRequestConfig = {
         baseURL: apiUrl,
