@@ -19,22 +19,29 @@ export interface Request {
     body?: JsonBody;
     params?: any;
 }
+export interface HeaderRequest {
+    'Content-Type':string,
+    token?: string
+}
 
 const buildRequest = (request: Request) => {
     const { body, method, url, params } = request;
     const { auth: {userDetails} } = store.getState();
 
-    const contentType = body instanceof FormData ? 'multipart/form-data' : 'application/json';
+    const contentType = body instanceof FormData ? 'multipart/form-data' : 'application/json; charset=utf-8';
 
-    const headers = {
-        'content-type': contentType,
-        token: userDetails?.token
+    const headers: HeaderRequest = {
+        'Content-Type': contentType
     };
+    if(userDetails?.token){
+        headers[`token`] = userDetails?.token;
+    }
 
     const requestConfig: AxiosRequestConfig = {
         baseURL: apiUrl,
         data: body,
         headers,
+        withCredentials: true,
         method,
         url,
         params
