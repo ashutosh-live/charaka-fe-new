@@ -1,15 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import LogIn from './components/LogIn';
-import ForgotPassword from './components/ForgotPassword';
-import ResetPassword from './components/ResetPassword';
-import { BaseLayout, PrivateLayout } from './components/Layouts';
-import Dashboard from './components/Dashboard';
-import NotFound from './components/NotFound';
-import Products from "./components/Products";
-import FindReplacement from "./components/FindReplacement";
-import AddProduct from "./components/AddProduct";
+import "./assets/css/style.css";
+import "./assets/css/bootstrap.min.css";
+import FindReplacement from "./Pages/Product/AddProduct/FindReplacement";
 import AddManuallyIdentity from "./components/AddManuallyIdentity";
-import VerifyOtp from "./components/VerifyOtp";
+import { BaseLayout, PrivateLayout } from './components/Layout';
+import { Dashboard } from './Pages/Dashboard';
+import { NotFound } from './Pages/NotFound';
+import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
+import { AddProduct, EditProduct, UploadLabel, Products } from "./Pages/Product";
 
 const App = () => (
   <Routes>
@@ -25,6 +23,8 @@ const App = () => (
       <Route path="/product" element={<Products />} />
       <Route path="/findReplacement" element={<FindReplacement />} />
       <Route path="/addProduct" element={<AddProduct />} />
+      <Route path="/editProduct" element={<EditProduct />} />
+      <Route path="/uploadLabel" element={<UploadLabel />} />
       <Route path="/addManuallyIdentity" element={<AddManuallyIdentity />} />
       <Route path="*" element={<NotFound />} />
     </Route>

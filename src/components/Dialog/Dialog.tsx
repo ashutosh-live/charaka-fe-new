@@ -1,6 +1,6 @@
 import React, {useEffect} from "react";
-import { useAppDispatch, useAppSelector } from "../../hooks";
-import { closeDialog } from "../../slices/dialog";
+import {useAppDispatch, useAppSelector} from "../../hooks";
+import {closeDialog} from "../../slices/dialog";
 
 
 const Dialog = (props: any) => {
@@ -12,7 +12,7 @@ const Dialog = (props: any) => {
         dispatch(closeDialog());
     };
 
-    const { className, component, ...otherProps } = props;
+    const {className, component, ...otherProps} = props;
 
     useEffect(() => {
         document.body.style.overflowX = 'hidden';
@@ -31,17 +31,23 @@ const Dialog = (props: any) => {
     }
 
     const DialogComponent = component;
-
-    return(
-        <React.Fragment>
-            <div className="modal model-out delete-modal in" id="myModal" aria-hidden="false" style={{display: 'block'}}>
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content delete-text">
+    return (
+        <div className="modal show wkModal" id="lostData" tabIndex={-1}
+             aria-hidden="true" style={{display: 'block'}}>
+            <div className="modal-dialog">
+                <div className="modal-content">
+                    <button type="button"
+                            className="btn-close"
+                            onClick={() => close()}
+                            aria-label="Close">
+                        <img src="images/crossGray.svg"/>
+                    </button>
+                    <div className="modal-body">
                         <DialogComponent close={close} {...otherProps} />
                     </div>
                 </div>
             </div>
-        </React.Fragment>
+        </div>
     )
 }
 

@@ -2,6 +2,8 @@ import SwiperCore, {Navigation, Pagination} from "swiper";
 import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
 import { ProductCategoryInterface, ProductInterface } from "../../slices";
 import { GetCateoryName } from "../../helper";
+import * as Images from '../../assets/images/Images';
+import React from "react";
 
 SwiperCore.use([Navigation, Pagination]);
 
@@ -79,13 +81,14 @@ const Swiper = (props: Props) => {
                 }}>
 
                 {products && products.map((product: ProductInterface, index: number)=>{
+                    let imageUrl = product.user_product_photos && product.user_product_photos[0]?.photo_path;
                     return(
                         <SwiperSlide key={index}>
                             <div className="slider-inner">
-                                <img src={product.image_url} alt=""/>
-                                <div className="overlay-text">
+                                <img src={imageUrl} alt=""/>
+                                <div className={`overlay-text ${!imageUrl ? 'overlay-text-hover' : ''}`}>
                                     {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
-                                        <img src="images/delete.svg" alt=""/>
+                                        <img src={Images.DeleteSvg} alt=""/>
                                     </button>}
                                     <p>{product.product_name}</p>
                                     <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
@@ -102,10 +105,10 @@ const Swiper = (props: Props) => {
                     )
                 })}
                 <div className="swiper-button-next">
-                    <img src="images/Chevron_Right.svg" alt=""/>
+                    <img src={Images.ChevronRightSvg} alt=""/>
                 </div>
                 <div className="swiper-button-prev">
-                    <img src="images/Chevron_Right.svg" alt=""/>
+                    <img src={Images.ChevronRightSvg} alt=""/>
                 </div>
             </SwiperView>
         </>

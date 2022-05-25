@@ -9,6 +9,10 @@ const errors = {
     'otp.required': 'OTP is required.',
     'otp.expired': 'Otp has been expired.',
     'product.deleted': 'Product deleted successfully.',
+    'productName.required': 'Product name is required.',
+    'productCategory.required': 'Product Category is required.',
+    'productDescription.required': 'Product Description is required.',
+    'imageFiles.required': 'Images are required.',
 };
 
 export const convertError = (value: string) => {

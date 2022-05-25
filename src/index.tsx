@@ -11,9 +11,9 @@ import App from './App';
 import theme from './theme';
 import Toaster from "./components/Toaster";
 import DialogContainer from "./components/Dialog/DialogContainer";
-import "./css/bootstrap.min.css";
-import './css/toaster.css';
-import "./css/style.css";
+import "./assets/css/bootstrap.min.css";
+import './assets/css/toaster.css';
+import "./assets/css/style.css";
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);

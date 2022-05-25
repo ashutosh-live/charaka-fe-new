@@ -14,10 +14,11 @@ export interface ApiWrapper {
 }
 
 export const API: ApiWrapper = {
-    get: async (url: string) =>
+    get: async (url: string, params?: JsonBody) =>
         makeRequest({
             method: 'get',
             url,
+            params
         }),
 
     post: async (url: string, body?: JsonBody) =>

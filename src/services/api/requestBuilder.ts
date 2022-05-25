@@ -1,5 +1,4 @@
 import axios, { AxiosError, AxiosPromise, AxiosRequestConfig } from 'axios';
-import {useAppSelector} from "../../hooks";
 import { store } from "../../store";
 
 export type HTTPMethod = 'get' | 'post' | 'delete' | 'put' | 'patch';
@@ -19,8 +18,9 @@ export interface Request {
     body?: JsonBody;
     params?: any;
 }
-export interface HeaderRequest {
-    'Content-Type':string
+
+interface HeaderRequest {
+    'Content-Type': string
 }
 
 const buildRequest = (request: Request) => {

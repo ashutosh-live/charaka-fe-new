@@ -121,7 +121,6 @@ export const login = (email: string, password: string, callback: VoidFunction) =
       dispatch(pushAlertMessage({type: 'error', message: response.message}));
       dispatch(loginFailed(response.message));
     } else {
-      dispatch(pushAlertMessage({type: 'success', message: response.message}));
       dispatch(loginSucceeded(response.data));
       callback();
     }
