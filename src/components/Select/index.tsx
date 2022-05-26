@@ -8,18 +8,20 @@ type OptionType = {
 
 type Props = {
     name: string;
-    selected: string;
+    selected: string | string[];
     options: OptionType[];
     className: string;
+    multiple?: boolean;
+    required?: boolean;
     onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 const Select = (props :Props) => {
 
-    const { className, options, onChange, selected, name } = props;
+    const { className, options, onChange, selected, name, multiple, required } = props;
     return(
         <>
-            <select className={className} onChange={onChange} defaultValue={selected} name={name}>
+            <select className={className} onChange={onChange} required={required} defaultValue={selected} name={name} multiple={multiple}>
             {options && _.map(options, ({label, value}, key) =>
                 <option value={value} key={key}>{label}</option>)}
             </select>

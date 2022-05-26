@@ -1,6 +1,4 @@
-import axios, { AxiosError, AxiosPromise, AxiosRequestConfig } from 'axios';
-import {useAppSelector} from "../../hooks";
-import { store } from "../../store";
+import axios, { AxiosError, AxiosPromise, AxiosRequestConfig, AxiosRequestHeaders } from 'axios';
 
 export type HTTPMethod = 'get' | 'post' | 'delete' | 'put' | 'patch';
 
@@ -8,8 +6,6 @@ export interface JsonBody {
     // tslint:disable-next-line no-any
     [key: string]: any;
 }
-
-// const apiUrl = `http://${}:${process.env.API_PORT}/api/V1`;
 
 const apiUrl = process.env.API_URL;
 
@@ -19,17 +15,14 @@ export interface Request {
     body?: JsonBody;
     params?: any;
 }
-export interface HeaderRequest {
-    'Content-Type':string
-}
+
 
 const buildRequest = (request: Request) => {
     const { body, method, url, params } = request;
-    const { auth: {userDetails} } = store.getState();
 
     const contentType = body instanceof FormData ? 'multipart/form-data' : 'application/json; charset=utf-8';
 
-    const headers: HeaderRequest = {
+    const headers: AxiosRequestHeaders = {
         'Content-Type': contentType
     };
 
@@ -43,6 +36,8 @@ const buildRequest = (request: Request) => {
         params
     };
 
+
+    console.log(requestConfig, "request config");
     return requestConfig;
 };
 

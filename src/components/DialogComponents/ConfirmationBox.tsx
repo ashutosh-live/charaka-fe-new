@@ -1,32 +1,25 @@
 type Props = {
-    submit: ()=> void;
-    close: ()=> void;
+    close: () => void;
+    submit: () => void;
     title: string;
     confirmationText: string;
 }
 
-const ConfirmationBox = (props: Props) =>{
-    const { confirmationText, close, submit, title } =  props;
-    return(
-        <div>
-            <div className="modal-header">
-                <h5 className="modal-title">{title}</h5>
-                <button type="button" onClick={() => close()} className="btn-close" aria-label="Close"/>
+const ConfirmationBox = (props: Props) => {
+    const {confirmationText, close, submit} = props;
+    return (
+        <>
+            <div className="alertIcon mt-3">
+                <img src="images/alert.svg"/>
             </div>
-            <div className="modal-body">
-                <p>
-                    {confirmationText}
-                </p>
+            <p className="centerTxt">
+                {confirmationText}
+            </p>
+            <div className="d-flex flex-wrap justify-content-center mt-4 mb-3">
+                <button type="button" className="btn btn-outline" onClick={() => close()}>Cancel</button>
+                <button type="button" className="btn btn-primary ms-2" onClick={() => submit()}>Continue</button>
             </div>
-            <div className="modal-footer">
-                <button type="button" onClick={()=> close()} className="btn btn-secondary">
-                    Close
-                </button>
-                <button type="button" onClick={()=> submit()} className="btn btn-primary">
-                    Submit
-                </button>
-            </div>
-        </div>
+        </>
     )
 }
 
