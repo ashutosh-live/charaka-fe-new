@@ -2,7 +2,7 @@ import React, {useState} from "react";
 import Slider from "react-slick";
 import "../../../assets/css/slick-theme.css";
 import "../../../assets/css/slick.css";
-import { openDialog, closeDialog } from "../../../slices";
+import { openDialog, closeDialog, getIngredients } from "../../../slices";
 import { useAppDispatch } from "../../../hooks";
 import {
     SHARE_PRODUCT,
@@ -38,6 +38,7 @@ interface UploadLabelStateInterface {
     identifyIngredient: boolean;
     ingredientImage: File | null;
     imageSrc: any;
+    manualIngredients: string[];
 }
 
 export const UploadLabel = () => {
@@ -47,7 +48,8 @@ export const UploadLabel = () => {
     const [state, setState] = useState<UploadLabelStateInterface>({
         productName: "", labelType: LABEL_TYPE.UPLOAD, identifyIngredient: false,
         ingredientImage: null,
-        imageSrc: null
+        imageSrc: null,
+        manualIngredients: []
     });
 
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,8 +103,11 @@ export const UploadLabel = () => {
         dispatch(closeDialog());
     }
 
-    const IdentifyIngredientFunc = () =>{
-        setState(prevState => ({...prevState, identifyIngredient: true}));
+    const IdentifyIngredientFunc = async () => {
+        if (state.manualIngredients.length > 0) {
+            await dispatch(getIngredients(state.manualIngredients));
+            setState(prevState => ({ ...prevState, identifyIngredient: true }));
+        }
     }
 
     const ResetImageFunc = () =>{
@@ -120,6 +125,10 @@ export const UploadLabel = () => {
             closeDialogBox();
             setState(prevState => ({...prevState, labelType: labelType, ingredientImage: null, identifyIngredient: false}));
         }
+    }
+
+    const handleOnChange = (data: string[]) => {
+        setState({ ...state, manualIngredients: data })
     }
 
     return (
@@ -252,8 +261,8 @@ export const UploadLabel = () => {
 
                                         <div className="form-group Tag">
                                             <TagInput className="form-control"
-                                                      onChange={(data)=> console.log('data', data)}
-                                                      tags={["COCOA (PROCESSED WITH ALKALI)", "ALMONDS", "COCOA POWDER", "SUNFLOWER LECITHIN", "GUAR GUM", "VANILLA EXTRACT"]}/>
+                                                onChange={handleOnChange}
+                                                tags={state.manualIngredients} />
                                         </div>
 
                                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">

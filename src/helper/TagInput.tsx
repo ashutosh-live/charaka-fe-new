@@ -6,6 +6,7 @@ interface Props {
     tags: string[];
     className?: string;
     onChange: (tags: string[])=> void;
+    existingsTags?: string[] | null;
 }
 
 interface TagDataState {
@@ -14,7 +15,7 @@ interface TagDataState {
 }
 
 export const TagInput = (props: Props) => {
-    const { tags, onChange } = props;
+    const { tags, onChange, existingsTags } = props;
     const [{tagData, value}, setState] = useState<TagDataState>({tagData: tags, value: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
@@ -22,8 +23,9 @@ export const TagInput = (props: Props) => {
     };
 
     const addTagData = () => {
-        const newValue = value.split(",").join("");
-        if (newValue !== '') {
+        const newValue = value.split(",").join("").trim();
+        const NewValueToLowerCase = newValue.toLowerCase();
+        if (newValue !== '' && tagData.indexOf(NewValueToLowerCase) < 0 && !existingsTags?.includes(NewValueToLowerCase)) {
             const tagsData = [...tagData, newValue];
             onChangeData(tagsData);
             setState(prevProps => ({...prevProps, value: ""}));
