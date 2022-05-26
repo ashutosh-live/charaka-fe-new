@@ -22,6 +22,7 @@ interface productStateType {
     productDescription: string;
     productDescriptionError: string;
     productCategoryOptions: OptionType[];
+    loading: boolean;
 }
 
 export const AddProduct = () => {
@@ -41,6 +42,7 @@ export const AddProduct = () => {
         productCategoryOptions: [
             {label: "Select Product Category", value: ""}
         ],
+        loading: false
     });
 
 
@@ -82,17 +84,18 @@ export const AddProduct = () => {
         setState(prevState => ({...prevState, [`${name}Error`]: ""}))
     }
 
-    const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if(validate()){
 
             let formData = new FormData();
-            formData.append('productName', state.productName);
+            formData.append('product_name', state.productName);
             formData.append('product_category_id', state.productCategory);
             formData.append('product_description', state.productDescription);
-            formData.append('image1', state.imageFiles);
-            console.log(formData, "form data")
-            // dispatch(createProduct(formData, () => navigate('/uploadLabel', {replace: true})));
+            formData.append('image1', state.imageFiles[0]);
+            await setState(prevState => ({...prevState, loading: true}));
+            await dispatch(createProduct(formData, () => navigate('/uploadLabel', {replace: true})));
+            await setState(prevState => ({...prevState, loading: false}));
         }
     }
 
@@ -248,8 +251,10 @@ export const AddProduct = () => {
                                             className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                             <button className="btn-primary"
                                                     type={'submit'}
+                                                    disabled={state.loading}
                                                     onClick={handleSubmit}>
                                                 Next
+                                                {state.loading && <i className="fa fa-refresh fa-spin ms-2" />}
                                             </button>
                                         </div>
                                     </div>

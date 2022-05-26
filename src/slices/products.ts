@@ -88,7 +88,7 @@ const {
   setProductData
 } = productSlice.actions;
 
-export const createProduct = (params: NewProductInterface, callBack: VoidFunction) => async (dispatch: AppDispatch) => {
+export const createProduct = (params: any, callBack: VoidFunction) => async (dispatch: AppDispatch) => {
   const response = await ProductService.createProduct(params);
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));

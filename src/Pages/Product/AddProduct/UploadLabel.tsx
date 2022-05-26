@@ -12,8 +12,12 @@ import {
 import { TagInput } from "../../../helper";
 import { IngredientList } from "./IngredientList";
 import _ from "lodash";
-import { UploadOrScanImage } from "./UploadOrScanImage";
+import { UploadImage } from "./UploadImage";
 import {Link} from "react-router-dom";
+import * as Images from "../../../assets/images/Images";
+import WebcamCapture from "../../../components/Webcam";
+import {CaptureImage} from "./CaptureImage";
+
 
 const sliderSetting = {
     slidesToShow: 1,
@@ -33,6 +37,7 @@ interface UploadLabelStateInterface {
     labelType: string;
     identifyIngredient: boolean;
     ingredientImage: File | null;
+    imageSrc: any;
 }
 
 export const UploadLabel = () => {
@@ -41,7 +46,8 @@ export const UploadLabel = () => {
 
     const [state, setState] = useState<UploadLabelStateInterface>({
         productName: "", labelType: LABEL_TYPE.UPLOAD, identifyIngredient: false,
-        ingredientImage: null
+        ingredientImage: null,
+        imageSrc: null
     });
 
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,6 +59,9 @@ export const UploadLabel = () => {
         }
     }
 
+    const scanImage = (imageSrc: any) => {
+        setState(prevState => ({...prevState, imageSrc: imageSrc}));
+    }
 
 
     // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -96,8 +105,16 @@ export const UploadLabel = () => {
         setState(prevState => ({...prevState, identifyIngredient: true}));
     }
 
+    const ResetImageFunc = () =>{
+        setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null }));
+    }
+
+    const ResetScanImageFunc = () =>{
+        setState(prevState => ({...prevState, imageSrc: null, identifyIngredient: false }));
+    }
+
     const setLabelType = (labelType: string, showAlert: boolean) =>{
-        if(state.identifyIngredient && showAlert === false){
+        if(state.identifyIngredient && !showAlert){
             openConfirmationDialog(labelType);
         } else {
             closeDialogBox();
@@ -113,7 +130,7 @@ export const UploadLabel = () => {
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
                                 <a href="#">
-                                    <img src="images/Chevron_LEft.svg" className="me-3"/>
+                                    <img src={Images.ChevronLeftSvg} className="me-3"/>
                                 </a>
                                 Upload Label
                             </h2>
@@ -124,12 +141,6 @@ export const UploadLabel = () => {
                             <div className="col-sm-2 productImg">
                                 <div className="upImg">
                                     <Slider {...sliderSetting} className="slider">
-                                        <div>
-                                            <img src="images/banana.jpg"/>
-                                        </div>
-                                        <div>
-                                            <img src="images/img1.jpg"/>
-                                        </div>
                                         <div>
                                             <img src="images/banana.jpg"/>
                                         </div>
@@ -147,13 +158,13 @@ export const UploadLabel = () => {
                                 </p>
                                 <div className="productBtnOuter">
                                     <Link to='/editProduct' className="productBtn transparent" >
-                                        Edit Product <img src="images/edit.svg" alt=""/>
+                                        Edit Product <img src={Images.EditSvg} alt=""/>
                                     </Link>
                                     <button className="productBtn transparent" onClick={() => openDeleteProductModal()}>
-                                        Delete Product <img src="images/dlt.svg" alt=""/>
+                                        Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
                                     </button>
                                     <button className="productBtn transparent" onClick={() => openSharedProductModal()}>
-                                        Share Product <img src="images/share.svg" alt=""/>
+                                        Share Product <img src={Images.ShareSvg} alt=""/>
                                     </button>
                                 </div>
                             </div>
@@ -164,7 +175,7 @@ export const UploadLabel = () => {
                             <div className="col-sm-7 uiTabs">
                                 <div className="tabsInner">
                                     <div className="mb-3 d-flex align-items-baseline">
-                                        <img src="images/info-icon.svg" className="me-2"/>
+                                        <img src={Images.InfoIconSvg} className="me-2"/>
                                         Please use any of the below method to start finding replacements
                                     </div>
                                     <ul className="nav nav-tabs">
@@ -174,14 +185,14 @@ export const UploadLabel = () => {
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.UPLOAD ? 'active' : ''}`}>
                                                     <div className="img-section">
                                                         <img className="darkImg"
-                                                             src="images/uploadlabelgreen.svg"
+                                                             src={Images.UploadLabelGreenSvg}
                                                              alt=""/>
                                                         <img className="lightImg"
-                                                             src="images/uploadlabellight.svg"
+                                                             src={Images.UploadLabelLightSvg}
                                                              alt=""/>
                                                     </div>
                                                     <span>
-                                                        <img src="images/download-black.svg" alt=""/>
+                                                        <img src={Images.DownloadBlackSvg} alt=""/>
                                                         Upload Label
                                                     </span>
                                                 </button>
@@ -192,11 +203,11 @@ export const UploadLabel = () => {
                                                className={`${ state.labelType === LABEL_TYPE.SCAN ? 'disabled' : ''}`}>
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.SCAN ? 'active' : ''}`}>
                                                     <div className="img-section">
-                                                        <img className="darkImg" src="images/scan.svg"/>
-                                                        <img className="lightImg" src="images/scan-light.svg"/>
+                                                        <img className="darkImg" src={Images.ScanSvg}/>
+                                                        <img className="lightImg" src={Images.ScanLightSvg}/>
                                                     </div>
                                                     <span>
-                                                        <img src="images/scan-black.svg"/> Scan Label
+                                                        <img src={Images.ScanBlackSvg}/> Scan Label
                                                     </span>
                                                 </button>
                                             </a>                            
@@ -206,11 +217,11 @@ export const UploadLabel = () => {
                                                className={`${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'disabled' : ''}`}>
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'active' : ''}`}>
                                                     <div className="img-section">
-                                                        <img className="darkImg" src="images/manual.svg" alt=""/>
-                                                        <img className="lightImg" src="images/manual-light.svg" alt=""/>
+                                                        <img className="darkImg" src={Images.ManualSvg} alt=""/>
+                                                        <img className="lightImg" src={Images.ManualLightSvg} alt=""/>
                                                     </div>
                                                     <span>
-                                                        <img src="images/plus.svg"/> Add Manual
+                                                        <img src={Images.PlusSvg} /> Add Manual
                                                     </span>
                                                 </button>
                                             </a>
@@ -222,19 +233,19 @@ export const UploadLabel = () => {
                             <div className="col-sm-5 TabsContent">
                                 <div className="tab-content">
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.UPLOAD ? 'd-block' : ''}`}>
-                                        <UploadOrScanImage identifyIngredient={state.identifyIngredient}
-                                                           uploadImage={uploadImage}
-                                                           identifyIngredientFunc={IdentifyIngredientFunc}
-                                                           type={"Upload"}
-                                                           ingredientImage={state.ingredientImage}/>
+                                        <UploadImage identifyIngredient={state.identifyIngredient}
+                                                     uploadImage={uploadImage}
+                                                     identifyIngredientFunc={IdentifyIngredientFunc}
+                                                     resetImage={ResetImageFunc}
+                                                     ingredientImage={state.ingredientImage}/>
                                     </div>
 
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.SCAN ? 'd-block' : ''}`}>
-                                        <UploadOrScanImage identifyIngredient={state.identifyIngredient}
-                                                           uploadImage={uploadImage}
-                                                           identifyIngredientFunc={IdentifyIngredientFunc}
-                                                           type={"Scan"}
-                                                           ingredientImage={state.ingredientImage}/>
+                                        <CaptureImage scanImage={scanImage}
+                                                      imageSrc={state.imageSrc}
+                                                      resetScan={ResetScanImageFunc}
+                                                      identifyIngredientFunc={IdentifyIngredientFunc}
+                                                      identifyIngredient={state.identifyIngredient}/>
                                     </div>
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'd-block' : ''}`}>
                                         <label>Ingredients preview</label>
