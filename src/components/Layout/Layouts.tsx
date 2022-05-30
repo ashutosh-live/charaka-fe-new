@@ -104,7 +104,7 @@ export const PrivateLayout = () => {
                                         <Link className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`} to={'/addProduct'}>Add Product</Link>
                                     </li>
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/product' ? 'active' : ''}`} to={'/products'}>My Products</Link>
+                                        <Link className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`} to={'/products'}>My Products</Link>
                                     </li>
                                 </ul>
                             </div>
