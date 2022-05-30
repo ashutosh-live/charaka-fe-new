@@ -3,11 +3,10 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import { GetCateoryName } from "../../helper";
-import * as Images from "../../assets/images/Images";
+import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
+import * as Images from "../../assets/images";
 
 export const Products = () => {
-
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
 
@@ -68,8 +67,11 @@ export const Products = () => {
                                 My Products ({totalProducts})
                             </h2>
                             <form className="search-form ms-auto position-relative">
-                                <input type="text" placeholder="Search a Product" name="search" onChange={handleChange} />
-                                <button onClick={handleSearch}>
+                                <input type="text"
+                                       placeholder="Search a Product"
+                                       name="search"
+                                       onChange={handleChange} />
+                                <button className="background-transparent" onClick={handleSearch}>
                                     <img src={Images.SearchSvg} alt=""/>
                                 </button>
                             </form>
@@ -98,6 +100,7 @@ interface ProductItemsProps {
     onDelete: (id :number) => void;
     productCategories: ProductCategoryInterface[];
 }
+
 const ProductItems = (props: ProductItemsProps) =>{
     const { products, onDelete, productCategories } = props;
 
@@ -105,12 +108,14 @@ const ProductItems = (props: ProductItemsProps) =>{
         <>
             {
                 products.length > 0 ? products.map((product: ProductInterface, index: number) => {
-                    let imageUrl = product.user_product_photos && product.user_product_photos[0]?.photo_path;
+                    let product_photos = product.product_photos;
+                    let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                             return(
                                 <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
                                     <div className="slider-inner my-product-screen">
-                                        <img src={imageUrl} className="w-100" alt="" style={{width: 294, height: 231}}/>
-                                        <div className={`overlay-text ${!imageUrl ? 'overlay-text-hover' : ''}`}>
+                                        <ImageWithUrl src={imageObject?.photo_path}
+                                                      className="w-100" alt="" style={{width: 294, height: 231}}/>
+                                        <div className={`overlay-text ${!imageObject ? 'overlay-text-hover' : ''}`}>
                                             <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                                 <img src={Images.DeleteSvg} alt=""/>
                                             </button>

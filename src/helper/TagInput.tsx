@@ -1,34 +1,52 @@
-import { usePreviousProps } from '@mui/utils';
-import React, { useState } from 'react';
+import React, {useRef, useState} from 'react';
 import '../assets/css/tag-input.css';
+import {MessageAlertDiv} from "./Common";
 
 interface Props {
     tags: string[];
     className?: string;
+    disabled?: boolean;
     onChange: (tags: string[])=> void;
-    existingsTags?: string[] | null;
+    onFocusEvent?: ()=> void;
+    existingTags?: string[] | null;
 }
 
 interface TagDataState {
     tagData: string[];
     value: string;
+    errorMessage: string;
 }
 
 export const TagInput = (props: Props) => {
-    const { tags, onChange, existingsTags } = props;
-    const [{tagData, value}, setState] = useState<TagDataState>({tagData: tags, value: ""});
+    const { tags, onChange, existingTags, onFocusEvent, disabled } = props;
+    const [{tagData, value, errorMessage }, setState] = useState<TagDataState>({tagData: tags, value: "", errorMessage: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
         onChangeData(tagsData);
     };
 
-    const addTagData = () => {
+    const inputRef = useRef(null);
+
+    const addTagData = (onBlur?: boolean) => {
         const newValue = value.split(",").join("").trim();
         const NewValueToLowerCase = newValue.toLowerCase();
-        if (newValue !== '' && tagData.indexOf(NewValueToLowerCase) < 0 && !existingsTags?.includes(NewValueToLowerCase)) {
+        const lowerCaseTags = tagData.map((tags)=> tags.toLowerCase());
+        if(newValue === ''){
+            return null;
+        }
+        if ((lowerCaseTags.indexOf(NewValueToLowerCase) < 0) && !existingTags?.includes(NewValueToLowerCase)) {
             const tagsData = [...tagData, newValue];
             onChangeData(tagsData);
             setState(prevProps => ({...prevProps, value: ""}));
+        } else if(existingTags?.includes(NewValueToLowerCase)){
+            setState(prevProps => ({...prevProps, errorMessage: "tag.exist.previousList"}));
+        } else if(onBlur){
+            setState(prevProps => ({...prevProps, value: "", errorMessage: "tag.exist.autoRemove"}));
+            setTimeout(()=>{
+                setState(prevProps => ({...prevProps, errorMessage: prevProps.errorMessage === "tag.exist.autoRemove" ? "" : prevProps.errorMessage}));
+            }, 4000)
+        } else {
+            setState(prevProps => ({...prevProps, errorMessage: "tag.alreadyExist"}));
         }
     };
 
@@ -39,14 +57,18 @@ export const TagInput = (props: Props) => {
 
     const onChangeEvent = (event: React.ChangeEvent<HTMLInputElement>) =>{
         const {target: {value: inputValue} } = event;
-        setState(prevProps => ({...prevProps, value: inputValue.split(",").join("")}));
+        setState(prevProps => ({...prevProps, errorMessage: "", value: inputValue.split(",").join("")}));
+    }
+
+    const onBlurEvent = () =>{
+        addTagData(true);
     }
 
     const onKeyUpEvent = (event: React.KeyboardEvent<HTMLInputElement>) =>{
         const { key } = event;
         event.preventDefault();
         if(key === 'Enter' || key === ','){
-            addTagData();
+            addTagData(false);
         } else if(key === 'Backspace' && value.split(",").join("") === ""){
             if(tagData.length){
                 removeTagData(tagData.length - 1);
@@ -54,22 +76,37 @@ export const TagInput = (props: Props) => {
         }
     }
 
+    const onButtonClick = () => {
+        if (disabled) return;
+        // @ts-ignore
+        inputRef.current.focus();
+    };
+
+
     return (
         <>
-            <div className="tag-input">
+            <div className="tag-input" onClick={onButtonClick}>
                 {tagData.map((tag, index) => (
                     <span key={index} className="tag label label-info">
                         {tag}
-                        <span data-role="remove" onClick={() => removeTagData(index)}/>
+                        <span data-role="remove" onClick={() => !disabled && removeTagData(index)}/>
                     </span>
                 ))}
                 <input type="text"
-                       width={"100%"}
+                       style={tagData.length > 0? {} : {minWidth: "100%"}}
                        value={value}
+                       ref={inputRef}
+                       onFocus={()=> {
+                           if(onFocusEvent) onFocusEvent();
+                       } }
+                       onBlur={onBlurEvent}
+                       disabled={disabled}
                        onChange={onChangeEvent}
                        onKeyUp={onKeyUpEvent} />
             </div>
-            <input type="text" value={tags} readOnly={true} style={{display: 'none'}}/>
+            <input type="text" value={tags} readOnly={true} style={{display: 'none'}} disabled={disabled}/>
+            <MessageAlertDiv message={errorMessage} type={'error'} />
+            <MessageAlertDiv message={"tags.splitInfo"} type={'success'} />
         </>
     );
-};
+}

@@ -11,7 +11,7 @@ import App from './App';
 import theme from './theme';
 import Toaster from "./components/Toaster";
 import DialogContainer from "./components/Dialog/DialogContainer";
-import "./assets/css/bootstrap.min.css";
+import "./assets/css/products.css";
 import './assets/css/toaster.css';
 import "./assets/css/style.css";
 const container = document.getElementById('root');
@@ -27,8 +27,8 @@ root.render(
       <PersistGate loading={null} persistor={persistor}>
         <BrowserRouter>
             <Toaster />
-            <DialogContainer />
             <App />
+            <DialogContainer />
         </BrowserRouter>
       </PersistGate>
     </Provider>

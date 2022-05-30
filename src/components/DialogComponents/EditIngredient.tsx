@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import * as Images from "../../assets/images";
 
 type Props = {
     ingredientName: string;
@@ -7,7 +8,7 @@ type Props = {
 }
 
 const EditIngredient = (props: Props) => {
-    const { submit, ingredientName } = props;
+    const { submit, ingredientName, close } = props;
 
     const [name, setName] = useState<string>(ingredientName)
 
@@ -16,10 +17,18 @@ const EditIngredient = (props: Props) => {
         setName(value);
     }
 
+    const validateAndSubmit = () =>{
+        if(ingredientName.trim() !== name.trim()){
+            submit(name)
+        } else {
+           close();
+        }
+    }
+
     return (
         <>
             <h4 className="d-flex align-items-center">
-                <img src="images/editIcons.svg" className="me-3 "/> Edit Ingredient
+                <img src={Images.EditIconSvg} className="me-3 "/> Add Ingredients
             </h4>
 
             <form className="mt-4">
@@ -35,7 +44,7 @@ const EditIngredient = (props: Props) => {
             </form>
 
             <div className="d-flex flex-wrap justify-content-end mt-4 mb-3">
-                <button type="button" className="btn btn-primary ms-2" onClick={()=> submit(name)}>Update</button>
+                <button type="button" className="btn btn-primary ms-2" onClick={()=> validateAndSubmit()}>Update</button>
             </div>
 
         </>

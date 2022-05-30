@@ -5,7 +5,8 @@ import Alert from '@mui/material/Alert';
 import { forgotPassword, AUTH_STATUS, setDefaultState } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { validateEmail, convertError } from "../../utils";
-import * as Images from "../../assets/images/Images";
+import * as Images from "../../assets/images";
+import {LoaderButtonIcon} from "../../helper";
 
 interface ForgotPasswordInterface {
   email: string;
@@ -105,8 +106,7 @@ export const ForgotPassword = () => {
                     onClick={handleSubmit}
                     disabled={loading}>
               Submit
-              <i className="fa fa-refresh fa-spin"
-                 style={{opacity: loading ? 10 : 0}}/>
+              <LoaderButtonIcon loading={loading}/>
             </button>
           </form>
         </div>

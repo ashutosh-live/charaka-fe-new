@@ -1,14 +1,15 @@
 import {TagInput} from "../../helper";
-import {useState} from "react";
+import React, {useState} from "react";
+import * as Images from "../../assets/images";
 
 type Props = {
     submit: (tags: string[]) => void;
-    existingsTags?: string[] | null; 
+    existingTags?: string[] | null;
     close: () => void;
 }
 
 const AddIngredients = (props: Props) => {
-    const { submit, existingsTags } = props;
+    const { submit, existingTags } = props;
 
     const [tags, setTags] = useState<string[]>([])
 
@@ -19,7 +20,7 @@ const AddIngredients = (props: Props) => {
     return (
         <>
             <h4 className="d-flex align-items-center">
-                <img src="images/plusCircle.svg" className="me-3 "/> Add Ingredients
+                <img src={Images.PlusCircleSvg} className="me-3 "/> Add Ingredients
             </h4>
 
             <form className="mt-4">
@@ -28,7 +29,7 @@ const AddIngredients = (props: Props) => {
                     <div className="form-group Tag">
                         <TagInput onChange={changeEvent}
                             tags={[]}
-                            existingsTags={existingsTags} />
+                            existingTags={existingTags} />
                     </div>
                 </div>
             </form>

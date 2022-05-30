@@ -1,11 +1,13 @@
 import React, {useEffect, useState} from "react";
-import Select from "../../../components/Select";
+import Select from "../../components/Select";
 import _ from "lodash";
-import { useAppDispatch, useAppSelector } from "../../../hooks";
-import { createProduct, getProductCategories } from "../../../slices";
-import { convertError } from "../../../utils";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import {createProduct, getProductCategories, pushAlertMessage} from "../../slices";
+import { convertError } from "../../utils";
 import { useNavigate } from "react-router-dom";
-import * as Images from '../../../assets/images/Images';
+import * as Images from '../../assets/images';
+import {LoaderButtonIcon, MessageAlertDiv} from "../../helper";
+import {Tooltip} from "@mui/material";
 
 interface OptionType {
     label: string;
@@ -23,6 +25,7 @@ interface productStateType {
     productDescriptionError: string;
     productCategoryOptions: OptionType[];
     loading: boolean;
+    defaultImage:  number;
 }
 
 export const AddProduct = () => {
@@ -32,6 +35,7 @@ export const AddProduct = () => {
 
     const [state, setState] = useState<productStateType>({
         imageFiles: [],
+        defaultImage: 0,
         imageFilesError: "",
         productName: "",
         productNameError: "",
@@ -55,13 +59,20 @@ export const AddProduct = () => {
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const productCategoryOptions = productCategories && _.map(productCategories, (category, index)=>({label: category.name, value: category.id}));
 
-
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = event.target;
         if (files) {
             let fileData = _.map(files, (file) => file);
+            let fixSizeExceeded = fileData.find((data)=> data.size > 20*1024000);
+            if(fixSizeExceeded){
+                dispatch(pushAlertMessage({ message: "imageUpload.exceedSizeLimit20mb", type: "error" }));
+                return;
+            }
             if ([...state.imageFiles, ...fileData].length > 10) {
-                alert("You cannot upload more than 10 files")
+                let remainingCount = (10 - state.imageFiles.length);
+                const remainingFiles = fileData.filter((data, index)=> index < remainingCount );
+                dispatch(pushAlertMessage({ message: "imageUpload.limit10", type: "error" }));
+                setState(prevState => ({...prevState, imageFiles: [...prevState.imageFiles, ...remainingFiles], imageFilesError: ""}));
             } else {
                 setState(prevState => ({...prevState, imageFiles: [...prevState.imageFiles, ...fileData], imageFilesError: ""}));
             }
@@ -70,6 +81,9 @@ export const AddProduct = () => {
     };
 
     const removeImage = (key: number) => {
+        if(state.defaultImage == key){
+            setState(prevState => ({...prevState, defaultImage: 0}));
+        }
         const imageFiles = [...state.imageFiles.slice(0, key).concat(...state.imageFiles.slice(key + 1))];
         setState(prevState => ({...prevState, imageFiles: imageFiles}));
     }
@@ -87,25 +101,30 @@ export const AddProduct = () => {
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if(validate()){
-
+            const { imageFiles, productName, productCategory, productDescription } = state;
             let formData = new FormData();
-            formData.append('product_name', state.productName);
-            formData.append('product_category_id', state.productCategory);
-            formData.append('product_description', state.productDescription);
-            formData.append('image1', state.imageFiles[0]);
+            formData.append('product_name', productName.trim());
+            formData.append('product_category_id', productCategory);
+            formData.append('product_description', productDescription.trim());
+            imageFiles && _.map(imageFiles, async(imageFile: File, index: number)=>{
+                formData.append(`images${index+1}`, imageFile, index === state.defaultImage ? "default" : 'secondary');
+            });
             await setState(prevState => ({...prevState, loading: true}));
-            await dispatch(createProduct(formData, () => navigate('/uploadLabel', {replace: true})));
+            await dispatch(createProduct(formData, (id) => navigate(`/uploadLabel/${id}`, {replace: true})));
             await setState(prevState => ({...prevState, loading: false}));
         }
     }
 
+    const markDefaultImage = (id: number) =>{
+        setState(prevState => ({...prevState, defaultImage: id}));
+    }
 
     const validate = () => {
         let error = false;
         setState(prevState => ({...prevState,
             productNameError: "", productCategoryError: "", productDescriptionError: "",imageFilesError: ""
         }));
-        if (state.productName.length === 0) {
+        if (state.productName.trim() === "") {
             setState(prevState => ({...prevState, productNameError: convertError('productName.required')}));
             error = true;
         }
@@ -113,7 +132,7 @@ export const AddProduct = () => {
             setState(prevState => ({...prevState, productCategoryError: convertError('productCategory.required')}));
             error = true;
         }
-        if (state.productDescription === ""){
+        if (state.productDescription.trim() === ""){
             setState(prevState => ({...prevState, productDescriptionError: convertError('productDescription.required')}));
             error = true;
         }
@@ -137,11 +156,13 @@ export const AddProduct = () => {
 
                         <form id={"login-form"} role="form">
                             <div className="row">
-                                <div className="col-sm-5 uploadImage uploadImage1 uploadImageFixWidth">
+                                <div className="col-sm-5 uploadImage uploadImage1">
                                     <input className="form-control"
                                            type="file"
                                            value=""
+                                           accept={"image/*"}
                                            multiple={true}
+                                           disabled={state.loading}
                                            id="formFile"
                                            onChange={uploadImage}/>
 
@@ -156,7 +177,7 @@ export const AddProduct = () => {
                                                         </div>
                                                     </label>
                                                 </div>
-                                                <MessageDiv message={state.imageFilesError} type={"error"}/>
+                                                <MessageAlertDiv message={state.imageFilesError} type={"error"}/>
                                             </>
                                             :
                                             <div className="multipleUpload">
@@ -167,27 +188,43 @@ export const AddProduct = () => {
                                                                 <div className="multiImg">
                                                                     <img className="fullImg"
                                                                          src={image ? URL.createObjectURL(image) : ""}/>
-                                                                    <label className="removeBtn"
-                                                                           onClick={() => removeImage(key)}>
-                                                                        <img src={Images.CloseImageIcon}/>
-                                                                    </label>
+                                                                         {
+                                                                             !state.loading &&
+                                                                             <>
+                                                                                 {
+                                                                                     state.defaultImage == key ?
+                                                                                         <label className="markDefaultBtn default-marked">
+                                                                                                 <img src={Images.StarGreenSvg}/>
+                                                                                         </label>
+                                                                                         :
+                                                                                         <Tooltip title="Mark default Image">
+                                                                                             <label className="markDefaultBtn" onClick={() => markDefaultImage(key)}>
+                                                                                                     <img src={Images.StarOutlineSvg}/>
+                                                                                             </label>
+                                                                                         </Tooltip>
+                                                                                 }
+                                                                                 <Tooltip title="Delete Image">
+                                                                                    <label className="removeBtn" onClick={() => removeImage(key)}>
+                                                                                            <img src={Images.CloseImageIcon}/>
+                                                                                    </label>
+                                                                                 </Tooltip>
+                                                                             </>
+                                                                         }
                                                                 </div>
                                                             </div>
                                                         )
                                                     }
                                                     {
-                                                        imageFiles.length < 10 &&
+                                                        (imageFiles.length < 10 && !state.loading) &&
                                                         <div className="col-sm-4">
                                                             <div className="multiImg">
-                                                                <div
-                                                                    className="d-flex align-items-center justify-content-center flex-column">
-                                                                    <label className="uploadBtn1 cursor-pointer"
-                                                                           htmlFor="formFile">
-                                                                        <img className="dummy" src={Images.DummySvg}/>
-                                                                        <div>
-                                                                            <span className="mt-2">Add More</span>
-                                                                        </div>
-                                                                    </label>
+                                                                <div className="d-flex align-items-center justify-content-center flex-column">
+                                                                    <Tooltip title="Upload Images">
+                                                                        <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
+                                                                            <img className="dummy" src={Images.DummySvg}/>
+                                                                            <div><span className="mt-2">Add More</span></div>
+                                                                        </label>
+                                                                    </Tooltip>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -195,6 +232,7 @@ export const AddProduct = () => {
                                                 </div>
                                             </div>
                                     }
+                                    <MessageAlertDiv message={"uploadFile.limit.files10.size20mb"} type={"success"}/>
                                 </div>
 
                                 <div className="col-sm-7 form-section-outer1">
@@ -209,10 +247,11 @@ export const AddProduct = () => {
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
+                                                       disabled={state.loading}
                                                        onFocus={resetErrorMessage}
                                                        onChange={handleChange}
                                                        value={state.productName}/>
-                                                <MessageDiv message={state.productNameError} type={"error"}/>
+                                                <MessageAlertDiv message={state.productNameError} type={"error"}/>
                                             </div>
                                         </div>
 
@@ -225,9 +264,10 @@ export const AddProduct = () => {
                                                         name="productCategory"
                                                         onChange={handleChange}
                                                         required={true}
+                                                        disabled={state.loading}
                                                         options={[...state.productCategoryOptions, ...productCategoryOptions]}
                                                         className={`form-select ${state.productCategoryError ? "error" : ""}`}/>
-                                                <MessageDiv message={state.productCategoryError} type={"error"}/>
+                                                <MessageAlertDiv message={state.productCategoryError} type={"error"}/>
                                             </div>
                                         </div>
 
@@ -240,10 +280,11 @@ export const AddProduct = () => {
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}
                                                           placeholder="Add Description`"
                                                           onChange={handleChange}
+                                                          disabled={state.loading}
                                                           onFocus={resetErrorMessage}
                                                           value={state.productDescription}
                                                           rows={5}/>
-                                                 <MessageDiv message={state.productDescriptionError} type={"error"}/>
+                                                 <MessageAlertDiv message={state.productDescriptionError} type={"error"}/>
                                             </div>
                                         </div>
 
@@ -254,7 +295,7 @@ export const AddProduct = () => {
                                                     disabled={state.loading}
                                                     onClick={handleSubmit}>
                                                 Next
-                                                {state.loading && <i className="fa fa-refresh fa-spin ms-2" />}
+                                                <LoaderButtonIcon loading={state.loading}/>
                                             </button>
                                         </div>
                                     </div>
@@ -266,19 +307,4 @@ export const AddProduct = () => {
             </section>
         </>
     )
-}
-
-
-type MessageType = 'error' | 'success';
-type ErrorDivType = {
-    message: string;
-    type: MessageType;
-}
-
-const MessageDiv = ({ message, type }: ErrorDivType) =>{
-        return(
-            <p className={`mt-1 ms-3 text-${type == "error"? 'danger' : 'success'}`}>
-                {message}
-            </p>
-        )
 }

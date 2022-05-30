@@ -35,9 +35,6 @@ const buildRequest = (request: Request) => {
         url,
         params
     };
-
-
-    console.log(requestConfig, "request config");
     return requestConfig;
 };
 

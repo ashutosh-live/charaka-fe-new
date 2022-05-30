@@ -1,14 +1,16 @@
+import * as Images from '../../assets/images';
 type Props = {
     submit: () => void;
     close: () => void;
 }
 
 const DeleteProduct = (props: Props) => {
-    const {close, submit} = props;
+    const { close, submit } = props;
+
     return (
         <>
             <div className="alertIcon mt-3">
-                <img src="images/alert.svg"/>
+                <img src={Images.AlertSvg}/>
             </div>
             <p className="centerTxt">
                 Your previously added ingredients data will be lost if you continue

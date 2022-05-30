@@ -1,0 +1,60 @@
+import React from "react";
+import * as Images from "../assets/images";
+import {convertError} from "../utils";
+
+type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
+type ErrorDivType = {
+    message: string;
+    className?: string;
+    type: MessageType;
+}
+
+export const MessageAlertDiv = ({message, type, className}: ErrorDivType) => {
+    if(!message) return(<></>);
+    let typeConvert;
+    switch(type){
+        case "error": {
+            typeConvert = 'danger';
+            break;
+        }
+        default: {
+            typeConvert = type;
+            break;
+        }
+    }
+
+    return (
+        <p className={`mt-1 ms-3 text-${typeConvert} ${className}`}>
+            {convertError(message)}
+        </p>
+    )
+}
+
+type LoadingButtonType = {
+    loading: boolean;
+    type?: "opacity0" | "invisible";
+}
+
+export const LoaderButtonIcon = ({loading, type}: LoadingButtonType) => {
+    if(type && type === "opacity0"){
+        return (<i className={`fa fa-refresh fa-spin ms-2 ${loading ? '' : 'opacity-0'}`}/>)
+    } else {
+        if(!loading) return(<></>);
+        return (<i className={`fa fa-refresh fa-spin ms-2`}/>)
+    }
+}
+
+export const S3ProductImage = (props: any) =>{
+    let { image, src, ...propsData} = props;
+    if(image){
+        src = `${process.env.S3_BASE_URL}/products/images/${image.user_product_id}/${image.photo_path}`;
+    }
+    return(<ImageWithUrl {...propsData} src={src} />);
+}
+
+export const ImageWithUrl = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.NotFoundImage;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import * as Images from '../../../assets/images/Images';
+import * as Images from '../../assets/images';
 
 type UploadImageInterface = {
     uploadImage: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -7,10 +7,11 @@ type UploadImageInterface = {
     resetImage: () => void;
     identifyIngredientFunc: () => void;
     identifyIngredient: boolean;
+    disabled?: boolean;
 }
 
 export const UploadImage = (props: UploadImageInterface) => {
-    const {uploadImage, ingredientImage, identifyIngredient, resetImage, identifyIngredientFunc} = props;
+    const {uploadImage,disabled, ingredientImage, identifyIngredient, resetImage, identifyIngredientFunc} = props;
 
     return (
         <>
@@ -22,12 +23,12 @@ export const UploadImage = (props: UploadImageInterface) => {
                             <img src={URL.createObjectURL(ingredientImage)}/>
                         </div>
                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                            <button className="btn-outline" onClick={() => resetImage()}>
+                            <button className="btn-outline" disabled={disabled} onClick={() => resetImage()}>
                                 Upload Again
                             </button>
                             {
                                 !identifyIngredient &&
-                                <button className="btn-primary" onClick={() => identifyIngredientFunc()}>
+                                <button className="btn-primary" disabled={disabled} onClick={() => identifyIngredientFunc()}>
                                     Identify Ingredients
                                 </button>
                             }
@@ -37,13 +38,14 @@ export const UploadImage = (props: UploadImageInterface) => {
                     <>
                         <input type="file"
                                multiple={false}
+                               disabled={disabled}
                                id="formFile"
                                style={{display: 'none'}}
                                onChange={uploadImage}/>
                         <div className="uploadSec">
                             <div
                                 className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                                <label className="uploadBtn1" htmlFor="formFile">
+                                <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                     <img className="dummy" src={Images.DummySvg} alt=""/>
                                     <div><span>Add product to see product</span></div>
                                 </label>

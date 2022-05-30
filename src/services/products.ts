@@ -1,5 +1,5 @@
 import { API } from './api';
-import {DeleteProductPayload, GetProductPayload, NewProductInterface, UpdateProductInterface} from "../slices";
+import { AddProductImagePayload, DeleteProductImagesPayload, ProductIdPayload, UpdateProductInterface } from "../slices";
 
 export type ProductPayload = {
     page?: number;
@@ -7,7 +7,7 @@ export type ProductPayload = {
     keyword?: string;
 }
 
-export const createProduct = (bodyParams: NewProductInterface) => {
+export const createProduct = (bodyParams: FormData) => {
     return API.post('/products/add', bodyParams).then((response) => response.data)
         .then((data) => {
             return data;
@@ -20,8 +20,8 @@ export const createProduct = (bodyParams: NewProductInterface) => {
         });
 }
 
-export const updateProduct = ({ id, ...bodyParams }: UpdateProductInterface) => {
-    return API.post('/products/list', bodyParams).then((response) => response.data)
+export const updateProduct = (id: number | string | undefined, params: UpdateProductInterface) => {
+    return API.put(`/products/edit/${id}`, params).then((response) => response.data)
         .then((data) => {
             return data;
         })
@@ -33,8 +33,8 @@ export const updateProduct = ({ id, ...bodyParams }: UpdateProductInterface) => 
         });
 }
 
-export const getProduct = ({id}: GetProductPayload) => {
-    return API.get(`/products/list/${id}`).then((response) => response.data)
+export const getProduct = (id: number | string | undefined) => {
+    return API.get(`/products/detail/${id}`).then((response) => response.data)
         .then((data) => {
             return data;
         })
@@ -47,7 +47,6 @@ export const getProduct = ({id}: GetProductPayload) => {
 }
 
 export const getProducts = ({ keyword, page, limit }: ProductPayload) => {
-    // const url = keyword ? `/products/list?keyword=${keyword}&page=${page}&limit=${limit}` : `/products/list?page=${page}&limit=${limit}`;
     return API.get('/products/list', { keyword, page, limit })
         .then((response) => response.data)
         .then((data) => {
@@ -75,8 +74,42 @@ export const getProductCategories = () => {
         });
 }
 
-export const deleteProduct = async ({ id }: DeleteProductPayload) => {
+export const deleteProduct = async ({ id }: ProductIdPayload) => {
     return API.delete(`/products/delete/${id}`)
+        .then((response) => response.data)
+        .then((data) => {
+            return {
+                status: data.status,
+                successMsg: data?.data?.message ?? data.message
+            };
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                errorMsg: error.message,
+            };
+        });
+};
+
+export const deleteProductImage =  async (payload: DeleteProductImagesPayload) => {
+    return API.delete(`/products/product-images`, payload)
+        .then((response) => response.data)
+        .then((data) => {
+            return {
+                status: data.status,
+                successMsg: data?.data?.message ?? data.message
+            };
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                errorMsg: error.message,
+            };
+        });
+};
+
+export const addProductImages =  async ({id, imageParams}: AddProductImagePayload) => {
+    return API.post(`/products/add-image/${id}`, imageParams)
         .then((response) => response.data)
         .then((data) => {
             return {

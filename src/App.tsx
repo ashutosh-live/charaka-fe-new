@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import "./assets/css/style.css";
 import "./assets/css/bootstrap.min.css";
-import FindReplacement from "./Pages/Product/AddProduct/FindReplacement";
+import "./assets/css/style.css";
+import FindReplacement from "./components/Product/FindReplacement";
 import AddManuallyIdentity from "./components/AddManuallyIdentity";
 import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
@@ -20,11 +20,11 @@ const App = () => (
     <Route element={<PrivateLayout />}>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/product" element={<Products />} />
+      <Route path="/products" element={<Products />} />
       <Route path="/findReplacement" element={<FindReplacement />} />
       <Route path="/addProduct" element={<AddProduct />} />
-      <Route path="/editProduct" element={<EditProduct />} />
-      <Route path="/uploadLabel" element={<UploadLabel />} />
+      <Route path="/editProduct/:id" element={<EditProduct />} />
+      <Route path="/uploadLabel/:id" element={<UploadLabel />} />
       <Route path="/addManuallyIdentity" element={<AddManuallyIdentity />} />
       <Route path="*" element={<NotFound />} />
     </Route>

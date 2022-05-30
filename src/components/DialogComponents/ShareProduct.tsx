@@ -1,4 +1,5 @@
 import React from "react";
+import * as Images from "../../assets/images";
 
 type Props = {
     submit: () => void;
@@ -12,7 +13,7 @@ const ShareProduct = (props: Props) => {
     return (
         <div>
             <h4 className="d-flex align-items-center">
-                <img src="images/users.svg" className="me-2 "/> Share with People
+                <img src={Images.UsersSvg} className="me-2 "/> Share with People
             </h4>
 
             <form className="mt-4">

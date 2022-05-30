@@ -3,13 +3,14 @@ import type { AppDispatch } from '../store';
 import * as ProductService from '../services/products';
 import { pushAlertMessage } from '.';
 
-interface UserProductPhotosInterface {
+export interface UserProductPhotosInterface {
   id: number;
   user_product_id: number;
   photo_path: string;
   created_at: string;
   updated_at: string | null;
   deleted_at: string | null;
+  default_image: boolean;
 }
 
 export interface ProductInterface {
@@ -21,7 +22,7 @@ export interface ProductInterface {
   status: number;
   created_at: string;
   sharedBy?: string;
-  user_product_photos: UserProductPhotosInterface[];
+  product_photos: UserProductPhotosInterface[];
 }
 
 const productData = {
@@ -31,94 +32,103 @@ const productData = {
   status: 1,
   user_id: 16,
   created_at: "",
-  user_product_photos: []
+  product_photos: []
 }
 
 const UserProductPhotosData: UserProductPhotosInterface[] = [
   {
-    "id": 1,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-1.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 1,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-1.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 2,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-2.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 2,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-2.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 3,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-3.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 3,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-3.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 4,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-4.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 4,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-4.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 5,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-5.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 5,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-5.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 6,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-6.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 6,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-6.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 7,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-7.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 7,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-7.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 8,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-8.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 8,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-8.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   },
   {
-    "id": 9,
-    "user_product_id": 1,
-    "photo_path": "https://swiperjs.com/demos/images/nature-9.jpg",
-    "created_at": "2022-05-25T12:30:46.000Z",
-    "updated_at": null,
-    "deleted_at": null
+    id: 9,
+    user_product_id: 1,
+    photo_path: "https://swiperjs.com/demos/images/nature-9.jpg",
+    created_at: "2022-05-25T12:30:46.000Z",
+    updated_at: null,
+    deleted_at: null,
+    default_image: true,
   }
 ]
 
 export const products: ProductInterface[] = [
-  {id: 1, ...productData, user_product_photos: [UserProductPhotosData[0]]},
-  {id: 2, ...productData, user_product_photos: [UserProductPhotosData[1]]},
-  {id: 3, ...productData, user_product_photos: [UserProductPhotosData[2]]},
-  {id: 4, ...productData, user_product_photos: [UserProductPhotosData[3]]},
-  {id: 5, ...productData, user_product_photos: [UserProductPhotosData[4]]},
-  {id: 6, ...productData, user_product_photos: [UserProductPhotosData[5]]},
-  {id: 7, ...productData, user_product_photos: [UserProductPhotosData[6]]},
-  {id: 8, ...productData, user_product_photos: [UserProductPhotosData[7]]},
-  {id: 9, ...productData, user_product_photos: [UserProductPhotosData[8]]}
+  {id: 1, ...productData, product_photos: [UserProductPhotosData[0]]},
+  {id: 2, ...productData, product_photos: [UserProductPhotosData[1]]},
+  {id: 3, ...productData, product_photos: [UserProductPhotosData[2]]},
+  {id: 4, ...productData, product_photos: [UserProductPhotosData[3]]},
+  {id: 5, ...productData, product_photos: [UserProductPhotosData[4]]},
+  {id: 6, ...productData, product_photos: [UserProductPhotosData[5]]},
+  {id: 7, ...productData, product_photos: [UserProductPhotosData[6]]},
+  {id: 8, ...productData, product_photos: [UserProductPhotosData[7]]},
+  {id: 9, ...productData, product_photos: [UserProductPhotosData[8]]}
 ]
 
 interface ProductState {
