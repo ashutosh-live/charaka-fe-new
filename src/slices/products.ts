@@ -152,7 +152,6 @@ export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction
 
 export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProductImage(payload);
-  console.log(response, "response")
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else if(successMessage){
@@ -162,7 +161,6 @@ export const deleteProductImage = (payload: DeleteProductImagesPayload, successM
 
 export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.addProductImages(payload);
-  console.log(response, "response")
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else if(successMessage){

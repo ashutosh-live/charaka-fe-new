@@ -1,8 +1,8 @@
 import { EditIngredientInterface } from "../slices";
 import { API } from "./api";
 
-export const getIngredients = (ingredientsArray: string[]) => {
-    return API.post('/additives/search-bulk', ingredientsArray)
+export const getIngredients = (productId: number | string | undefined, ingredientsArray: string[]) => {
+    return API.post(`products/${productId}/add-bulk-product-additives`, ingredientsArray)
         .then((response) => response.data)
         .then((data) => {
             return data;
@@ -16,8 +16,8 @@ export const getIngredients = (ingredientsArray: string[]) => {
 };
 
 export const updateIngredient = (updatedIngredientsData: EditIngredientInterface) => {
-    const { id, name } = updatedIngredientsData;
-    return API.put(`/additives/update/${id}`, { name })
+    const { productId, id, additive_name } = updatedIngredientsData;
+    return API.put(`/products/${productId}/edit-product-additive/${id}`, { additive_name })
         .then((response) => response.data)
         .then((data) => {
             return data;
@@ -30,8 +30,8 @@ export const updateIngredient = (updatedIngredientsData: EditIngredientInterface
         });
 };
 
-export const deleteIngredient = (ingredientId: number) => {
-    return API.delete(`/additives/delete/${ingredientId}`)
+export const deleteIngredient = (productId: string | undefined | number, ingredientId: number) => {
+    return API.delete(`products/${productId}/delete-product-additive/${ingredientId}`)
         .then((response) => response.data)
         .then((data) => {
             return data;

@@ -33,7 +33,6 @@ export const alertSlice = createSlice({
       state.alerts = [...state.alerts.slice(1, state.alerts.length)];
     },
     deleteAlertByIndex: (state, action: PayloadAction<number>) => {
-      console.log(action.payload, "p iii");
       state.alerts = [...state.alerts.slice(0, action.payload).concat(...state.alerts.slice(action.payload + 1))];
     },
   },

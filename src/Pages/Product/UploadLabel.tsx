@@ -159,9 +159,10 @@ export const UploadLabel = () => {
         if(state.manualIngredientsCopy == state.manualIngredients){
             setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.same') }));
         } else  if (state.manualIngredients.length > 0) {
-            setState(prevState => ({ ...prevState, loading: true, manualIngredientsCopy: state.manualIngredients }));
-            await dispatch(getIngredients(state.manualIngredients, false, ()=>{
-                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
+            const { id } = params;
+            setState(prevState => ({ ...prevState, loading: true }));
+            await dispatch(getIngredients(id, state.manualIngredients, false, ()=>{
+                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false, manualIngredientsCopy: state.manualIngredients }));
             }));
             setState(prevState => ({ ...prevState, loading: false }));
         } else {
@@ -371,7 +372,9 @@ export const UploadLabel = () => {
 
                         {
                             (state.identifyIngredient) &&
-                            <IngredientList title="Ingredients List"/>
+                            <IngredientList title="Ingredients List" 
+                                            searchAvailable={true} 
+                                            productId={params.id}/>
                         }
 
                     </div>

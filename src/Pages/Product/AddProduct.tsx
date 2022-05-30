@@ -232,7 +232,7 @@ export const AddProduct = () => {
                                                 </div>
                                             </div>
                                     }
-                                    <MessageAlertDiv message={"uploadFile.limit.files10.size20mb"} type={"success"}/>
+                                    <MessageAlertDiv message={"uploadFile.limit.files10.size20mb"} className={"font-12px"} type={"success"}/>
                                 </div>
 
                                 <div className="col-sm-7 form-section-outer1">
