@@ -1,27 +1,19 @@
+import { useEffect } from 'react';
 import _ from "lodash";
-import {closeDialog, openDialog} from "../../../slices";
+import { closeDialog, deleteIngredients, getIngredients, IngredientInterface, openDialog, updateIngredients } from "../../../slices";
 import {ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT} from "../../../components/DialogComponents";
-import {useAppDispatch} from "../../../hooks";
-
-interface IngredientType {
-    id: number;
-    name: string;
-    checked: boolean;
-    eNumber: string;
-    className?: string;
-    showInfo?: boolean;
-    functionalityName: string;
-}
+import { useAppDispatch, useAppSelector } from "../../../hooks";
+import * as Images from '../../../assets/images/Images';
 
 interface IngredientProps {
     id: number;
     name: string;
     checked: boolean;
-    showInfo?: boolean;
+    isExistInDB?: boolean;
     toggleCheckBox: (key: number) => void;
-    eNumber: string;
+    number: string | null;
     className?: string;
-    functionalityName: string;
+    functionalityName?: string;
     editIngredient: (id: number, ingredientName: string) => void;
     deleteIngredient: (id: number) => void;
 }
@@ -30,105 +22,51 @@ interface IngredientListProps {
     title: string;
 }
 
-const IngredientData: IngredientType[] = [
-    {
-        id: 1,
-        name: 'ALMOND MILK (WATER ALMONDS)',
-        checked: false,
-        eNumber: 'E501',
-        functionalityName: 'Lorem ipsum dolor sit amet.',
-    },
-    {
-        id: 2,
-        name: 'LIQUID SUGAR (SUGAR, WATER)',
-        checked: false,
-        eNumber: 'Allergen',
-        className: 'orange',
-        showInfo: true,
-        functionalityName: 'Ut enim ad minim veniam, quis nostrud exercitation.',
-    },
-    {
-        id: 3,
-        name: 'COCONUT OIL',
-        checked: false,
-        eNumber: 'Allergen',
-        functionalityName: 'Excepteur sint occaecat cupidatat non proident.',
-    },
-    {
-        id: 4,
-        name: 'ALMOND MILK (WATER ALMONDS)',
-        checked: true,
-        className: 'red',
-        eNumber: 'E501',
-        showInfo: true,
-        functionalityName: 'Lorem ipsum dolor sit amet.',
-    },
-    {
-        id: 5,
-        name: 'LIQUID SUGAR (SUGAR, WATER)',
-        checked: false,
-        eNumber: 'Allergen',
-        functionalityName: 'Ut enim ad minim veniam, quis nostrud exercitation.',
-    },
-    {
-        id: 6,
-        name: 'COCONUT OIL',
-        checked: false,
-        eNumber: 'Allergen',
-        functionalityName: 'Excepteur sint occaecat cupidatat non proident.',
-    },
-    {
-        id: 7,
-        name: 'ALMOND MILK (WATER ALMONDS)',
-        checked: false,
-        eNumber: 'E501',
-        functionalityName: 'Lorem ipsum dolor sit amet.',
-    },
-    {
-        id: 8,
-        name: 'LIQUID SUGAR (SUGAR, WATER)',
-        checked: false,
-        eNumber: 'Allergen',
-        functionalityName: 'Ut enim ad minim veniam, quis nostrud exercitation.',
-    },
-    {
-        id: 9,
-        name: 'COCONUT OIL',
-        checked: false,
-        eNumber: 'Allergen',
-        functionalityName: 'Excepteur sint occaecat cupidatat non proident.',
-    }
-];
-
 export const IngredientList = (props: IngredientListProps) => {
     const { title } = props;
 
 
     const dispatch = useAppDispatch();
+    const { ingredients } = useAppSelector((state) => state.ingredients);
 
     const openAddIngredientModal = () => {
         dispatch(openDialog({
             config: ADD_INGREDIENTS,
-            options: {submit: (tags: string[]) => closeDialogBox()}
-        }));
-    }
-
-    const openDeleteIngredientModal = (id: number) =>{
-        dispatch(openDialog({
-            config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to delete this Ingredient?",
-                submit: () => closeDialogBox()
+                submit: async (tags: string[]) => {
+                    if (tags.length > 0) {
+                        await dispatch(getIngredients(tags, true))
+                        closeDialogBox();
+                    }
+                },
+                existingsTags: ingredients.map(obj => obj.name.toLowerCase())
             }
         }));
     }
 
-    const openEditIngredientModal = (id: number, ingredientName: string) =>{
+    const openDeleteIngredientModal = (id: number) => {
+        dispatch(openDialog({
+            config: CONFIRMATION_BOX,
+            options: {
+                confirmationText: "Are you sure you want to delete this Ingredient?",
+                submit: async () => {
+                    await dispatch(deleteIngredients(id))
+                    closeDialogBox()
+                }
+            }
+        }));
+    }
+
+    const openEditIngredientModal = (id: number, ingredientName: string) => {
         dispatch(openDialog({
             config: EDIT_INGREDIENT,
             options: {
                 ingredientName: ingredientName,
-                submit: (name: string) => closeDialogBox()
+                submit: async (name: string) => {
+                    const updatedIngredientsData = { id, name };
+                    await dispatch(updateIngredients(updatedIngredientsData))
+                    closeDialogBox()
+                }
             }
         }));
     }
@@ -165,7 +103,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                 <th scope="col">Functionality</th>
                                 <th scope="col" className="text-end">
                                     <a className="addADDItive" onClick={()=> openAddIngredientModal()}>
-                                        <img className="me-2" src="images/plus-green.svg"/>
+                                            <img className="me-2" src={Images.PlusGreenSvg} />
                                         Add Ingredients
                                     </a>
                                 </th>
@@ -174,8 +112,10 @@ export const IngredientList = (props: IngredientListProps) => {
                             <tbody>
 
                             {
-                                IngredientData && _.map(IngredientData,(ingredient: IngredientType, index: number)=>
+                                    ingredients && _.map(ingredients, (ingredient: IngredientInterface, index: number) =>
                                 <RenderIngredient key={index}
+                                            checked={false}
+                                            functionalityName={""}
                                                   toggleCheckBox={(id)=> console.log('toggle')}
                                                   deleteIngredient={openDeleteIngredientModal}
                                                   editIngredient={openEditIngredientModal}
@@ -199,7 +139,7 @@ export const IngredientList = (props: IngredientListProps) => {
 
 
 const RenderIngredient = (props: IngredientProps) =>{
-    const {id, name, eNumber, showInfo, className, checked, functionalityName, editIngredient, deleteIngredient, toggleCheckBox } = props;
+    const { id, name, number, isExistInDB, className, checked, functionalityName, editIngredient, deleteIngredient, toggleCheckBox } = props;
     return(
         <tr>
         <td>
@@ -208,13 +148,13 @@ const RenderIngredient = (props: IngredientProps) =>{
                        type="checkbox"
                        onChange={() => toggleCheckBox(id)}
                        checked={checked}/>
-                <label className={`form-check-label ${className ?? ''}`}>
+                    <label className={`form-check-label ${className ?? ''} ${!isExistInDB ? 'text-danger' : ""}`}>
                            {name}
                 </label>
-                {showInfo && <i className="ms-2 fa-solid fa-circle-info"/>}
+                    {!isExistInDB && <i className="ms-2 fa-solid fa-circle-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Not Added in Database" />}
             </div>
         </td>
-        <td>{eNumber}</td>
+            <td>{number}</td>
         <td>{functionalityName}</td>
         <td className="text-end">
             <a className="tableBtn">

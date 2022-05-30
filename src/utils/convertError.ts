@@ -13,6 +13,7 @@ const errors = {
     'productCategory.required': 'Product Category is required.',
     'productDescription.required': 'Product Description is required.',
     'imageFiles.required': 'Images are required.',
+    'ingredient.deleted': 'Ingredient deleted successfully.'
 };
 
 export const convertError = (value: string) => {

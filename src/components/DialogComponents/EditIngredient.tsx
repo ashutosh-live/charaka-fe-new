@@ -26,6 +26,7 @@ const EditIngredient = (props: Props) => {
                 <div className="form-outline mb-4 formInput">
                     <label className="form-label" htmlFor="form2Example1">Ingredient Name</label>
                     <input type="text"
+                        name="name"
                            value={name}
                            onChange={changeEvent}
                            placeholder="Ingredient"

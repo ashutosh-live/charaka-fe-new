@@ -21,6 +21,7 @@ import LogoSvg from './logo.svg';
 import ManualSvg from './manual.svg';
 import ManualLightSvg from './manual-light.svg';
 import PlusSvg from './plus.svg';
+import PlusGreenSvg from './plus-green.svg';
 import ScanSvg from './scan.svg';
 import ScanBlackSvg from './scan-black.svg';
 import ScanLightSvg from './scan-light.svg';
@@ -37,5 +38,5 @@ export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon,
     CameraSvg, DeleteSvg, DeleteBlackSvg,  DownloadBlackSvg, DummySvg, EyeSvg, EditSvg, HomeJpg, InfoIconSvg,
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
-    SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg
+    SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg, PlusGreenSvg
 }

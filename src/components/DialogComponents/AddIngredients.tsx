@@ -3,11 +3,12 @@ import {useState} from "react";
 
 type Props = {
     submit: (tags: string[]) => void;
+    existingsTags?: string[] | null; 
     close: () => void;
 }
 
 const AddIngredients = (props: Props) => {
-    const { submit } = props;
+    const { submit, existingsTags } = props;
 
     const [tags, setTags] = useState<string[]>([])
 
@@ -26,7 +27,8 @@ const AddIngredients = (props: Props) => {
                     <label className="form-label" htmlFor="form2Example1">Ingredient Name</label>
                     <div className="form-group Tag">
                         <TagInput onChange={changeEvent}
-                                  tags={[]}/>
+                            tags={[]}
+                            existingsTags={existingsTags} />
                     </div>
                 </div>
             </form>
