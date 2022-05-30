@@ -3,7 +3,7 @@ import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout } from '../../slices';
 import { Copyright, Footer } from '.';
-import * as Images from '../../assets/images/Images';
+import * as Images from '../../assets/images';
 
 export const BaseLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
@@ -104,7 +104,7 @@ export const PrivateLayout = () => {
                                         <Link className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`} to={'/addProduct'}>Add Product</Link>
                                     </li>
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/product' ? 'active' : ''}`} to={'/product'}>My Products</Link>
+                                        <Link className={`nav-link ${location.pathname === '/product' ? 'active' : ''}`} to={'/products'}>My Products</Link>
                                     </li>
                                 </ul>
                             </div>

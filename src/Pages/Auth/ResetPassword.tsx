@@ -5,7 +5,8 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { validatePassword, convertError } from "../../utils";
 import { useCookies } from "react-cookie";
 import { useNavigate } from "react-router-dom";
-import * as Images from "../../assets/images/Images";
+import * as Images from "../../assets/images";
+import {LoaderButtonIcon} from "../../helper";
 
 interface IObjectKeys {
     [key: string]: any;
@@ -154,8 +155,8 @@ export const ResetPassword = () => {
                           onClick={handleSubmit}
                           disabled={loading}>
                         Submit
-                      <i className="fa fa-refresh fa-spin" style={{opacity: loading ? 10 : 0}}/>
-                    </button>
+                       <LoaderButtonIcon loading={loading}/>
+                  </button>
 
                 </form>
             </div>

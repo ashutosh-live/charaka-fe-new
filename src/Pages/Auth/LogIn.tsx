@@ -5,7 +5,8 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import { login, setDefaultState, AUTH_STATUS } from '../../slices';
 import Alert from '@mui/material/Alert';
 import { validateEmail, convertError } from "../../utils";
-import * as Images from "../../assets/images/Images";
+import * as Images from "../../assets/images";
+import {LoaderButtonIcon} from "../../helper";
 
 interface LocationState {
     from: {
@@ -169,7 +170,7 @@ export const LogIn = () => {
                             onClick={handleSubmit}
                             disabled={loading}>
                         Sign In
-                        {loading && <i className="fa fa-refresh fa-spin ms-2" />}
+                        <LoaderButtonIcon loading={loading}/>
                     </button>
                 </form>
             </div>

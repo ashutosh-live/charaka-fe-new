@@ -1,3 +1,4 @@
+import AlertSvg from './alert.svg';
 import ArrowDownSvg from './arrowDown.svg';
 import ArrowGreenSvg from './arrowGreen.svg';
 import ArrowRightSvg from './arrowRight.svg';
@@ -5,13 +6,15 @@ import BackSvg from './back.svg';
 import CameraSvg from './camera.svg'
 import ChevronLeftSvg from './Chevron_LEft.svg'
 import ChevronRightSvg from './Chevron_Right.svg'
-import CloseImageIcon from './close1.svg';
+import CloseImageIcon from './close.svg';
+import CloseImageRoundIcon from './close1.svg';
 import DeleteSvg from './delete.svg';
 import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
 import DummySvg from './dummy.svg'
 import EyeSvg from './eye.svg';
 import EditSvg from './edit.svg';
+import EditIconSvg from './edit-icons.svg';
 import HomeJpg from './Home.jpg';
 import InfoIconSvg from './info-icon.svg';
 import LeafPng from './leaf.png';
@@ -33,10 +36,16 @@ import UploadLabelGreenSvg from './uploadlabelgreen.svg';
 import UploadLabelLightSvg from './uploadlabellight.svg';
 import WhiteLogoSvg from './white-logo.svg';
 import WhiteBgSvg from './whiteBg.svg';
+import NotFoundImage from './404-image.png';
+import PlusCircleSvg from './plusCircle.svg';
+import UsersSvg from './users.svg';
+import StarGreenSvg from './starGreen.svg';
+import StarOutlineSvg from './starOutline.svg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon,
     CameraSvg, DeleteSvg, DeleteBlackSvg,  DownloadBlackSvg, DummySvg, EyeSvg, EditSvg, HomeJpg, InfoIconSvg,
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
-    SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg, PlusGreenSvg
+    SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
+    PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg
 }

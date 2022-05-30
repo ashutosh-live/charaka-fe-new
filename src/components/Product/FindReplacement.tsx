@@ -1,9 +1,9 @@
 import React, {useState} from "react";
 import Slider from "react-slick";
-import Select from "../../../components/Select";
+import Select from "../Select";
 import _ from "lodash";
-import "../../../assets/css/slick-theme.css";
-import "../../../assets/css/slick.css";
+import "../../assets/css/slick-theme.css";
+import "../../assets/css/slick.css";
 
 type SelectOption = {
     label: string;
@@ -63,11 +63,11 @@ const FindReplacement = () => {
 
     const handleSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const {name, value} = e.target;
-        setState(prevState => ({...prevState, [name]: value}))
+        setState({ ...state, [name]: value});
     }
 
     const toggleValue = (name: any) => {
-        setState(prevState => ({...prevState, [name]: !state[name]}));
+        setState({...state, [name]: !state[name]});
     }
 
 
@@ -97,7 +97,7 @@ const FindReplacement = () => {
                         <div className="col-sm-12">
                             <div className="adIngredients">
                                 <a className="addADDItive">
-                                    <img className="me-1" src="images/plus-green.svg"/>
+                                    <img className="me-1" src="/images/plus-green.svg"/>
                                     Add Ingredients
                                 </a>
                             </div>
@@ -113,10 +113,10 @@ const FindReplacement = () => {
                         <div className="col-sm-3 searchLeft">
                             <div className="filterHeading">
                                 <a href="#" className="filterToggle">
-                                    <img src="images/longleft.svg" className="me-2"/> Filters
+                                    <img src="/images/longleft.svg" className="me-2"/> Filters
                                 </a>
                                 <a href="#" className="ToggleIcon">
-                                    <img className="ms-2" src="images/toggles.svg"/>
+                                    <img className="ms-2" src="/images/toggles.svg"/>
                                 </a>
                             </div>
 
@@ -237,26 +237,26 @@ const FindReplacement = () => {
                             <div className="d-flex align-items-center mb-3 flex-wrap">
                                 <h4 className=" col">
                                     <a href="#" className="ToggleIcon">
-                                        <img className="me-2" src="images/toggles1.svg"/>
+                                        <img className="me-2" src="/images/toggles1.svg"/>
                                     </a> Search Results (5)
                                 </h4>
                                 <div className="searchBoxNEw">
                                     <form>
                                         <input type="text" placeholder="Keayword Search"/>
-                                        <img src="images/searchIcon.svg"/>
+                                        <img src="/images/searchIcon.svg"/>
                                     </form>
                                     <button className="btn-primary">Continue to Analysis</button>
                                 </div>
                             </div>
                             <div className="SearchBox">
                                 <div className="searchIMg">
-                                    <img src="images/banana.jpg"/>
+                                    <img src="/images/banana.jpg"/>
                                 </div>
                                 <div className="searchContent">
                                     <h6 className="d-flex flex-wrap align-items-start">
                                         <div className="col">Banana</div>
                                         <a href="#" className="addList">
-                                            <img className="me-2" src="images/plus-circle.svg"/>
+                                            <img className="me-2" src="/images/plus-circle.svg"/>
                                             Add to list
                                         </a>
                                     </h6>
@@ -296,16 +296,16 @@ const FindReplacement = () => {
                                 <div className="searchIMg">
                                     <Slider {...sliderSetting} className="slider single-item">
                                         <div>
-                                            <img src="images/banana.jpg"/>
+                                            <img src="/images/banana.jpg"/>
                                             <div className="sliderOverlay">Fig</div>
                                         </div>
                                         <div>
-                                            <img src="images/img1.jpg"/>
+                                            <img src="/images/img1.jpg"/>
                                             <div className="sliderOverlay">Fig1</div>
                                         </div>
                                         <div>
                                             <div className="sliderOverlay">Fig2</div>
-                                            <img src="images/banana.jpg"/>
+                                            <img src="/images/banana.jpg"/>
                                         </div>
                                     </Slider>
                                 </div>
@@ -314,7 +314,7 @@ const FindReplacement = () => {
                                     <h6 className="d-flex flex-wrap align-items-start">
                                         <div className="col">Banana</div>
                                         <a href="#" className="addList"><img className="me-2"
-                                                                             src="images/plus-circle.svg"/> Add to list</a>
+                                                                             src="/images/plus-circle.svg"/> Add to list</a>
                                     </h6>
 
                                     <div className="catagoryText"><span>Food Category:</span> Sweetener, Flavouring
@@ -349,16 +349,16 @@ const FindReplacement = () => {
                                 <div className="searchIMg">
                                     <Slider {...sliderSetting} className="slider single-item">
                                         <div>
-                                            <img src="images/banana.jpg"/>
+                                            <img src="/images/banana.jpg"/>
                                             <div className="sliderOverlay">Fig</div>
                                         </div>
                                         <div>
-                                            <img src="images/img1.jpg"/>
+                                            <img src="/images/img1.jpg"/>
                                             <div className="sliderOverlay">Fig1</div>
                                         </div>
                                         <div>
                                             <div className="sliderOverlay">Fig2</div>
-                                            <img src="images/banana.jpg"/>
+                                            <img src="/images/banana.jpg"/>
                                         </div>
                                     </Slider>
                                 </div>
@@ -368,7 +368,7 @@ const FindReplacement = () => {
                                             Wirtgen's bedstraw , Yellow Spring bedstraw
                                         </div>
                                         <a href="#" className="addList"><img className="me-2"
-                                                                             src="images/plus-circle.svg"/> Add to list</a>
+                                                                             src="/images/plus-circle.svg"/> Add to list</a>
                                     </h6>
                                     <div className="catagoryText"><span>Food Category:</span> Sweetener, Flavouring
                                     </div>
@@ -459,14 +459,14 @@ const RenderTagData  = (props: TagDataPropsInterface) =>{
                 tags && _.map(tags,(tag: TagsDataInterface, index: number)=>(
                     <div className="searchTagBtn" key={index}>
                         <a href="#"> {tag.title}
-                            <img src="images/share1.svg" />
+                            <img src="/images/share1.svg" />
                         </a>
                         <input type="checkbox"
                                className="btn-check"
                                onChange={() => toggleCheckBox(tag.id)}
                                checked={tag.checked}/>
                         <label className="btn btn-outline-secondary checkIcon" htmlFor="search1">
-                            <img src="images/check.svg"/>
+                            <img src="/images/check.svg"/>
                         </label>
                     </div>
                 ))

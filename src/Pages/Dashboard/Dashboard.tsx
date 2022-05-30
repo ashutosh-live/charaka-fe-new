@@ -11,7 +11,7 @@ import {
     getTrendingReplacementData, 
     getProductCategories
 } from "../../slices";
-import * as Images from '../../assets/images/Images';
+import * as Images from '../../assets/images';
 
 export const Dashboard = () => {
     const dispatch = useAppDispatch();
@@ -40,7 +40,7 @@ export const Dashboard = () => {
                     <div className="container-fluid">
                         <h2 className="mb-3 d-flex align-items-center">
                             My Products
-                            <Link to="/product">
+                            <Link to="/products">
                                 <span className="me-3">View All</span>
                                 <img src={Images.ArrowRightSvg} alt="" />
                             </Link>

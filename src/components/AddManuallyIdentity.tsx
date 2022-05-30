@@ -8,7 +8,7 @@ const AddManuallyIdentity = () => {
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
                                 <a href="#">
-                                    <img src="images/Chevron_LEft.svg" className="me-3" alt=""/>
+                                    <img src="/images/Chevron_LEft.svg" className="me-3" alt=""/>
                                 </a> Upload Label
                             </h2>
                         </div>
@@ -17,7 +17,7 @@ const AddManuallyIdentity = () => {
                         <div className="row">
                             <div className="col-sm-3 productImg">
                                 <div className="upImg">
-                                    <img src="images/pexels-photo-3002099 1.jpg" alt=""/>
+                                    <img src="/images/pexels-photo-3002099 1.jpg" alt=""/>
                                 </div>
                             </div>
                             <div className="col-sm-9 productDetail">
@@ -27,10 +27,10 @@ const AddManuallyIdentity = () => {
                                 <div className="productBtnOuter">
                                     <a href="#" className="productBtn">
                                         Edit Product
-                                        <img src="images/edit.svg" alt=""/>
+                                        <img src="/images/edit.svg" alt=""/>
                                     </a>
-                                    <a href="#" className="productBtn">Delete Product <img src="images/dlt.svg" alt=""/></a>
-                                    <a href="#" className="productBtn">Share Product <img src="images/share.svg"
+                                    <a href="#" className="productBtn">Delete Product <img src="/images/dlt.svg" alt=""/></a>
+                                    <a href="#" className="productBtn">Share Product <img src="/images/share.svg"
                                                                                           alt=""/></a>
                                 </div>
                             </div>
@@ -40,7 +40,7 @@ const AddManuallyIdentity = () => {
                             <div className="col-sm-7 uiTabs">
                                 <div className="tabsInner">
                                     <div className="mb-3 d-flex align-items-baseline">
-                                        <img src="images/info-icon.svg" className="me-2"/>
+                                        <img src="/images/info-icon.svg" className="me-2"/>
                                         Please use any of the below method to start finding replacements
                                     </div>
                                     <ul className="nav nav-tabs" id="myTab" role="tablist">
@@ -49,10 +49,10 @@ const AddManuallyIdentity = () => {
                                                     data-bs-target="#home" type="button" role="tab"
                                                     aria-controls="home" aria-selected="true">
                                                 <div className="img-section">
-                                                    <img className="darkImg" src="images/uploadlabelgreen.svg" alt=""/>
-                                                    <img className="lightImg" src="images/uploadlabellight.svg" alt=""/>
+                                                    <img className="darkImg" src="/images/uploadlabelgreen.svg" alt=""/>
+                                                    <img className="lightImg" src="/images/uploadlabellight.svg" alt=""/>
                                                 </div>
-                                                <span><img src="images/download-black.svg" alt=""/> Upload Label</span>
+                                                <span><img src="/images/download-black.svg" alt=""/> Upload Label</span>
                                             </button>
                                         </li>
                                         <li className="nav-item" role="presentation">
@@ -60,10 +60,10 @@ const AddManuallyIdentity = () => {
                                                     data-bs-target="#profile" type="button" role="tab"
                                                     aria-controls="profile" aria-selected="false">
                                                 <div className="img-section">
-                                                    <img className="darkImg" src="images/scan.svg" alt=""/>
-                                                    <img className="lightImg" src="images/scan-light.svg" alt=""/>
+                                                    <img className="darkImg" src="/images/scan.svg" alt=""/>
+                                                    <img className="lightImg" src="/images/scan-light.svg" alt=""/>
                                                 </div>
-                                                <span><img src="images/scan-black.svg" alt=""/> Scan Label</span>
+                                                <span><img src="/images/scan-black.svg" alt=""/> Scan Label</span>
                                             </button>
                                         </li>
                                         <li className="nav-item" role="presentation">
@@ -71,10 +71,10 @@ const AddManuallyIdentity = () => {
                                                     data-bs-target="#messages" type="button" role="tab"
                                                     aria-controls="messages" aria-selected="false">
                                                 <div className="img-section">
-                                                    <img className="darkImg" src="images/manual.svg" alt=""/>
-                                                    <img className="lightImg" src="images/manual-light.svg" alt=""/>
+                                                    <img className="darkImg" src="/images/manual.svg" alt=""/>
+                                                    <img className="lightImg" src="/images/manual-light.svg" alt=""/>
                                                 </div>
-                                                <span><img src="images/plus.svg" alt=""/> Add Manual</span>
+                                                <span><img src="/images/plus.svg" alt=""/> Add Manual</span>
                                             </button>
                                         </li>
                                     </ul>
@@ -85,7 +85,7 @@ const AddManuallyIdentity = () => {
                                     <div className="tab-pane active" id="home1" role="tabpanel"
                                          aria-labelledby="home-tab">
                                         <div className="SeePreview">
-                                            <img src="images/thumnail.svg" alt=""/>
+                                            <img src="/images/thumnail.svg" alt=""/>
                                             <span>
 					Add products <br/>
 					to see preview
@@ -95,7 +95,7 @@ const AddManuallyIdentity = () => {
                                     <div className="tab-pane" id="home" role="tabpanel" aria-labelledby="home-tab">
                                         <label>Label preview</label>
                                         <div className="labelPreview">
-                                            <img src="images/image 5.jpg"/>
+                                            <img src="/images/image 5.jpg"/>
                                         </div>
                                         <div
                                             className="d-flex justify-content-center   flex-wrap align-items-center mt-5 labelBTn">
@@ -107,12 +107,12 @@ const AddManuallyIdentity = () => {
                                          aria-labelledby="profile-tab">
                                         <label>Label preview</label>
                                         <div className="labelPreview">
-                                            <img src="images/image 8.jpg"/>
+                                            <img src="/images/image 8.jpg"/>
                                         </div>
                                         <div
                                             className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                                             <button className="btn-primary">
-                                                <img className="me-2" src="images/camera.svg" alt=""/> Scan photo
+                                                <img className="me-2" src="/images/camera.svg" alt=""/> Scan photo
                                             </button>
                                         </div>
                                     </div>
@@ -160,7 +160,7 @@ const AddManuallyIdentity = () => {
                                             <th scope="col">Functionality</th>
                                             <th scope="col" className="text-end">
                                                 <a href="#" className="addADDItive">
-                                                    <img className="me-2" src="images/plus-green.svg" alt=""/> Add
+                                                    <img className="me-2" src="/images/plus-green.svg" alt=""/> Add
                                                     Additives
                                                 </a>
                                             </th>
@@ -184,8 +184,8 @@ const AddManuallyIdentity = () => {
                                             <td>E501</td>
                                             <td>Lorem ipsum dolor sit amet.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -207,8 +207,8 @@ const AddManuallyIdentity = () => {
                                             <td>Allergen</td>
                                             <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -228,8 +228,8 @@ const AddManuallyIdentity = () => {
                                             <td>Allergen</td>
                                             <td>Excepteur sint occaecat cupidatat non proident.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -251,8 +251,8 @@ const AddManuallyIdentity = () => {
                                             <td>E501</td>
                                             <td>Lorem ipsum dolor sit amet.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -273,8 +273,8 @@ const AddManuallyIdentity = () => {
                                             <td>Allergen</td>
                                             <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -294,8 +294,8 @@ const AddManuallyIdentity = () => {
                                             <td>Allergen</td>
                                             <td>Excepteur sint occaecat cupidatat non proident.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -316,8 +316,8 @@ const AddManuallyIdentity = () => {
                                             <td>E501</td>
                                             <td>Lorem ipsum dolor sit amet.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -338,8 +338,8 @@ const AddManuallyIdentity = () => {
                                             <td>Allergen</td>
                                             <td>Ut enim ad minim veniam, quis nostrud exercitation.</td>
                                             <td className="text-end">
-                                                <a className="tableBtn" href="#"><img src="images/edit.svg" alt=""/></a>
-                                                <a className="tableBtn" href="#"><img src="images/dlt.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/edit.svg" alt=""/></a>
+                                                <a className="tableBtn" href="#"><img src="/images/dlt.svg" alt=""/></a>
                                             </td>
                                         </tr>
 
@@ -360,10 +360,10 @@ const AddManuallyIdentity = () => {
                                             <td>Excepteur sint occaecat cupidatat non proident.</td>
                                             <td className="text-end">
                                                 <a className="tableBtn" href="#">
-                                                    <img src="images/edit.svg" alt=""/>
+                                                    <img src="/images/edit.svg" alt=""/>
                                                 </a>
                                                 <a className="tableBtn" href="#">
-                                                    <img src="images/dlt.svg" alt=""/>
+                                                    <img src="/images/dlt.svg" alt=""/>
                                                 </a>
                                             </td>
                                         </tr>
@@ -403,7 +403,7 @@ const AddManuallyIdentity = () => {
                                             <td>
                                                 <div className="d-flex align-items-center">
                                                     <div className="avatarImg">
-                                                        <img src="images/banana 2.png"/>
+                                                        <img src="/images/banana 2.png"/>
                                                     </div>
                                                     <span>Banana</span>
                                                 </div>
@@ -416,7 +416,7 @@ const AddManuallyIdentity = () => {
                                                        className="d-block link-dark text-decoration-none dropdown-toggle "
                                                        id="dropdownUser1" data-bs-toggle="dropdown"
                                                        aria-expanded="false">
-                                                        <img src="images/ellipse.svg"/>
+                                                        <img src="/images/ellipse.svg"/>
                                                     </a>
                                                     <ul className="dropdown-menu text-small"
                                                         aria-labelledby="dropdownUser1">
@@ -447,7 +447,7 @@ const AddManuallyIdentity = () => {
                                             <td>
                                                 <div className="d-flex align-items-center">
                                                     <div className="avatarImg">
-                                                        <img src="images/banana 2.png"/>
+                                                        <img src="/images/banana 2.png"/>
                                                     </div>
                                                     <span>Banana</span>
                                                 </div>
@@ -461,7 +461,7 @@ const AddManuallyIdentity = () => {
                                                        className="d-block link-dark text-decoration-none dropdown-toggle "
                                                        id="dropdownUser1" data-bs-toggle="dropdown"
                                                        aria-expanded="false">
-                                                        <img src="images/ellipse.svg"/>
+                                                        <img src="/images/ellipse.svg"/>
                                                     </a>
                                                     <ul className="dropdown-menu text-small"
                                                         aria-labelledby="dropdownUser1">
@@ -490,7 +490,7 @@ const AddManuallyIdentity = () => {
                                             <td>
                                                 <div className="d-flex align-items-center">
                                                     <div className="avatarImg">
-                                                        <img src="images/banana 2.png"/>
+                                                        <img src="/images/banana 2.png"/>
                                                     </div>
                                                     <span>Banana</span>
                                                 </div>
@@ -504,7 +504,7 @@ const AddManuallyIdentity = () => {
                                                        className="d-block link-dark text-decoration-none dropdown-toggle "
                                                        id="dropdownUser1" data-bs-toggle="dropdown"
                                                        aria-expanded="false">
-                                                        <img src="images/ellipse.svg"/>
+                                                        <img src="/images/ellipse.svg"/>
                                                     </a>
                                                     <ul className="dropdown-menu text-small"
                                                         aria-labelledby="dropdownUser1">

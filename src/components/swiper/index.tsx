@@ -1,8 +1,8 @@
 import SwiperCore, {Navigation, Pagination} from "swiper";
 import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
 import { ProductCategoryInterface, ProductInterface } from "../../slices";
-import { GetCateoryName } from "../../helper";
-import * as Images from '../../assets/images/Images';
+import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
+import * as Images from '../../assets/images';
 import React from "react";
 
 SwiperCore.use([Navigation, Pagination]);
@@ -81,12 +81,12 @@ const Swiper = (props: Props) => {
                 }}>
 
                 {products && products.map((product: ProductInterface, index: number)=>{
-                    let imageUrl = product.user_product_photos && product.user_product_photos[0]?.photo_path;
+                    let image = product.product_photos && product.product_photos[0];
                     return(
                         <SwiperSlide key={index}>
                             <div className="slider-inner">
-                                <img src={imageUrl} alt=""/>
-                                <div className={`overlay-text ${!imageUrl ? 'overlay-text-hover' : ''}`}>
+                                <ImageWithUrl src={image?.photo_path} alt=""/>
+                                <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
                                     {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                         <img src={Images.DeleteSvg} alt=""/>
                                     </button>}

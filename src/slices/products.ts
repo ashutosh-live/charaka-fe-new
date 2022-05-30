@@ -18,9 +18,8 @@ export interface NewProductInterface {
 }
 
 export interface UpdateProductInterface {
-  id: number;
   product_name: string;
-  product_category_id: number;
+  product_category_id: number | string | undefined;
   product_description: string;
 }
 
@@ -39,13 +38,17 @@ interface ListProductsPayload {
   hasSearched?: boolean;
 }
 
-
-export interface DeleteProductPayload {
-  id: number;
+export interface ProductIdPayload {
+  id: number | string | undefined;
 }
 
-export interface GetProductPayload {
-  id: number;
+export interface DeleteProductImagesPayload {
+  product_id: number | string | undefined;
+  image_ids: number[];
+}
+
+export interface AddProductImagePayload extends ProductIdPayload  {
+  imageParams: FormData
 }
 
 interface NewProductPayload {
@@ -72,7 +75,7 @@ export const productSlice = createSlice({
       }
       state.currentPage = action.payload.currentPage ? action.payload.currentPage : 0;
     },
-    removeProduct: (state, action: PayloadAction<DeleteProductPayload>) => {
+    removeProduct: (state, action: PayloadAction<ProductIdPayload>) => {
       state.products = state.products.filter(obj => (action.payload.id !== obj.id));
       state.count = state.count - 1;
     },
@@ -88,35 +91,41 @@ const {
   setProductData
 } = productSlice.actions;
 
-export const createProduct = (params: any, callBack: VoidFunction) => async (dispatch: AppDispatch) => {
+export const createProduct = (params: FormData, callBack: (id: number) => void) => async (dispatch: AppDispatch) => {
   const response = await ProductService.createProduct(params);
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));
   } else {
     dispatch(setProductData({ product: response.data }));
+    dispatch(pushAlertMessage({ message: "product.created", type: "success" }));
+    callBack(response.data.id);
+    return(response.data);
+  }
+}
+
+export const updateProduct = (id: number | string | undefined, params: UpdateProductInterface, callBack: VoidFunction) => async (dispatch: AppDispatch) => {
+  const response = await ProductService.updateProduct(id, params);
+  if(!response.status){
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  } else {
+    dispatch(setProductData({ product: response.data }));
+    dispatch(pushAlertMessage({ message: "product.updated", type: "success" }));
     callBack();
     return(response.data);
   }
 }
 
-export const updateProduct = (params: UpdateProductInterface) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.updateProduct(params);
+export const getProduct = (id: number | string | undefined, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
+  const response = await ProductService.getProduct(id);
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    if(callBack){
+      callBack();
+    }
   } else {
     dispatch(setProductData({ product: response.data }));
-    return(response.data);
   }
-}
-
-export const getProduct = (params: GetProductPayload) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProduct(params);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(setProductData({ product: response.data }));
-    return(response.data);
-  }
+  return(response.data);
 }
 
 export const getProducts = (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
@@ -128,13 +137,36 @@ export const getProducts = (query: GetProductsPayload) => async (dispatch: AppDi
   }
 }
 
-export const deleteProduct = (payload: DeleteProductPayload) => async (dispatch: AppDispatch) => {
+export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProduct(payload);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else {
     dispatch(removeProduct(payload));
+    if(callback){
+      callback();
+    }
     dispatch(pushAlertMessage({ message: "product.deleted", type: "success" }));
+  }
+}
+
+export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.deleteProductImage(payload);
+  console.log(response, "response")
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else if(successMessage){
+    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+  }
+}
+
+export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.addProductImages(payload);
+  console.log(response, "response")
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else if(successMessage){
+    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
   }
 }
 

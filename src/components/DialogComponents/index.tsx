@@ -23,6 +23,7 @@ export const SHARE_PRODUCT = {
 
 export const DELETE_PRODUCT = {
     component: DeleteProduct,
+    className: 'max380'
 }
 
 

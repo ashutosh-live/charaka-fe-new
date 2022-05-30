@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
 import _ from "lodash";
-import { closeDialog, deleteIngredients, getIngredients, IngredientInterface, openDialog, updateIngredients } from "../../../slices";
-import {ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT} from "../../../components/DialogComponents";
-import { useAppDispatch, useAppSelector } from "../../../hooks";
-import * as Images from '../../../assets/images/Images';
+import { closeDialog, deleteIngredients, getIngredients, IngredientInterface, openDialog, updateIngredients } from "../../slices";
+import { ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT } from "../DialogComponents";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import * as Images from '../../assets/images';
+import {Tooltip} from "@mui/material";
+import React, {useEffect, useState} from "react";
 
 interface IngredientProps {
     id: number;
     name: string;
-    checked: boolean;
     isExistInDB?: boolean;
     toggleCheckBox: (key: number) => void;
     number: string | null;
@@ -16,18 +16,32 @@ interface IngredientProps {
     functionalityName?: string;
     editIngredient: (id: number, ingredientName: string) => void;
     deleteIngredient: (id: number) => void;
+    selectedIngredient: number[];
 }
 
 interface IngredientListProps {
     title: string;
 }
 
+interface IngredientListInterface {
+    selectedIngredient: number[];
+}
+
 export const IngredientList = (props: IngredientListProps) => {
     const { title } = props;
-
-
     const dispatch = useAppDispatch();
     const { ingredients } = useAppSelector((state) => state.ingredients);
+    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: []})
+
+    useEffect(()=>{
+        if(ingredients && ingredients.length > 0){
+            const data = ingredients.map(i => i.id);
+            let selectedIngredient = data.filter(value => state.selectedIngredient.includes(value));
+            setState(prevState => ({...prevState, selectedIngredient: selectedIngredient}));
+        } else {
+            setState(prevState => ({...prevState, selectedIngredient: []}));
+        }
+    },[ingredients])
 
     const openAddIngredientModal = () => {
         dispatch(openDialog({
@@ -39,7 +53,7 @@ export const IngredientList = (props: IngredientListProps) => {
                         closeDialogBox();
                     }
                 },
-                existingsTags: ingredients.map(obj => obj.name.toLowerCase())
+                existingTags: ingredients.map(obj => obj.name.toLowerCase())
             }
         }));
     }
@@ -71,6 +85,18 @@ export const IngredientList = (props: IngredientListProps) => {
         }));
     }
 
+    const toggleSelectedIngredient = (id: number) =>{
+        let { selectedIngredient } =  state;
+        const included = selectedIngredient.includes(id);
+        setState(prevState => ({...prevState, selectedIngredient: included ? selectedIngredient.filter(obj=> obj != id) : [...selectedIngredient, id]}));
+    }
+
+    const toggleAllSelected = () => {
+        const allIds = ingredients.map(i => i.id);
+        const selectedIngredient = state.selectedIngredient.length === ingredients.length ? [] : allIds;
+        setState(prevState => ({...prevState, selectedIngredient: selectedIngredient}));
+    }
+
     const closeDialogBox = () => {
         dispatch(closeDialog());
     }
@@ -89,10 +115,9 @@ export const IngredientList = (props: IngredientListProps) => {
                                     <div className="form-check">
                                         <input className="form-check-input"
                                                type="checkbox"
-                                               value=""
                                                id="flexCheckChecked"
-                                               checked
-                                               readOnly/>
+                                               checked={state.selectedIngredient.length === ingredients.length}
+                                               onChange={() => toggleAllSelected()}/>
                                         <label className="form-check-label"
                                                htmlFor="flexCheckChecked">
                                             Ingredients
@@ -102,21 +127,23 @@ export const IngredientList = (props: IngredientListProps) => {
                                 <th scope="col">E-Number</th>
                                 <th scope="col">Functionality</th>
                                 <th scope="col" className="text-end">
-                                    <a className="addADDItive" onClick={()=> openAddIngredientModal()}>
+                                    <Tooltip title="Add More Ingredients">
+                                        <a className="addADDItive cursor-pointer" onClick={()=> openAddIngredientModal()}>
                                             <img className="me-2" src={Images.PlusGreenSvg} />
-                                        Add Ingredients
-                                    </a>
+                                            Add Ingredients
+                                        </a>
+                                    </Tooltip>
                                 </th>
                             </tr>
                             </thead>
                             <tbody>
 
                             {
-                                    ingredients && _.map(ingredients, (ingredient: IngredientInterface, index: number) =>
+                                ingredients && _.map(ingredients, (ingredient: IngredientInterface, index: number) =>
                                 <RenderIngredient key={index}
-                                            checked={false}
-                                            functionalityName={""}
-                                                  toggleCheckBox={(id)=> console.log('toggle')}
+                                                  selectedIngredient={state.selectedIngredient}
+                                                  functionalityName={""}
+                                                  toggleCheckBox={toggleSelectedIngredient}
                                                   deleteIngredient={openDeleteIngredientModal}
                                                   editIngredient={openEditIngredientModal}
                                                   {...ingredient}/>)
@@ -139,7 +166,7 @@ export const IngredientList = (props: IngredientListProps) => {
 
 
 const RenderIngredient = (props: IngredientProps) =>{
-    const { id, name, number, isExistInDB, className, checked, functionalityName, editIngredient, deleteIngredient, toggleCheckBox } = props;
+    const { id, name, number, isExistInDB, className, selectedIngredient, functionalityName, editIngredient, deleteIngredient, toggleCheckBox } = props;
     return(
         <tr>
         <td>
@@ -147,22 +174,30 @@ const RenderIngredient = (props: IngredientProps) =>{
                 <input className="form-check-input"
                        type="checkbox"
                        onChange={() => toggleCheckBox(id)}
-                       checked={checked}/>
+                       checked={selectedIngredient.includes(id)}/>
                     <label className={`form-check-label ${className ?? ''} ${!isExistInDB ? 'text-danger' : ""}`}>
                            {name}
                 </label>
-                    {!isExistInDB && <i className="ms-2 fa-solid fa-circle-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Not Added in Database" />}
+                {!isExistInDB &&
+                <Tooltip title="Not Added in Database">
+                    <i className="ms-2 fa-solid fa-circle-info" />
+                </Tooltip> }
             </div>
         </td>
             <td>{number}</td>
         <td>{functionalityName}</td>
         <td className="text-end">
-            <a className="tableBtn">
-                <img src="images/edit.svg" onClick={()=> editIngredient(id, name)}/>
-            </a>
-            <a className="tableBtn">
-                <img src="images/dlt.svg" onClick={()=> deleteIngredient(id)}/>
-            </a>
+            <Tooltip title="Edit Ingredients">
+                <a className="tableBtn cursor-pointer">
+                    <img src={Images.EditSvg} onClick={()=> editIngredient(id, name)}/>
+                </a>
+            </Tooltip>
+            <Tooltip title="Delete Ingredients">
+                <a className="tableBtn cursor-pointer">
+                    <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id)}/>
+                </a>
+            </Tooltip>
+
         </td>
     </tr>
     )

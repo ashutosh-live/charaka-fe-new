@@ -75,12 +75,18 @@ const checkData = (arr: any[], isExistInDB?: boolean) => {
     ))
 };
 
-export const getIngredients = (ingredientsArray: string[], plusAddIngredient?: boolean) => async (dispatch: AppDispatch) => {
+export const getIngredients = (ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
     const response = await IngredientService.getIngredients(ingredientsArray);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         dispatch(saveIngredientsData({ ingredientsArray: [...checkData(response.data.SearchedAdditives, true), ...checkData(response.data.NotSearchedAdditives, false)], plusAddIngredient }));
+        if(plusAddIngredient){
+            dispatch(pushAlertMessage({ message: "ingredient.added", type: "success" }));
+        } else {
+            dispatch(pushAlertMessage({ message: "ingredient.listed", type: "success" }));
+        }
+        callback && callback();
         return true;
     }
 };
@@ -91,6 +97,7 @@ export const updateIngredients = (updateIngredientsData: EditIngredientInterface
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         dispatch(editIngredient(updateIngredientsData));
+        dispatch(pushAlertMessage({ message: "ingredient.updated", type: "success" }));
         return true;
     }
 };

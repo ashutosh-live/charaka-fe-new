@@ -42,9 +42,10 @@ export const API: ApiWrapper = {
             url,
         }),
 
-    delete: async (url: string) =>
+    delete: async (url: string, body?: JsonBody) =>
         makeRequest({
             method: 'delete',
+            body,
             url,
         }),
 };

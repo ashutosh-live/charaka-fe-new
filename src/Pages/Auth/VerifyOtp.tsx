@@ -5,7 +5,8 @@ import {verifyOtp, AUTH_STATUS, setDefaultState, pushAlertMessage, forgotPasswor
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { convertError } from "../../utils";
 import {useCookies} from "react-cookie";
-import * as Images from "../../assets/images/Images";
+import * as Images from "../../assets/images";
+import {LoaderButtonIcon} from "../../helper";
 
 interface IObjectKeys {
   [key: string]: any;
@@ -122,15 +123,13 @@ export const VerifyOtp = () => {
                     onClick={handleSubmit}
                     disabled={loading}>
               Verify
-              <i className="fa fa-refresh fa-spin"
-                 style={{opacity: loading && verifyLoader ? 10 : 0}}/>
+              <LoaderButtonIcon loading={loading && verifyLoader } type={"opacity0"}/>
             </button>
             <button className="btn btn-primary btn-block mt-1 mb-2"
                     onClick={handleResendOtp}
                     disabled={loading}>
               Resend
-              <i className="fa fa-refresh fa-spin"
-                 style={{opacity: loading && !verifyLoader ? 10 : 0}}/>
+              <LoaderButtonIcon loading={loading && !verifyLoader} type={"opacity0"}/>
             </button>
           </form>
         </div>

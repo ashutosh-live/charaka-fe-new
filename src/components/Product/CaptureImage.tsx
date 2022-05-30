@@ -1,5 +1,5 @@
-import WebcamCapture from "../../../components/Webcam";
-import * as Images from '../../../assets/images/Images';
+import WebcamCapture from "../Webcam";
+import * as Images from '../../assets/images';
 
 type CaptureImageInterface = {
     scanImage: (imageSrc: any) => void;
@@ -7,10 +7,12 @@ type CaptureImageInterface = {
     resetScan: () => void;
     identifyIngredientFunc: () => void;
     identifyIngredient: boolean;
+    show: boolean;
+    disabled?: boolean;
 }
 
 export const CaptureImage = (props: CaptureImageInterface) => {
-    const {scanImage, imageSrc, identifyIngredient, resetScan, identifyIngredientFunc} = props;
+    const { show, disabled,  scanImage, imageSrc, identifyIngredient, resetScan, identifyIngredientFunc} = props;
 
     return (
         <>
@@ -22,12 +24,12 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                             <img src={imageSrc}/>
                         </div>
                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                            <button className="btn-outline" onClick={() => resetScan()}>
+                            <button className="btn-outline" disabled={disabled} onClick={() => resetScan()}>
                                 Scan Again
                             </button>
                             {
                                 !identifyIngredient &&
-                                <button className="btn-primary" onClick={() => identifyIngredientFunc()}>
+                                <button className="btn-primary" disabled={disabled} onClick={() => identifyIngredientFunc()}>
                                     Identify Ingredients
                                 </button>
                             }
@@ -38,6 +40,8 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                         <label>Label preview</label>
                         <div className="labelPreview">
                             <WebcamCapture height={300}
+                                           disabled={disabled}
+                                           show={show} 
                                            width={400}
                                            captureImage={scanImage} className={"btn-outline scanBtn"}
                                            icon={<img className="me-2" src={Images.CameraSvg} alt=""/>}/>

@@ -2,8 +2,8 @@ import Webcam from "react-webcam";
 import {useCallback, useRef} from "react";
 
 const videoConstraints = {
-    width: 1280,
-    height: 720,
+    width: 1920,
+    height: 1080,
     facingMode: "user"
 };
 
@@ -13,9 +13,12 @@ interface WebcamProps {
     icon?: any;
     height?: number;
     width?: number;
+    show?: boolean | undefined;
+    disabled?: boolean | undefined;
 }
 
-const WebcamCapture = ({ captureImage, className, icon, height, width }: WebcamProps) => {
+const WebcamCapture = (props: WebcamProps) => {
+    const { captureImage, disabled, className, icon, height, width, show } = props;
     const webcamRef = useRef(null);
 
     const capture = useCallback(
@@ -28,6 +31,8 @@ const WebcamCapture = ({ captureImage, className, icon, height, width }: WebcamP
         [webcamRef]
     );
 
+    if(show === false) return null;
+
     return (
         <>
             <Webcam audio={false}
@@ -37,7 +42,7 @@ const WebcamCapture = ({ captureImage, className, icon, height, width }: WebcamP
                     width={(width ?? 200)}
                     videoConstraints={videoConstraints}/>
             <div>
-                <button onClick={capture} className={className}>
+                <button onClick={capture} disabled={disabled} className={className}>
                     {icon} Capture photo
                 </button>
             </div>

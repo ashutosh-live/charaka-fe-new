@@ -15,10 +15,10 @@ const Dialog = (props: any) => {
     const {className, component, ...otherProps} = props;
 
     useEffect(() => {
-        document.body.style.overflowX = 'hidden';
+        document.body.style.overflow = 'hidden';
         document.addEventListener('keyup', closeOnEscape);
         return () => {
-            document.body.style.overflowX = 'scroll';
+            document.body.style.overflow = 'scroll';
             document.removeEventListener('keyup', closeOnEscape);
         }
     }, []);
@@ -32,22 +32,25 @@ const Dialog = (props: any) => {
 
     const DialogComponent = component;
     return (
-        <div className="modal show wkModal" id="lostData" tabIndex={-1}
-             aria-hidden="true" style={{display: 'block'}}>
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <button type="button"
-                            className="btn-close"
-                            onClick={() => close()}
-                            aria-label="Close">
-                        <img src="images/crossGray.svg"/>
-                    </button>
-                    <div className="modal-body">
-                        <DialogComponent close={close} {...otherProps} />
+        <>
+            <div className={`modal fade show wkModal ${className}`}
+                 id="lostData" tabIndex={-1} aria-hidden="true" style={{display: 'block'}}>
+                <div className="modal-dialog">
+                    <div className="modal-content">
+                        <button type="button"
+                                className="btn-close"
+                                onClick={() => close()}
+                                aria-label="Close">
+                            <img src="/images/crossGray.svg"/>
+                        </button>
+                        <div className="modal-body">
+                            <DialogComponent close={close} {...otherProps} />
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <div className="modal-backdrop fade show"></div>
+        </>
     )
 }
 

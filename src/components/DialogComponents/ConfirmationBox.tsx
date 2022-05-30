@@ -1,3 +1,5 @@
+import * as Images from "../../assets/images";
+
 type Props = {
     close: () => void;
     submit: () => void;
@@ -10,7 +12,7 @@ const ConfirmationBox = (props: Props) => {
     return (
         <>
             <div className="alertIcon mt-3">
-                <img src="images/alert.svg"/>
+                <img src={Images.AlertSvg}/>
             </div>
             <p className="centerTxt">
                 {confirmationText}

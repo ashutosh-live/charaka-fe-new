@@ -1,23 +1,28 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import Slider from "react-slick";
-import "../../../assets/css/slick-theme.css";
-import "../../../assets/css/slick.css";
-import { openDialog, closeDialog, getIngredients } from "../../../slices";
-import { useAppDispatch } from "../../../hooks";
+import "../../assets/css/slick-theme.css";
+import "../../assets/css/slick.css";
+import {
+    openDialog,
+    closeDialog,
+    getIngredients,
+    getProduct,
+    getProductCategories,
+    UserProductPhotosInterface, deleteProduct
+} from "../../slices";
+import {useAppDispatch, useAppSelector} from "../../hooks";
 import {
     SHARE_PRODUCT,
     DELETE_PRODUCT,
     CONFIRMATION_BOX
-} from "../../../components/DialogComponents";
-import { TagInput } from "../../../helper";
-import { IngredientList } from "./IngredientList";
+} from "../../components/DialogComponents";
 import _ from "lodash";
-import { UploadImage } from "./UploadImage";
-import {Link} from "react-router-dom";
-import * as Images from "../../../assets/images/Images";
-import WebcamCapture from "../../../components/Webcam";
-import {CaptureImage} from "./CaptureImage";
-
+import {Link, useNavigate, useParams} from "react-router-dom";
+import {GetCateoryName, ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage, TagInput} from "../../helper";
+import { IngredientList, UploadImage, CaptureImage } from "../../components/Product";
+import * as Images from "../../assets/images";
+import {convertError} from "../../utils";
+import {Tooltip} from "@mui/material";
 
 const sliderSetting = {
     slidesToShow: 1,
@@ -34,23 +39,68 @@ const LABEL_TYPE = {
 
 interface UploadLabelStateInterface {
     productName: string;
+    productCategory: string;
+    productDescription: string;
     labelType: string;
     identifyIngredient: boolean;
     ingredientImage: File | null;
     imageSrc: any;
     manualIngredients: string[];
+    manualIngredientsCopy: string[];
+    loading: boolean;
+    manualIngredientError: string;
+    existingImages: UserProductPhotosInterface[];
 }
 
 export const UploadLabel = () => {
     const dispatch = useAppDispatch();
-
+    const navigate = useNavigate();
+    const params = useParams();
 
     const [state, setState] = useState<UploadLabelStateInterface>({
-        productName: "", labelType: LABEL_TYPE.UPLOAD, identifyIngredient: false,
+        productName: "",
+        productCategory: "",
+        productDescription: "",
+        labelType: LABEL_TYPE.UPLOAD,
+        identifyIngredient: false,
         ingredientImage: null,
         imageSrc: null,
-        manualIngredients: []
+        manualIngredients: [],
+        manualIngredientsCopy: [],
+        loading: false,
+        manualIngredientError: "",
+        existingImages: []
     });
+
+    const productData = useAppSelector((state) => state.product.product);
+    const productCategories = useAppSelector((state) => state.productCategories.data);
+
+    useEffect(() => {
+        async function GetData() {
+            const { id } = params;
+            await dispatch(getProductCategories());
+            await dispatch(getProduct(id, () => navigate('/', {replace: true})));
+        }
+        GetData();
+    }, []);
+
+    useEffect(() => {
+        setProductData();
+    }, [productData]);
+
+    const setProductData = () => {
+        if(productData){
+            const {product_name, product_category_id, description, product_photos} = productData;
+            let existingImages = [] as UserProductPhotosInterface[];
+            product_photos && _.map(product_photos, (data, index: number)=>{
+                existingImages.push(data);
+            });
+            setState(prevState => ({...prevState,
+                productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories),
+                productDescription: description, existingImages: existingImages
+            }));
+        }
+    }
 
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = e.target;
@@ -64,7 +114,6 @@ export const UploadLabel = () => {
     const scanImage = (imageSrc: any) => {
         setState(prevState => ({...prevState, imageSrc: imageSrc}));
     }
-
 
     // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     //     const {name, value} = e.target;
@@ -82,10 +131,13 @@ export const UploadLabel = () => {
         }));
      }
 
-    const openDeleteProductModal = () => {
+    const openDeleteProductModal = (id: number | string | undefined) => {
         dispatch(openDialog({
-            config: DELETE_PRODUCT,
-            options: {submit: () => closeDialogBox()}
+            config: CONFIRMATION_BOX,
+            options: {
+                confirmationText: "Are you sure you want to delete this product?",
+                submit: ()=> softDeleteProduct(id)
+            }
         }));
     }
 
@@ -104,9 +156,19 @@ export const UploadLabel = () => {
     }
 
     const IdentifyIngredientFunc = async () => {
-        if (state.manualIngredients.length > 0) {
-            await dispatch(getIngredients(state.manualIngredients));
-            setState(prevState => ({ ...prevState, identifyIngredient: true }));
+        if(state.manualIngredientsCopy == state.manualIngredients){
+            setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.same') }));
+        } else  if (state.manualIngredients.length > 0) {
+            setState(prevState => ({ ...prevState, loading: true, manualIngredientsCopy: state.manualIngredients }));
+            await dispatch(getIngredients(state.manualIngredients, false, ()=>{
+                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
+            }));
+            setState(prevState => ({ ...prevState, loading: false }));
+        } else {
+            setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.required') }));
+            setTimeout(()=>{
+                setState(prevState => ({ ...prevState, manualIngredientError: prevState.manualIngredientError == convertError('manualIngredientTags.required') ? "" :  prevState.manualIngredientError }));
+            }, 3000)
         }
     }
 
@@ -128,7 +190,16 @@ export const UploadLabel = () => {
     }
 
     const handleOnChange = (data: string[]) => {
-        setState({ ...state, manualIngredients: data })
+        setState(prevState => ({...prevState, manualIngredients: data }));
+    }
+
+    const softDeleteProduct = (id: number | string | undefined) =>{
+        dispatch(deleteProduct({id: id}, () => navigate('/products', {replace: true})));
+        dispatch(closeDialog());
+    }
+
+    const resetManualIngredientError = () => {
+        setState(prevState => ({...prevState, manualIngredientError: "" }));
     }
 
     return (
@@ -138,9 +209,9 @@ export const UploadLabel = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
-                                <a href="#">
+                                <Link to={'/products'} >
                                     <img src={Images.ChevronLeftSvg} className="me-3"/>
-                                </a>
+                                </Link>
                                 Upload Label
                             </h2>
                         </div>
@@ -150,29 +221,45 @@ export const UploadLabel = () => {
                             <div className="col-sm-2 productImg">
                                 <div className="upImg">
                                     <Slider {...sliderSetting} className="slider">
-                                        <div>
-                                            <img src="images/banana.jpg"/>
-                                        </div>
+                                        {
+                                            state.existingImages && _.map(state.existingImages, (image, key) => (
+                                                <div key={key} className="upload-label-images">
+                                                    <ImageWithUrl src={image.photo_path} className="wh-176"/>
+                                                    {
+                                                        image.default_image &&
+                                                        <label className={`markDefaultBtn "default-marked"`}>
+                                                            <Tooltip title="Default Image">
+                                                                <img src={Images.StarGreenSvg}/>
+                                                            </Tooltip>
+                                                        </label>
+                                                    }
+                                                </div>
+                                            ))
+                                        }
                                     </Slider>
                                 </div>
                             </div>
 
                             <div className="col-sm-10 productDetail">
-                                <h4>Product Name</h4>
-                                <span>Dessert</span>
+                                <h4>{state.productName}</h4>
+                                <span>{state.productCategory}</span>
                                 <p>
-                                    Sit non adipiscing aenean condimentum aliquet pharetra. Vulputate lorem cras varius
-                                    posuere amet, id enim. Sed purus proin sit nibh velit eleifend leo. Venenatis nibh a
-                                    id tempus duis sapien.
+                                    {state.productDescription}
                                 </p>
                                 <div className="productBtnOuter">
-                                    <Link to='/editProduct' className="productBtn transparent" >
-                                        Edit Product <img src={Images.EditSvg} alt=""/>
+                                    <Link to={`/editProduct/${params.id}`}
+                                          className={`productBtn transparent ${state.loading ? 'disabled' : ''}`}>
+                                        Edit Product
+                                        <img src={Images.EditSvg} alt=""/>
                                     </Link>
-                                    <button className="productBtn transparent" onClick={() => openDeleteProductModal()}>
+                                    <button className="productBtn transparent"
+                                            disabled={state.loading}
+                                            onClick={() => openDeleteProductModal(params.id)}>
                                         Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
                                     </button>
-                                    <button className="productBtn transparent" onClick={() => openSharedProductModal()}>
+                                    <button className="productBtn transparent"
+                                            disabled={state.loading}
+                                            onClick={() => openSharedProductModal()}>
                                         Share Product <img src={Images.ShareSvg} alt=""/>
                                     </button>
                                 </div>
@@ -190,7 +277,7 @@ export const UploadLabel = () => {
                                     <ul className="nav nav-tabs">
                                         <li className="nav-item" role="presentation">
                                             <a onClick={()=> setLabelType(LABEL_TYPE.UPLOAD, false)}
-                                               className={`${ state.labelType === LABEL_TYPE.UPLOAD ? 'disabled' : ''}`}>
+                                               className={`${ state.labelType === LABEL_TYPE.UPLOAD || state.loading ? 'disabled' : ''}`}>
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.UPLOAD ? 'active' : ''}`}>
                                                     <div className="img-section">
                                                         <img className="darkImg"
@@ -209,7 +296,7 @@ export const UploadLabel = () => {
                                         </li>
                                         <li className="nav-item" role="presentation">
                                             <a onClick={()=> setLabelType(LABEL_TYPE.SCAN, false)}
-                                               className={`${ state.labelType === LABEL_TYPE.SCAN ? 'disabled' : ''}`}>
+                                               className={`${ state.labelType === LABEL_TYPE.SCAN || state.loading ? 'disabled' : ''}`}>
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.SCAN ? 'active' : ''}`}>
                                                     <div className="img-section">
                                                         <img className="darkImg" src={Images.ScanSvg}/>
@@ -223,7 +310,7 @@ export const UploadLabel = () => {
                                         </li>
                                         <li className="nav-item" role="presentation">
                                             <a onClick={()=> setLabelType(LABEL_TYPE.ADD_MANUAL, false)}
-                                               className={`${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'disabled' : ''}`}>
+                                               className={`${ state.labelType === LABEL_TYPE.ADD_MANUAL || state.loading ? 'disabled' : ''}`}>
                                                 <button className={`nav-link ${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'active' : ''}`}>
                                                     <div className="img-section">
                                                         <img className="darkImg" src={Images.ManualSvg} alt=""/>
@@ -244,6 +331,7 @@ export const UploadLabel = () => {
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.UPLOAD ? 'd-block' : ''}`}>
                                         <UploadImage identifyIngredient={state.identifyIngredient}
                                                      uploadImage={uploadImage}
+                                                     disabled={state.loading}
                                                      identifyIngredientFunc={IdentifyIngredientFunc}
                                                      resetImage={ResetImageFunc}
                                                      ingredientImage={state.ingredientImage}/>
@@ -251,7 +339,9 @@ export const UploadLabel = () => {
 
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.SCAN ? 'd-block' : ''}`}>
                                         <CaptureImage scanImage={scanImage}
+                                                      show={state.labelType === LABEL_TYPE.SCAN} 
                                                       imageSrc={state.imageSrc}
+                                                      disabled={state.loading}
                                                       resetScan={ResetScanImageFunc}
                                                       identifyIngredientFunc={IdentifyIngredientFunc}
                                                       identifyIngredient={state.identifyIngredient}/>
@@ -260,18 +350,19 @@ export const UploadLabel = () => {
                                         <label>Ingredients preview</label>
 
                                         <div className="form-group Tag">
-                                            <TagInput className="form-control"
-                                                onChange={handleOnChange}
-                                                tags={state.manualIngredients} />
+                                            <TagInput className={`form-control ${state.manualIngredientError ? 'error' : ''}`}
+                                                      onChange={handleOnChange}
+                                                      disabled={state.loading}
+                                                      onFocusEvent={resetManualIngredientError}
+                                                      tags={state.manualIngredients} />
+                                            <MessageAlertDiv message={state.manualIngredientError} type={'error'} />
                                         </div>
 
                                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                                            {
-                                                state.identifyIngredient ?
-                                                <button className="btn-primary" onClick={IdentifyIngredientFunc}>Update</button>
-                                                :
-                                                <button className="btn-primary" onClick={IdentifyIngredientFunc}>Submit</button>
-                                            }
+                                            <button className="btn-primary" onClick={IdentifyIngredientFunc}>
+                                                {state.identifyIngredient ? 'Update' : 'Submit' }
+                                                <LoaderButtonIcon loading={state.loading}/>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
