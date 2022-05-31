@@ -1,5 +1,11 @@
 import { API } from './api';
-import { AddProductImagePayload, DeleteProductImagesPayload, ProductIdPayload, UpdateProductInterface } from "../slices";
+import {
+    AddProductImagePayload,
+    DeleteProductImagesPayload,
+    ProductDefaultImagePayload,
+    ProductIdPayload,
+    UpdateProductInterface
+} from "../slices";
 
 export type ProductPayload = {
     page?: number;
@@ -110,6 +116,23 @@ export const deleteProductImage =  async (payload: DeleteProductImagesPayload) =
 
 export const addProductImages =  async ({id, imageParams}: AddProductImagePayload) => {
     return API.post(`/products/add-image/${id}`, imageParams)
+        .then((response) => response.data)
+        .then((data) => {
+            return {
+                status: data.status,
+                successMsg: data?.data?.message ?? data.message
+            };
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                errorMsg: error.message,
+            };
+        });
+};
+
+export const setProductDefaultImage =  async (productId: number | string, params: ProductDefaultImagePayload) => {
+    return API.put(`/products/update-default-image/${productId}`, params)
         .then((response) => response.data)
         .then((data) => {
             return {

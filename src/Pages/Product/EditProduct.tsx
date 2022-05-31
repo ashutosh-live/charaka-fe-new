@@ -8,7 +8,9 @@ import {
     deleteProductImage,
     getProduct,
     getProductCategories,
-    ProductInterface, pushAlertMessage,
+    ProductWithAdditivesState,
+    pushAlertMessage,
+    SetProductDefaultImage,
     updateProduct,
     UpdateProductInterface,
     UserProductPhotosInterface
@@ -46,6 +48,7 @@ interface productStateType extends productDataInterfaceType {
     productCategoryOptions: OptionType[];
     loading: boolean;
     defaultImage: DefaultImageInterface;
+    defaultImageId: undefined | number;
 }
 
 export const EditProduct = () => {
@@ -57,6 +60,7 @@ export const EditProduct = () => {
 
     const [state, setState] = useState<productStateType>({
         imageFiles: [],
+        defaultImageId: undefined,
         defaultImage: {type: "existing", id: undefined},
         existingImages: [],
         existingImagesDeletedIds: [],
@@ -105,7 +109,7 @@ export const EditProduct = () => {
         }
     }
 
-    const getProductStateData = (productData: ProductInterface) => {
+    const getProductStateData = (productData: ProductWithAdditivesState) => {
         const {product_name, product_category_id, description, product_photos} = productData;
         let existingImages = [] as UserProductPhotosInterface[], defaultId = undefined as number | undefined;
         product_photos && _.map(product_photos, (data, index: number) => {
@@ -117,7 +121,9 @@ export const EditProduct = () => {
         return ({
             productName: product_name, productCategory: product_category_id,
             productDescription: description, existingImages: existingImages,
-            defaultImage: {type: "existing", id: defaultId}, imageFiles: []
+            defaultImage: {type: "existing", id: defaultId},
+            defaultImageId: defaultId,
+            imageFiles: []
         })
     }
 
@@ -186,42 +192,95 @@ export const EditProduct = () => {
         setState(prevState => ({...prevState, [`${name}Error`]: ""}));
     }
 
+    const startAnimation = () =>{
+        setState(prevState => ({...prevState, loading: true}));
+    }
+
+    const stopAnimation = () =>{
+        setState(prevState => ({...prevState, loading: false}));
+    }
+
     const handleUpdateProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         const {id: productId} = params;
-        if (!validate()) return null;
-        if (validateChanges()) {
-            const {productName, productCategory, productDescription, existingImagesDeletedIds, imageFiles} = state;
+        if (!validate() || !productId) return null;
+
+        const ImageDataChanged = ValidateImageDataChanged(),
+              ProductDataChanged = validateChanges(),
+              DefaultImageChanged = validateDefaultImageChange();
+
+        if(DefaultImageChanged){
+            startAnimation();
+            const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
+            await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response)=>{
+                if(!!response.status && onlyDefaultImageChanged){
+                    navigateToUploadLabel(true);
+                    stopAnimation();
+                }
+            }));
+        }
+
+        if(ImageDataChanged){
+            const { existingImagesDeletedIds, imageFiles, defaultImage } = state;
+            startAnimation();
+            const newImageUploaded = imageFiles && imageFiles.length > 0;
+            if (existingImagesDeletedIds.length > 0) {
+                await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
+                    if(!!response.status && !newImageUploaded){
+                        navigateToUploadLabel(true);
+                        stopAnimation();
+                    }
+                }));
+            }
+            if (imageFiles && imageFiles.length > 0) {
+                let newImagesParams = new FormData();
+                _.map(imageFiles, async (imageFile: File, index: number) => {
+                    if(defaultImage.type === 'new' && defaultImage.id == index){
+                        newImagesParams.append(`default_image`, imageFile);
+                    } else {
+                        newImagesParams.append(`images${index + 1}`, imageFile);
+                    }
+                });
+                await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response)=>{
+                    if(!!response.status && !ProductDataChanged){
+                        navigateToUploadLabel(true);
+                        stopAnimation();
+                    }
+                }));
+            }
+        }
+
+        if(ProductDataChanged) {
+            const {productName, productCategory, productDescription} = state;
+            startAnimation();
             const paramsData: UpdateProductInterface = {
                 product_name: productName.trim(),
                 product_category_id: productCategory,
                 product_description: productDescription.trim()
             }
-            await setState(prevState => ({...prevState, loading: true}));
-
-            if (existingImagesDeletedIds.length > 0) {
-                await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}));
-            }
-            if (imageFiles && imageFiles.length > 0) {
-                let newImagesParams = new FormData();
-                _.map(imageFiles, async (imageFile: File, index: number) => {
-                    newImagesParams.append(`images${index + 1}`, imageFile);
-                });
-                await dispatch(addProductImages({id: productId, imageParams: newImagesParams}));
-            }
-            await dispatch(updateProduct(productId, paramsData, () => navigate(`/uploadLabel/${productId}`, {replace: true})));
-            await setState(prevState => ({...prevState, loading: false}));
-        } else {
-            navigate(`/uploadLabel/${productId}`, {replace: true});
+            await dispatch(updateProduct(productId, paramsData, ()=> navigateToUploadLabel(true)));
+            stopAnimation();
         }
+    }
+
+    const navigateToUploadLabel = (replace?: boolean) =>{
+        const { id: productId} = params;
+        navigate(`/uploadLabel/${productId}`, {replace: !!replace});
+    }
+
+    const ValidateImageDataChanged = () => {
+        const { existingImagesDeletedIds, imageFiles } = state;
+        return(existingImagesDeletedIds.length > 0 || imageFiles.length > 0);
+    }
+
+    const validateDefaultImageChange = () =>{
+        const { defaultImage, defaultImageId } = state;
+        return (defaultImage.type === 'existing' && defaultImage.id != defaultImageId);
     }
 
     const validateChanges = () => {
         if (!productData) return false;
-        const {productName, productCategory, productDescription, existingImagesDeletedIds, imageFiles} = state;
-        if (existingImagesDeletedIds.length > 0 || imageFiles.length > 0) {
-            return true;
-        }
+        const {productName, productCategory, productDescription } = state;
         const productStateData: productDataInterfaceType = getProductStateData(productData);
         if (productName.trim() !== productStateData.productName.trim()) {
             return true;
@@ -234,7 +293,6 @@ export const EditProduct = () => {
         }
         return false;
     }
-
 
     const validate = () => {
         let error = false;

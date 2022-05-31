@@ -1,11 +1,16 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { pushAlertMessage, ProductInterface } from ".";
+import {pushAlertMessage, ProductInterface, IngredientInterface, SaveProductIngredientData} from ".";
 import * as ProductService from '../services/products';
+
+
+export interface ProductWithAdditivesState extends ProductInterface {
+ product_additives: IngredientInterface[] | null;
+}
 
 interface ProductState {
   products: ProductInterface[];
-  product: ProductInterface | null;
+  product: ProductWithAdditivesState | null;
   count: number;
   currentPage: number;
 }
@@ -51,8 +56,12 @@ export interface AddProductImagePayload extends ProductIdPayload  {
   imageParams: FormData
 }
 
+export interface ProductDefaultImagePayload  {
+  image_id: number | undefined | string;
+}
+
 interface NewProductPayload {
-  product: ProductInterface | null;
+  product: ProductWithAdditivesState | null;
 }
 
 interface GetProductsPayload {
@@ -80,7 +89,9 @@ export const productSlice = createSlice({
       state.count = state.count - 1;
     },
     setProductData: (state, action: PayloadAction<NewProductPayload>) => {
-      state.product = action.payload.product;
+      const { product } = action.payload;
+      state.product = product;
+
     }
   },
 });
@@ -124,6 +135,8 @@ export const getProduct = (id: number | string | undefined, callBack?: VoidFunct
     }
   } else {
     dispatch(setProductData({ product: response.data }));
+    console.log(response.data, "product")
+    dispatch(SaveProductIngredientData(response.data?.product_additives))
   }
   return(response.data);
 }
@@ -150,22 +163,34 @@ export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction
   }
 }
 
-export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
+export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProductImage(payload);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else if(successMessage){
     dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
   }
+  callback && callback(response);
 }
 
-export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean) => async (dispatch: AppDispatch) => {
+export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.addProductImages(payload);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else if(successMessage){
     dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
   }
+  callback && callback(response);
+}
+
+export const SetProductDefaultImage = (productId: number | string, params: ProductDefaultImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.setProductDefaultImage(productId, params);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else if(successMessage){
+    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+  }
+  callback && callback(response);
 }
 
 export default productSlice.reducer;

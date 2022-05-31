@@ -47,6 +47,7 @@ interface UploadLabelStateInterface {
     imageSrc: any;
     manualIngredients: string[];
     manualIngredientsCopy: string[];
+    existingIngredients: string[];
     loading: boolean;
     manualIngredientError: string;
     existingImages: UserProductPhotosInterface[];
@@ -67,6 +68,7 @@ export const UploadLabel = () => {
         imageSrc: null,
         manualIngredients: [],
         manualIngredientsCopy: [],
+        existingIngredients: [],
         loading: false,
         manualIngredientError: "",
         existingImages: []
@@ -74,6 +76,7 @@ export const UploadLabel = () => {
 
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
+    const { ingredients } = useAppSelector((state) => state.ingredients);
 
     useEffect(() => {
         async function GetData() {
@@ -88,9 +91,22 @@ export const UploadLabel = () => {
         setProductData();
     }, [productData]);
 
+    useEffect(() => {
+        setIngredientData();
+    }, [ingredients]);
+
+    const setIngredientData = () => {
+        if(ingredients?.length > 0) {
+            let existingIngredients = ingredients.map(additive => additive.additive_name);
+            setState(prevState => ({...prevState, existingIngredients: existingIngredients}));
+        } else {
+            setState(prevState => ({...prevState, existingIngredients: []}));
+        }
+    }
+
     const setProductData = () => {
         if(productData){
-            const {product_name, product_category_id, description, product_photos} = productData;
+            const {product_name, product_category_id, description, product_photos, product_additives} = productData;
             let existingImages = [] as UserProductPhotosInterface[];
             product_photos && _.map(product_photos, (data, index: number)=>{
                 existingImages.push(data);
@@ -99,6 +115,10 @@ export const UploadLabel = () => {
                 productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories),
                 productDescription: description, existingImages: existingImages
             }));
+            if(product_additives && product_additives.length > 0) {
+                let existingIngredients = product_additives.map(additive => additive.additive_name);
+                setState(prevState => ({...prevState, labelType: LABEL_TYPE.ADD_MANUAL, identifyIngredient: true, existingIngredients: existingIngredients}));
+            }
         }
     }
 
@@ -161,7 +181,7 @@ export const UploadLabel = () => {
         } else  if (state.manualIngredients.length > 0) {
             const { id } = params;
             setState(prevState => ({ ...prevState, loading: true }));
-            await dispatch(getIngredients(id, state.manualIngredients, false, ()=>{
+            await dispatch(getIngredients(id, state.manualIngredients, state.identifyIngredient, ()=>{
                 setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false, manualIngredientsCopy: state.manualIngredients }));
             }));
             setState(prevState => ({ ...prevState, loading: false }));
@@ -354,6 +374,7 @@ export const UploadLabel = () => {
                                             <TagInput className={`form-control ${state.manualIngredientError ? 'error' : ''}`}
                                                       onChange={handleOnChange}
                                                       disabled={state.loading}
+                                                      existingTags={state.existingIngredients}
                                                       onFocusEvent={resetManualIngredientError}
                                                       tags={state.manualIngredients} />
                                             <MessageAlertDiv message={state.manualIngredientError} type={'error'} />

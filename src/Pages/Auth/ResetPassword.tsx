@@ -151,7 +151,7 @@ export const ResetPassword = () => {
                         {confirmPasswordError && <p className="mt-1 ms-3 text-danger">{confirmPasswordError}</p>}
                     </div>
 
-                  <button className="btn btn-primary btn-block mt-1 mb-2"
+                  <button className="btn btn-primary btn-block mt-1 mb-2 show-top"
                           onClick={handleSubmit}
                           disabled={loading}>
                         Submit

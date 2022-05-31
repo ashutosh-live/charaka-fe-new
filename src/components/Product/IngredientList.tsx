@@ -149,12 +149,14 @@ export const IngredientList = (props: IngredientListProps) => {
                 </div>
             </div>
 
-            {searchAvailable ?
+            {
+                searchAvailable ?
                 <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
                     <button className="btn-primary ms-3">Search Plant Replacement</button>
                 </div>
                 :
-                null}
+                null
+            }
         </>
     )
 }
@@ -180,7 +182,7 @@ const RenderIngredient = (props: IngredientProps) =>{
                 </div>
             </td>
             <td>{additive?.number}</td>
-            <td>{""}</td>
+            <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
             <td className="text-end">
                 <Tooltip title="Edit Ingredients">
                     <a className="tableBtn cursor-pointer">

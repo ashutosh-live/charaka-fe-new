@@ -119,13 +119,13 @@ export const VerifyOtp = () => {
                      disabled={loading}/>
               {otpError && <p className="mt-1 ms-3 text-danger">{otpError}</p>}
             </div>
-            <button className="btn btn-primary btn-block mt-1 mb-2"
+            <button className="btn btn-primary btn-block mt-1 mb-2 show-top"
                     onClick={handleSubmit}
                     disabled={loading}>
               Verify
               <LoaderButtonIcon loading={loading && verifyLoader } type={"opacity0"}/>
             </button>
-            <button className="btn btn-primary btn-block mt-1 mb-2"
+            <button className="btn btn-primary btn-block mt-1 mb-2 show-top"
                     onClick={handleResendOtp}
                     disabled={loading}>
               Resend

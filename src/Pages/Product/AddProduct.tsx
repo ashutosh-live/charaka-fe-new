@@ -107,7 +107,11 @@ export const AddProduct = () => {
             formData.append('product_category_id', productCategory);
             formData.append('product_description', productDescription.trim());
             imageFiles && _.map(imageFiles, async(imageFile: File, index: number)=>{
-                formData.append(`images${index+1}`, imageFile, index === state.defaultImage ? "default" : 'secondary');
+                if(index === state.defaultImage){
+                    formData.append(`default_image`, imageFile);
+                } else {
+                    formData.append(`images${index+1}`, imageFile);
+                }
             });
             await setState(prevState => ({...prevState, loading: true}));
             await dispatch(createProduct(formData, (id) => navigate(`/uploadLabel/${id}`, {replace: true})));

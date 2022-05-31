@@ -40,38 +40,6 @@ export interface IngredientInterface {
     additive: AdditiveInterface | null;
 }
 
-// export interface IngredientInterface1 {
-
-//     "additive": {
-// },
-//     "functionalities": [
-//     {
-//         "id": 11,
-//         "name": "Preservative",
-//         "description": null,
-//         "status": 1,
-//         "created_at": "2022-05-26T07:53:08.000Z",
-//         "created_by": null,
-//         "updated_at": "2022-05-26T07:53:09.000Z",
-//         "updated_by": null,
-//     }
-//
-//     "additives_functionalities": {
-//         "id": 4,
-//         "additive_id": 3807,
-//         "functionality_id": 11,
-//         "additive_sub_part": null,
-//         "status": 1,
-//         "created_at": "2022-05-26T07:48:28.000Z",
-//         "created_by": null,
-//         "updated_at": "2022-05-26T07:48:29.000Z",
-//         "updated_by": null
-//     }
-//
-//     ],
-//     "isExistInDB": true
-// }
-
 interface getIngredientsPayload {
     ingredientsArray: IngredientInterface[];
     plusAddIngredient?: boolean;
@@ -127,17 +95,18 @@ const {
     removeIngredient
 } = ingredientsSlice.actions;
 
+export const SaveProductIngredientData = (ingredients: IngredientInterface[] | null) =>  async (dispatch: AppDispatch) => {
+    if(ingredients){
+        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients, true) }));
+    }
+}
 
 const convertToIngredientArray = (data: any) =>{
     return [...checkData(data.NotSearchedProductAdditives, false), ...checkData(data.SearchedProductAdditives, true)];
 }
 
 const checkData = (arr: any[], isExistInDB?: boolean) => {
-    return _.map(arr, (data: any) => (
-        {
-            ...data, isExistInDB
-        }
-    ))
+    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => !data.deleted_at);
 };
 
 export const getIngredients = (productId: number | string | undefined, ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
