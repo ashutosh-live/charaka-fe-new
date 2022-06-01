@@ -5,7 +5,6 @@ import {getProduct, getProductCategories} from "../../slices";
 import {IngredientList, ProductDetailComponent, SearchReplacementComponent} from "../../components/Product";
 import {MessageAlertDiv} from "../../helper";
 import * as Images from "../../assets/images";
-import {common} from "@mui/material/colors";
 
 
 interface IObjectKeys {
@@ -46,12 +45,12 @@ export const ProductDetail = () => {
         GetData();
     }, []);
 
-    const handleChange = (e :React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const {name, value} = e.target;
         setState(prevState => ({...prevState, [name]: value}))
     }
 
-    const resetErrorMessage = (e: React.FocusEvent<HTMLInputElement>) => {
+    const resetErrorMessage = (e: React.FocusEvent<HTMLTextAreaElement>) => {
         const {name} = e.target;
         setState(prevState => ({...prevState, [`${name}Error`]: ""}))
     }
