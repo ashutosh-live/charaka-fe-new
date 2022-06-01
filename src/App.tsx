@@ -7,7 +7,7 @@ import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
 import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
-import { AddProduct, EditProduct, UploadLabel, Products } from "./Pages/Product";
+import { AddProduct, EditProduct, UploadLabel, Products, ProductDetail } from "./Pages/Product";
 
 const App = () => (
   <Routes>
@@ -21,6 +21,7 @@ const App = () => (
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/products" element={<Products />} />
+      <Route path="/productDetail/:id" element={<ProductDetail />} />
       <Route path="/findReplacement" element={<FindReplacement />} />
       <Route path="/addProduct" element={<AddProduct />} />
       <Route path="/editProduct/:id" element={<EditProduct />} />

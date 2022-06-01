@@ -41,11 +41,15 @@ import PlusCircleSvg from './plusCircle.svg';
 import UsersSvg from './users.svg';
 import StarGreenSvg from './starGreen.svg';
 import StarOutlineSvg from './starOutline.svg';
+import PlusGraySvg from './plusGray.svg';
+import DeleteGraySvg from './deleteGray.svg';
+import EditGreenSvg from './editGreen.svg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon,
     CameraSvg, DeleteSvg, DeleteBlackSvg,  DownloadBlackSvg, DummySvg, EyeSvg, EditSvg, HomeJpg, InfoIconSvg,
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
-    PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg
+    PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
+    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg
 }

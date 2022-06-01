@@ -4,17 +4,40 @@ import { pushAlertMessage } from "./alerts";
 import * as IngredientService from '../services/ingredients';
 import _ from 'lodash';
 
+export interface AdditiveInterface {
+    id: number,
+    name: string;
+    number: null | string;
+    max_level: null | string;
+    status: 1,
+    created_at: null | string;
+    created_by: null | string;
+    updated_at: null | string;
+    updated_by: null | string;
+}
+
+export interface IngredientFunctionalityInterface {
+    id: 11;
+    name: string;
+    description:  null | string;
+    status: number,
+    created_at:  null | string;
+    created_by:  null | string;
+    updated_at: null | string;
+    updated_by: null | string;
+}
+
 export interface IngredientInterface {
     id: number;
-    name: string;
-    number: string | null;
-    max_level: string | null;
-    status: number;
-    created_at: string;
-    created_by: string | null;
-    deleted_at: string | null;
-    additives_functionalities: any;
+    user_product_id: number;
+    additive_name: string;
+    additive_id: number | null;
+    created_at: string | null;
+    updated_at: string | null;
+    deleted_at: null | string;
     isExistInDB: boolean;
+    functionalities: IngredientFunctionalityInterface[];
+    additive: AdditiveInterface | null;
 }
 
 interface getIngredientsPayload {
@@ -22,9 +45,15 @@ interface getIngredientsPayload {
     plusAddIngredient?: boolean;
 }
 
-export interface EditIngredientInterface {
+interface updateIngredient {
     id: number;
-    name: string;
+    ingredient: IngredientInterface;
+}
+
+export interface EditIngredientInterface {
+    productId: number | string | undefined;
+    id: number; 
+    additive_name: string;
 }
 
 interface IngredientState {
@@ -50,12 +79,11 @@ export const ingredientsSlice = createSlice({
                 state.ingredients = [...state.ingredients, ...filteredIngredients];
             }
         },
-        editIngredient: (state, action: PayloadAction<EditIngredientInterface>) => {
-            let ingredient = state.ingredients.findIndex(obj => (action.payload.id === obj.id))
-            state.ingredients[ingredient].name = action.payload.name;
+        editIngredient: (state, action: PayloadAction<updateIngredient>) => {
+            const { id, ingredient } = action.payload;
+            state.ingredients = state.ingredients.map(obj => (id === obj.id ? ingredient : obj));
         },
         removeIngredient: (state, action: PayloadAction<{ id: number }>) => {
-            console.log(action.payload, "DELETE")
             state.ingredients = state.ingredients.filter(obj => (action.payload.id !== obj.id));
         }
     },
@@ -67,20 +95,27 @@ const {
     removeIngredient
 } = ingredientsSlice.actions;
 
+export const SaveProductIngredientData = (ingredients: IngredientInterface[] | null) =>  async (dispatch: AppDispatch) => {
+    if(ingredients){
+        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients, true) }));
+    }
+}
+
+const convertToIngredientArray = (data: any) =>{
+    return [...checkData(data.NotSearchedProductAdditives, false), ...checkData(data.SearchedProductAdditives, true)];
+}
+
 const checkData = (arr: any[], isExistInDB?: boolean) => {
-    return _.map(arr, (data: any) => (
-        {
-            ...data, isExistInDB
-        }
-    ))
+    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => !data.deleted_at);
 };
 
-export const getIngredients = (ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
-    const response = await IngredientService.getIngredients(ingredientsArray);
+export const getIngredients = (productId: number | string | undefined, ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await IngredientService.getIngredients(productId, ingredientsArray);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-        dispatch(saveIngredientsData({ ingredientsArray: [...checkData(response.data.SearchedAdditives, true), ...checkData(response.data.NotSearchedAdditives, false)], plusAddIngredient }));
+        const ingredientData = convertToIngredientArray(response.data);
+        dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
         if(plusAddIngredient){
             dispatch(pushAlertMessage({ message: "ingredient.added", type: "success" }));
         } else {
@@ -96,14 +131,16 @@ export const updateIngredients = (updateIngredientsData: EditIngredientInterface
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-        dispatch(editIngredient(updateIngredientsData));
+        const { id } = updateIngredientsData;
+        const ingredientData = convertToIngredientArray(response.data);
+        dispatch(editIngredient({id: id, ingredient: (ingredientData && ingredientData[0])}));
         dispatch(pushAlertMessage({ message: "ingredient.updated", type: "success" }));
         return true;
     }
 };
 
-export const deleteIngredients = (ingredientId: number) => async (dispatch: AppDispatch) => {
-    const response = await IngredientService.deleteIngredient(ingredientId);
+export const deleteIngredients = (productId: string | undefined | number, ingredientId: number) => async (dispatch: AppDispatch) => {
+    const response = await IngredientService.deleteIngredient(productId,ingredientId);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
@@ -112,6 +149,5 @@ export const deleteIngredients = (ingredientId: number) => async (dispatch: AppD
         return true;
     }
 }
-
 
 export default ingredientsSlice.reducer;

@@ -1,5 +1,4 @@
 import React, {useEffect, useState} from "react";
-import Slider from "react-slick";
 import "../../assets/css/slick-theme.css";
 import "../../assets/css/slick.css";
 import {
@@ -8,28 +7,15 @@ import {
     getIngredients,
     getProduct,
     getProductCategories,
-    UserProductPhotosInterface, deleteProduct
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
-import {
-    SHARE_PRODUCT,
-    DELETE_PRODUCT,
-    CONFIRMATION_BOX
-} from "../../components/DialogComponents";
+import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import _ from "lodash";
 import {Link, useNavigate, useParams} from "react-router-dom";
-import {GetCateoryName, ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage, TagInput} from "../../helper";
-import { IngredientList, UploadImage, CaptureImage } from "../../components/Product";
+import {LoaderButtonIcon, MessageAlertDiv, TagInput} from "../../helper";
+import { IngredientList, UploadImage, CaptureImage, ProductDetailComponent } from "../../components/Product";
 import * as Images from "../../assets/images";
 import {convertError} from "../../utils";
-import {Tooltip} from "@mui/material";
-
-const sliderSetting = {
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: false,
-    dots: true
-}
 
 const LABEL_TYPE = {
     UPLOAD: "UPLOAD",
@@ -38,18 +24,15 @@ const LABEL_TYPE = {
 }
 
 interface UploadLabelStateInterface {
-    productName: string;
-    productCategory: string;
-    productDescription: string;
     labelType: string;
     identifyIngredient: boolean;
     ingredientImage: File | null;
     imageSrc: any;
     manualIngredients: string[];
     manualIngredientsCopy: string[];
+    existingIngredients: string[];
     loading: boolean;
     manualIngredientError: string;
-    existingImages: UserProductPhotosInterface[];
 }
 
 export const UploadLabel = () => {
@@ -58,22 +41,19 @@ export const UploadLabel = () => {
     const params = useParams();
 
     const [state, setState] = useState<UploadLabelStateInterface>({
-        productName: "",
-        productCategory: "",
-        productDescription: "",
         labelType: LABEL_TYPE.UPLOAD,
         identifyIngredient: false,
         ingredientImage: null,
         imageSrc: null,
         manualIngredients: [],
         manualIngredientsCopy: [],
+        existingIngredients: [],
         loading: false,
         manualIngredientError: "",
-        existingImages: []
     });
 
     const productData = useAppSelector((state) => state.product.product);
-    const productCategories = useAppSelector((state) => state.productCategories.data);
+    const { ingredients } = useAppSelector((state) => state.ingredients);
 
     useEffect(() => {
         async function GetData() {
@@ -88,17 +68,26 @@ export const UploadLabel = () => {
         setProductData();
     }, [productData]);
 
+    useEffect(() => {
+        setIngredientData();
+    }, [ingredients]);
+
+    const setIngredientData = () => {
+        if(ingredients?.length > 0) {
+            let existingIngredients = ingredients.map(additive => additive.additive_name);
+            setState(prevState => ({...prevState, existingIngredients: existingIngredients}));
+        } else {
+            setState(prevState => ({...prevState, existingIngredients: []}));
+        }
+    }
+
     const setProductData = () => {
         if(productData){
-            const {product_name, product_category_id, description, product_photos} = productData;
-            let existingImages = [] as UserProductPhotosInterface[];
-            product_photos && _.map(product_photos, (data, index: number)=>{
-                existingImages.push(data);
-            });
-            setState(prevState => ({...prevState,
-                productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories),
-                productDescription: description, existingImages: existingImages
-            }));
+            const { product_additives } = productData;
+            if(product_additives && product_additives.length > 0) {
+                let existingIngredients = product_additives.map(additive => additive.additive_name);
+                setState(prevState => ({...prevState, labelType: LABEL_TYPE.ADD_MANUAL, identifyIngredient: true, existingIngredients: existingIngredients}));
+            }
         }
     }
 
@@ -113,32 +102,6 @@ export const UploadLabel = () => {
 
     const scanImage = (imageSrc: any) => {
         setState(prevState => ({...prevState, imageSrc: imageSrc}));
-    }
-
-    // const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    //     const {name, value} = e.target;
-    //     setState(prevState => ({...prevState, [name]: value}))
-    // }
-    //
-    // const handleSubmit = (event: React.MouseEvent<>) => {
-    //     event.preventDefault();
-    // }
-
-    const openSharedProductModal = () => {
-        dispatch(openDialog({
-            config: SHARE_PRODUCT,
-            options: {submit: () => closeDialogBox()}
-        }));
-     }
-
-    const openDeleteProductModal = (id: number | string | undefined) => {
-        dispatch(openDialog({
-            config: CONFIRMATION_BOX,
-            options: {
-                confirmationText: "Are you sure you want to delete this product?",
-                submit: ()=> softDeleteProduct(id)
-            }
-        }));
     }
 
     const openConfirmationDialog = (labelType: string) => {
@@ -159,9 +122,10 @@ export const UploadLabel = () => {
         if(state.manualIngredientsCopy == state.manualIngredients){
             setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.same') }));
         } else  if (state.manualIngredients.length > 0) {
-            setState(prevState => ({ ...prevState, loading: true, manualIngredientsCopy: state.manualIngredients }));
-            await dispatch(getIngredients(state.manualIngredients, false, ()=>{
-                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
+            const { id } = params;
+            setState(prevState => ({ ...prevState, loading: true }));
+            await dispatch(getIngredients(id, state.manualIngredients, state.identifyIngredient, ()=>{
+                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false, manualIngredientsCopy: state.manualIngredients }));
             }));
             setState(prevState => ({ ...prevState, loading: false }));
         } else {
@@ -193,11 +157,6 @@ export const UploadLabel = () => {
         setState(prevState => ({...prevState, manualIngredients: data }));
     }
 
-    const softDeleteProduct = (id: number | string | undefined) =>{
-        dispatch(deleteProduct({id: id}, () => navigate('/products', {replace: true})));
-        dispatch(closeDialog());
-    }
-
     const resetManualIngredientError = () => {
         setState(prevState => ({...prevState, manualIngredientError: "" }));
     }
@@ -216,55 +175,7 @@ export const UploadLabel = () => {
                             </h2>
                         </div>
 
-
-                        <div className="row">
-                            <div className="col-sm-2 productImg">
-                                <div className="upImg">
-                                    <Slider {...sliderSetting} className="slider">
-                                        {
-                                            state.existingImages && _.map(state.existingImages, (image, key) => (
-                                                <div key={key} className="upload-label-images">
-                                                    <ImageWithUrl src={image.photo_path} className="wh-176"/>
-                                                    {
-                                                        image.default_image &&
-                                                        <label className={`markDefaultBtn "default-marked"`}>
-                                                            <Tooltip title="Default Image">
-                                                                <img src={Images.StarGreenSvg}/>
-                                                            </Tooltip>
-                                                        </label>
-                                                    }
-                                                </div>
-                                            ))
-                                        }
-                                    </Slider>
-                                </div>
-                            </div>
-
-                            <div className="col-sm-10 productDetail">
-                                <h4>{state.productName}</h4>
-                                <span>{state.productCategory}</span>
-                                <p>
-                                    {state.productDescription}
-                                </p>
-                                <div className="productBtnOuter">
-                                    <Link to={`/editProduct/${params.id}`}
-                                          className={`productBtn transparent ${state.loading ? 'disabled' : ''}`}>
-                                        Edit Product
-                                        <img src={Images.EditSvg} alt=""/>
-                                    </Link>
-                                    <button className="productBtn transparent"
-                                            disabled={state.loading}
-                                            onClick={() => openDeleteProductModal(params.id)}>
-                                        Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
-                                    </button>
-                                    <button className="productBtn transparent"
-                                            disabled={state.loading}
-                                            onClick={() => openSharedProductModal()}>
-                                        Share Product <img src={Images.ShareSvg} alt=""/>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        <ProductDetailComponent disabled={state.loading} productId={params.id}/>
 
                         <hr className="mt-5"/>
                         <div className="row">
@@ -353,6 +264,7 @@ export const UploadLabel = () => {
                                             <TagInput className={`form-control ${state.manualIngredientError ? 'error' : ''}`}
                                                       onChange={handleOnChange}
                                                       disabled={state.loading}
+                                                      existingTags={state.existingIngredients}
                                                       onFocusEvent={resetManualIngredientError}
                                                       tags={state.manualIngredients} />
                                             <MessageAlertDiv message={state.manualIngredientError} type={'error'} />
@@ -371,7 +283,10 @@ export const UploadLabel = () => {
 
                         {
                             (state.identifyIngredient) &&
-                            <IngredientList title="Ingredients List"/>
+                            <IngredientList title="Ingredients List"
+                                            className="additivesList"
+                                            searchAvailable={true} 
+                                            productId={params.id}/>
                         }
 
                     </div>

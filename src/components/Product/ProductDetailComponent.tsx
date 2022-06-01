@@ -1,0 +1,150 @@
+import { Link, useNavigate, useParams } from "react-router-dom";
+import * as Images from "../../assets/images";
+import Slider from "react-slick";
+import _ from "lodash";
+import { GetCateoryName, ImageWithUrl } from "../../helper";
+import { Tooltip } from "@mui/material";
+import { closeDialog, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
+import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { useEffect, useState } from "react";
+
+
+const sliderSetting = {
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: false,
+    dots: true
+}
+
+interface ProductDetailPropsInterface {
+    disabled: boolean;
+    productId: string | undefined;
+}
+
+interface ProductDetailStateInterface {
+    productName: string;
+    productCategory: string;
+    productDescription: string;
+    images: UserProductPhotosInterface[];
+}
+
+const DefaultProductState: ProductDetailStateInterface = {
+    productName: "",
+    productCategory: "",
+    productDescription: "",
+    images: []
+}
+
+
+export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+
+    const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductState);
+
+    const productData = useAppSelector((state) => state.product.product);
+    const productCategories = useAppSelector((state) => state.productCategories.data);
+
+    useEffect(() => {
+        setProductData();
+    }, [productData]);
+
+    const setProductData = () => {
+        if(productData){
+            const {product_name, product_category_id, description, product_photos } = productData;
+            let images = [] as UserProductPhotosInterface[];
+            product_photos && _.map(product_photos, (data, index: number)=>{
+                images.push(data);
+            });
+            setState(prevState => ({...prevState,
+                productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories),
+                productDescription: description, images: images
+            }));
+        } else {
+            setState(prevState => ({...prevState, ...DefaultProductState}))
+        }
+    }
+
+    const { images, productName, productCategory, productDescription } = state;
+    const { disabled, productId } = props;
+
+    const openSharedProductModal = () => {
+        dispatch(openDialog({
+            config: SHARE_PRODUCT,
+            options: {submit: () => closeDialogBox()}
+        }));
+    }
+
+    const openDeleteProductModal = (id: number | string | undefined) => {
+        dispatch(openDialog({
+            config: CONFIRMATION_BOX,
+            options: {
+                confirmationText: "Are you sure you want to delete this product?",
+                submit: ()=> softDeleteProduct(id)
+            }
+        }));
+    }
+
+    const softDeleteProduct = (id: number | string | undefined) =>{
+        dispatch(deleteProduct({id: id}, () => navigate('/products', {replace: true})));
+        closeDialogBox();
+    }
+
+    const closeDialogBox = () => {
+        dispatch(closeDialog());
+    }
+
+    return(
+        <>
+            <div className="row">
+                <div className="col-sm-2 productImg">
+                    <div className="upImg">
+                        <Slider {...sliderSetting} className="slider">
+                            {
+                                images && _.map(images, (image, key) => (
+                                    <div key={key} className="upload-label-images">
+                                        <ImageWithUrl src={image.photo_path} className="wh-176"/>
+                                        {
+                                            image.default_image &&
+                                            <label className={`markDefaultBtn "default-marked"`}>
+                                                <Tooltip title="Default Image">
+                                                    <img src={Images.StarGreenSvg}/>
+                                                </Tooltip>
+                                            </label>
+                                        }
+                                    </div>
+                                ))
+                            }
+                        </Slider>
+                    </div>
+                </div>
+
+                <div className="col-sm-10 productDetail">
+                    <h4>{productName}</h4>
+                    <span>{productCategory}</span>
+                    <p>
+                        {productDescription}
+                    </p>
+                    <div className="productBtnOuter">
+                        <Link to={`/editProduct/${productId}`}
+                              className={`productBtn transparent ${disabled ? 'disabled' : ''}`}>
+                            Edit Product
+                            <img src={Images.EditSvg} alt=""/>
+                        </Link>
+                        <button className="productBtn transparent"
+                                disabled={disabled}
+                                onClick={() => openDeleteProductModal(productId)}>
+                            Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
+                        </button>
+                        <button className="productBtn transparent"
+                                disabled={disabled}
+                                onClick={() => openSharedProductModal()}>
+                            Share Product <img src={Images.ShareSvg} alt=""/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}

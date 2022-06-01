@@ -25,7 +25,6 @@ const WebcamCapture = (props: WebcamProps) => {
         () => {
             // @ts-ignore
             const imageSrc = webcamRef.current.getScreenshot();
-            console.log(imageSrc, "Image Src");
             captureImage(imageSrc);
         },
         [webcamRef]

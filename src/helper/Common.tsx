@@ -24,7 +24,7 @@ export const MessageAlertDiv = ({message, type, className}: ErrorDivType) => {
     }
 
     return (
-        <p className={`mt-1 ms-3 text-${typeConvert} ${className}`}>
+        <p className={`mt-1 ms-3 text-${typeConvert} ${className ?? ""}`}>
             {convertError(message)}
         </p>
     )

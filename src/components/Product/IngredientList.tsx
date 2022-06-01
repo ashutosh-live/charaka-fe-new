@@ -4,16 +4,15 @@ import { ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT } from "../DialogCom
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import * as Images from '../../assets/images';
 import {Tooltip} from "@mui/material";
-import React, {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
-interface IngredientProps {
-    id: number;
-    name: string;
-    isExistInDB?: boolean;
+interface IObjectKeys {
+    [key: string]: any;
+}
+
+interface IngredientProps extends IngredientInterface {
     toggleCheckBox: (key: number) => void;
-    number: string | null;
     className?: string;
-    functionalityName?: string;
     editIngredient: (id: number, ingredientName: string) => void;
     deleteIngredient: (id: number) => void;
     selectedIngredient: number[];
@@ -21,17 +20,22 @@ interface IngredientProps {
 
 interface IngredientListProps {
     title: string;
+    className?: string | null;
+    productId: number | string | undefined;
+    searchAvailable?: boolean;
+    limit?: number | null;
 }
 
-interface IngredientListInterface {
+interface IngredientListInterface extends IObjectKeys{
     selectedIngredient: number[];
+    showMore: boolean;
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-    const { title } = props;
+    const { title, searchAvailable, productId, limit, className } = props;
     const dispatch = useAppDispatch();
     const { ingredients } = useAppSelector((state) => state.ingredients);
-    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: []})
+    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit})
 
     useEffect(()=>{
         if(ingredients && ingredients.length > 0){
@@ -49,11 +53,11 @@ export const IngredientList = (props: IngredientListProps) => {
             options: {
                 submit: async (tags: string[]) => {
                     if (tags.length > 0) {
-                        await dispatch(getIngredients(tags, true))
+                        await dispatch(getIngredients(productId, tags, true))
                         closeDialogBox();
                     }
                 },
-                existingTags: ingredients.map(obj => obj.name.toLowerCase())
+                existingTags: ingredients.map(obj => obj.additive_name.toLowerCase())
             }
         }));
     }
@@ -64,7 +68,7 @@ export const IngredientList = (props: IngredientListProps) => {
             options: {
                 confirmationText: "Are you sure you want to delete this Ingredient?",
                 submit: async () => {
-                    await dispatch(deleteIngredients(id))
+                    await dispatch(deleteIngredients(productId,id))
                     closeDialogBox()
                 }
             }
@@ -76,9 +80,9 @@ export const IngredientList = (props: IngredientListProps) => {
             config: EDIT_INGREDIENT,
             options: {
                 ingredientName: ingredientName,
+                existingTags: ingredients.map(obj => obj.additive_name.toLowerCase()),
                 submit: async (name: string) => {
-                    const updatedIngredientsData = { id, name };
-                    await dispatch(updateIngredients(updatedIngredientsData))
+                    await dispatch(updateIngredients({additive_name: name, id, productId: productId}))
                     closeDialogBox()
                 }
             }
@@ -101,9 +105,15 @@ export const IngredientList = (props: IngredientListProps) => {
         dispatch(closeDialog());
     }
 
+    const toggleValue = (name: string) => {
+        setState(prevState => ({...prevState, [name]: !state[name]}));
+    }
+
+    const totalIngredient = (ingredients && ingredients.length) ?? 0;
+    const ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
     return (
         <>
-            <div className="additivesList">
+            <div className={className ?? ""} >
                 <h4>{title}</h4>
 
                 <div className="addTables">
@@ -137,68 +147,72 @@ export const IngredientList = (props: IngredientListProps) => {
                             </tr>
                             </thead>
                             <tbody>
-
                             {
-                                ingredients && _.map(ingredients, (ingredient: IngredientInterface, index: number) =>
-                                <RenderIngredient key={index}
-                                                  selectedIngredient={state.selectedIngredient}
-                                                  functionalityName={""}
-                                                  toggleCheckBox={toggleSelectedIngredient}
-                                                  deleteIngredient={openDeleteIngredientModal}
-                                                  editIngredient={openEditIngredientModal}
-                                                  {...ingredient}/>)
+                                ingredientData && _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
+                                    <RenderIngredient key={index}
+                                                      selectedIngredient={state.selectedIngredient}
+                                                      toggleCheckBox={toggleSelectedIngredient}
+                                                      deleteIngredient={openDeleteIngredientModal}
+                                                      editIngredient={openEditIngredientModal}
+                                                      {...ingredient}/>)
                             }
                             </tbody>
                         </table>
                     </div>
                 </div>
-
             </div>
-
-
-            <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
-                <button className="btn-primary ms-3">Search Plant Replacement</button>
+            <div className="d-flex mt-4 d-flex justify-content-end align-items-center flex-wrap">
+            {
+                        (state.showMore && totalIngredient > limit) ?
+                        <>
+                            <button className="btn-primary ms-3" onClick={()=> toggleValue('showMore')}>Show More</button>
+                        </>
+                        :
+                        <>
+                            {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
+                            {searchAvailable && <button className="btn-primary ms-3">Search Plant Replacement</button>}
+                        </>
+                }
             </div>
-
         </>
     )
 }
 
 
 const RenderIngredient = (props: IngredientProps) =>{
-    const { id, name, number, isExistInDB, className, selectedIngredient, functionalityName, editIngredient, deleteIngredient, toggleCheckBox } = props;
+    const { id, additive_name, isExistInDB, functionalities, additive, toggleCheckBox, className,  editIngredient, deleteIngredient,    selectedIngredient }  = props;
     return(
         <tr>
-        <td>
-            <div className="form-check">
-                <input className="form-check-input"
-                       type="checkbox"
-                       onChange={() => toggleCheckBox(id)}
-                       checked={selectedIngredient.includes(id)}/>
+            <td>
+                <div className="form-check">
+                    <input className="form-check-input"
+                           type="checkbox"
+                           onChange={() => toggleCheckBox(id)}
+                           checked={selectedIngredient.includes(id)}/>
                     <label className={`form-check-label ${className ?? ''} ${!isExistInDB ? 'text-danger' : ""}`}>
-                           {name}
-                </label>
-                {!isExistInDB &&
-                <Tooltip title="Not Added in Database">
-                    <i className="ms-2 fa-solid fa-circle-info" />
-                </Tooltip> }
-            </div>
-        </td>
-            <td>{number}</td>
-        <td>{functionalityName}</td>
-        <td className="text-end">
-            <Tooltip title="Edit Ingredients">
-                <a className="tableBtn cursor-pointer">
-                    <img src={Images.EditSvg} onClick={()=> editIngredient(id, name)}/>
-                </a>
-            </Tooltip>
-            <Tooltip title="Delete Ingredients">
-                <a className="tableBtn cursor-pointer">
-                    <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id)}/>
-                </a>
-            </Tooltip>
+                        {additive_name}
+                    </label>
+                    {!isExistInDB &&
+                    <Tooltip title="Not Added in Database">
+                        <i className="ms-2 fa-solid fa-circle-info" />
+                    </Tooltip> }
+                </div>
+            </td>
+            <td>{additive?.number}</td>
+            <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
+            <td className="text-end">
+                <Tooltip title="Edit Ingredients">
+                    <a className="tableBtn cursor-pointer">
+                        <img src={Images.EditSvg} onClick={()=> editIngredient(id, additive_name)}/>
+                    </a>
+                </Tooltip>
+                <Tooltip title="Delete Ingredients">
+                    <a className="tableBtn cursor-pointer">
+                        <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id)}/>
+                    </a>
+                </Tooltip>
 
-        </td>
-    </tr>
+            </td>
+        </tr>
     )
 }

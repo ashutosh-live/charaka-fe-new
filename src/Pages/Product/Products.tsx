@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
+import {Link} from "react-router-dom";
 
 export const Products = () => {
     const dispatch = useAppDispatch();
@@ -112,7 +113,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                     let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                             return(
                                 <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
-                                    <div className="slider-inner my-product-screen">
+                                    <Link to={`/productDetail/${product.id}`} className="slider-inner my-product-screen">
                                         <ImageWithUrl src={imageObject?.photo_path}
                                                       className="w-100" alt="" style={{width: 294, height: 231}}/>
                                         <div className={`overlay-text ${!imageObject ? 'overlay-text-hover' : ''}`}>
@@ -122,7 +123,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                             <p>{product.product_name}</p>
                                             <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                         </div>
-                                    </div>
+                                    </Link>
                                 </div>
                             )
                 }) :
