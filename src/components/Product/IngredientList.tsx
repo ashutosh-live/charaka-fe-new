@@ -6,6 +6,10 @@ import * as Images from '../../assets/images';
 import {Tooltip} from "@mui/material";
 import { useEffect, useState } from "react";
 
+interface IObjectKeys {
+    [key: string]: any;
+}
+
 interface IngredientProps extends IngredientInterface {
     toggleCheckBox: (key: number) => void;
     className?: string;
@@ -16,19 +20,22 @@ interface IngredientProps extends IngredientInterface {
 
 interface IngredientListProps {
     title: string;
+    className?: string | null;
     productId: number | string | undefined;
     searchAvailable?: boolean;
+    limit?: number | null;
 }
 
-interface IngredientListInterface {
+interface IngredientListInterface extends IObjectKeys{
     selectedIngredient: number[];
+    showMore: boolean;
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-    const { title, searchAvailable, productId } = props;
+    const { title, searchAvailable, productId, limit, className } = props;
     const dispatch = useAppDispatch();
     const { ingredients } = useAppSelector((state) => state.ingredients);
-    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: []})
+    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit})
 
     useEffect(()=>{
         if(ingredients && ingredients.length > 0){
@@ -98,9 +105,15 @@ export const IngredientList = (props: IngredientListProps) => {
         dispatch(closeDialog());
     }
 
+    const toggleValue = (name: string) => {
+        setState(prevState => ({...prevState, [name]: !state[name]}));
+    }
+
+    const totalIngredient = (ingredients && ingredients.length) ?? 0;
+    const ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
     return (
         <>
-            <div className="additivesList">
+            <div className={className ?? ""} >
                 <h4>{title}</h4>
 
                 <div className="addTables">
@@ -135,7 +148,7 @@ export const IngredientList = (props: IngredientListProps) => {
                             </thead>
                             <tbody>
                             {
-                                ingredients && _.map(ingredients, (ingredient: IngredientInterface, index: number) =>
+                                ingredientData && _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
                                     <RenderIngredient key={index}
                                                       selectedIngredient={state.selectedIngredient}
                                                       toggleCheckBox={toggleSelectedIngredient}
@@ -148,15 +161,19 @@ export const IngredientList = (props: IngredientListProps) => {
                     </div>
                 </div>
             </div>
-
+            <div className="d-flex mt-4 d-flex justify-content-end align-items-center flex-wrap">
             {
-                searchAvailable ?
-                <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
-                    <button className="btn-primary ms-3">Search Plant Replacement</button>
-                </div>
-                :
-                null
-            }
+                        (state.showMore && totalIngredient > limit) ?
+                        <>
+                            <button className="btn-primary ms-3" onClick={()=> toggleValue('showMore')}>Show More</button>
+                        </>
+                        :
+                        <>
+                            {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
+                            {searchAvailable && <button className="btn-primary ms-3">Search Plant Replacement</button>}
+                        </>
+                }
+            </div>
         </>
     )
 }
