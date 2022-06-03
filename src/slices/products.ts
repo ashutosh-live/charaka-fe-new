@@ -1,11 +1,23 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import {pushAlertMessage, ProductInterface, IngredientInterface, SaveProductIngredientData} from ".";
+import { pushAlertMessage, ProductInterface, IngredientInterface, SaveProductIngredientData, SharedProductInterface } from ".";
 import * as ProductService from '../services/products';
+import _ from 'lodash';
+import { UserDetailsInterface } from './auth';
 
 
 export interface ProductWithAdditivesState extends ProductInterface {
  product_additives: IngredientInterface[] | null;
+}
+
+export interface ProductAlreadySharedWithEmails {
+  created_at: string;
+  id: number;
+  shared_with: number;
+  status: number;
+  updated_at: string;
+  user: UserDetailsInterface;
+  user_product_id: number;
 }
 
 interface ProductState {
@@ -13,6 +25,8 @@ interface ProductState {
   product: ProductWithAdditivesState | null;
   count: number;
   currentPage: number;
+  emailsProductSharedWith: string[];
+  emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
 }
 
 export interface NewProductInterface {
@@ -33,7 +47,9 @@ const initialState: ProductState = {
   products: [] as ProductInterface[],
   product: null,
   count: 0,
-  currentPage: 0
+  currentPage: 0,
+  emailsProductSharedWith: [] as string[],
+  emailsProductAlreadySharedWith: [] as ProductAlreadySharedWithEmails[]
 }
 
 interface ListProductsPayload {
@@ -92,6 +108,16 @@ export const productSlice = createSlice({
       const { product } = action.payload;
       state.product = product;
 
+    },
+    addSharedProducts: (state, action: PayloadAction<any>) => {
+      state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload];
+    },
+    productAlreadySharedWithEmails: (state, action: PayloadAction<any>) => {
+      state.emailsProductAlreadySharedWith = [...action.payload];
+      state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload.map((obj: any) => obj.user.email)];
+    },
+    revokeEmailProductAlreadyShared: (state, action: PayloadAction<any>) => {
+      state.emailsProductAlreadySharedWith = state.emailsProductAlreadySharedWith.filter(obj => (action.payload !== obj.user.id));
     }
   },
 });
@@ -99,8 +125,10 @@ export const productSlice = createSlice({
 const {
   ListProductsData,
   removeProduct,
-  setProductData
-} = productSlice.actions;
+  setProductData,
+  addSharedProducts,
+  productAlreadySharedWithEmails,
+  revokeEmailProductAlreadyShared } = productSlice.actions;
 
 export const createProduct = (params: FormData, callBack: (id: number) => void) => async (dispatch: AppDispatch) => {
   const response = await ProductService.createProduct(params);
@@ -135,7 +163,6 @@ export const getProduct = (id: number | string | undefined, callBack?: VoidFunct
     }
   } else {
     dispatch(setProductData({ product: response.data }));
-    console.log(response.data, "product")
     dispatch(SaveProductIngredientData(response.data?.product_additives))
   }
   return(response.data);
@@ -188,6 +215,41 @@ export const SetProductDefaultImage = (productId: number | string, params: Produ
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
   } else if(successMessage){
+    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+  }
+  callback && callback(response);
+}
+
+export const createSharedProducts = (productId: number | string | undefined, emailsArray: string[], callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.addSharedProduct(productId, emailsArray);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else {
+    if (response.data.EmailSharedWith.length > 0) {
+      dispatch(addSharedProducts(response.data.EmailSharedWith));
+      if (response.status)
+        dispatch(pushAlertMessage({ type: 'success', message: response.message }));
+    }
+  }
+  callback && callback(response);
+}
+
+export const getEmailsListProductAlreadyShared = (productId: number | string | undefined, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.getListEmailsProductAlreadySharedWith(productId);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else {
+    dispatch(productAlreadySharedWithEmails(response.data));
+  }
+  callback && callback(response);
+}
+
+export const revokeUserEmailProductAccess = (productId: number | string | undefined, userId: number, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.RevokeEmailProductAlreadySharedWith(productId, userId);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+  } else {
+    dispatch(revokeEmailProductAlreadyShared(userId));
     dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
   }
   callback && callback(response);

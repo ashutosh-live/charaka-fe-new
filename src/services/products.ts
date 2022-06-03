@@ -147,3 +147,62 @@ export const setProductDefaultImage =  async (productId: number | string, params
             };
         });
 };
+
+export const addSharedProduct = async (id: number | string | undefined, emailsArray: string[]) => {
+    return API.post(`/products/${id}/share-product`, emailsArray)
+        .then((response) => response.data)
+        .then((data) => {
+            return data;
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                errorMsg: error.message,
+            };
+        });
+};
+
+export const getSharedProducts = () => {
+    return API.get(`/products/share-products/list`)
+        .then((response) => response.data)
+        .then((data) => {
+            return data;
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                message: error.message,
+            };
+        });
+}
+
+export const getListEmailsProductAlreadySharedWith = (id: number | string | undefined) => {
+    return API.get(`/products/${id}/share-products/already-shared-list`)
+        .then((response) => response.data)
+        .then((data) => {
+            return data;
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                message: error.message,
+            };
+        });
+};
+
+export const RevokeEmailProductAlreadySharedWith = async (productId: number | string | undefined, userId: number) => {
+    return API.post(`/products/${productId}/share-products/revoke-email/${userId}`)
+        .then((response) => response.data)
+        .then((data) => {
+            return {
+                status: data.status,
+                successMsg: data?.data?.message ?? data.message
+            };
+        })
+        .catch((error) => {
+            return {
+                status: false,
+                errorMsg: error.message,
+            };
+        });
+};

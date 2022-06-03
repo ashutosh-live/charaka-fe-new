@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
 import * as ProductService from '../services/products';
 import { pushAlertMessage } from '.';
+import { UserDetailsInterface } from './auth';
 
 export interface UserProductPhotosInterface {
   id: number;
@@ -21,8 +22,19 @@ export interface ProductInterface {
   description: string;
   status: number;
   created_at: string;
-  sharedBy?: string;
   product_photos: UserProductPhotosInterface[];
+  product_users?: UserDetailsInterface;
+}
+
+export interface SharedProductInterface {
+  id: number;
+  user_product_id: number;
+  shared_with: number;
+  sharedBy?: string;
+  user_product: ProductInterface;
+  status: number;
+  created_at: string;
+  updated_at: string;
 }
 
 const productData = {
@@ -133,7 +145,7 @@ export const products: ProductInterface[] = [
 
 interface ProductState {
     products: ProductInterface[];
-    sharedProducts: ProductInterface[];
+  sharedProducts: SharedProductInterface[];
     popularReplacement: ProductInterface[];
     additives: ProductInterface[];
     plants: ProductInterface[];
@@ -144,7 +156,7 @@ interface ProductState {
 // Define the initial state using that type
 const initialState: ProductState = {
   products: [] as ProductInterface[],
-  sharedProducts: products,
+  sharedProducts: [] as SharedProductInterface[],
   popularReplacement: products,
   additives: products,
   plants: products,
@@ -152,7 +164,7 @@ const initialState: ProductState = {
 }
 
 interface SaveSharedProductPayload {
-  sharedProducts: ProductInterface[];
+  sharedProducts: SharedProductInterface[];
 }
 
 interface SaveProductPayload {
@@ -163,8 +175,8 @@ export const dashboardSlice = createSlice({
   name: 'dashboard',
   initialState,
   reducers: {
-    saveDashboardSharedProductData: (state, action: PayloadAction<SaveProductPayload>) => {
-        state.sharedProducts = action.payload.products || []
+    saveDashboardSharedProductData: (state, action: PayloadAction<SaveSharedProductPayload>) => {
+      state.sharedProducts = action.payload.sharedProducts || [];
     },
     saveDashboardProductData: (state, action: PayloadAction<SaveProductPayload>) => {
       state.products = action.payload.products || []
@@ -219,7 +231,12 @@ export const getTrendingReplacementData = () => async (dispatch: AppDispatch) =>
 }
 
 export const getSharedProductData = () => async (dispatch: AppDispatch) => {
-    dispatch(saveDashboardSharedProductData({products: products}));
+  const response = await ProductService.getSharedProducts();
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(saveDashboardSharedProductData({ sharedProducts: response.data }));
+  }
 }
   
 export default dashboardSlice.reducer;

@@ -10,6 +10,27 @@ body {
   
 }
 
+/* width */
+::-webkit-scrollbar {
+    width: 10px;
+    border-radius: 4px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #ced5d9;
+    border-radius: 6px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #a4acb1;
+}
 .main-layout-section {
     min-height: calc(100vh - 188px);
 }
@@ -1118,7 +1139,7 @@ hr {
 	vertical-align:middle;
 }
 .table tr:nth-child(odd) td {
-    background: #EEF0F4;
+    background: #f4f5f7;
 }
 .red 
 {
@@ -1774,11 +1795,13 @@ a.addList {
 .wkModal  .btn-close {
     position: absolute;
     right: 12px;
-    top: 7px;
+    top: 15px;
     padding: 0;
-	opacity:1;
+    opacity: 1;
     background: transparent;
     z-index: 9;
+    width: 25px;
+        height: 25px;
 }
 .modal-backdrop.fade.show {
     background: rgba(22, 25, 26, 0.8);
@@ -3157,3 +3180,35 @@ img.edit-comment {
 		width:100%;
 	}
 }
+.sharedTableScroll {
+    max-height: 172px;
+}
+
+.emails--list {
+    border: solid 1px #eee;
+    background-color: #f9f9f9;
+    border-radius: 12px;
+}
+
+.emails--list .table>:not(:last-child)>:last-child>* {
+    border-color: #999
+}
+
+/* .revoke--access {
+    background-color: #bc2b2b;
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 40px;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.revoke--access:hover {
+    background-color: #9d2020;
+}
+
+.revoke--access img {
+    width: 13px;
+    margin-right: 5px;
+} */
