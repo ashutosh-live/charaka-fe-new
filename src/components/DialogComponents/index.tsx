@@ -6,6 +6,12 @@ import EditIngredient from "./EditIngredient";
 
 export const ADD_INGREDIENTS = {
     component: AddIngredients,
+    title: "Add Ingredients"
+}
+
+export const IDENTIFY_INGREDIENTS = {
+    component: AddIngredients,
+    title: "Identify Ingredients"
 }
 
 export const EDIT_INGREDIENT = {

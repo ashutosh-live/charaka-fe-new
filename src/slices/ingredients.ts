@@ -109,8 +109,8 @@ const checkData = (arr: any[], isExistInDB?: boolean) => {
     return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => !data.deleted_at);
 };
 
-export const getIngredients = (productId: number | string | undefined, ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
-    const response = await IngredientService.getIngredients(productId, ingredientsArray);
+export const saveIngredients = (productId: number | string | undefined, ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await IngredientService.saveIngredients(productId, ingredientsArray);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {

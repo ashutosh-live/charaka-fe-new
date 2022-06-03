@@ -71,6 +71,7 @@ export const Products = () => {
                                 <input type="text"
                                        placeholder="Search a Product"
                                        name="search"
+                                       disabled={!(totalProducts > 0 || search)}
                                        onChange={handleChange} />
                                 <button className="background-transparent" onClick={handleSearch}>
                                     <img src={Images.SearchSvg} alt=""/>
@@ -112,11 +113,12 @@ const ProductItems = (props: ProductItemsProps) =>{
                     let product_photos = product.product_photos;
                     let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                             return(
-                                <div className="col-sm-6 col-md-3 mb-4 products" key={index}>
-                                    <Link to={`/productDetail/${product.id}`} className="slider-inner my-product-screen">
+                                <div className="col-sm-6 col-md-3 products" key={index}>
+                                    <Link to={`/productDetail/${product.id}`}
+                                          className={`slider-inner-product slider-inner my-product-screen`}>
                                         <ImageWithUrl src={imageObject?.photo_path}
-                                                      className="w-100" alt="" style={{width: 294, height: 231}}/>
-                                        <div className={`overlay-text ${!imageObject ? 'overlay-text-hover' : ''}`}>
+                                                      className="w-100 product-image" alt="" />
+                                        <div className={`overlay-text ${!imageObject ? 'overlay-text-hover' : 'product-overlay-text'}`}>
                                             <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                                 <img src={Images.DeleteSvg} alt=""/>
                                             </button>

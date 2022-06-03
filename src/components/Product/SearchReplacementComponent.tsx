@@ -70,7 +70,7 @@ export const SearchReplacementComponent = () => {
                                 <>
                                     {
                                         _.map(SearchReplacementData, (replacement: any, index: number) =>
-                                        <tr>
+                                        <tr key={index}>
                                             <td>
                                                 <div className="d-flex align-items-center">
                                                     <div className="avatarImg"><img src="/images/banana 2.png"/></div>
