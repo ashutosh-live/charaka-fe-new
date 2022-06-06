@@ -40,7 +40,7 @@ export const BaseLayout = () => {
                         <div className="row">
                             <div className="col-md-6">
                                 <Link to={'/login'} className="logo-white">
-                                    <img src={Images.WhiteLogoSvg} alt="logo" />
+                                    <img src={Images.CharakaWhiteLogo} alt="logo" className="charaka-logo" />
                                 </Link>
                                 <h1>The <span>Live Green Co</span> is a foodtech company, with the vision of
                                     accelerating the world's transition to healthy and sustainable food using
@@ -89,7 +89,7 @@ export const PrivateLayout = () => {
                 <nav className="navbar navbar-expand-lg navbar-light p-0">
                     <div className="container-fluid">
                         <Link to={'/'} className="navbar-brand p-0">
-                            <img src={Images.LogoSvg} alt="logo" />
+                            <img src={Images.CharakaGreenLogo} alt="logo" className="charaka-logo" />
                         </Link>
                         <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"

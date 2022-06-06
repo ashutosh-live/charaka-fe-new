@@ -19,6 +19,7 @@ import dialogReducer from './slices/dialog';
 import productReducer from './slices/products';
 import productCategoryReducer from './slices/productCategory';
 import ingredientsReducer from './slices/ingredients';
+import animationReducer from './slices/animation';
 
 const persistConfig = {
   key: 'root',
@@ -33,7 +34,8 @@ const appReducer = combineReducers({
   dialog: dialogReducer,
   product: productReducer,
   productCategories: productCategoryReducer,
-  ingredients: ingredientsReducer
+  ingredients: ingredientsReducer,
+  animation: animationReducer
 })
 
 const rootReducer = (state: any, action: AnyAction) => {

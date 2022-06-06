@@ -1,8 +1,8 @@
 import { EditIngredientInterface } from "../slices";
 import { API } from "./api";
 
-export const saveIngredients = (productId: number | string | undefined, ingredientsArray: string[]) => {
-    return API.post(`products/${productId}/add-bulk-product-additives`, ingredientsArray)
+export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData) => {
+    return API.post(`products/${productId}/add-bulk-product-additives`, bodyParams)
         .then((response) => response.data)
         .then((data) => {
             return data;

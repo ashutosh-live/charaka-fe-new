@@ -1,7 +1,7 @@
-import React, {useEffect} from "react";
-import {useAppDispatch, useAppSelector} from "../../hooks";
-import {closeDialog} from "../../slices/dialog";
-
+import {useEffect} from "react";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { closeDialog } from "../../slices/dialog";
+import * as Images from '../../assets/images';
 
 const Dialog = (props: any) => {
 
@@ -41,7 +41,7 @@ const Dialog = (props: any) => {
                                 className="btn-close"
                                 onClick={() => close()}
                                 aria-label="Close">
-                            <img src="/images/crossGray.svg"/>
+                            <img src={Images.CrossGraySvg}/>
                         </button>
                         <div className="modal-body">
                             <DialogComponent close={close} {...otherProps} />

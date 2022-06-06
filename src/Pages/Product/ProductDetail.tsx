@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {useAppDispatch} from "../../hooks";
-import {getProduct, getProductCategories} from "../../slices";
+import {getProduct, getProductCategories, startAnimation, stopAnimation} from "../../slices";
 import {IngredientList, ProductDetailComponent, SearchReplacementComponent} from "../../components/Product";
 import {MessageAlertDiv} from "../../helper";
 import * as Images from "../../assets/images";
@@ -20,7 +20,7 @@ interface ProductDetailStateInterface extends IObjectKeys {
 }
 
 const DefaultProductDetailState: ProductDetailStateInterface = {
-    loading: true,
+    loading: false,
     commentBoxOpened: false,
     comment: "",
     commentError: "",
@@ -37,9 +37,10 @@ export const ProductDetail = () => {
     useEffect(() => {
         async function GetData() {
             const {id} = params;
+            await dispatch(startAnimation());
             await dispatch(getProductCategories());
             await dispatch(getProduct(id, () => navigate('/', {replace: true})));
-            setState(prevState => ({...prevState, loading: false}))
+            await dispatch(stopAnimation());
         }
 
         GetData();

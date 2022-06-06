@@ -10,6 +10,7 @@ import { store } from './store';
 import App from './App';
 import theme from './theme';
 import Toaster from "./components/Toaster";
+import Animation from "./components/Animation";
 import DialogContainer from "./components/Dialog/DialogContainer";
 import "./assets/css/products.css";
 import './assets/css/toaster.css';
@@ -28,6 +29,7 @@ root.render(
         <BrowserRouter>
             <Toaster />
             <App />
+            <Animation />
             <DialogContainer />
         </BrowserRouter>
       </PersistGate>

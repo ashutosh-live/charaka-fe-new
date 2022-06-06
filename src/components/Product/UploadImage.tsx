@@ -1,42 +1,69 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import * as Images from '../../assets/images';
 import { createWorker } from 'tesseract.js';
-import {LoaderButtonIcon} from "../../helper";
+import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv} from "../../helper";
 import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import {useAppDispatch} from "../../hooks";
 import {convertOcrValue} from "../../helper/ocr";
 
 interface  UploadLabelStateInterface {
-    ingredientImage: File | null;
+    ingredientImage: File | string | null;
     ingredients: string[];
     loading: boolean;
     ingredientsError: string;
     identifyIngredient: boolean;
+    imageChanged: boolean;
+    errorMessage: string;
 }
 
 interface UploadImageInterface {
-    identifyIngredientFunc: (ingredients: string[]) => void;
+    identifyIngredientFunc: (paramsData: FormData) => void;
     identifyIngredient: boolean;
     disabled?: boolean;
+    defaultImage: string | null;
+    show: boolean;
 }
 
 export const UploadImage = (props: UploadImageInterface) => {
     const dispatch = useAppDispatch();
-    const { disabled, identifyIngredientFunc } = props;
+    const { disabled, identifyIngredientFunc, defaultImage, show } = props;
 
     const [state, setState] = useState<UploadLabelStateInterface>({
-        ingredientImage: null,
+        ingredientImage: defaultImage,
         ingredients: [],
         loading: false,
         ingredientsError: "",
-        identifyIngredient: false
+        identifyIngredient: !!defaultImage,
+        imageChanged: false,
+        errorMessage: ""
     });
+
+
+    useEffect(()=>{
+        setState(prevState => ({...prevState, ingredientImage: defaultImage, identifyIngredient: !!defaultImage}));
+    },[defaultImage])
+
+    useEffect(()=>{
+        if(!show){
+            setState(prevState => ({
+                    ingredientImage: null,
+                    ingredients: [],
+                    loading: false,
+                    ingredientsError: "",
+                    identifyIngredient: false,
+                    imageChanged: false,
+                    errorMessage: ""
+                }));
+        }
+    },[show])
 
     const worker = createWorker({logger: m => console.log(m)});
 
     const IdentifyIngredient = async () =>{
-        if (state.ingredientImage) {
+        if(state.imageChanged === false){
+            await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
+        } else if (state.ingredientImage) {
             let ocrData: string[] = [];
             try {
                 await setState(prevState => ({...prevState, loading: true }));
@@ -44,7 +71,6 @@ export const UploadImage = (props: UploadImageInterface) => {
                 await worker.loadLanguage('eng');
                 await worker.initialize('eng');
                 const { data: { text } } = await worker.recognize(state.ingredientImage);
-                console.log(text, "text")
                 if(text && text.length > 0){
                     ocrData = convertOcrValue(text, "INGREDIENT",".", ["INGREDIENTS","CONTAINS", ":", "|"]);
                 }
@@ -52,7 +78,6 @@ export const UploadImage = (props: UploadImageInterface) => {
                 console.log(e, "error");
             }
             if(ocrData && ocrData.length > 0){
-                console.log(ocrData, "ocrData");
                 openAddIngredientModal(ocrData);
             } else {
                 dispatch(pushAlertMessage({type: 'error', message: 'ocr.failed'}))
@@ -73,17 +98,22 @@ export const UploadImage = (props: UploadImageInterface) => {
     }
 
     const UploadIngredient = async (ingredients: string[]) => {
-        console.log(ingredients, "ingredients")
         await dispatch(closeDialog());
-        setState(prevState => ({...prevState, loading: true }));
-        await identifyIngredientFunc(ingredients);
-        setState(prevState => ({...prevState, loading: false }));
+        await setState(prevState => ({...prevState, loading: true }));
+        let formData = new FormData();
+        if(state.ingredientImage){
+            formData.append("label_image", state.ingredientImage);
+        }
+        formData.append(`ingredients`, ingredients.join(","));
+        formData.append("addIngredient", "false");
+        await identifyIngredientFunc(formData);
+        await setState(prevState => ({...prevState, loading: false, imageChanged: false }));
     }
 
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = e.target;
         if (files && files[0]) {
-            setState(prevState => ({...prevState, ingredientImage: files[0], identifyIngredient: false}));
+            setState(prevState => ({...prevState, ingredientImage: files[0], identifyIngredient: false, imageChanged: true}));
         } else {
             setState(prevState => ({...prevState, identifyIngredient: false}));
         }
@@ -102,7 +132,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                     <>
                         <label>Label preview</label>
                         <div className="labelPreview">
-                            <img src={URL.createObjectURL(state.ingredientImage)}/>
+                            <ImageWithUrl src={(typeof(state.ingredientImage) === "string") ? state.ingredientImage : URL.createObjectURL(state.ingredientImage)}/>
                         </div>
                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                             <button className="btn-outline mr-0-imp" disabled={disabledAll} onClick={() => resetImage()}>
@@ -115,6 +145,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                                     <LoaderButtonIcon loading={state.loading}/>
                                 </button>
                             }
+                            <MessageAlertDiv message={state.errorMessage} type={"error"} />
                         </div>
                     </>
                     :

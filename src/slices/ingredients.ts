@@ -106,11 +106,11 @@ const convertToIngredientArray = (data: any) =>{
 }
 
 const checkData = (arr: any[], isExistInDB?: boolean) => {
-    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => !data.deleted_at);
+    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
 };
 
-export const saveIngredients = (productId: number | string | undefined, ingredientsArray: string[], plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
-    const response = await IngredientService.saveIngredients(productId, ingredientsArray);
+export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await IngredientService.saveIngredients(productId, bodyParams);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {

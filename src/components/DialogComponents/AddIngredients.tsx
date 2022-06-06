@@ -1,5 +1,5 @@
-import {TagInput} from "../../helper";
-import React, {useState} from "react";
+import { TagInput } from "../../helper";
+import { useState } from "react";
 import * as Images from "../../assets/images";
 
 type Props = {
@@ -24,7 +24,7 @@ const AddIngredients = (props: Props) => {
     })
 
     const changeEvent = (tags: string[]) =>{
-        setTimeout(prevProps => ({...prevProps, tags: tags}));
+        setState(prevProps => ({...prevProps, tags: tags}));
     }
 
     const handleSubmit = () =>{
@@ -54,7 +54,9 @@ const AddIngredients = (props: Props) => {
             </form>
 
             <div className="d-flex flex-wrap justify-content-end mt-4 mb-3">
-                <button type="button" className="btn btn-primary ms-2" onClick={handleSubmit}>Submit</button>
+                <button type="button" className="btn btn-primary ms-2" onClick={handleSubmit}>
+                    Submit
+                </button>
             </div>
 
         </>

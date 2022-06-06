@@ -1,6 +1,5 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {LoaderButtonIcon, MessageAlertDiv, TagInput} from "../../helper";
-import {convertError} from "../../utils";
 
 interface  ManualIngredientStateInterface {
     ingredientImage: File | null;
@@ -11,14 +10,15 @@ interface  ManualIngredientStateInterface {
 }
 
 interface ManualIngredientInterface {
-    identifyIngredientFunc: (ingredients: string[], callback: VoidFunction) => void;
+    show: boolean;
+    identifyIngredientFunc: (formData: FormData, callback: VoidFunction) => void;
     existingIngredients: string[];
     identifyIngredient: boolean;
     disabled?: boolean;
 }
 
 export const ManualIngredient = (props: ManualIngredientInterface) => {
-    const { existingIngredients, identifyIngredientFunc, identifyIngredient, disabled } = props;
+    const { existingIngredients, identifyIngredientFunc, identifyIngredient, disabled, show } = props;
     const [state, setState] = useState<ManualIngredientStateInterface>({
         ingredientImage: null,
         ingredients: [],
@@ -26,6 +26,19 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
         loading: false,
         ingredientError: "",
     });
+
+    useEffect(()=>{
+        if(!show){
+            setState(prevState =>({
+                ingredientImage: null,
+                ingredients: [],
+                ingredientsCopy: [],
+                loading: false,
+                ingredientError: "",
+            }));
+        }
+    }, [show])
+
 
     const resetIngredientError = () => {
         setState(prevState => ({...prevState, ingredientError: "" }));
@@ -35,13 +48,15 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
         setState(prevState => ({...prevState, ingredients: data }));
     }
 
-    const IdentifyIngredient = async () => {
-        console.log('functional call', state.ingredientsCopy == state.ingredients)
+    const IdentifyIngredient = async (addIngredient: boolean) => {
         if(state.ingredientsCopy == state.ingredients){
             setState(prevState => ({ ...prevState, ingredientError: 'manualIngredientTags.same'}));
         } else  if (state.ingredients.length > 0) {
             setState(prevState => ({...prevState, loading: true }));
-            await identifyIngredientFunc(state.ingredients, ()=>{
+            let formData = new FormData();
+            formData.append(`ingredients`, state.ingredients.join(","))
+            formData.append("addIngredient", addIngredient ? "true" : "false");
+            await identifyIngredientFunc(formData, ()=>{
                 setState(prevState => ({...prevState, ingredientsCopy: state.ingredients}));
             });
             setState(prevState => ({...prevState, loading: false }));
@@ -54,6 +69,10 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
     }
 
     const disabledAll = disabled || state.loading;
+
+    if(!show){
+        return(<></>);
+    }
 
     return (
         <>
@@ -69,7 +88,7 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
             </div>
 
             <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                <button className="btn-primary" onClick={IdentifyIngredient} disabled={disabledAll}>
+                <button className="btn-primary" onClick={()=> IdentifyIngredient(false)} disabled={disabledAll}>
                     {identifyIngredient ? 'Update' : 'Submit' }
                     <LoaderButtonIcon loading={state.loading}/>
                 </button>
