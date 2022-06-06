@@ -22,6 +22,7 @@ export interface ProductInterface {
   description: string;
   status: number;
   created_at: string;
+  label_image_path: null | string;
   product_photos: UserProductPhotosInterface[];
   product_users?: UserDetailsInterface;
 }
@@ -44,7 +45,8 @@ const productData = {
   status: 1,
   user_id: 16,
   created_at: "",
-  product_photos: []
+  product_photos: [],
+  label_image_path: null
 }
 
 const UserProductPhotosData: UserProductPhotosInterface[] = [

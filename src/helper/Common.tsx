@@ -58,3 +58,19 @@ export const ImageWithUrl = (props: any) => {
     }
     return(<img {...props} onError={addDefaultSrc}/>);
 }
+
+interface LoaderProps {
+    loading: boolean;
+    className?: string;
+}
+
+export const Loader = ({loading, className}: LoaderProps) =>{
+    if (loading){
+        return(
+            <div className={`loading-overlay ${className ?? ""}`}>
+                <img src={Images.SpinSvg} />
+            </div>
+        )
+    }
+    return null;
+}

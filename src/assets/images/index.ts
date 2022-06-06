@@ -7,6 +7,7 @@ import BackSvg from './back.svg';
 import CameraSvg from './camera.svg'
 import ChevronLeftSvg from './Chevron_LEft.svg'
 import ChevronRightSvg from './Chevron_Right.svg'
+import CrossGraySvg from './crossGray.svg'
 import CloseImageIcon from './close.svg';
 import CloseImageRoundIcon from './close1.svg';
 import CloseImageRedIcon from './close-red.svg';
@@ -46,6 +47,9 @@ import StarOutlineSvg from './starOutline.svg';
 import PlusGraySvg from './plusGray.svg';
 import DeleteGraySvg from './deleteGray.svg';
 import EditGreenSvg from './editGreen.svg';
+import CharakaWhiteLogo from './CharakaWhiteLogo.png';
+import CharakaGreenLogo from './CharakaGreenLogo.png';
+import SpinSvg from './spin.svg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
@@ -53,5 +57,6 @@ export {
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
-    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, AvatarLogo
+    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, AvatarLogo, CrossGraySvg, CharakaGreenLogo,
+    CharakaWhiteLogo, SpinSvg
 }

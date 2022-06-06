@@ -11,13 +11,15 @@ import {
     ProductWithAdditivesState,
     pushAlertMessage,
     SetProductDefaultImage,
+    startAnimation,
+    stopAnimation,
     updateProduct,
     UpdateProductInterface,
     UserProductPhotosInterface
 } from "../../slices";
 import {convertError} from "../../utils";
 import * as Images from "../../assets/images";
-import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
+import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
 import {Tooltip} from "@mui/material";
 
 interface OptionType {
@@ -87,8 +89,10 @@ export const EditProduct = () => {
     useEffect(() => {
         async function GetData() {
             const {id} = params;
+            await dispatch(startAnimation());
             await dispatch(getProduct(id, () => navigate('/', {replace: true})));
             await dispatch(getProductCategories());
+            await dispatch(stopAnimation());
         }
 
         GetData();
@@ -192,11 +196,11 @@ export const EditProduct = () => {
         setState(prevState => ({...prevState, [`${name}Error`]: ""}));
     }
 
-    const startAnimation = () =>{
+    const startLoading = () =>{
         setState(prevState => ({...prevState, loading: true}));
     }
 
-    const stopAnimation = () =>{
+    const stopLoading = () =>{
         setState(prevState => ({...prevState, loading: false}));
     }
 
@@ -212,25 +216,25 @@ export const EditProduct = () => {
         if(ImageDataChanged || ProductDataChanged || DefaultImageChanged){
 
             if(DefaultImageChanged){
-                startAnimation();
+                startLoading();
                 const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
                 await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response)=>{
                     if(!!response.status && onlyDefaultImageChanged){
                         navigateToUploadLabel(true);
-                        stopAnimation();
+                        stopLoading();
                     }
                 }));
             }
 
             if(ImageDataChanged){
                 const { existingImagesDeletedIds, imageFiles, defaultImage } = state;
-                startAnimation();
+                startLoading();
                 const newImageUploaded = imageFiles && imageFiles.length > 0;
                 if (existingImagesDeletedIds.length > 0) {
                     await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
                         if(!!response.status && !newImageUploaded){
                             navigateToUploadLabel(true);
-                            stopAnimation();
+                            stopLoading();
                         }
                     }));
                 }
@@ -246,7 +250,7 @@ export const EditProduct = () => {
                     await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response)=>{
                         if(!!response.status && !ProductDataChanged){
                             navigateToUploadLabel(true);
-                            stopAnimation();
+                            stopLoading();
                         }
                     }));
                 }
@@ -254,14 +258,14 @@ export const EditProduct = () => {
 
             if(ProductDataChanged) {
                 const {productName, productCategory, productDescription} = state;
-                startAnimation();
+                startLoading();
                 const paramsData: UpdateProductInterface = {
                     product_name: productName.trim(),
                     product_category_id: productCategory,
                     product_description: productDescription.trim()
                 }
                 await dispatch(updateProduct(productId, paramsData, ()=> navigateToUploadLabel(true)));
-                stopAnimation();
+                stopLoading();
             }
         } else {
             navigateToUploadLabel(true)

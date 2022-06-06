@@ -38,7 +38,6 @@ export const IngredientList = (props: IngredientListProps) => {
     const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit})
 
     useEffect(()=>{
-        console.log("ingredientData", ingredients);
         if(ingredients && ingredients.length > 0){
             const data = ingredients.map(i => i.id);
             let selectedIngredient = data.filter(value => state.selectedIngredient.includes(value));
@@ -54,7 +53,10 @@ export const IngredientList = (props: IngredientListProps) => {
             options: {
                 submit: async (tags: string[]) => {
                     if (tags.length > 0) {
-                        await dispatch(saveIngredients(productId, tags, true))
+                        let formData = new FormData();
+                        formData.append(`ingredients`, tags.join(","));
+                        formData.append("addIngredient", "true");
+                        await dispatch(saveIngredients(productId, formData, true))
                         closeDialogBox();
                     }
                 },

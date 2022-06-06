@@ -1,6 +1,6 @@
 import * as Images from "../../assets/images";
-import React from "react";
 import _ from "lodash";
+import {ImageWithUrl} from "../../helper";
 
 
 const SearchReplacementData: any = [
@@ -73,7 +73,9 @@ export const SearchReplacementComponent = () => {
                                         <tr key={index}>
                                             <td>
                                                 <div className="d-flex align-items-center">
-                                                    <div className="avatarImg"><img src="/images/banana 2.png"/></div>
+                                                    <div className="avatarImg">
+                                                        <ImageWithUrl src={replacement.photo_url}/>
+                                                    </div>
                                                     <span>Banana</span>
                                                 </div>
                                             </td>

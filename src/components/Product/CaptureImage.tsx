@@ -3,7 +3,7 @@ import * as Images from '../../assets/images';
 import React, {useState} from "react";
 
 interface CaptureImageInterface {
-    identifyIngredientFunc: (ingredients: string[]) => void;
+    identifyIngredientFunc: (ingredients: FormData) => void;
     identifyIngredient: boolean;
     show: boolean;
     disabled?: boolean;
@@ -50,7 +50,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                     </button>
                     {
                         !identifyIngredient &&
-                        <button className="btn-primary" disabled={disabledAll} onClick={() => identifyIngredientFunc([])}>
+                        <button className="btn-primary" disabled={disabledAll}>
                             Identify Ingredients
                         </button>
                     }

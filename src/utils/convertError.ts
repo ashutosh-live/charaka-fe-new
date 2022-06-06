@@ -33,7 +33,8 @@ const errors = {
     'tag.alreadyExist': `Tag already Exist`,
     'tag.exist.autoRemove': `Tag removed because it is already exist`,
     'tag.exist.previousList': `Tag already added in previous list`,
-    'emailTag.selfEmail': `You cannot share product with yourself`
+    'emailTag.selfEmail': `You cannot share product with yourself`,
+    'change.uploadImage': `Please update Image.`,
 };
 
 export const convertError = (value: string) => {

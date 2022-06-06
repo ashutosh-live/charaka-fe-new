@@ -7,11 +7,12 @@ import {
     saveIngredients,
     getProduct,
     getProductCategories,
+    startAnimation,
+    stopAnimation,
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import {Link, useNavigate, useParams} from "react-router-dom";
-import {LoaderButtonIcon, MessageAlertDiv, TagInput} from "../../helper";
 import {
     IngredientList,
     UploadImage,
@@ -20,8 +21,6 @@ import {
     ManualIngredient
 } from "../../components/Product";
 import * as Images from "../../assets/images";
-import {convertError} from "../../utils";
-import { createWorker } from 'tesseract.js';
 
 const LABEL_TYPE = {
     UPLOAD: "UPLOAD",
@@ -34,6 +33,7 @@ interface UploadLabelStateInterface {
     identifyIngredient: boolean;
     existingIngredients: string[];
     loading: boolean;
+    labelImagePath: string | null;
 }
 
 export const UploadLabel = () => {
@@ -46,6 +46,7 @@ export const UploadLabel = () => {
         identifyIngredient: false,
         existingIngredients: [],
         loading: false,
+        labelImagePath: ""
     });
 
     const productData = useAppSelector((state) => state.product.product);
@@ -54,8 +55,10 @@ export const UploadLabel = () => {
     useEffect(() => {
         async function GetData() {
             const { id } = params;
+            await dispatch(startAnimation());
             await dispatch(getProductCategories());
             await dispatch(getProduct(id, () => navigate('/', {replace: true})));
+            await dispatch(stopAnimation());
         }
         GetData();
     }, []);
@@ -79,10 +82,14 @@ export const UploadLabel = () => {
 
     const setProductData = () => {
         if(productData){
-            const { product_additives } = productData;
+            const { product_additives, label_image_path } = productData;
             if(product_additives && product_additives.length > 0) {
                 let existingIngredients = product_additives.map(additive => additive.additive_name);
-                setState(prevState => ({...prevState, identifyIngredient: true, existingIngredients: existingIngredients}));
+                setState(prevState => ({...prevState,
+                    identifyIngredient: true, existingIngredients: existingIngredients,
+                    labelImagePath: label_image_path,
+                    labelType: label_image_path ? LABEL_TYPE.UPLOAD : LABEL_TYPE.ADD_MANUAL,
+                }));
             }
         }
     }
@@ -101,10 +108,10 @@ export const UploadLabel = () => {
         dispatch(closeDialog());
     }
 
-    const IdentifyIngredientFunc = async (ingredients: string[], callBack?: VoidFunction) => {
+    const IdentifyIngredientFunc = async (paramsData: FormData, callBack?: VoidFunction) => {
         setState(prevState => ({ ...prevState, loading: true }));
         const { id: productId } = params;
-        await dispatch(saveIngredients(productId, ingredients, true, ()=>{
+        await dispatch(saveIngredients(productId, paramsData, false, ()=>{
             setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
             callBack && callBack();
         }));
@@ -116,7 +123,10 @@ export const UploadLabel = () => {
             openConfirmationDialog(labelType);
         } else {
             closeDialogBox();
-            setState(prevState => ({...prevState, labelType: labelType, identifyIngredient: false}));
+            setState(prevState => ({...prevState,
+                labelType: labelType, identifyIngredient: false,
+                existingIngredients: [], labelImagePath: ""
+            }));
         }
     }
 
@@ -199,7 +209,9 @@ export const UploadLabel = () => {
                             <div className="col-sm-5 TabsContent">
                                 <div className="tab-content">
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.UPLOAD ? 'd-block' : ''}`}>
-                                        <UploadImage identifyIngredientFunc={IdentifyIngredientFunc}
+                                        <UploadImage show={state.labelType === LABEL_TYPE.UPLOAD}
+                                                     identifyIngredientFunc={IdentifyIngredientFunc}
+                                                     defaultImage={state.labelImagePath}
                                                      disabled={state.loading}
                                                      identifyIngredient={state.identifyIngredient}/>
                                     </div>
@@ -211,7 +223,8 @@ export const UploadLabel = () => {
                                                       identifyIngredient={state.identifyIngredient}/>
                                     </div>
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'd-block' : ''}`}>
-                                        <ManualIngredient identifyIngredientFunc={IdentifyIngredientFunc}
+                                        <ManualIngredient show={state.labelType === LABEL_TYPE.ADD_MANUAL}
+                                                          identifyIngredientFunc={IdentifyIngredientFunc}
                                                           disabled={state.loading}
                                                           existingIngredients={state.existingIngredients}
                                                           identifyIngredient={state.identifyIngredient}/>
@@ -224,7 +237,7 @@ export const UploadLabel = () => {
                             (state.identifyIngredient) &&
                             <IngredientList title="Ingredients List"
                                             className="additivesList"
-                                            searchAvailable={true} 
+                                            searchAvailable={true}
                                             productId={params.id}/>
                         }
 

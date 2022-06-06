@@ -3,18 +3,21 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
+import {GetCateoryName, ImageWithUrl, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import {Link} from "react-router-dom";
 
 export const Products = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
         async function getData(){
+            await setLoading(true);
             await dispatch(getProductCategories());
             await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true }));
+            await setLoading(false);
         }
         if (!search) {
             getData();
@@ -51,10 +54,13 @@ export const Products = () => {
         setSearch(value);
     }
 
-    const handleSearch = (event: React.FormEvent<HTMLButtonElement>) => {
+    const handleSearch = async (event: React.FormEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if (search) {
-            dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await setLoading(true);
+            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await setLoading(false);
+
         }
     }
 
@@ -83,9 +89,10 @@ export const Products = () => {
                                         dataLength={products.length || 0}
                                         next={loadNextData}
                                         hasMore={products.length !== totalProducts}
-                                        loader={<></>}>
+                                        loader={<Loader loading={!loading} />}>
                             <ProductItems products={products}
                                           onDelete={deleteProductItem}
+                                          loading={loading}
                                           productCategories={productCategories} />
                         </InfiniteScroll>
 
@@ -101,11 +108,15 @@ interface ProductItemsProps {
     products: ProductInterface[];
     onDelete: (id :number) => void;
     productCategories: ProductCategoryInterface[];
+    loading: boolean;
 }
 
 const ProductItems = (props: ProductItemsProps) =>{
-    const { products, onDelete, productCategories } = props;
+    const { products, onDelete, productCategories, loading } = props;
 
+    if(loading){
+        return(<Loader loading={loading}/>)
+    }
     return(
         <>
             {
@@ -116,9 +127,9 @@ const ProductItems = (props: ProductItemsProps) =>{
                                 <div className="col-sm-6 col-md-3 products" key={index}>
                                     <Link to={`/productDetail/${product.id}`}
                                           className={`slider-inner-product slider-inner my-product-screen`}>
-                                        <ImageWithUrl src={imageObject?.photo_path}
+                                        <ImageWithUrl src={imageObject?.photo_path ?? Images.NotFoundImage}
                                                       className="w-100 product-image" alt="" />
-                                        <div className={`overlay-text ${!imageObject ? 'overlay-text-hover' : 'product-overlay-text'}`}>
+                                        <div className={`overlay-text product-overlay-text`}>
                                             <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                                 <img src={Images.DeleteSvg} alt=""/>
                                             </button>
