@@ -47,6 +47,7 @@ export const UploadImage = (props: UploadImageInterface) => {
     useEffect(()=>{
         if(!show){
             setState(prevState => ({
+                    ...prevState,
                     ingredientImage: null,
                     ingredients: [],
                     loading: false,
@@ -120,7 +121,7 @@ export const UploadImage = (props: UploadImageInterface) => {
     }
 
     const resetImage = () =>{
-        setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null }));
+        setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null, errorMessage: "" }));
     }
 
     const disabledAll = disabled || state.loading;
