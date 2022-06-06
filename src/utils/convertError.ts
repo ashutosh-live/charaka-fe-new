@@ -29,6 +29,7 @@ const errors = {
     'imageUpload.exceedSizeLimit20mb': 'Image exceed size limit of 20MB',
     'uploadFile.limit.files10.size20mb': 'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file',
     'tags.splitInfo': `You can create tags by pressing ' , ' or 'ENTER' key`,
+    'tag.required': `Tags are required`,
     'tag.alreadyExist': `Tag already Exist`,
     'tag.exist.autoRemove': `Tag removed because it is already exist`,
     'tag.exist.previousList': `Tag already added in previous list`,

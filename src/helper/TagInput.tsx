@@ -1,14 +1,15 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import '../assets/css/tag-input.css';
 import {MessageAlertDiv} from "./Common";
 
 interface Props {
-    tags: string[];
+    defaultTags: string[];
     className?: string;
     disabled?: boolean;
     onChange: (tags: string[])=> void;
     onFocusEvent?: ()=> void;
     existingTags?: string[] | null;
+    error?: string;
 }
 
 interface TagDataState {
@@ -18,12 +19,26 @@ interface TagDataState {
 }
 
 export const TagInput = (props: Props) => {
-    const { tags, onChange, existingTags, onFocusEvent, disabled } = props;
-    const [{tagData, value, errorMessage }, setState] = useState<TagDataState>({tagData: tags, value: "", errorMessage: ""});
+    const { defaultTags, onChange, existingTags, onFocusEvent, disabled, error } = props;
+    const [{tagData, value, errorMessage }, setState] = useState<TagDataState>({tagData: defaultTags ?? [], value: "", errorMessage: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
         onChangeData(tagsData);
     };
+
+    useEffect(() => {
+        setDefaultTag();
+    },[defaultTags]);
+
+    useEffect(() => {
+        if(error){
+            setErrorMessage(error);
+        }
+    },[error]);
+
+    const setDefaultTag = () =>{
+        setState(prevState=>({...prevState, tagData: defaultTags}));
+    }
 
     const inputRef = useRef(null);
 
@@ -39,16 +54,20 @@ export const TagInput = (props: Props) => {
             onChangeData(tagsData);
             setState(prevProps => ({...prevProps, value: ""}));
         } else if(existingTags?.includes(NewValueToLowerCase)){
-            setState(prevProps => ({...prevProps, errorMessage: "tag.exist.previousList"}));
+            setErrorMessage("tag.exist.previousList");
         } else if(onBlur){
             setState(prevProps => ({...prevProps, value: "", errorMessage: "tag.exist.autoRemove"}));
             setTimeout(()=>{
                 setState(prevProps => ({...prevProps, errorMessage: prevProps.errorMessage === "tag.exist.autoRemove" ? "" : prevProps.errorMessage}));
             }, 4000)
         } else {
-            setState(prevProps => ({...prevProps, errorMessage: "tag.alreadyExist"}));
+            setErrorMessage("tag.alreadyExist");
         }
     };
+
+    const setErrorMessage = (errorMessage: string) =>{
+        setState(prevProps => ({...prevProps, errorMessage: errorMessage}));
+    }
 
     const onChangeData = (tags: string[]) =>{
         setState(prevProps => ({...prevProps, tagData: tags}));
@@ -104,7 +123,7 @@ export const TagInput = (props: Props) => {
                        onChange={onChangeEvent}
                        onKeyUp={onKeyUpEvent} />
             </div>
-            <input type="text" value={tags} readOnly={true} style={{display: 'none'}} disabled={disabled}/>
+            <input type="text" value={defaultTags} readOnly={true} style={{display: 'none'}} disabled={disabled}/>
             <MessageAlertDiv message={errorMessage} type={'error'} />
             <MessageAlertDiv message={"tags.splitInfo"} type={'success'} />
         </>

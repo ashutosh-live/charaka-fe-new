@@ -4,18 +4,24 @@ import "../../assets/css/slick.css";
 import {
     openDialog,
     closeDialog,
-    getIngredients,
+    saveIngredients,
     getProduct,
     getProductCategories,
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import _ from "lodash";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {LoaderButtonIcon, MessageAlertDiv, TagInput} from "../../helper";
-import { IngredientList, UploadImage, CaptureImage, ProductDetailComponent } from "../../components/Product";
+import {
+    IngredientList,
+    UploadImage,
+    CaptureImage,
+    ProductDetailComponent,
+    ManualIngredient
+} from "../../components/Product";
 import * as Images from "../../assets/images";
 import {convertError} from "../../utils";
+import { createWorker } from 'tesseract.js';
 
 const LABEL_TYPE = {
     UPLOAD: "UPLOAD",
@@ -26,13 +32,8 @@ const LABEL_TYPE = {
 interface UploadLabelStateInterface {
     labelType: string;
     identifyIngredient: boolean;
-    ingredientImage: File | null;
-    imageSrc: any;
-    manualIngredients: string[];
-    manualIngredientsCopy: string[];
     existingIngredients: string[];
     loading: boolean;
-    manualIngredientError: string;
 }
 
 export const UploadLabel = () => {
@@ -43,13 +44,8 @@ export const UploadLabel = () => {
     const [state, setState] = useState<UploadLabelStateInterface>({
         labelType: LABEL_TYPE.UPLOAD,
         identifyIngredient: false,
-        ingredientImage: null,
-        imageSrc: null,
-        manualIngredients: [],
-        manualIngredientsCopy: [],
         existingIngredients: [],
         loading: false,
-        manualIngredientError: "",
     });
 
     const productData = useAppSelector((state) => state.product.product);
@@ -86,22 +82,9 @@ export const UploadLabel = () => {
             const { product_additives } = productData;
             if(product_additives && product_additives.length > 0) {
                 let existingIngredients = product_additives.map(additive => additive.additive_name);
-                setState(prevState => ({...prevState, labelType: LABEL_TYPE.ADD_MANUAL, identifyIngredient: true, existingIngredients: existingIngredients}));
+                setState(prevState => ({...prevState, identifyIngredient: true, existingIngredients: existingIngredients}));
             }
         }
-    }
-
-    const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {files} = e.target;
-        if (files && files[0]) {
-            setState(prevState => ({...prevState, ingredientImage: files[0], identifyIngredient: false}));
-        } else {
-            setState(prevState => ({...prevState, identifyIngredient: false}));
-        }
-    }
-
-    const scanImage = (imageSrc: any) => {
-        setState(prevState => ({...prevState, imageSrc: imageSrc}));
     }
 
     const openConfirmationDialog = (labelType: string) => {
@@ -118,30 +101,14 @@ export const UploadLabel = () => {
         dispatch(closeDialog());
     }
 
-    const IdentifyIngredientFunc = async () => {
-        if(state.manualIngredientsCopy == state.manualIngredients){
-            setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.same') }));
-        } else  if (state.manualIngredients.length > 0) {
-            const { id } = params;
-            setState(prevState => ({ ...prevState, loading: true }));
-            await dispatch(getIngredients(id, state.manualIngredients, state.identifyIngredient, ()=>{
-                setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false, manualIngredientsCopy: state.manualIngredients }));
-            }));
-            setState(prevState => ({ ...prevState, loading: false }));
-        } else {
-            setState(prevState => ({ ...prevState, manualIngredientError: convertError('manualIngredientTags.required') }));
-            setTimeout(()=>{
-                setState(prevState => ({ ...prevState, manualIngredientError: prevState.manualIngredientError == convertError('manualIngredientTags.required') ? "" :  prevState.manualIngredientError }));
-            }, 3000)
-        }
-    }
-
-    const ResetImageFunc = () =>{
-        setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null }));
-    }
-
-    const ResetScanImageFunc = () =>{
-        setState(prevState => ({...prevState, imageSrc: null, identifyIngredient: false }));
+    const IdentifyIngredientFunc = async (ingredients: string[], callBack?: VoidFunction) => {
+        setState(prevState => ({ ...prevState, loading: true }));
+        const { id: productId } = params;
+        await dispatch(saveIngredients(productId, ingredients, true, ()=>{
+            setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
+            callBack && callBack();
+        }));
+        setState(prevState => ({ ...prevState, loading: false }));
     }
 
     const setLabelType = (labelType: string, showAlert: boolean) =>{
@@ -149,16 +116,8 @@ export const UploadLabel = () => {
             openConfirmationDialog(labelType);
         } else {
             closeDialogBox();
-            setState(prevState => ({...prevState, labelType: labelType, ingredientImage: null, identifyIngredient: false}));
+            setState(prevState => ({...prevState, labelType: labelType, identifyIngredient: false}));
         }
-    }
-
-    const handleOnChange = (data: string[]) => {
-        setState(prevState => ({...prevState, manualIngredients: data }));
-    }
-
-    const resetManualIngredientError = () => {
-        setState(prevState => ({...prevState, manualIngredientError: "" }));
     }
 
     return (
@@ -240,42 +199,22 @@ export const UploadLabel = () => {
                             <div className="col-sm-5 TabsContent">
                                 <div className="tab-content">
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.UPLOAD ? 'd-block' : ''}`}>
-                                        <UploadImage identifyIngredient={state.identifyIngredient}
-                                                     uploadImage={uploadImage}
+                                        <UploadImage identifyIngredientFunc={IdentifyIngredientFunc}
                                                      disabled={state.loading}
-                                                     identifyIngredientFunc={IdentifyIngredientFunc}
-                                                     resetImage={ResetImageFunc}
-                                                     ingredientImage={state.ingredientImage}/>
+                                                     identifyIngredient={state.identifyIngredient}/>
                                     </div>
 
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.SCAN ? 'd-block' : ''}`}>
-                                        <CaptureImage scanImage={scanImage}
-                                                      show={state.labelType === LABEL_TYPE.SCAN} 
-                                                      imageSrc={state.imageSrc}
+                                        <CaptureImage show={state.labelType === LABEL_TYPE.SCAN} 
                                                       disabled={state.loading}
-                                                      resetScan={ResetScanImageFunc}
                                                       identifyIngredientFunc={IdentifyIngredientFunc}
                                                       identifyIngredient={state.identifyIngredient}/>
                                     </div>
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.ADD_MANUAL ? 'd-block' : ''}`}>
-                                        <label>Ingredients preview</label>
-
-                                        <div className="form-group Tag">
-                                            <TagInput className={`form-control ${state.manualIngredientError ? 'error' : ''}`}
-                                                      onChange={handleOnChange}
-                                                      disabled={state.loading}
-                                                      existingTags={state.existingIngredients}
-                                                      onFocusEvent={resetManualIngredientError}
-                                                      tags={state.manualIngredients} />
-                                            <MessageAlertDiv message={state.manualIngredientError} type={'error'} />
-                                        </div>
-
-                                        <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
-                                            <button className="btn-primary" onClick={IdentifyIngredientFunc}>
-                                                {state.identifyIngredient ? 'Update' : 'Submit' }
-                                                <LoaderButtonIcon loading={state.loading}/>
-                                            </button>
-                                        </div>
+                                        <ManualIngredient identifyIngredientFunc={IdentifyIngredientFunc}
+                                                          disabled={state.loading}
+                                                          existingIngredients={state.existingIngredients}
+                                                          identifyIngredient={state.identifyIngredient}/>
                                     </div>
                                 </div>
                             </div>

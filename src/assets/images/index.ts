@@ -2,6 +2,7 @@ import AlertSvg from './alert.svg';
 import ArrowDownSvg from './arrowDown.svg';
 import ArrowGreenSvg from './arrowGreen.svg';
 import ArrowRightSvg from './arrowRight.svg';
+import AvatarLogo from './avatar.png'
 import BackSvg from './back.svg';
 import CameraSvg from './camera.svg'
 import ChevronLeftSvg from './Chevron_LEft.svg'
@@ -51,5 +52,5 @@ export {
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
-    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg
+    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, AvatarLogo
 }

@@ -86,10 +86,9 @@ export const PrivateLayout = () => {
     return (
         <>
             <header className="header--charaka bg-white">
-                <nav className="navbar navbar-expand-lg navbar-light p-0 m-0">
+                <nav className="navbar navbar-expand-lg navbar-light p-0">
                     <div className="container-fluid">
-                        <Link to={'/'}
-                              className="d-flex align-items-center mb-lg-0 text-dark text-decoration-none col-auto">
+                        <Link to={'/'} className="navbar-brand p-0">
                             <img src={Images.LogoSvg} alt="logo" />
                         </Link>
                         <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -115,13 +114,13 @@ export const PrivateLayout = () => {
                                       data-bs-toggle="dropdown"
                                       aria-expanded="false"
                                       to={'#'}>
-                                    <img src="https://github.com/mdo.png" alt="mdo" width="32" height="32"
-                                         className="rounded-circle me-2"/> {userFullName}
+                                    <img src={Images.AvatarLogo} alt="mdo" width="32" height="32"
+                                         className="rounded-circle me-2 avatar-logo"/> {userFullName}
                                 </Link>
-                                <ul className="dropdown-menu text-small dropdown-menu-end" aria-labelledby="dropdownUser1">
+                                <ul className="dropdown-menu text-small dropdown-menu-end"
+                                    aria-labelledby="dropdownUser1">
                                     <li><Link className="dropdown-item" to={'/'}>Change Password</Link></li>
-                                    <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link>
-                                    </li>
+                                    <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link></li>
                                 </ul>
                             </div>
                         </div>

@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { closeDialog, deleteIngredients, getIngredients, IngredientInterface, openDialog, updateIngredients } from "../../slices";
+import { closeDialog, deleteIngredients, saveIngredients, IngredientInterface, openDialog, updateIngredients } from "../../slices";
 import { ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT } from "../DialogComponents";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import * as Images from '../../assets/images';
@@ -38,6 +38,7 @@ export const IngredientList = (props: IngredientListProps) => {
     const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit})
 
     useEffect(()=>{
+        console.log("ingredientData", ingredients);
         if(ingredients && ingredients.length > 0){
             const data = ingredients.map(i => i.id);
             let selectedIngredient = data.filter(value => state.selectedIngredient.includes(value));
@@ -53,10 +54,11 @@ export const IngredientList = (props: IngredientListProps) => {
             options: {
                 submit: async (tags: string[]) => {
                     if (tags.length > 0) {
-                        await dispatch(getIngredients(productId, tags, true))
+                        await dispatch(saveIngredients(productId, tags, true))
                         closeDialogBox();
                     }
                 },
+                defaultTags: [],
                 existingTags: ingredients.map(obj => obj.additive_name.toLowerCase())
             }
         }));
@@ -110,7 +112,10 @@ export const IngredientList = (props: IngredientListProps) => {
     }
 
     const totalIngredient = (ingredients && ingredients.length) ?? 0;
-    const ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
+    let ingredientData: IngredientInterface[] = ingredients;
+    if(limit){
+        ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
+    }
     return (
         <>
             <div className={className ?? ""} >
@@ -163,15 +168,20 @@ export const IngredientList = (props: IngredientListProps) => {
             </div>
             <div className="d-flex mt-4 d-flex justify-content-end align-items-center flex-wrap">
             {
-                        (state.showMore && totalIngredient > limit) ?
-                        <>
-                            <button className="btn-primary ms-3" onClick={()=> toggleValue('showMore')}>Show More</button>
-                        </>
-                        :
-                        <>
-                            {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
-                            {searchAvailable && <button className="btn-primary ms-3">Search Plant Replacement</button>}
-                        </>
+                totalIngredient > 0 &&
+                    <>
+                        {
+                            (state.showMore && limit && totalIngredient > limit) ?
+                                <>
+                                    <button className="btn-primary ms-3" onClick={()=> toggleValue('showMore')}>Show More</button>
+                                </>
+                                :
+                                <>
+                                    {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
+                                    {searchAvailable && <button className="btn-primary ms-3">Search Plant Replacement</button>}
+                                </>
+                        }
+                    </>
                 }
             </div>
         </>

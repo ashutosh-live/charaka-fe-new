@@ -169,18 +169,17 @@ export const AddProduct = () => {
                                            disabled={state.loading}
                                            id="formFile"
                                            onChange={uploadImage}/>
-
                                     {
                                         !(imageFiles && imageFiles.length !== 0) ?
                                             <>
-                                                <div className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""}`}>
-                                                    <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
+                                                {/*<div className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""}`}>*/}
+                                                    <label className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""} uploadBtn1 cursor-pointer`} htmlFor="formFile">
                                                         <img className="dummy" src={Images.DummySvg} alt=""/>
                                                         <div>
                                                             <span className="mt-2">UPLOAD PHOTOS</span>
                                                         </div>
                                                     </label>
-                                                </div>
+                                                {/*</div>*/}
                                                 <MessageAlertDiv message={state.imageFilesError} type={"error"}/>
                                             </>
                                             :
