@@ -1,6 +1,6 @@
 import SwiperCore, {Navigation, Pagination} from "swiper";
 import {Swiper as SwiperView, SwiperSlide} from "swiper/react";
-import { ProductCategoryInterface, ProductInterface } from "../../slices";
+import { ProductCategoryInterface, ProductInterface, SharedProductInterface } from "../../slices";
 import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
 import * as Images from '../../assets/images';
 import React from "react";
@@ -8,14 +8,15 @@ import React from "react";
 SwiperCore.use([Navigation, Pagination]);
 
 interface Props {
-    products: ProductInterface[];
+    component: string;
+    products: ProductInterface[] | SharedProductInterface[];
     productCategories: ProductCategoryInterface[];
     onDelete?: (id: number) => void;
     showDelete: boolean;
 }
 
 const Swiper = (props: Props) => {
-    const { products, onDelete, productCategories, showDelete } = props;
+    const { component, products, onDelete, productCategories, showDelete } = props;
     return (
         <>
             <SwiperView
@@ -79,24 +80,41 @@ const Swiper = (props: Props) => {
                         centeredSlides: false
                     }
                 }}>
-
-                {products && products.map((product: ProductInterface, index: number)=>{
+                <>
+                    {component === "products" && products && products.map((product: ProductInterface | any, index: number) => {
                     let image = product.product_photos && product.product_photos[0];
-                    return(
-                        <SwiperSlide key={index}>
-                            <div className="slider-inner">
-                                <ImageWithUrl src={image?.photo_path} alt=""/>
-                                <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
-                                    {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
-                                        <img src={Images.DeleteSvg} alt=""/>
-                                    </button>}
-                                    <p>{product.product_name}</p>
-                                    <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
-                                    {
-                                        product?.sharedBy &&
-                                        <div className="shared">
-                                            <div className="share-by">Shared By</div>
-                                            <div className="share-Name">{product.sharedBy}</div>
+                        return (
+                            <SwiperSlide key={index}>
+                                <div className="slider-inner">
+                                    <ImageWithUrl src={image?.photo_path} alt="" />
+                                    <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
+                                        {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
+                                            <img src={Images.DeleteSvg} alt="" />
+                                        </button>}
+                                        <p>{product.product_name}</p>
+                                        <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
+                                    </div>
+                                </div>
+                            </SwiperSlide>
+                        )
+                    })}
+                    {component === "sharedProducts" && products && products.map((sharedProduct: SharedProductInterface | any, index: number) => {
+                        let image = sharedProduct.user_product.product_photos && sharedProduct.user_product.product_photos[0];
+                        return (
+                            <SwiperSlide key={index}>
+                                <div className="slider-inner">
+                                    <ImageWithUrl src={image?.photo_path} alt="" />
+                                    <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
+                                        {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(sharedProduct.id)}>
+                                            <img src={Images.DeleteSvg} alt="" />
+                                        </button>}
+                                        <p>{sharedProduct.user_product.product_name}</p>
+                                        <span>{GetCateoryName(sharedProduct.user_product.product_category_id, productCategories)}</span>
+                                        {
+                                            // sharedProduct?.sharedBy &&
+                                            <div className="shared">
+                                                <div className="share-by">Shared By</div>
+                                                <div className="share-Name">{sharedProduct.user_product.product_users.first_name + " " + sharedProduct.user_product.product_users.last_name || ""}</div>
                                         </div>
                                     }
                                 </div>
@@ -104,6 +122,7 @@ const Swiper = (props: Props) => {
                         </SwiperSlide>
                     )
                 })}
+                </>
                 <div className="swiper-button-next">
                     <img src={Images.ChevronRightSvg} alt=""/>
                 </div>

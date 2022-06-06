@@ -10,6 +10,19 @@ export enum AUTH_STATUS {
   INPROGRESS,
 }
 
+export interface UserDetailsInterface {
+  created_at: string;
+  created_by: number;
+  email: string;
+  first_name: string;
+  id: number;
+  last_name: string;
+  password: string;
+  status: number;
+  updated_at: string;
+  updated_by: string | number;
+}
+
 interface UserDetails {
   name: string;
   firstName: string;

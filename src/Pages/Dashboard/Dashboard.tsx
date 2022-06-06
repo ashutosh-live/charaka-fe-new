@@ -45,9 +45,12 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} alt="" />
                             </Link>
                         </h2>
-                        <Swiper products={products}
+                            <Swiper
+                                component={"products"}
+                                products={products}
                                 productCategories={productCategories}
-                                showDelete={false}/>
+                                showDelete={false}
+                            />
                     </div>
                 </section>
             }
@@ -62,9 +65,12 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} alt="alt" />
                             </a>
                         </h2>
-                        <Swiper products={sharedProducts}
+                            <Swiper
+                                component={"sharedProducts"}
+                                products={sharedProducts}
                                 productCategories={productCategories}
-                                showDelete={false}/>
+                                showDelete={false}
+                            />
                     </div>
                 </section>
             }
@@ -79,7 +85,9 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} />
                             </a>
                         </h2>
-                        <Swiper products={popularReplacement}
+                            <Swiper
+                                component={"products"}
+                                products={popularReplacement}
                                 productCategories={productCategories}
                                 showDelete={false}/>
                     </div>
@@ -96,7 +104,9 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} />
                             </a>
                         </h2>
-                        <Swiper products={additives}
+                            <Swiper
+                                component={"products"}
+                                products={additives}
                                 productCategories={productCategories}
                                 showDelete={false}/>
                     </div>
@@ -113,7 +123,9 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} />
                             </a>
                         </h2>
-                        <Swiper products={plants}
+                            <Swiper
+                                component={"products"}
+                                products={plants}
                                 productCategories={productCategories}
                                 showDelete={false}/>
                     </div>
@@ -130,7 +142,9 @@ export const Dashboard = () => {
                                 <img src={Images.ArrowRightSvg} />
                             </a>
                         </h2>
-                        <Swiper products={trendingReplacement}
+                            <Swiper
+                                component={"products"}
+                                products={trendingReplacement}
                                 productCategories={productCategories}
                                 showDelete={false}/>
                     </div>

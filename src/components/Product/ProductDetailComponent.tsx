@@ -4,7 +4,7 @@ import Slider from "react-slick";
 import _ from "lodash";
 import { GetCateoryName, ImageWithUrl } from "../../helper";
 import { Tooltip } from "@mui/material";
-import { closeDialog, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
+import { closeDialog, createSharedProducts, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { useEffect, useState } from "react";
@@ -72,7 +72,15 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     const openSharedProductModal = () => {
         dispatch(openDialog({
             config: SHARE_PRODUCT,
-            options: {submit: () => closeDialogBox()}
+            options: {
+                productId,
+                submit: async (tags: string[], callback: (response: any) => void) => {
+                    if (tags.length > 0) {
+                        await dispatch(createSharedProducts(productId, tags, callback));
+                    }
+                },
+                handleRevokeCancel: openSharedProductModal
+            }
         }));
     }
 

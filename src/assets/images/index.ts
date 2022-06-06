@@ -9,6 +9,7 @@ import ChevronLeftSvg from './Chevron_LEft.svg'
 import ChevronRightSvg from './Chevron_Right.svg'
 import CloseImageIcon from './close.svg';
 import CloseImageRoundIcon from './close1.svg';
+import CloseImageRedIcon from './close-red.svg';
 import DeleteSvg from './delete.svg';
 import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
@@ -47,7 +48,7 @@ import DeleteGraySvg from './deleteGray.svg';
 import EditGreenSvg from './editGreen.svg';
 
 export {
-    ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon,
+    ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
     CameraSvg, DeleteSvg, DeleteBlackSvg,  DownloadBlackSvg, DummySvg, EyeSvg, EditSvg, HomeJpg, InfoIconSvg,
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
