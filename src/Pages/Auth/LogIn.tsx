@@ -51,7 +51,6 @@ export const LogIn = () => {
 
     const { email, password, emailError, passwordError, showPassword, rememberMe } = state;
 
-
     const validate = () => {
         let error = false;
         if (email.length === 0) {
