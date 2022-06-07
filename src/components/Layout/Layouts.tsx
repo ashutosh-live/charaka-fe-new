@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout } from '../../slices';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
+import {S3UserImage} from "../../helper";
 
 export const BaseLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
@@ -114,12 +115,19 @@ export const PrivateLayout = () => {
                                       data-bs-toggle="dropdown"
                                       aria-expanded="false"
                                       to={'#'}>
-                                    <img src={Images.AvatarLogo} alt="mdo" width="32" height="32"
-                                         className="rounded-circle me-2 avatar-logo"/> {userFullName}
+                                    {
+                                        user.avatar ?
+                                            <S3UserImage user={user} alt="mdo" width="32" height="32"
+                                                         className="rounded-circle me-2 avatar-logo"/>
+                                            :
+                                            <img src={Images.AvatarLogo} alt="mdo" width="32" height="32"
+                                                 className="rounded-circle me-2 avatar-logo"/>
+                                    } {userFullName}
                                 </Link>
                                 <ul className="dropdown-menu text-small dropdown-menu-end"
                                     aria-labelledby="dropdownUser1">
-                                    <li><Link className="dropdown-item" to={'/'}>Change Password</Link></li>
+                                    <li><Link className="dropdown-item" to={'/editProfile'}>My Profile</Link></li>
+                                    <li><Link className="dropdown-item" to={'/changePassword'}>Change Password</Link></li>
                                     <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link></li>
                                 </ul>
                             </div>

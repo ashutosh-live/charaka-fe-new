@@ -11,24 +11,27 @@ export enum AUTH_STATUS {
 }
 
 export interface UserDetailsInterface {
-  created_at: string;
-  created_by: number;
+  id: number;
   email: string;
   first_name: string;
-  id: number;
   last_name: string;
-  password: string;
+  created_at: string;
+  created_by: number;
   status: number;
   updated_at: string;
   updated_by: string | number;
 }
 
-interface UserDetails {
+export interface UserDetails {
+  id: number;
   name: string;
   firstName: string;
   lastName: string;
   email: string;
   token: string;
+  address: string;
+  avatar: string;
+  phone: string;
 }
 
 // Define a type for the slice state
@@ -39,6 +42,16 @@ interface AuthState {
   successMsg: string;
 }
 
+interface UserDetailPayload {
+  name: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  address: string;
+  avatar: string;
+  phone: string;
+}
+
 // Define the initial state using that type
 const initialState: AuthState = {
   status: AUTH_STATUS.FAILED,
@@ -46,6 +59,12 @@ const initialState: AuthState = {
   errorMsg: '',
   successMsg: '',
 };
+
+export interface ChangePasswordParams {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
 
 export const authSlice = createSlice({
   name: 'auth',
@@ -86,29 +105,23 @@ export const authSlice = createSlice({
       state.userDetails = null;
       state.status = AUTH_STATUS.INPROGRESS;
     },
-    forgotPasswordResult: (
-      state,
-      action: PayloadAction<Partial<AuthState>>
-    ) => {
+    forgotPasswordResult: (state, action: PayloadAction<Partial<AuthState>>) => {
       state.successMsg = action.payload.successMsg || '';
       state.errorMsg = action.payload.errorMsg || '';
       state.status = AUTH_STATUS.FAILED;
     },
-    verifyOtpResult: (
-      state,
-      action: PayloadAction<Partial<AuthState>>
-    ) => {
+    verifyOtpResult: (state, action: PayloadAction<Partial<AuthState>>) => {
       state.successMsg = action.payload.successMsg || '';
       state.errorMsg = action.payload.errorMsg || '';
       state.status = AUTH_STATUS.FAILED;
     },
-    resetPasswordResult: (
-      state,
-      action: PayloadAction<Partial<AuthState>>
-    ) => {
+    resetPasswordResult: (state, action: PayloadAction<Partial<AuthState>>) => {
       state.successMsg = action.payload.successMsg || '';
       state.errorMsg = action.payload.errorMsg || '';
       state.status = AUTH_STATUS.FAILED;
+    },
+    updateUserDetail: (state, action: PayloadAction<Partial<UserDetailPayload>>) => {
+      state.userDetails = {...state.userDetails, ...action.payload};
     },
   },
 });
@@ -124,6 +137,7 @@ export const {
   forgotPasswordResult,
   verifyOtpResult,
   resetPasswordResult,
+  updateUserDetail
 } = authSlice.actions;
 
 
@@ -131,8 +145,8 @@ export const login = (email: string, password: string, callback: VoidFunction) =
     dispatch(serviceInProgress());
     const response = await AuthService.login({email, password});
     if (!response.status) {
-      dispatch(pushAlertMessage({type: 'error', message: response.message}));
-      dispatch(loginFailed(response.message));
+      dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+      dispatch(loginFailed(response.errorMsg));
     } else {
       dispatch(loginSucceeded(response.data));
       callback();
@@ -172,6 +186,27 @@ export const resetPassword = (email: string, otp: string, newPassword: string, c
     dispatch(resetPasswordResult(response));
   } else {
     dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
+    callback();
+  }
+};
+
+export const changePassword = (params: ChangePasswordParams, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+  const { status, ...response } = await AuthService.changePassword(params);
+  if (!status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+  } else {
+    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
+    callback();
+  }
+};
+
+export const updateDetail = (params: FormData, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+  const { status, ...response } = await AuthService.updateDetail(params);
+  if (!status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+  } else {
+    dispatch(updateUserDetail(response.data));
+    dispatch(pushAlertMessage({type: 'success', message: response.message}));
     callback();
   }
 };
