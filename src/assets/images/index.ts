@@ -37,6 +37,8 @@ import ShareSvg from './share.svg';
 import UploadSvg from './upload.svg';
 import UploadLabelGreenSvg from './uploadlabelgreen.svg';
 import UploadLabelLightSvg from './uploadlabellight.svg';
+import UploadLightSvg from './uploadLight.svg';
+import UserAvatarSvg from './userAvatar.svg';
 import WhiteLogoSvg from './white-logo.svg';
 import WhiteBgSvg from './whiteBg.svg';
 import NotFoundImage from './404-image.png';
@@ -58,5 +60,5 @@ export {
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
     CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, AvatarLogo, CrossGraySvg, CharakaGreenLogo,
-    CharakaWhiteLogo, SpinSvg
+    CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg
 }

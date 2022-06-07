@@ -52,6 +52,14 @@ export const S3ProductImage = (props: any) =>{
     return(<ImageWithUrl {...propsData} src={src} />);
 }
 
+export const S3UserImage = (props: any) =>{
+    let { user, src, ...propsData} = props;
+    if(user){
+        src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.avatar}`;
+    }
+    return(<ImageWithUrl {...propsData} src={src} />);
+}
+
 export const ImageWithUrl = (props: any) => {
     function addDefaultSrc(event: any){
         event.target.src = Images.NotFoundImage;
