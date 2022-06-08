@@ -1,8 +1,7 @@
-import { useAppDispatch, useAppSelector } from "../../hooks";
+import { useAppSelector } from "../../hooks";
 import { Loader } from "../../helper";
 
 const Animation = () => {
-    const dispatch = useAppDispatch();
     const loading = useAppSelector((state) => state.animation.animation);
     return (
         <>

@@ -9,3 +9,7 @@ export function validatePassword(password: string) {
   return passwordRegex.test(password);
 }
 
+export function validatePhone(phone: string) {
+  const phoneRegex = /^[0-9]*$/;
+  return phoneRegex.test(phone);
+}

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import Select from "../../components/Select";
 import _ from "lodash";
 import { useAppDispatch, useAppSelector } from "../../hooks";

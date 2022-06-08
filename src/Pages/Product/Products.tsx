@@ -3,7 +3,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {GetCateoryName, ImageWithUrl, Loader, S3ProductImage} from "../../helper";
+import {GetCateoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import {Link} from "react-router-dom";
 
@@ -127,8 +127,9 @@ const ProductItems = (props: ProductItemsProps) =>{
                                 <div className="col-sm-6 col-md-3 products" key={index}>
                                     <Link to={`/productDetail/${product.id}`}
                                           className={`slider-inner-product slider-inner my-product-screen`}>
-                                        <ImageWithUrl src={imageObject?.photo_path ?? Images.NotFoundImage}
-                                                      className="w-100 product-image" alt="" />
+                                        <S3ProductImage image={imageObject}
+                                                        src={Images.NotFoundImage}
+                                                        className="w-100 product-image" alt="" />
                                         <div className={`overlay-text product-overlay-text`}>
                                             <button className="delete-icon" onClick={()=> onDelete(product.id)}>
                                                 <img src={Images.DeleteSvg} alt=""/>
