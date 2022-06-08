@@ -19,7 +19,7 @@ import {
 } from "../../slices";
 import {convertError} from "../../utils";
 import * as Images from "../../assets/images";
-import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
+import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
 import {Tooltip} from "@mui/material";
 
 interface OptionType {
@@ -177,7 +177,11 @@ export const EditProduct = () => {
     const removeExistingImage = (key: number, id: number, defaultImage: boolean) => {
         const existingImages = [...state.existingImages.slice(0, key).concat(...state.existingImages.slice(key + 1))];
         if (defaultImage) {
-            markDefaultImage('existing', existingImages.length === 0 ? 0 : existingImages[0].id)
+            if(existingImages.length > 0){
+                markDefaultImage('existing', existingImages[0].id);
+            } else {
+                markDefaultImage('new', 0);
+            }
         }
         setState(prevState => ({
             ...prevState,
@@ -382,9 +386,9 @@ export const EditProduct = () => {
                                                                 return (
                                                                     <div className="col-sm-4" key={key}>
                                                                         <div className="multiImg">
-                                                                            <ImageWithUrl src={image?.photo_path}
-                                                                                          className="fullImg"
-                                                                                          alt=""/>
+                                                                            <S3ProductImage image={image}
+                                                                                            className="fullImg"
+                                                                                            alt=""/>
                                                                             {
                                                                                 !state.loading &&
                                                                                 <>

@@ -1,11 +1,12 @@
 import React, {useEffect, useState} from "react";
 import * as Images from '../../assets/images';
 import { createWorker } from 'tesseract.js';
-import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv} from "../../helper";
+import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
 import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import {useAppDispatch} from "../../hooks";
 import {convertOcrValue} from "../../helper/ocr";
+import {useParams} from "react-router-dom";
 
 interface  UploadLabelStateInterface {
     ingredientImage: File | string | null;
@@ -27,6 +28,7 @@ interface UploadImageInterface {
 
 export const UploadImage = (props: UploadImageInterface) => {
     const dispatch = useAppDispatch();
+    const params = useParams();
     const { disabled, identifyIngredientFunc, defaultImage, show } = props;
 
     const [state, setState] = useState<UploadLabelStateInterface>({
@@ -133,7 +135,12 @@ export const UploadImage = (props: UploadImageInterface) => {
                     <>
                         <label>Label preview</label>
                         <div className="labelPreview">
-                            <ImageWithUrl src={(typeof(state.ingredientImage) === "string") ? state.ingredientImage : URL.createObjectURL(state.ingredientImage)}/>
+                            {
+                                (typeof(state.ingredientImage) === "string") ?
+                                    <S3ProductImage productId={params.id} src={state.ingredientImage} className="upload-label-image"/>
+                                    :
+                                    <ImageWithUrl src={URL.createObjectURL(state.ingredientImage)} className="upload-label-image"/>
+                            }
                         </div>
                         <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                             <button className="btn-outline mr-0-imp" disabled={disabledAll} onClick={() => resetImage()}>

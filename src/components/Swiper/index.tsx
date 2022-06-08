@@ -86,7 +86,7 @@ const Swiper = (props: Props) => {
                         return (
                             <SwiperSlide key={index}>
                                 <div className="slider-inner">
-                                    <ImageWithUrl src={image?.photo_path} alt="" />
+                                    <S3ProductImage image={image} alt="" />
                                     <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
                                         {showDelete && <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                             <img src={Images.DeleteSvg} alt="" />

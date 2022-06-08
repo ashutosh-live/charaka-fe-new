@@ -2755,6 +2755,15 @@ img.edit-comment {
     margin-left: 10px;
     padding-bottom: 5px;
 }
+
+img.upload-label-image {
+    min-height: 266px;
+    max-height: 266px;
+    min-width: 371px;
+    max-width: 371px;
+}
+
+
 @media screen and (max-width:1400px)
 {
 	.tabsInner {

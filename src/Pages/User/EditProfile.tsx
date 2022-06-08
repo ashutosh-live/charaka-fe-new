@@ -4,6 +4,7 @@ import {useAppDispatch, useAppSelector} from '../../hooks';
 import {LoaderButtonIcon, MessageAlertDiv, S3UserImage} from "../../helper";
 import * as Images from '../../assets/images';
 import {pushAlertMessage, updateDetail} from "../../slices";
+import {validatePhone} from "../../utils";
 
 interface EditProfileStateInterface {
     firstName: string;
@@ -11,8 +12,10 @@ interface EditProfileStateInterface {
     lastName: string;
     lastNameError: string;
     email: string;
-    phoneNumber: string;
+    phone: string;
+    phoneError: string;
     address: string;
+    addressError: string;
     imageChanged: boolean;
     loading: boolean;
     avatar: null | File | string;
@@ -26,14 +29,16 @@ export const EditProfile = () => {
     const user = useAppSelector((state) => state.auth.userDetails);
 
     const [state, setState] = useState<EditProfileStateInterface>({
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        address: user.address,
-        phone: user.phone,
-        avatar: user.avatar,
+        firstName: (user?.firstName ?? ""),
+        lastName: (user?.lastName ?? ""),
+        email: (user?.email ?? ""),
+        address: (user?.address ?? ""),
+        phone: (user?.phone ?? ""),
+        avatar: user?.avatar ?? null,
         firstNameError: "",
         lastNameError: "",
+        addressError: "",
+        phoneError: "",
         loading: false,
         imageChanged: false,
         recordChange: false
@@ -62,6 +67,12 @@ export const EditProfile = () => {
         if (value.length === 0) {
             setState(prevState => ({...prevState, [`${name}Error`]: `${name}.required`}));
         }
+        if(name === "address" && !(value.length >= 5 && value.length < 220) ){
+            setState(prevState => ({...prevState, [`${name}Error`]: `${name}.validationError`}));
+        }
+        if(name === "phone" && (!validatePhone(value) || !(value.length > 5 && value.length < 12))){
+            setState(prevState => ({...prevState, [`${name}Error`]: `${name}.validationError`}));
+        }
     }
 
     const resetErrorMessage = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -71,27 +82,36 @@ export const EditProfile = () => {
 
     const validate = () => {
         let error = false;
-        let {firstName, lastName} = state;
+        let {firstName, lastName, address, phone} = state;
 
         if (firstName.length === 0) {
-            setState(prevState => ({...prevState, [`${firstName}Error`]: `${firstName}.invalid`}))
+            setState(prevState => ({...prevState, firstNameError: `firstName.invalid`}))
             error = true;
         }
         if (lastName.length === 0) {
-            setState(prevState => ({...prevState, [`${lastName}Error`]: `${lastName}.invalid`}))
+            setState(prevState => ({...prevState, lastNameError: `lastName.invalid`}))
             error = true;
         }
+        if(!(address.length >= 5 && address.length < 220) ){
+            setState(prevState => ({...prevState, addressError: `address.validationError`}));
+            error = true;
+        }
+
+        if((!validatePhone(phone) || !(phone.length > 5 && phone.length < 12))){
+            setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
+        }
+
         return !error;
     }
 
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         const {recordChange, imageChanged} = state;
-        if (recordChange || imageChanged) {
-            if (validate()) {
+        if (validate()) {
+            if (recordChange || imageChanged) {
                 let params = new FormData();
                 const {firstName, lastName, address, phone, imageChanged, avatar} = state;
-                if (imageChanged) {
+                if (imageChanged && avatar != null) {
                     params.append('avatar', avatar)
                 }
                 params.append('firstName', firstName.trim());
@@ -103,9 +123,9 @@ export const EditProfile = () => {
                     navigate(`/`);
                 }))
                 await setState(prevState => ({...prevState, loading: false}));
+            } else {
+                navigate(`/`);
             }
-        } else {
-            navigate(`/`);
         }
     }
 
@@ -210,12 +230,15 @@ export const EditProfile = () => {
                                                 Phone Number
                                             </label>
                                             <input type="text"
-                                                   className={`form-control`}
+                                                   className={`form-control ${state.phoneError ? "error" : ""}`}
                                                    name="phone"
                                                    placeholder="Enter Phone Number"
                                                    value={state.phone}
                                                    onChange={handleChange}
+                                                   onFocus={resetErrorMessage}
+                                                   onBlur={checkValidation}
                                                    disabled={state.loading}/>
+                                            <MessageAlertDiv message={state.phoneError} type={"error"}/>
                                         </div>
                                     </div>
                                     <div className="col-sm-12">
@@ -225,11 +248,14 @@ export const EditProfile = () => {
                                             </label>
                                             <input type="text"
                                                    name="address"
-                                                   className={`form-control`}
+                                                   className={`form-control ${state.addressError ? "error" : ""}`}
                                                    placeholder="Enter  Address"
                                                    value={state.address}
+                                                   onFocus={resetErrorMessage}
+                                                   onBlur={checkValidation}
                                                    onChange={handleChange}
                                                    disabled={state.loading}/>
+                                            <MessageAlertDiv message={state.addressError} type={"error"}/>
                                         </div>
                                     </div>
 

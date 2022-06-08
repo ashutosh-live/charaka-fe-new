@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import "../../assets/css/slick-theme.css";
 import "../../assets/css/slick.css";
 import {
@@ -8,7 +8,7 @@ import {
     getProduct,
     getProductCategories,
     startAnimation,
-    stopAnimation,
+    stopAnimation
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";

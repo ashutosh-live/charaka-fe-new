@@ -45,9 +45,11 @@ export const LoaderButtonIcon = ({loading, type}: LoadingButtonType) => {
 }
 
 export const S3ProductImage = (props: any) =>{
-    let { image, src, ...propsData} = props;
+    let { image, productId, src, ...propsData} = props;
     if(image){
         src = `${process.env.S3_BASE_URL}/products/images/${image.user_product_id}/${image.photo_path}`;
+    } else if(productId){
+        src = `${process.env.S3_BASE_URL}/products/images/${productId}/${src}`;
     }
     return(<ImageWithUrl {...propsData} src={src} />);
 }

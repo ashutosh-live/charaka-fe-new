@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
-import { GetCateoryName, ImageWithUrl } from "../../helper";
+import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
 import { Tooltip } from "@mui/material";
 import { closeDialog, createSharedProducts, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";
@@ -112,7 +112,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                             {
                                 images && _.map(images, (image, key) => (
                                     <div key={key} className="upload-label-images">
-                                        <ImageWithUrl src={image.photo_path} className="wh-176"/>
+                                        <S3ProductImage image={image} className="wh-176"/>
                                         {
                                             image.default_image &&
                                             <label className={`markDefaultBtn "default-marked"`}>
