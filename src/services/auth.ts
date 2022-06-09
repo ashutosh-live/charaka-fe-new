@@ -59,7 +59,7 @@ export const changePassword = async (params: ChangePasswordParams) => {
 };
 
 export const updateDetail = async (params: FormData) => {
-    return API.put(`/auth/edit-profile`, params)
+    return API.put(`/auth/update-profile`, params)
         .then((response) => response.data)
         .then((data) => data)
         .catch((error) => errorData(error));
