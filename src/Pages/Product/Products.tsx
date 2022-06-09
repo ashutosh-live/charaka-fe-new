@@ -125,26 +125,26 @@ const ProductItems = (props: ProductItemsProps) =>{
                     let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                             return(
                                 <div className="col-sm-6 col-md-3 products" key={index}>
-                                    <Link to={`/productDetail/${product.id}`}
-                                          className={`slider-inner-product slider-inner my-product-screen`}>
-                                        <S3ProductImage image={imageObject}
-                                                        src={Images.NotFoundImage}
-                                                        className="w-100 product-image" alt="" />
+                                    <div className="slider-inner-product slider-inner my-product-screen">
+                                        <Link to={`/productDetail/${product.id}`}>
+                                            <S3ProductImage image={imageObject}
+                                                            src={Images.NotFoundImage}
+                                                            className="w-100 product-image" alt=""/>
+                                        </Link>
                                         <div className={`overlay-text product-overlay-text`}>
-                                            <button className="delete-icon" onClick={()=> onDelete(product.id)}>
+                                            <button className="delete-icon" onClick={() => onDelete(product.id)}>
                                                 <img src={Images.DeleteSvg} alt=""/>
                                             </button>
                                             <p>{product.product_name}</p>
                                             <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                         </div>
-                                    </Link>
+                                    </div>
                                 </div>
                             )
                 }) :
                     (<div className="col-12 text-center">
                         <h3>No Data Found</h3>
                     </div>)
-                
             }
         </>
     )
