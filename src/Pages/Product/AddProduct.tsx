@@ -3,7 +3,7 @@ import Select from "../../components/Select";
 import _ from "lodash";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {createProduct, getProductCategories, pushAlertMessage} from "../../slices";
-import { convertError } from "../../utils";
+import {convertError, validateEmail} from "../../utils";
 import { useNavigate } from "react-router-dom";
 import * as Images from '../../assets/images';
 import {LoaderButtonIcon, MessageAlertDiv} from "../../helper";
@@ -23,7 +23,6 @@ interface productStateType {
     productCategoryError: string;
     productDescription: string;
     productDescriptionError: string;
-    productCategoryOptions: OptionType[];
     loading: boolean;
     defaultImage:  number;
 }
@@ -43,9 +42,6 @@ export const AddProduct = () => {
         productCategoryError: "",
         productDescription: "",
         productDescriptionError: "",
-        productCategoryOptions: [
-            {label: "Select Product Category", value: ""}
-        ],
         loading: false
     });
 
@@ -93,6 +89,14 @@ export const AddProduct = () => {
         setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
     }
 
+    const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
+        const {name, value} = e.target;
+        if (value.length === 0) {
+            setState(prevState => ({...prevState, [`${name}Error`]: `${name}.required`}));
+        }
+    }
+
+
     const resetErrorMessage = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name} = e.target;
         setState(prevState => ({...prevState, [`${name}Error`]: ""}))
@@ -129,19 +133,19 @@ export const AddProduct = () => {
             productNameError: "", productCategoryError: "", productDescriptionError: "",imageFilesError: ""
         }));
         if (state.productName.trim() === "") {
-            setState(prevState => ({...prevState, productNameError: convertError('productName.required')}));
+            setState(prevState => ({...prevState, productNameError: 'productName.required'}));
             error = true;
         }
         if (state.productCategory === ""){
-            setState(prevState => ({...prevState, productCategoryError: convertError('productCategory.required')}));
+            setState(prevState => ({...prevState, productCategoryError: 'productCategory.required'}));
             error = true;
         }
         if (state.productDescription.trim() === ""){
-            setState(prevState => ({...prevState, productDescriptionError: convertError('productDescription.required')}));
+            setState(prevState => ({...prevState, productDescriptionError: 'productDescription.required'}));
             error = true;
         }
         if (!state.imageFiles?.length){
-            setState(prevState => ({...prevState, imageFilesError: convertError('imageFiles.required')}));
+            setState(prevState => ({...prevState, imageFilesError: 'imageFile.required'}));
             error = true;
         }
         return !error;
@@ -164,7 +168,7 @@ export const AddProduct = () => {
                                     <input className="form-control"
                                            type="file"
                                            value=""
-                                           accept={"image/*"}
+                                           accept={"image/png, image/jpg, image/jpeg, image/tif"}
                                            multiple={true}
                                            disabled={state.loading}
                                            id="formFile"
@@ -172,14 +176,12 @@ export const AddProduct = () => {
                                     {
                                         !(imageFiles && imageFiles.length !== 0) ?
                                             <>
-                                                {/*<div className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""}`}>*/}
-                                                    <label className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""} uploadBtn1 cursor-pointer`} htmlFor="formFile">
-                                                        <img className="dummy" src={Images.DummySvg} alt=""/>
-                                                        <div>
-                                                            <span className="mt-2">UPLOAD PHOTOS</span>
-                                                        </div>
-                                                    </label>
-                                                {/*</div>*/}
+                                                <label className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""} uploadBtn1 cursor-pointer`} htmlFor="formFile">
+                                                    <img className="dummy" src={Images.DummySvg} alt=""/>
+                                                    <div>
+                                                        <span className="mt-2">UPLOAD PHOTOS</span>
+                                                    </div>
+                                                </label>
                                                 <MessageAlertDiv message={state.imageFilesError} type={"error"}/>
                                             </>
                                             :
@@ -252,6 +254,7 @@ export const AddProduct = () => {
                                                        required={true}
                                                        disabled={state.loading}
                                                        onFocus={resetErrorMessage}
+                                                       onBlur={checkValidation}
                                                        onChange={handleChange}
                                                        value={state.productName}/>
                                                 <MessageAlertDiv message={state.productNameError} type={"error"}/>
@@ -263,12 +266,14 @@ export const AddProduct = () => {
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Category
                                                 </label>
-                                                <Select selected={state.productCategory}
+                                                <Select value={state.productCategory}
+                                                        placeholder={"Select Product Category"}
                                                         name="productCategory"
                                                         onChange={handleChange}
                                                         required={true}
                                                         disabled={state.loading}
-                                                        options={[...state.productCategoryOptions, ...productCategoryOptions]}
+                                                        onBlur={checkValidation}
+                                                        options={productCategoryOptions}
                                                         className={`form-select ${state.productCategoryError ? "error" : ""}`}/>
                                                 <MessageAlertDiv message={state.productCategoryError} type={"error"}/>
                                             </div>
@@ -285,6 +290,7 @@ export const AddProduct = () => {
                                                           onChange={handleChange}
                                                           disabled={state.loading}
                                                           onFocus={resetErrorMessage}
+                                                          onBlur={checkValidation}
                                                           value={state.productDescription}
                                                           rows={5}/>
                                                  <MessageAlertDiv message={state.productDescriptionError} type={"error"}/>

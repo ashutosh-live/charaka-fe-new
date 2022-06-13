@@ -1,0 +1,129 @@
+import React, { useEffect, useState } from "react";
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { getPopularProducts, ProductInterface, ProductCategoryInterface, getProductCategories } from "../../slices";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import {GetCateoryName, Loader, S3ProductImage} from "../../helper";
+import * as Images from "../../assets/images";
+import {Link} from "react-router-dom";
+
+export const TrendingProducts = () => {
+    const dispatch = useAppDispatch();
+    const [search, setSearch] = useState<string>("");
+    const [loading, setLoading] = useState<boolean>(false);
+
+    useEffect(() => {
+        async function getData(){
+            await setLoading(true);
+            await dispatch(getProductCategories());
+            await dispatch(getPopularProducts({ page: 1, limit: 10, hasSearched: true }));
+            await setLoading(false);
+        }
+        if (!search) {
+            getData();
+        }
+    }, [search])
+
+    const productCategories = useAppSelector((state) => state.productCategories.data);
+    const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.popularProducts);
+
+    const loadNextData = () => {
+        let keyword = search ? search : undefined;
+        setTimeout(() => {
+            dispatch(getPopularProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
+        }, 500);
+    }
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = event.target;
+        setSearch(value);
+    }
+
+    const handleSearch = async (event: React.FormEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        if (search) {
+            await setLoading(true);
+            await dispatch(getPopularProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await setLoading(false);
+        }
+    }
+
+    return(
+        <>
+            <section className="main-section">
+                <div className="container">
+                    <div className="inner-section">
+                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                            <h2>
+                                Trending Replacements ({totalProducts})
+                            </h2>
+                            <form className="search-form ms-auto position-relative">
+                                <input type="text"
+                                       placeholder="Search a Product"
+                                       name="search"
+                                       disabled={!(totalProducts > 0 || search)}
+                                       onChange={handleChange} />
+                                <button className="background-transparent" onClick={handleSearch}>
+                                    <img src={Images.SearchSvg} alt=""/>
+                                </button>
+                            </form>
+                        </div>
+
+                        <InfiniteScroll className="row"
+                                        dataLength={products.length || 0}
+                                        next={loadNextData}
+                                        hasMore={products.length !== totalProducts}
+                                        loader={<Loader loading={!loading} />}>
+                            <ProductItems products={products}
+                                          loading={loading}
+                                          productCategories={productCategories} />
+                        </InfiniteScroll>
+
+                    </div>
+                </div>
+            </section>
+        </>
+    )
+}
+
+
+interface ProductItemsProps {
+    products: ProductInterface[];
+    productCategories: ProductCategoryInterface[];
+    loading: boolean;
+}
+
+const ProductItems = (props: ProductItemsProps) =>{
+    const { products, productCategories, loading } = props;
+
+    if(loading){
+        return(<Loader loading={loading}/>)
+    }
+    return(
+        <>
+            {
+                products.length > 0 ? products.map((product: ProductInterface, index: number) => {
+                    let product_photos = product.product_photos;
+                    let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
+                            return(
+                                <div className="col-sm-6 col-md-3 products" key={index}>
+                                    <div className="slider-inner-product slider-inner my-product-screen">
+                                        <Link to={`/productDetail/${product.id}`}>
+                                            <S3ProductImage image={imageObject}
+                                                            src={Images.DefaultProduct}
+                                                            className="w-100 product-image" alt=""/>
+                                        </Link>
+                                        <div className={`overlay-text product-overlay-text`}>
+                                            <p>{product.product_name}</p>
+                                            <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )
+                }) :
+                    (<div className="col-12 text-center">
+                        <h3>No Data Found</h3>
+                    </div>)
+            }
+        </>
+    )
+}

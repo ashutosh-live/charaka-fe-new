@@ -25,7 +25,7 @@ export const Products = () => {
     }, [search])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const { products, count: totalProducts, currentPage } = useAppSelector((state) => state.product);
+    const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.products);
 
     const loadNextData = () => {
         let keyword = search ? search : undefined;
@@ -128,7 +128,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                     <div className="slider-inner-product slider-inner my-product-screen">
                                         <Link to={`/productDetail/${product.id}`}>
                                             <S3ProductImage image={imageObject}
-                                                            src={Images.NotFoundImage}
+                                                            src={Images.DefaultProduct}
                                                             className="w-100 product-image" alt=""/>
                                         </Link>
                                         <div className={`overlay-text product-overlay-text`}>

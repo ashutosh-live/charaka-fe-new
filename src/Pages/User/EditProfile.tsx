@@ -167,10 +167,10 @@ export const EditProfile = () => {
                                 <input className="form-control"
                                        type="file"
                                        value=""
-                                       accept={"image/*"}
+                                       accept={"image/png, image/jpg, image/jpeg, image/tif"}
                                        onChange={uploadImage}
                                        id="formFile"/>
-                                <label className="uploadBtn" htmlFor="formFile">Upload Product Photo
+                                <label className="uploadBtn uploadPhotoBtn" htmlFor="formFile">Upload Profile Photo
                                     <img src={Images.UploadLightSvg}/>
                                 </label>
                             </div>

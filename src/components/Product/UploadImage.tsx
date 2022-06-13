@@ -81,7 +81,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                 console.log(e, "error");
             }
             if(ocrData && ocrData.length > 0){
-                openAddIngredientModal(ocrData);
+                UploadIngredient(ocrData);
             } else {
                 dispatch(pushAlertMessage({type: 'error', message: 'ocr.failed'}))
             }
@@ -161,6 +161,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                         <input type="file"
                                multiple={false}
                                disabled={disabledAll}
+                               accept={"image/png, image/jpg, image/jpeg, image/tif"}
                                id="formFile"
                                style={{display: 'none'}}
                                onChange={uploadImage}/>

@@ -627,7 +627,7 @@ input.disabled {
 }
 .slider-inner {
 	height:100%;
-  cursor: pointer;
+    cursor: pointer;
 }
 .swiper-button-disabled {
   display: none !important;
@@ -701,21 +701,34 @@ footer a {
 	line-height: 22px;
 	color: #4F4F4F;
 }
-.search-form img
-{
+
+.search-form img {
 	position: absolute;
     right: 30px;
     top: 12px;
 }
-.products 
-{
+
+.search-replacement-form img.search {
+	position: absolute;
+    right: 30px;
+    top: 12px;
+}
+
+.products {
 	margin-top:25px;
 }
 .slider-inner
 {
 	display: inline-block;
+    /*width: 100%;*/
+	min-height: 200px;
+}
+
+.slider-inner.full-width
+{
+    display: inline-block;
     width: 100%;
-	min-height:200px;
+    min-height: 200px;
 }
 
 .uploadImageFixWidth {
@@ -759,6 +772,9 @@ footer a {
 .uploadBtn img 
 {
 	margin-left:15px;
+}
+.uploadPhotoBtn {
+    width: 240px;
 }
 .uploadBtn
 {
@@ -804,12 +820,7 @@ footer a {
     box-shadow: none !important;
     padding: 0 20px;
 }
-.formInput .form-select
-{
-	 background: url(../images/Line.svg) !important;
-	 background-position:right 1.3rem center !important;
-	 background-repeat:no-repeat !important;
-}
+
 .formInput textarea {
     border: 2px solid #BDBDBD;
     box-sizing: border-box;
@@ -921,27 +932,30 @@ button , a
     background: #A3C65D;
     border-radius: 100%;
 }
+
 .productImg .slick-dots li.slick-active button {
     width: 10px;
     height: 10px;
     background: rgba(50, 83, 20, 1);
 }
+
 .productImg .slick-dots li button {
     width: 8px;
     height: 8px;
 }
-.productImg .slick-dots li button:before
-{
+
+.productImg .slick-dots li button:before {
 	display:none;
 }
-.productImg 
-{
+
+.productImg {
 	width:200px;
 }
-.productDetail 
-{
+
+.productDetail {
 	width:calc(100% - 200px);
 }
+
 .productDetail h4 {
     font-weight: 400;
 	font-size: 24px;

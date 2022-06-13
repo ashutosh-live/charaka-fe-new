@@ -1,0 +1,34 @@
+import Swiper, { SwiperSlide } from "./Swiper";
+import { PlantInterface } from "../../slices";
+import {PlantImage, S3ProductImage} from "../../helper";
+import * as Images from '../../assets/images';
+
+interface Props {
+    plants: PlantInterface[];
+    onDelete?: (id: number) => void;
+    showDelete: boolean;
+}
+
+export const PlantSwiper = (props: Props) => {
+    const { plants, onDelete, showDelete } = props;
+    return (
+        <Swiper>
+            {plants && plants.map((plant: PlantInterface, index: number) => {
+                return (
+                    <SwiperSlide key={index}>
+                        <div className="slider-inner full-width">
+                            <PlantImage src={Images.DefaultPlant} alt=""/>
+                            <div className={`overlay-text`}>
+                                {showDelete &&
+                                <button className="delete-icon" onClick={() => onDelete && onDelete(plant.id)}>
+                                    <img src={Images.DeleteSvg} alt=""/>
+                                </button>}
+                                <p>{plant.name}</p>
+                            </div>
+                        </div>
+                    </SwiperSlide>
+                )
+            })}
+        </Swiper>
+    );
+};

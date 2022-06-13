@@ -5,6 +5,8 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import * as Images from '../../assets/images';
 import {Tooltip} from "@mui/material";
 import { useEffect, useState } from "react";
+import {MessageAlertDiv} from "../../helper";
+import {useNavigate} from "react-router-dom";
 
 interface IObjectKeys {
     [key: string]: any;
@@ -29,13 +31,15 @@ interface IngredientListProps {
 interface IngredientListInterface extends IObjectKeys{
     selectedIngredient: number[];
     showMore: boolean;
+    selectedIngredientError: string;
 }
 
 export const IngredientList = (props: IngredientListProps) => {
     const { title, searchAvailable, productId, limit, className } = props;
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
     const { ingredients } = useAppSelector((state) => state.ingredients);
-    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit})
+    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit, selectedIngredientError: ""});
 
     useEffect(()=>{
         if(ingredients && ingredients.length > 0){
@@ -97,12 +101,18 @@ export const IngredientList = (props: IngredientListProps) => {
         let { selectedIngredient } =  state;
         const included = selectedIngredient.includes(id);
         setState(prevState => ({...prevState, selectedIngredient: included ? selectedIngredient.filter(obj=> obj != id) : [...selectedIngredient, id]}));
+        if(state.selectedIngredientError != ""){
+            setState(prevState => ({...prevState, selectedIngredientError: ""}));
+        }
     }
 
     const toggleAllSelected = () => {
         const allIds = ingredients.map(i => i.id);
         const selectedIngredient = state.selectedIngredient.length === ingredients.length ? [] : allIds;
         setState(prevState => ({...prevState, selectedIngredient: selectedIngredient}));
+        if(state.selectedIngredientError != ""){
+            setState(prevState => ({...prevState, selectedIngredientError: ""}));
+        }
     }
 
     const closeDialogBox = () => {
@@ -113,11 +123,21 @@ export const IngredientList = (props: IngredientListProps) => {
         setState(prevState => ({...prevState, [name]: !state[name]}));
     }
 
+    const searchReplacement = () =>{
+        if(state.selectedIngredient.length === 0){
+            setState(prevState => ({...prevState, selectedIngredientError: "ingredient.selectedFailed"}));
+        } else {
+            navigate(`/searchReplacement/${productId}?selected=${state.selectedIngredient.join(",")}`)
+        }
+    }
+
     const totalIngredient = (ingredients && ingredients.length) ?? 0;
     let ingredientData: IngredientInterface[] = ingredients;
     if(limit){
         ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
     }
+
+
     return (
         <>
             <div className={className ?? ""} >
@@ -168,7 +188,10 @@ export const IngredientList = (props: IngredientListProps) => {
                     </div>
                 </div>
             </div>
-            <div className="d-flex mt-4 d-flex justify-content-end align-items-center flex-wrap">
+            <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
+                <MessageAlertDiv message={state.selectedIngredientError} type={"error"}/>
+            </div>
+            <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
             {
                 totalIngredient > 0 &&
                     <>
@@ -180,7 +203,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                 :
                                 <>
                                     {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
-                                    {searchAvailable && <button className="btn-primary ms-3">Search Plant Replacement</button>}
+                                    {searchAvailable && <button className="btn-primary ms-3" onClick={searchReplacement}>Search Plant Replacement</button>}
                                 </>
                         }
                     </>

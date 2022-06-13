@@ -83,7 +83,7 @@ export const ProductDetail = () => {
                                             searchAvailable={true}
                                             productId={params.id}/>
 
-                            <SearchReplacementComponent/>
+                            <SearchReplacementComponent />
 
 
                             {

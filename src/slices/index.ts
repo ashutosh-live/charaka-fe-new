@@ -5,4 +5,7 @@ export * from "./dashboard";
 export * from "./dialog";
 export * from "./products";
 export * from "./productCategory";
+export * from "./searchReplacement";
+export * from "./additives";
 export * from "./ingredients";
+export * from "./plants";

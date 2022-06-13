@@ -15,6 +15,7 @@ import DialogContainer from "./components/Dialog/DialogContainer";
 import "./assets/css/products.css";
 import './assets/css/toaster.css';
 import "./assets/css/style.css";
+import { ScrollToTop } from "./helper";
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);
@@ -30,6 +31,7 @@ root.render(
             <Toaster />
             <App />
             <Animation />
+            <ScrollToTop />
             <DialogContainer />
         </BrowserRouter>
       </PersistGate>

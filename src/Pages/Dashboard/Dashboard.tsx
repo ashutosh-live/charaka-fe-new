@@ -1,16 +1,23 @@
-import Swiper from "../../components/Swiper";
-import { Link } from "react-router-dom";
 import {useAppDispatch, useAppSelector} from "../../hooks";
-import { useEffect } from "react";
-import { 
-    getSharedProductData, 
-    getProductData, 
-    getPopularReplacementProductData, 
-    getAdditivesData, 
-    getPlantsData, 
-    getTrendingReplacementData, 
+import {useEffect} from "react";
+import {
+    getSharedProductData,
+    getProductData,
+    getPopularProductData,
+    getAdditivesData,
+    getPlantsData,
+    getTrendingReplacementData,
     getProductCategories
 } from "../../slices";
+import {
+    AdditiveSwiper,
+    PlantSwiper,
+    PopularProductSwiper,
+    ProductSwiper,
+    SharedProductSwiper,
+    TrendingReplacementSwiper,
+    SwiperContainer
+} from "../../components/Swiper";
 import * as Images from '../../assets/images';
 
 export const Dashboard = () => {
@@ -21,135 +28,80 @@ export const Dashboard = () => {
             await dispatch(getProductCategories());
             await dispatch(getProductData());
             await dispatch(getSharedProductData());
-            await dispatch(getPopularReplacementProductData());
+            await dispatch(getPopularProductData());
             await dispatch(getAdditivesData());
             await dispatch(getPlantsData());
             await dispatch(getTrendingReplacementData());
         }
+
         UseEffect();
     }, []);
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const { products, sharedProducts, popularReplacement, additives, plants, trendingReplacement } = useAppSelector((state) => state.dashboard);
+    const {
+        products,
+        sharedProducts,
+        popularProducts,
+        additives,
+        plants,
+        trendingReplacement
+    } = useAppSelector((state) => state.dashboard);
 
-    return(
+    return (
         <>
-            {
-                products && products.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            My Products
-                            <Link to="/products">
-                                <span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} alt="" />
-                            </Link>
-                        </h2>
-                            <Swiper
-                                component={"products"}
-                                products={products}
-                                productCategories={productCategories}
-                                showDelete={false}
-                            />
-                    </div>
-                </section>
-            }
+            {/* ------------ My Products ------------*/}
+            <SwiperContainer url={'/products'}
+                             show={products && products.length > 0}
+                             title={"My Products"}>
+                <ProductSwiper products={products}
+                               productCategories={productCategories}
+                               showDelete={false}/>
+            </SwiperContainer>
 
-            {
-                sharedProducts && sharedProducts.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            Shared Products
-                            <a href="#"><span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} alt="alt" />
-                            </a>
-                        </h2>
-                            <Swiper
-                                component={"sharedProducts"}
-                                products={sharedProducts}
-                                productCategories={productCategories}
-                                showDelete={false}
-                            />
-                    </div>
-                </section>
-            }
+            {/* ------------ Shared Products ------------*/}
+            <SwiperContainer url={'#'}
+                             show={sharedProducts && sharedProducts.length > 0}
+                             title={"Shared Products"}>
+                <SharedProductSwiper products={sharedProducts}
+                                     productCategories={productCategories}
+                                     showDelete={false}
+                />
+            </SwiperContainer>
 
-            {
-                popularReplacement && popularReplacement.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            Popular Replacements
-                            <a href="#"><span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} />
-                            </a>
-                        </h2>
-                            <Swiper
-                                component={"products"}
-                                products={popularReplacement}
-                                productCategories={productCategories}
+            {/* ------------ Popular Replacements ------------*/}
+            <SwiperContainer url={'#'}
+                             show={popularProducts && popularProducts.length > 0}
+                             title={"Popular Products"}>
+                <PopularProductSwiper products={popularProducts}
+                                      productCategories={productCategories}
+                                      showDelete={false}/>
+            </SwiperContainer>
+
+            {/* ------------ Additives ------------*/}
+            <SwiperContainer url={'/additives'}
+                             show={additives && additives.length > 0}
+                             title={"Additives"}>
+                <AdditiveSwiper additives={additives}
                                 showDelete={false}/>
-                    </div>
-                </section>
-            }
+            </SwiperContainer>
 
-            {
-                additives && additives.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            Additives
-                            <a href="#"><span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} />
-                            </a>
-                        </h2>
-                            <Swiper
-                                component={"products"}
-                                products={additives}
-                                productCategories={productCategories}
-                                showDelete={false}/>
-                    </div>
-                </section>
-            }
+            {/* ------------ Plant ------------*/}
+            <SwiperContainer url={'/plants'}
+                             show={plants && plants.length > 0}
+                             title={"Plants"}>
+                <PlantSwiper plants={plants}
+                             showDelete={false}/>
+            </SwiperContainer>
 
-            {
-                plants && plants.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            Plants
-                            <a href="#"><span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} />
-                            </a>
-                        </h2>
-                            <Swiper
-                                component={"products"}
-                                products={plants}
-                                productCategories={productCategories}
-                                showDelete={false}/>
-                    </div>
-                </section>
-            }
 
-            {
-                plants && plants.length > 0 &&
-                <section className="slider-section">
-                    <div className="container-fluid">
-                        <h2 className="mb-3 d-flex align-items-center">
-                            Trending Replacements
-                            <a href="#"><span className="me-3">View All</span>
-                                <img src={Images.ArrowRightSvg} />
-                            </a>
-                        </h2>
-                            <Swiper
-                                component={"products"}
-                                products={trendingReplacement}
-                                productCategories={productCategories}
-                                showDelete={false}/>
-                    </div>
-                </section>
-            }
+            {/* ------------ Trending Replacements ------------*/}
+            <SwiperContainer url={'#'}
+                             show={trendingReplacement && trendingReplacement.length > 0}
+                             title={"Trending Replacements"}>
+                <TrendingReplacementSwiper products={trendingReplacement}
+                                           productCategories={productCategories}
+                                           showDelete={false}/>
+            </SwiperContainer>
 
         </>
     )

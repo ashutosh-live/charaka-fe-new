@@ -40,7 +40,7 @@ export const BaseLayout = () => {
                     <div className="container">
                         <div className="row">
                             <div className="col-md-6">
-                                <Link to={'/login'} className="logo-white">
+                                <Link to={'/login'} className="logo-white disabled">
                                     <img src={Images.CharakaWhiteLogo} alt="logo" className="charaka-logo" />
                                 </Link>
                                 <h1>The <span>Live Green Co</span> is a foodtech company, with the vision of
@@ -120,7 +120,7 @@ export const PrivateLayout = () => {
                                             <S3UserImage user={user} alt="mdo" width="32" height="32"
                                                          className="rounded-circle me-2 avatar-logo"/>
                                             :
-                                            <img src={Images.AvatarLogo} alt="mdo" width="32" height="32"
+                                            <img src={Images.DefaultAvatar} alt="mdo" width="32" height="32"
                                                  className="rounded-circle me-2 avatar-logo"/>
                                     } {userFullName}
                                 </Link>

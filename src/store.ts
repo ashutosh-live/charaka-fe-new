@@ -1,16 +1,7 @@
 import { combineReducers } from 'redux';
 import { configureStore } from '@reduxjs/toolkit';
 import sessionStorage from 'redux-persist/lib/storage/session';
-import {
-  persistReducer,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from 'redux-persist';
-
+import { persistReducer } from 'redux-persist'
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
 import alertReducer from './slices/alerts';
@@ -20,6 +11,9 @@ import productReducer from './slices/products';
 import productCategoryReducer from './slices/productCategory';
 import ingredientsReducer from './slices/ingredients';
 import animationReducer from './slices/animation';
+import searchReplacementReducer from './slices/searchReplacement';
+import additivesReducer from './slices/additives';
+import plantsReducer from './slices/plants';
 
 const persistConfig = {
   key: 'root',
@@ -35,7 +29,10 @@ const appReducer = combineReducers({
   product: productReducer,
   productCategories: productCategoryReducer,
   ingredients: ingredientsReducer,
-  animation: animationReducer
+  animation: animationReducer,
+  searchReplacement: searchReplacementReducer,
+  additives: additivesReducer,
+  plants: plantsReducer,
 })
 
 const rootReducer = (state: any, action: AnyAction) => {
@@ -55,9 +52,6 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false,
-      // serializableCheck: {
-      //   ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      // },
     }),
   devTools: process.env.NODE_ENV !== 'production',
 });

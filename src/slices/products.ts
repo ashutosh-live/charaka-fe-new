@@ -1,13 +1,48 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { pushAlertMessage, ProductInterface, IngredientInterface, SaveProductIngredientData, SharedProductInterface } from ".";
+import { UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData } from ".";
 import * as ProductService from '../services/products';
-import _ from 'lodash';
-import { UserDetailsInterface } from './auth';
 
+export interface UserProductPhotosInterface {
+  id: number;
+  user_product_id: number;
+  photo_path: string;
+  created_at: string;
+  updated_at: string | null;
+  deleted_at: string | null;
+  default_image: boolean;
+}
+
+export interface ProductInterface {
+  id: number;
+  product_name: string;
+  product_category_id: number;
+  user_id: number;
+  description: string;
+  status: number;
+  created_at: string;
+  label_image_path: null | string;
+  product_photos: UserProductPhotosInterface[];
+  product_users?: UserDetailsInterface;
+}
+
+export interface SharedProductInterface {
+  id: number;
+  user_product_id: number;
+  shared_with: number;
+  sharedBy?: string;
+  user_product: UserProductInterface;
+  status: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface UserProductInterface extends ProductInterface {
+  product_users: UserDetailsInterface;
+}
 
 export interface ProductWithAdditivesState extends ProductInterface {
- product_additives: IngredientInterface[] | null;
+  product_additives: IngredientInterface[] | null;
 }
 
 export interface ProductAlreadySharedWithEmails {
@@ -21,10 +56,9 @@ export interface ProductAlreadySharedWithEmails {
 }
 
 interface ProductState {
-  products: ProductInterface[];
+  products: ProductsDataInterface;
+  popularProducts: ProductsDataInterface;
   product: ProductWithAdditivesState | null;
-  count: number;
-  currentPage: number;
   emailsProductSharedWith: string[];
   emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
 }
@@ -42,18 +76,30 @@ export interface UpdateProductInterface {
   product_description: string;
 }
 
-// Define the initial state using that type
-const initialState: ProductState = {
-  products: [] as ProductInterface[],
-  product: null,
+const defaultProducts: ProductsDataInterface = {
+  rows: [],
   count: 0,
-  currentPage: 0,
-  emailsProductSharedWith: [] as string[],
-  emailsProductAlreadySharedWith: [] as ProductAlreadySharedWithEmails[]
+  currentPage: 0
 }
 
+// Define the initial state using that type
+const initialState: ProductState = {
+  products: defaultProducts,
+  popularProducts: defaultProducts,
+  product: null,
+  emailsProductSharedWith: [],
+  emailsProductAlreadySharedWith: []
+}
+
+interface ProductsDataInterface {
+  rows: ProductInterface[];
+  count: number;
+  currentPage: number;
+}
+
+
 interface ListProductsPayload {
-  products: ProductInterface[];
+  rows: ProductInterface[];
   count?: number;
   currentPage?: number;
   hasSearched?: boolean;
@@ -92,22 +138,17 @@ export const productSlice = createSlice({
   initialState,
   reducers: {
     ListProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
-      state.count = action.payload.count || 0;
-      if (action.payload.hasSearched) {
-        state.products = action.payload.products || [];
-      } else {
-        state.products = !(action.payload.products.length < state.count) ? action.payload.products : [...state.products, ...action.payload.products];
-      }
-      state.currentPage = action.payload.currentPage ? action.payload.currentPage : 0;
+      state.products = AddNewProducts(state.products, action.payload);
+    },
+    ListPopularProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
+      state.popularProducts = AddNewProducts(state.popularProducts, action.payload);
     },
     removeProduct: (state, action: PayloadAction<ProductIdPayload>) => {
-      state.products = state.products.filter(obj => (action.payload.id !== obj.id));
-      state.count = state.count - 1;
+      state.products = RemoveProduct(state.products, action.payload);
     },
     setProductData: (state, action: PayloadAction<NewProductPayload>) => {
       const { product } = action.payload;
       state.product = product;
-
     },
     addSharedProducts: (state, action: PayloadAction<any>) => {
       state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload];
@@ -122,13 +163,31 @@ export const productSlice = createSlice({
   },
 });
 
+const RemoveProduct = (products, payload) => {
+  let newProducts = products.rows.filter(obj => (payload.id !== obj.id));
+  let count = products.count - 1;
+  return({ ...products, count: count, rows: newProducts});
+}
+
+const AddNewProducts = (products, payload) => {
+  let newProducts = products.rows, count = payload.count ?? 0, currentPage = payload.currentPage ?? 0;
+  if (payload.hasSearched) {
+    newProducts = payload.rows || [];
+  } else {
+    newProducts = !(payload.rows.length < count) ? payload.rows : [...newProducts, ...payload.rows];
+  }
+  return({ ...products, count: count ?? 0, rows: newProducts, currentPage: currentPage});
+}
+
 const {
   ListProductsData,
+  ListPopularProductsData,
   removeProduct,
   setProductData,
   addSharedProducts,
   productAlreadySharedWithEmails,
-  revokeEmailProductAlreadyShared } = productSlice.actions;
+  revokeEmailProductAlreadyShared
+} = productSlice.actions;
 
 export const createProduct = (params: FormData, callBack: (id: number) => void) => async (dispatch: AppDispatch) => {
   const response = await ProductService.createProduct(params);
@@ -173,14 +232,23 @@ export const getProducts = (query: GetProductsPayload) => async (dispatch: AppDi
   if(!response.status){
     dispatch(pushAlertMessage({type: 'error', message: response.message}));
   } else {
-    dispatch(ListProductsData({ products: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
+    dispatch(ListProductsData({ rows: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
+  }
+}
+
+export const getPopularProducts = (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
+  const response = await ProductService.getPopularProducts(query);
+  if(!response.status){
+    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  } else {
+    dispatch(ListPopularProductsData({ rows: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
   }
 }
 
 export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProduct(payload);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     dispatch(removeProduct(payload));
     if(callback){
@@ -193,9 +261,9 @@ export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction
 export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProductImage(payload);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
   }
   callback && callback(response);
 }
@@ -203,9 +271,9 @@ export const deleteProductImage = (payload: DeleteProductImagesPayload, successM
 export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.addProductImages(payload);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
   }
   callback && callback(response);
 }
@@ -213,9 +281,9 @@ export const addProductImages = (payload: AddProductImagePayload, successMessage
 export const SetProductDefaultImage = (productId: number | string, params: ProductDefaultImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.setProductDefaultImage(productId, params);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
   }
   callback && callback(response);
 }
@@ -223,7 +291,7 @@ export const SetProductDefaultImage = (productId: number | string, params: Produ
 export const createSharedProducts = (productId: number | string | undefined, emailsArray: string[], callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.addSharedProduct(productId, emailsArray);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     if (response.data.EmailSharedWith.length > 0) {
       dispatch(addSharedProducts(response.data.EmailSharedWith));
@@ -237,7 +305,7 @@ export const createSharedProducts = (productId: number | string | undefined, ema
 export const getEmailsListProductAlreadyShared = (productId: number | string | undefined, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.getListEmailsProductAlreadySharedWith(productId);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     dispatch(productAlreadySharedWithEmails(response.data));
   }
@@ -247,10 +315,10 @@ export const getEmailsListProductAlreadyShared = (productId: number | string | u
 export const revokeUserEmailProductAccess = (productId: number | string | undefined, userId: number, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.RevokeEmailProductAlreadySharedWith(productId, userId);
   if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.errorMsg }));
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     dispatch(revokeEmailProductAlreadyShared(userId));
-    dispatch(pushAlertMessage({ type: 'success', message: response.successMsg }));
+    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
   }
   callback && callback(response);
 }
