@@ -19,7 +19,7 @@ import {
 } from "../../slices";
 import {convertError} from "../../utils";
 import * as Images from "../../assets/images";
-import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
+import { LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
 import {Tooltip} from "@mui/material";
 
 interface OptionType {
@@ -47,7 +47,6 @@ interface productStateType extends productDataInterfaceType {
     productNameError: string;
     productCategoryError: string;
     productDescriptionError: string;
-    productCategoryOptions: OptionType[];
     loading: boolean;
     defaultImage: DefaultImageInterface;
     defaultImageId: undefined | number;
@@ -73,9 +72,6 @@ export const EditProduct = () => {
         productCategoryError: "",
         productDescription: "",
         productDescriptionError: "",
-        productCategoryOptions: [
-            {label: "Select Product Category", value: ""}
-        ],
         loading: false
     });
 
@@ -193,6 +189,13 @@ export const EditProduct = () => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name, value} = e.target;
         setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
+    }
+
+    const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
+        const {name, value} = e.target;
+        if (value.length === 0) {
+            setState(prevState => ({...prevState, [`${name}Error`]: `${name}.required`}));
+        }
     }
 
     const resetErrorMessage = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -329,7 +332,7 @@ export const EditProduct = () => {
             error = true;
         }
         if (!state.imageFiles?.length && !state.existingImages?.length) {
-            setState(prevState => ({...prevState, imageFilesError: convertError('imageFiles.required')}));
+            setState(prevState => ({...prevState, imageFilesError: convertError('imageFile.required')}));
             error = true;
         }
         return !error;
@@ -358,7 +361,7 @@ export const EditProduct = () => {
                                     <input className="form-control"
                                            type="file"
                                            value=""
-                                           accept={"image/*"}
+                                           accept={"image/png, image/jpg, image/jpeg, image/tif"}
                                            multiple={true}
                                            id="formFile"
                                            onChange={uploadImage}/>
@@ -494,6 +497,7 @@ export const EditProduct = () => {
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
+                                                       onBlur={checkValidation}
                                                        onFocus={resetErrorMessage}
                                                        onChange={handleChange}
                                                        disabled={state.loading}
@@ -507,12 +511,12 @@ export const EditProduct = () => {
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Category
                                                 </label>
-                                                <Select selected={state.productCategory}
+                                                <Select value={state.productCategory}
                                                         name="productCategory"
                                                         onChange={handleChange}
                                                         required={true}
                                                         disabled={state.loading}
-                                                        options={[...state.productCategoryOptions, ...productCategoryOptions]}
+                                                        options={productCategoryOptions}
                                                         className={`form-select ${state.productCategoryError ? "error" : ""}`}/>
                                                 <MessageAlertDiv message={state.productCategoryError} type={"error"}/>
                                             </div>
@@ -528,6 +532,7 @@ export const EditProduct = () => {
                                                           placeholder="Add Description`"
                                                           onChange={handleChange}
                                                           onFocus={resetErrorMessage}
+                                                          onBlur={checkValidation}
                                                           disabled={state.loading}
                                                           value={state.productDescription}
                                                           rows={5}/>

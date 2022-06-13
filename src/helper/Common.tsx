@@ -51,7 +51,7 @@ export const S3ProductImage = (props: any) =>{
     } else if(productId){
         src = `${process.env.S3_BASE_URL}/products/images/${productId}/${src}`;
     }
-    return(<ImageWithUrl {...propsData} src={src} />);
+    return(<ProductImage {...propsData} src={src} component={"product"}/>);
 }
 
 export const S3UserImage = (props: any) =>{
@@ -59,8 +59,37 @@ export const S3UserImage = (props: any) =>{
     if(user){
         src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.avatar}`;
     }
-    return(<ImageWithUrl {...propsData} src={src} />);
+    return(<UserImage {...propsData} src={src} component={"avatar"}/>);
 }
+
+const ProductImage = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.DefaultProduct;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}
+
+export const PlantImage = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.DefaultPlant;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}
+
+export const AdditiveImage = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.DefaultAdditive;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}
+
+const UserImage = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.DefaultAvatar;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}
+
 
 export const ImageWithUrl = (props: any) => {
     function addDefaultSrc(event: any){

@@ -1,8 +1,8 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
-import {GetCateoryName, ImageWithUrl, S3ProductImage} from "../../helper";
+import {GetCateoryName, S3ProductImage} from "../../helper";
 import { Tooltip } from "@mui/material";
 import { closeDialog, createSharedProducts, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";

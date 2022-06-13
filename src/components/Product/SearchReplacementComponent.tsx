@@ -6,7 +6,7 @@ import {ImageWithUrl} from "../../helper";
 const SearchReplacementData: any = [
     {
         id: 1,
-        photo_url: "https://teamtalentelgia.com/charaka/html/images/banana%202.png",
+        photo_url: "http://teamtalentelgia.com/charaka/html/images/banana%202.png",
         plant_name: "Banana",
         plant_part: "Stem",
         food_category: "Sweetener, Flavouring",
@@ -14,7 +14,7 @@ const SearchReplacementData: any = [
     },
     {
         id: 2,
-        photo_url: "https://teamtalentelgia.com/charaka/html/images/banana%202.png",
+        photo_url: "http://teamtalentelgia.com/charaka/html/images/banana%202.png",
         plant_name: "Banana",
         plant_part: "Stem",
         food_category: "Sweetener, Flavouring",
@@ -22,7 +22,7 @@ const SearchReplacementData: any = [
     },
     {
         id: 3,
-        photo_url: "https://teamtalentelgia.com/charaka/html/images/banana%202.png",
+        photo_url: "http://teamtalentelgia.com/charaka/html/images/banana%202.png",
         plant_name: "Banana",
         plant_part: "Stem",
         food_category: "Sweetener, Flavouring",
@@ -30,7 +30,7 @@ const SearchReplacementData: any = [
     },
     {
         id: 4,
-        photo_url: "https://teamtalentelgia.com/charaka/html/images/banana%202.png",
+        photo_url: "http://teamtalentelgia.com/charaka/html/images/banana%202.png",
         plant_name: "Banana",
         plant_part: "Stem",
         food_category: "Sweetener, Flavouring",
@@ -38,7 +38,7 @@ const SearchReplacementData: any = [
     },
     {
         id: 5,
-        photo_url: "https://teamtalentelgia.com/charaka/html/images/banana%202.png",
+        photo_url: "http://teamtalentelgia.com/charaka/html/images/banana%202.png",
         plant_name: "Banana",
         plant_part: "Stem",
         food_category: "Sweetener, Flavouring",

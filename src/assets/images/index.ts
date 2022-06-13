@@ -2,7 +2,7 @@ import AlertSvg from './alert.svg';
 import ArrowDownSvg from './arrowDown.svg';
 import ArrowGreenSvg from './arrowGreen.svg';
 import ArrowRightSvg from './arrowRight.svg';
-import AvatarLogo from './avatar.png'
+import DefaultAvatar from './avatar.png'
 import BackSvg from './back.svg';
 import CameraSvg from './camera.svg'
 import ChevronLeftSvg from './Chevron_LEft.svg'
@@ -52,6 +52,15 @@ import EditGreenSvg from './editGreen.svg';
 import CharakaWhiteLogo from './CharakaWhiteLogo.png';
 import CharakaGreenLogo from './CharakaGreenLogo.png';
 import SpinSvg from './spin.svg';
+import ShareIconSvg from './shareIcon.svg';
+import PlusCircleOutlineSvg from './plusCircleOutline.svg';
+import ToggleIconSvg from './toggleButton.svg';
+import LeftIconSvg from './longLeft.svg';
+import SearchGreenSvg from './searchGreen.svg';
+import GreenCheckSvg from './greenCheck.svg';
+import DefaultAdditive from './DefaultAdditive.jpeg';
+import DefaultPlant from './DefaultPlant.jpeg';
+import DefaultProduct from './DefaultProduct.jpeg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
@@ -59,6 +68,7 @@ export {
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
-    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, AvatarLogo, CrossGraySvg, CharakaGreenLogo,
-    CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg
+    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, DefaultAvatar, CrossGraySvg, CharakaGreenLogo,
+    CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg, ShareIconSvg, PlusCircleOutlineSvg, ToggleIconSvg,
+    LeftIconSvg, SearchGreenSvg, GreenCheckSvg, DefaultAdditive, DefaultPlant, DefaultProduct
 }

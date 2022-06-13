@@ -95,6 +95,8 @@ export const ChangePassword = () => {
             await setState(prevState=> ({...prevState, loading: true}));
             await dispatch(changePassword(params, ()=>{
                 setState(prevState=> ({...prevState, ...DefaultState}));
+                navigate('/', {replace: true});
+
             }));
             await setState(prevState=> ({...prevState, loading: false}));
         }

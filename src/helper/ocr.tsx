@@ -39,10 +39,9 @@ export function convertOcrValue(data: string, startKey?: string, endKey?: string
         } else if(startIndex > 0 && endIndex > 0 && (startCommaIndex > endIndex)){
             dataArray.push(data.slice(0,endIndex + 1).trim())
             data = data.slice(endIndex + 1);
-        } else if(startIndex > 0 && endIndex > 0 ) {
-            dataArray.push(data.slice(0,startIndex).trim())
-            dataArray.push(data.slice(startIndex,endIndex + 1))
-            data = data.slice(endIndex + 1);
+        } else if(startCommaIndex > 0) {
+            dataArray.push(data.slice(0,startCommaIndex).trim())
+            data = data.slice(startCommaIndex + 1);
         } else {
             dataArray.push(data.trim());
             data = "";
@@ -51,16 +50,19 @@ export function convertOcrValue(data: string, startKey?: string, endKey?: string
             data = data.slice(1).trim();
         }
     }
-    dataArray = dataArray.filter(data => data.split(",").join(""));
-    dataArray.map(async (data)=>{
+    dataArray.map(async (data)=> {
         await data.split(",").map(d => {
-            if(d.includes("(") && d.includes(")")){
+            if (d.includes("(") && d.includes(")")) {
                 let startIndex = d.indexOf("(");
-                if(startIndex > 0){
+                if (startIndex > 0) {
                     newDataArray.push(d.trim());
                 } else {
                     newDataArray.push(d.split("(").join("").split(")").join("").trim())
                 }
+            } else if (d.includes("(") || d.includes(")")) {
+                d.split("(").join(")").split(")").map(d1 => {
+                    newDataArray.push(d1.trim());
+                })
             } else {
                 newDataArray.push(d.split("(").join("").split(")").join("").trim())
             }

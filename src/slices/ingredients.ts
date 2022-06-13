@@ -52,7 +52,7 @@ interface updateIngredient {
 
 export interface EditIngredientInterface {
     productId: number | string | undefined;
-    id: number; 
+    id: number;
     additive_name: string;
 }
 
@@ -109,7 +109,7 @@ const checkData = (arr: any[], isExistInDB?: boolean) => {
     return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
 };
 
-export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
+export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface) => void) => async (dispatch: AppDispatch) => {
     const response = await IngredientService.saveIngredients(productId, bodyParams);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -121,7 +121,7 @@ export const saveIngredients = (productId: number | string | undefined, bodyPara
         } else {
             dispatch(pushAlertMessage({ message: "ingredient.listed", type: "success" }));
         }
-        callback && callback();
+        callback && callback(ingredientData);
         return true;
     }
 };

@@ -58,6 +58,7 @@ export const VerifyOtp = () => {
     let error = false;
     if(otp.length === 0) {
       setState(prevState => ({...prevState, otpError: convertError('otp.required')}));
+      error = true;
     }
     return !error;
   }
@@ -106,12 +107,12 @@ export const VerifyOtp = () => {
           <form>
             <div className="form-outline mb-4">
               <label className="form-label" htmlFor="form2Example1">
-                Otp
+                OTP
               </label>
               <input type="text"
                      className={`form-control ${otpError ? "error" : ""}`}
                      name="otp"
-                     placeholder="Enter Otp"
+                     placeholder="Enter OTP"
                      value={otp}
                      onFocus={resetErrorMessage}
                      onBlur={checkValidation}
