@@ -122,7 +122,7 @@ export const PrivateLayout = () => {
                                             :
                                             <img src={Images.DefaultAvatar} alt="mdo" width="32" height="32"
                                                  className="rounded-circle me-2 avatar-logo"/>
-                                    } {userFullName}
+                                    } <span className="user-fullname">{userFullName}</span>
                                 </Link>
                                 <ul className="dropdown-menu text-small dropdown-menu-end"
                                     aria-labelledby="dropdownUser1">
