@@ -3,7 +3,6 @@ import Select from "../../components/Select";
 import _ from "lodash";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {createProduct, getProductCategories, pushAlertMessage} from "../../slices";
-import {convertError, validateEmail} from "../../utils";
 import { useNavigate } from "react-router-dom";
 import * as Images from '../../assets/images';
 import {LoaderButtonIcon, MessageAlertDiv} from "../../helper";
@@ -85,8 +84,11 @@ export const AddProduct = () => {
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const {name, value} = e.target;
-        setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
+        const { name, value, pattern } = e.target;
+        if(!pattern || new RegExp(pattern).test(value)){
+            setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
+        }
+
     }
 
     const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -246,12 +248,14 @@ export const AddProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label">
                                                     Product Name
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <input type="text"
                                                        placeholder="Enter Product Name"
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
+                                                       pattern={'^[a-zA-Z ]*$'}
                                                        disabled={state.loading}
                                                        onFocus={resetErrorMessage}
                                                        onBlur={checkValidation}
@@ -265,6 +269,7 @@ export const AddProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Category
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <Select value={state.productCategory}
                                                         placeholder={"Select Product Category"}
@@ -272,7 +277,6 @@ export const AddProduct = () => {
                                                         onChange={handleChange}
                                                         required={true}
                                                         disabled={state.loading}
-                                                        onBlur={checkValidation}
                                                         options={productCategoryOptions}
                                                         className={`form-select ${state.productCategoryError ? "error" : ""}`}/>
                                                 <MessageAlertDiv message={state.productCategoryError} type={"error"}/>
@@ -283,6 +287,7 @@ export const AddProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Description
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <textarea name="productDescription"
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}
@@ -297,8 +302,7 @@ export const AddProduct = () => {
                                             </div>
                                         </div>
 
-                                        <div
-                                            className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                        <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                             <button className="btn-primary"
                                                     type={'submit'}
                                                     disabled={state.loading}

@@ -491,6 +491,7 @@ export const EditProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label">
                                                     Product Name
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <input type="text"
                                                        placeholder="Enter Product Name"
@@ -510,6 +511,7 @@ export const EditProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Category
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <Select value={state.productCategory}
                                                         name="productCategory"
@@ -526,6 +528,7 @@ export const EditProduct = () => {
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label" htmlFor="form2Example1">
                                                     Product Description
+                                                    <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <textarea name="productDescription"
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}

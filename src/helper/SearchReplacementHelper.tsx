@@ -16,7 +16,7 @@ export const ReplacementOptions = (replacementData: any) => {
     if (replacementData) {
         _.map(replacementData, (replacement, key) => {
             const {plant: {plant_name, plantsFunctionalities}} = replacement;
-            plantsFunctionalities && plantsFunctionalities.map((data) => {
+            plantsFunctionalities && plantsFunctionalities.map((data: any) => {
                 const {
                     Functionalities,
                     plantsOrganolepticSensoryProperties: {smell},
@@ -50,7 +50,7 @@ export const ReplacementOptions = (replacementData: any) => {
 }
 
 
-export function GetFilteredReplacements(records, filters){
+export function GetFilteredReplacements(records: any, filters: any){
     const { search, functionalityOptions, viscosity, flavourOption, smellOptions } = filters;
     let data: any[] = [];
     records && _.map(records, (record) =>{
@@ -59,7 +59,7 @@ export function GetFilteredReplacements(records, filters){
             viscosityValue: string= "",
             functionalityNames: string[] = [], push = true;
         const { plant: { plant_id, plant_name, plantsFunctionalities }}  = record;
-        plantsFunctionalities && plantsFunctionalities.map((data) => {
+        plantsFunctionalities && plantsFunctionalities.map((data: any) => {
             const {
                 Functionalities,
                 plantsParts,

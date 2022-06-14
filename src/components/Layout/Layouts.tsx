@@ -101,10 +101,22 @@ export const PrivateLayout = () => {
                             <div className="collapse navbar-collapse" id="navbarSupportedContent">
                                 <ul className="navbar-nav me-auto mb-lg-0">
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`} to={'/addProduct'}>Add Product</Link>
+                                        <Link className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`} to={'/addProduct'}>
+                                            <span data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                                                  aria-controls="navbarSupportedContent"
+                                                  aria-expanded="false" aria-label="Toggle navigation">
+                                            Add Product
+                                            </span>
+                                        </Link>
                                     </li>
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`} to={'/products'}>My Products</Link>
+                                        <Link className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`} to={'/products'}>
+                                            <span data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                                                  aria-controls="navbarSupportedContent"
+                                                  aria-expanded="false" aria-label="Toggle navigation">
+                                                My Products
+                                            </span>
+                                        </Link>
                                     </li>
                                 </ul>
                             </div>
@@ -116,7 +128,7 @@ export const PrivateLayout = () => {
                                       aria-expanded="false"
                                       to={'#'}>
                                     {
-                                        user.avatar ?
+                                            (user && user.avatar) ?
                                             <S3UserImage user={user} alt="mdo" width="32" height="32"
                                                          className="rounded-circle me-2 avatar-logo"/>
                                             :

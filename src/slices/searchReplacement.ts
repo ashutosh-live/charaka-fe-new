@@ -3,7 +3,7 @@ import * as SearchReplacementService from '../services/searchReplacement';
 import {AppDispatch} from "../store";
 import {pushAlertMessage} from "./alerts";
 
-export interface PlantInterface {
+export interface PlantReplacementInterface {
     plant: {
         plant_id: number,
         plant_name: string,
@@ -90,12 +90,8 @@ interface PlantsOrganolepticSensoryInterface {
     color_appearance: string;
 }
 
-interface SearchReplacementPayload {
-
-}
-
 interface SearchReplacementPayloadAction {
-    rows: PlantInterface[],
+    rows: PlantReplacementInterface[],
     count: number
 }
 
@@ -111,7 +107,7 @@ export const searchReplacementSlice = createSlice({
     reducers: {
         setReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
             state.count = action.payload.count || 0;
-            state.rows = action.payload.rows
+            state.rows = action.payload.rows || []
         },
     }
 });

@@ -58,8 +58,10 @@ export const EditProfile = () => {
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value} = e.target;
-        setState(prevState => ({...prevState, [name]: value, recordChange: true}))
+        const { name, value, pattern } = e.target;
+        if(!pattern || new RegExp(pattern).test(value)){
+            setState(prevState => ({...prevState, [name]: value, recordChange: true}))
+        }
     }
 
     const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -92,12 +94,12 @@ export const EditProfile = () => {
             setState(prevState => ({...prevState, lastNameError: `lastName.invalid`}))
             error = true;
         }
-        if(!(address.length >= 5 && address.length < 220) ){
+        if(address.length > 0 && !(address.length >= 5 && address.length < 220)){
             setState(prevState => ({...prevState, addressError: `address.validationError`}));
             error = true;
         }
 
-        if((!validatePhone(phone) || !(phone.length > 5 && phone.length < 12))){
+        if(phone.length > 0 && (!validatePhone(phone) || !(phone.length >= 5 && phone.length < 12))){
             setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
         }
 
@@ -181,14 +183,17 @@ export const EditProfile = () => {
                                         <div className="form-outline mb-4 formInput">
                                             <label className="form-label">
                                                 First Name
+                                                <b className="text-danger m-lg-1">*</b>
                                             </label>
                                             <input type="text"
                                                    className={`form-control ${state.firstNameError ? "error" : ""}`}
                                                    name="firstName"
                                                    placeholder="Enter First Name"
+                                                   pattern={'^[a-zA-Z ]*$'}
                                                    value={state.firstName}
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}
+                                                   maxLength={50}
                                                    onChange={handleChange}
                                                    disabled={state.loading}/>
                                             <MessageAlertDiv message={state.firstNameError} type={"error"}/>
@@ -198,12 +203,15 @@ export const EditProfile = () => {
                                         <div className="form-outline mb-4 formInput">
                                             <label className="form-label">
                                                 Last Name
+                                                <b className="text-danger m-lg-1">*</b>
                                             </label>
                                             <input type="text"
                                                    className={`form-control ${state.lastNameError ? "error" : ""}`}
                                                    name="lastName"
                                                    placeholder="Enter Last Name"
                                                    value={state.lastName}
+                                                   maxLength={50}
+                                                   pattern={'^[a-zA-Z ]*$'}
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}
                                                    onChange={handleChange}
@@ -214,7 +222,7 @@ export const EditProfile = () => {
                                     <div className="col-sm-6">
                                         <div className="form-outline mb-4 formInput">
                                             <label className="form-label">
-                                                Email address
+                                                Email Address
                                             </label>
                                             <input type="email"
                                                    className={`form-control disabled`}
@@ -234,9 +242,9 @@ export const EditProfile = () => {
                                                    name="phone"
                                                    placeholder="Enter Phone Number"
                                                    value={state.phone}
+                                                   pattern={'^[0-9]*$'}
                                                    onChange={handleChange}
                                                    onFocus={resetErrorMessage}
-                                                   onBlur={checkValidation}
                                                    disabled={state.loading}/>
                                             <MessageAlertDiv message={state.phoneError} type={"error"}/>
                                         </div>
@@ -245,11 +253,12 @@ export const EditProfile = () => {
                                         <div className="form-outline mb-4 formInput">
                                             <label className="form-label">
                                                 Address
+                                                <b className="text-danger m-lg-1">*</b>
                                             </label>
                                             <input type="text"
                                                    name="address"
                                                    className={`form-control ${state.addressError ? "error" : ""}`}
-                                                   placeholder="Enter  Address"
+                                                   placeholder="Enter Address"
                                                    value={state.address}
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}

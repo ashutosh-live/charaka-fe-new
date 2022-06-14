@@ -8,7 +8,7 @@ import {useAppDispatch} from "../../hooks";
 import {convertOcrValue} from "../../helper/ocr";
 import {useParams} from "react-router-dom";
 
-interface  UploadLabelStateInterface {
+interface UploadLabelStateInterface {
     ingredientImage: File | string | null;
     ingredients: string[];
     loading: boolean;

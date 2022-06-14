@@ -155,8 +155,8 @@ export const SearchReplacement = () => {
         }));
     }
 
-    const setNewIngredient = (newIngredients: IngredientInterface) =>{
-        const ids = newIngredients.map((ingredient)=> ingredient.id);
+    const setNewIngredient = (newIngredients: IngredientInterface[]) =>{
+        const ids = newIngredients && newIngredients.map((ingredient: IngredientInterface)=> ingredient.id);
         setIngredients([...state.selectedIngredients,...ids])
     }
 

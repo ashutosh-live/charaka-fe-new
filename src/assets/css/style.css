@@ -8,6 +8,10 @@ body {
   background-attachment: fixed;
 }
 
+a.view-all {
+  margin-top: 5px;
+}
+
 .loading-overlay {
   display: flex;
   align-items: center;
@@ -689,12 +693,12 @@ input.disabled {
 }
 
 .slider-inner > img {
-  height: 100%;
+  /*height: 100%;*/
   object-fit: cover;
   width: 100%;
   transition: all ease 0.3s;
-  max-height: 231px;
-  min-height: 231px;
+  max-height: 266px;
+  min-height: 266px;
 }
 
 .my-product-screen {
@@ -2015,6 +2019,14 @@ a.addList {
   max-width: 380px;
 }
 
+.max500 .modal-dialog {
+  max-width: 500px !important;
+}
+
+.max720 .modal-dialog {
+  max-width: 720px;
+}
+
 .modal-content {
   background: #fff;
   box-shadow: 0px 8px 40px rgb(9 44 76 / 16%);
@@ -2989,10 +3001,23 @@ img.edit-comment {
 }
 
 img.upload-label-image {
-  min-height: 266px;
-  max-height: 266px;
   min-width: 371px;
   max-width: 371px;
+}
+
+.crop-image-div{
+  text-align: center;
+  margin: 20px;
+}
+
+.crop-image-div img {
+  width: 100% !important;
+  max-height: 200px !important;
+}
+
+.crop-image-div.crop-image {
+  max-width: 100%;
+  min-height: 200px;
 }
 
 @media screen and (max-width: 1400px) {
@@ -3178,11 +3203,13 @@ img.upload-label-image {
 
   .slider-inner > img {
     min-height: 175px;
+    max-height: 175px;
   }
 
   .slider-inner.full-width {
-    min-height: 165px;
+    min-height: 175px !important;
   }
+
   .uiTabs .nav-tabs .nav-link span img {
     margin: 0px;
   }
@@ -3453,7 +3480,7 @@ img.upload-label-image {
   }
 
   .slider-section {
-    padding: 40px 0 0px 0px;
+    padding: 20px 0 0px 0px;
   }
 
   .forgot-btn {
@@ -3599,9 +3626,17 @@ img.upload-label-image {
 
 @media screen and (max-width: 400px) {
   .slider-inner > img {
+    max-height: 150px;
     min-height: 150px;
   }
+
   .slider-inner.full-width {
-    min-height: 150px;
+    min-height: 150px !important;
   }
+
+  .crop-image-div img {
+    width: 100% !important;
+    max-height: 320px;
+  }
+
 }

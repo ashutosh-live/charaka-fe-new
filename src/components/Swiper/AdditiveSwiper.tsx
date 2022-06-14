@@ -2,7 +2,6 @@ import Swiper, { SwiperSlide } from "./Swiper";
 import { AdditiveInterface } from "../../slices";
 import * as Images from '../../assets/images';
 import { AdditiveImage } from "../../helper";
-import React from "react";
 
 interface Props {
     additives: AdditiveInterface[];

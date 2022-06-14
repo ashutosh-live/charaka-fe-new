@@ -3,18 +3,7 @@ import { AppDispatch } from "../store";
 import { pushAlertMessage } from "./alerts";
 import * as IngredientService from '../services/ingredients';
 import _ from 'lodash';
-
-export interface AdditiveInterface {
-    id: number,
-    name: string;
-    number: null | string;
-    max_level: null | string;
-    status: 1,
-    created_at: null | string;
-    created_by: null | string;
-    updated_at: null | string;
-    updated_by: null | string;
-}
+import { AdditiveInterface } from '.';
 
 export interface IngredientFunctionalityInterface {
     id: 11;
@@ -109,18 +98,18 @@ const checkData = (arr: any[], isExistInDB?: boolean) => {
     return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
 };
 
-export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface) => void) => async (dispatch: AppDispatch) => {
+export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface[]) => void) => async (dispatch: AppDispatch) => {
     const response = await IngredientService.saveIngredients(productId, bodyParams);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         const ingredientData = convertToIngredientArray(response.data);
         dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
-        if(plusAddIngredient){
-            dispatch(pushAlertMessage({ message: "ingredient.added", type: "success" }));
-        } else {
-            dispatch(pushAlertMessage({ message: "ingredient.listed", type: "success" }));
-        }
+        // if(plusAddIngredient){
+        //     dispatch(pushAlertMessage({ message: "ingredient.added", type: "success" }));
+        // } else {
+        //     dispatch(pushAlertMessage({ message: "ingredient.listed", type: "success" }));
+        // }
         callback && callback(ingredientData);
         return true;
     }
