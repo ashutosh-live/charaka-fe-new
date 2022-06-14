@@ -16,7 +16,7 @@ import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
 import DummySvg from './dummy.svg'
 import EyeSvg from './eye.svg';
-import EyeOverlaySvg from './eye1.svg';
+import EyeOverlaySvg from './eye-overlay.svg';
 import EditSvg from './edit.svg';
 import EditIconSvg from './edit-icons.svg';
 import HomeJpg from './Home.jpg';
