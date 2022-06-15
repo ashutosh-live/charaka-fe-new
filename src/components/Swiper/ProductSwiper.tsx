@@ -2,6 +2,8 @@ import Swiper, { SwiperSlide } from "./Swiper";
 import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface } from "../../slices";
 import { GetCateoryName, S3ProductImage } from "../../helper";
 import * as Images from '../../assets/images';
+import { Link } from "react-router-dom";
+import React from "react";
 
 interface Props {
     products: ProductInterface[];
@@ -19,8 +21,8 @@ export const ProductSwiper = (props: Props) => {
                 let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner full-width">
-                            <S3ProductImage image={image} alt=""/>
+                        <Link className="slider-inner full-width" to={`/productDetail/${product.id}`}>
+                                <S3ProductImage image={image} alt=""/>
                             <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
@@ -29,7 +31,7 @@ export const ProductSwiper = (props: Props) => {
                                 <p>{product.product_name}</p>
                                 <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                             </div>
-                        </div>
+                        </Link>
                     </SwiperSlide>
                 )
             })}

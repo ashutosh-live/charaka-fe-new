@@ -553,7 +553,7 @@ export const EditProduct = () => {
                                                 Update
                                                 <LoaderButtonIcon loading={state.loading}/>
                                             </button>
-                                            <Link to={`/productDetail/${params.id}`} className="btn-outline ms-3 mb-2 ">
+                                            <Link to={`/uploadLabel/${params.id}`} className="btn-outline ms-3 mb-2 ">
                                                 Edit Ingredients
                                             </Link>
                                         </div>

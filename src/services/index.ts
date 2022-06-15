@@ -1,4 +1,3 @@
-import {useNavigate} from "react-router-dom";
 import {store} from "../store";
 import { logout } from '../slices';
 
@@ -15,6 +14,7 @@ export const authReturnErrorData = (error: any) => {
 }
 
 export const ReturnData = (data: any) => (data);
+
 export const ReturnSuccess = (data: any) => ({
   status: data.status,
   message: data?.data?.message ?? data.message
@@ -24,5 +24,5 @@ export const ReturnError = (error: any) => {
   if(error.message === "Unauthorized Access"){
     store.dispatch(logout());
   }
-  return({status: false, message: error.message});
+  return({status: false, message: error.message, errors: error.errors ?? []});
 };

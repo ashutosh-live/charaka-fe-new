@@ -1,6 +1,6 @@
 import {API} from './api';
 import {ChangePasswordParams} from "../slices";
-import {authReturnErrorData, authSuccessData} from "./index";
+import {authReturnErrorData, authSuccessData, ReturnError, ReturnSuccess} from "./index";
 
 interface LoginParams {
     email: string;
@@ -55,13 +55,13 @@ export const resetPassword = async (params: ResetPasswordParams) => {
 export const changePassword = async (params: ChangePasswordParams) => {
     return API.put(`/auth/change-password`, params)
         .then((response) => response.data)
-        .then(authSuccessData)
-        .catch(authReturnErrorData);
+        .then(ReturnSuccess)
+        .catch(ReturnError);
 };
 
 export const updateDetail = async (params: FormData) => {
     return API.put(`/auth/update-profile`, params)
         .then((response) => response.data)
         .then((data) => data)
-        .catch(authReturnErrorData);
+        .catch(ReturnError);
 };

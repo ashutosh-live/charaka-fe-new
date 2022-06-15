@@ -19,11 +19,9 @@ interface EditProfileStateInterface {
     imageChanged: boolean;
     loading: boolean;
     avatar: null | File | string;
-    recordChange: boolean;
 }
 
 export const EditProfile = () => {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
     const user = useAppSelector((state) => state.auth.userDetails);
@@ -41,7 +39,6 @@ export const EditProfile = () => {
         phoneError: "",
         loading: false,
         imageChanged: false,
-        recordChange: false
     })
 
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -60,7 +57,7 @@ export const EditProfile = () => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, pattern } = e.target;
         if(!pattern || new RegExp(pattern).test(value)){
-            setState(prevState => ({...prevState, [name]: value, recordChange: true}))
+            setState(prevState => ({...prevState, [name]: value}))
         }
     }
 
@@ -84,7 +81,7 @@ export const EditProfile = () => {
 
     const validate = () => {
         let error = false;
-        let {firstName, lastName, address, phone} = state;
+        let { firstName, lastName, address, phone} = state;
 
         if (firstName.length === 0) {
             setState(prevState => ({...prevState, firstNameError: `firstName.invalid`}))
@@ -101,16 +98,33 @@ export const EditProfile = () => {
 
         if(phone.length > 0 && (!validatePhone(phone) || !(phone.length >= 5 && phone.length < 12))){
             setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
+            error = true;
         }
 
         return !error;
     }
 
+    const checkRecordChange = () =>{
+        if(state.firstName != (user?.firstName ?? "")){
+            return true;
+        }
+        if(state.lastName != (user?.lastName ?? "")){
+            return true;
+        }
+        if(state.address != (user?.address ?? "")){
+            return true;
+        }
+        if(state.phone != (user?.phone ?? "")){
+            return true;
+        }
+        return false;
+    }
+
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        const {recordChange, imageChanged} = state;
+        const { imageChanged } = state;
         if (validate()) {
-            if (recordChange || imageChanged) {
+            if (checkRecordChange() || imageChanged) {
                 let params = new FormData();
                 const {firstName, lastName, address, phone, imageChanged, avatar} = state;
                 if (imageChanged && avatar != null) {
@@ -122,11 +136,9 @@ export const EditProfile = () => {
                 params.append('address', address.trim());
                 await setState(prevState => ({...prevState, loading: true}));
                 await dispatch(updateDetail(params, () => {
-                    navigate(`/`);
+                    setState(prevState => ({...prevState, imageChanged: false}));
                 }))
                 await setState(prevState => ({...prevState, loading: false}));
-            } else {
-                navigate(`/`);
             }
         }
     }
