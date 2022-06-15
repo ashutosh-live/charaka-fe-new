@@ -2362,9 +2362,9 @@ a.addList {
 
 .slider-inner .shared {
   position: absolute;
-  left: 15px;
+  right: 15px;
   bottom: 10px;
-  text-align: left;
+  text-align: right;
 }
 
 .slider-inner .shared .share-by {

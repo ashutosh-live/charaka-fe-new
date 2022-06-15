@@ -31,7 +31,7 @@ export interface SharedProductInterface {
   user_product_id: number;
   shared_with: number;
   sharedBy?: string;
-  user_product: UserProductInterface;
+  userProducts: UserProductInterface;
   status: number;
   created_at: string;
   updated_at: string;

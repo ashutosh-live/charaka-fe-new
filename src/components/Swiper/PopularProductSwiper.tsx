@@ -1,3 +1,4 @@
+import React from "react";
 import Swiper, { SwiperSlide } from "./Swiper";
 import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface } from "../../slices";
 import { GetCateoryName, S3ProductImage } from "../../helper";
@@ -19,9 +20,9 @@ export const PopularProductSwiper = (props: Props) => {
                 let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width">
                             <S3ProductImage image={image} alt=""/>
-                            <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
+                            <div className={`overlay-text product-overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>

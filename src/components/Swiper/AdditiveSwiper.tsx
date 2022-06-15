@@ -2,6 +2,7 @@ import Swiper, { SwiperSlide } from "./Swiper";
 import { AdditiveInterface } from "../../slices";
 import * as Images from '../../assets/images';
 import { AdditiveImage } from "../../helper";
+import React from "react";
 
 interface Props {
     additives: AdditiveInterface[];
@@ -16,9 +17,9 @@ export const AdditiveSwiper = (props: Props) => {
             {additives && additives.map((additive: AdditiveInterface, index: number) => {
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width">
                             <AdditiveImage src={Images.DefaultAdditive}/>
-                            <div className={`overlay-text`}>
+                            <div className={`overlay-text product-overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(additive.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
