@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../../assets/css/slick-theme.css";
 import "../../assets/css/slick.css";
 import {

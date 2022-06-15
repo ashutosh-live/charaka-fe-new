@@ -47,10 +47,12 @@ export const defaultResponse: Partial<AxiosError['response']> = {
 
 export const formatError = (responseError: AxiosError) => {
     const response = responseError.response || defaultResponse;
-    const errors = response.data && response.data.message;
+    const errorMessage = response.data && response.data.message;
+    const errors = response.data && response.data.data;
     return {
         code: response.status,
-        message: errors,
+        message: errorMessage,
+        errors: errors
     };
 };
 

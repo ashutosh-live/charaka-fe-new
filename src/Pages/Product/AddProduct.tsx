@@ -3,7 +3,7 @@ import Select from "../../components/Select";
 import _ from "lodash";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {createProduct, getProductCategories, pushAlertMessage} from "../../slices";
-import { useNavigate } from "react-router-dom";
+import {useLocation, useNavigate} from "react-router-dom";
 import * as Images from '../../assets/images';
 import {LoaderButtonIcon, MessageAlertDiv} from "../../helper";
 import {Tooltip} from "@mui/material";
@@ -28,6 +28,7 @@ interface productStateType {
 
 export const AddProduct = () => {
 
+    const location = useLocation();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
@@ -120,7 +121,7 @@ export const AddProduct = () => {
                 }
             });
             await setState(prevState => ({...prevState, loading: true}));
-            await dispatch(createProduct(formData, (id) => navigate(`/uploadLabel/${id}`, {replace: true})));
+            await dispatch(createProduct(formData, (id) => navigate(`/uploadLabel/${id}`)));
             await setState(prevState => ({...prevState, loading: false}));
         }
     }
@@ -255,7 +256,7 @@ export const AddProduct = () => {
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
-                                                       pattern={'^[a-zA-Z ]*$'}
+                                                       maxLength={50}
                                                        disabled={state.loading}
                                                        onFocus={resetErrorMessage}
                                                        onBlur={checkValidation}
@@ -291,11 +292,12 @@ export const AddProduct = () => {
                                                 </label>
                                                 <textarea name="productDescription"
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}
-                                                          placeholder="Add Description`"
+                                                          placeholder="Add Description"
                                                           onChange={handleChange}
                                                           disabled={state.loading}
                                                           onFocus={resetErrorMessage}
                                                           onBlur={checkValidation}
+                                                          maxLength={5000}
                                                           value={state.productDescription}
                                                           rows={5}/>
                                                  <MessageAlertDiv message={state.productDescriptionError} type={"error"}/>

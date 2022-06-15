@@ -498,6 +498,7 @@ export const EditProduct = () => {
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
+                                                       maxLength={50}
                                                        onBlur={checkValidation}
                                                        onFocus={resetErrorMessage}
                                                        onChange={handleChange}
@@ -532,11 +533,12 @@ export const EditProduct = () => {
                                                 </label>
                                                 <textarea name="productDescription"
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}
-                                                          placeholder="Add Description`"
+                                                          placeholder="Add Description"
                                                           onChange={handleChange}
                                                           onFocus={resetErrorMessage}
                                                           onBlur={checkValidation}
                                                           disabled={state.loading}
+                                                          maxLength={5000}
                                                           value={state.productDescription}
                                                           rows={5}/>
                                                 <MessageAlertDiv message={state.productDescriptionError}
@@ -553,7 +555,7 @@ export const EditProduct = () => {
                                                 Update
                                                 <LoaderButtonIcon loading={state.loading}/>
                                             </button>
-                                            <Link to={`/productDetail/${params.id}`} className="btn-outline ms-3 mb-2 ">
+                                            <Link to={`/uploadLabel/${params.id}`} className="btn-outline ms-3 mb-2 ">
                                                 Edit Ingredients
                                             </Link>
                                         </div>

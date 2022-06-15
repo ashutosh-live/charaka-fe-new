@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../../hooks';
 import { LoaderButtonIcon, MessageAlertDiv} from "../../helper";
-import { changePassword } from "../../slices";
+import {changePassword, pushAlertMessage} from "../../slices";
 import { validatePassword } from "../../utils";
 
 interface ChangePasswordStateInterface {
@@ -26,7 +25,6 @@ const DefaultState: ChangePasswordStateInterface = {
 };
 
 export const ChangePassword = () => {
-    const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
     const [state, setState] = useState<ChangePasswordStateInterface>(DefaultState);
@@ -93,10 +91,15 @@ export const ChangePassword = () => {
             const {newPassword, confirmPassword, currentPassword } = state;
             let params = {newPassword, confirmPassword, currentPassword};
             await setState(prevState=> ({...prevState, loading: true}));
-            await dispatch(changePassword(params, ()=>{
-                setState(prevState=> ({...prevState, ...DefaultState}));
-                navigate('/', {replace: true});
-
+            await dispatch(changePassword(params, (status, response)=>{
+                if(!status){
+                    response.errors && _.map(response.errors, (error)=>{
+                        setState(prevState=> ({...prevState, [`${error.param}Error`]: error.msg}));
+                    });
+                } else {
+                    dispatch(pushAlertMessage({type: 'success', message: response.message}));
+                    setState(prevState=> ({...prevState, ...DefaultState}));
+                }
             }));
             await setState(prevState=> ({...prevState, loading: false}));
         }

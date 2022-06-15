@@ -40,7 +40,7 @@ export const BaseLayout = () => {
                     <div className="container">
                         <div className="row">
                             <div className="col-md-6">
-                                <Link to={'/login'} className="logo-white disabled">
+                                <Link to={'/login'} className={`logo-white ${location.pathname === '/login' ? 'disabled' : ''}`}>
                                     <img src={Images.CharakaWhiteLogo} alt="logo" className="charaka-logo" />
                                 </Link>
                                 <h1>The <span>Live Green Co</span> is a foodtech company, with the vision of
