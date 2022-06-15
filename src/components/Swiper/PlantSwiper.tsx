@@ -2,6 +2,7 @@ import Swiper, { SwiperSlide } from "./Swiper";
 import { PlantInterface } from "../../slices";
 import { PlantImage } from "../../helper";
 import * as Images from '../../assets/images';
+import React from "react";
 
 interface Props {
     plants: PlantInterface[];
@@ -16,9 +17,9 @@ export const PlantSwiper = (props: Props) => {
             {plants && plants.map((plant: PlantInterface, index: number) => {
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width">
                             <PlantImage src={Images.DefaultPlant} alt=""/>
-                            <div className={`overlay-text`}>
+                            <div className={`overlay-text product-overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(plant.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>

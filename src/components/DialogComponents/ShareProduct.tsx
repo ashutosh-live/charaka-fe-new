@@ -51,7 +51,7 @@ const ShareProduct = (props: Props) => {
             <form className="mt-4">
                 <div className="form-outline mb-4 formInput">
                     <label className="form-label" htmlFor="form2Example1">
-                        You can add multiple email address to share you product
+                        You can add multiple email address to share your product
                     </label>
                     <div className="form-group Tag">
                         <EmailTagInput

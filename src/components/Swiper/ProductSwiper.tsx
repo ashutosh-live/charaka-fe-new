@@ -21,9 +21,9 @@ export const ProductSwiper = (props: Props) => {
                 let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
                 return (
                     <SwiperSlide key={index}>
-                        <Link className="slider-inner full-width" to={`/productDetail/${product.id}`}>
-                                <S3ProductImage image={image} alt=""/>
-                            <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
+                        <Link className="slider-inner-product slider-inner full-width" to={`/productDetail/${product.id}`}>
+                            <S3ProductImage image={image} alt=""/>
+                            <div className={`overlay-text product-overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>

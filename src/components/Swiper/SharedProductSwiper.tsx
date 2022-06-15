@@ -1,5 +1,5 @@
 import Swiper, {SwiperSlide} from "./Swiper";
-import {ProductCategoryInterface, SharedProductInterface} from "../../slices";
+import {ProductCategoryInterface, SharedProductInterface, UserProductPhotosInterface} from "../../slices";
 import {GetCateoryName, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 
@@ -15,20 +15,22 @@ export const SharedProductSwiper = (props: Props) => {
     return (
         <Swiper>
             {products && products.map((sharedProduct: SharedProductInterface, index: number) => {
-                let image = sharedProduct.user_product.product_photos && sharedProduct.user_product.product_photos[0];
-                let fullName = ([sharedProduct.user_product.product_users.first_name ?? "", sharedProduct.user_product.product_users.last_name ?? ""].join(" ")) ?? "";
+                const product = sharedProduct.userProducts;
+                let product_photos = product.product_photos;
+                let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
+                let fullName = ([product.product_users.first_name ?? "", product.product_users.last_name ?? ""].join(" ")) ?? "";
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width">
                             <S3ProductImage image={image} src={Images.NotFoundImage} alt=""/>
-                            <div className={`overlay-text ${!image ? 'overlay-text-hover' : ''}`}>
+                            <div className={`overlay-text product-overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(sharedProduct.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>
                                 }
-                                <p>{sharedProduct.user_product.product_name}</p>
-                                <span>{GetCateoryName(sharedProduct.user_product.product_category_id, productCategories)}</span>
+                                <p>{product.product_name}</p>
+                                <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
                                 <div className="shared">
                                     <div className="share-by">Shared By</div>
                                     <div className="share-Name">
