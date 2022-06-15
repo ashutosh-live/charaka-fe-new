@@ -93,7 +93,7 @@ export const ChangePassword = () => {
             await setState(prevState=> ({...prevState, loading: true}));
             await dispatch(changePassword(params, (status, response)=>{
                 if(!status){
-                    response.errors && _.map(response.errors, (error, key)=>{
+                    response.errors && _.map(response.errors, (error)=>{
                         setState(prevState=> ({...prevState, [`${error.param}Error`]: error.msg}));
                     });
                 } else {

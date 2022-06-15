@@ -1,5 +1,4 @@
 import React, {useState} from 'react';
-import {useNavigate} from 'react-router-dom';
 import {useAppDispatch, useAppSelector} from '../../hooks';
 import {LoaderButtonIcon, MessageAlertDiv, S3UserImage} from "../../helper";
 import * as Images from '../../assets/images';
@@ -91,12 +90,12 @@ export const EditProfile = () => {
             setState(prevState => ({...prevState, lastNameError: `lastName.invalid`}))
             error = true;
         }
-        if(address.length > 0 && !(address.length >= 5 && address.length < 220)){
+        if(!(address.length >= 5 && address.length <= 250)){
             setState(prevState => ({...prevState, addressError: `address.validationError`}));
             error = true;
         }
 
-        if(phone.length > 0 && (!validatePhone(phone) || !(phone.length >= 5 && phone.length < 12))){
+        if(phone.length > 0 && (!validatePhone(phone) || !(phone.length >= 5 && phone.length <= 12))){
             setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
             error = true;
         }
@@ -135,8 +134,14 @@ export const EditProfile = () => {
                 params.append('phone', phone.trim());
                 params.append('address', address.trim());
                 await setState(prevState => ({...prevState, loading: true}));
-                await dispatch(updateDetail(params, () => {
-                    setState(prevState => ({...prevState, imageChanged: false}));
+                await dispatch(updateDetail(params, (status, response) => {
+                    if(!status){
+                        response.errors && _.map(response.errors, (error)=>{
+                            setState(prevState=> ({...prevState, [`${error.param}Error`]: error.msg}));
+                        });
+                    } else {
+                        setState(prevState => ({...prevState, imageChanged: false}));
+                    }
                 }))
                 await setState(prevState => ({...prevState, loading: false}));
             }
@@ -201,11 +206,11 @@ export const EditProfile = () => {
                                                    className={`form-control ${state.firstNameError ? "error" : ""}`}
                                                    name="firstName"
                                                    placeholder="Enter First Name"
-                                                   pattern={'^[a-zA-Z ]*$'}
+                                                   pattern={'^[a-zA-Z ]{0,20}$'}
                                                    value={state.firstName}
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}
-                                                   maxLength={50}
+                                                   maxLength={20}
                                                    onChange={handleChange}
                                                    disabled={state.loading}/>
                                             <MessageAlertDiv message={state.firstNameError} type={"error"}/>
@@ -222,8 +227,8 @@ export const EditProfile = () => {
                                                    name="lastName"
                                                    placeholder="Enter Last Name"
                                                    value={state.lastName}
-                                                   maxLength={50}
-                                                   pattern={'^[a-zA-Z ]*$'}
+                                                   maxLength={20}
+                                                   pattern={'^[a-zA-Z ]{0,20}$'}
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}
                                                    onChange={handleChange}
@@ -254,8 +259,9 @@ export const EditProfile = () => {
                                                    name="phone"
                                                    placeholder="Enter Phone Number"
                                                    value={state.phone}
-                                                   pattern={'^[0-9]*$'}
+                                                   pattern={'^[0-9]{0,13}$'}
                                                    onChange={handleChange}
+                                                   maxLength={13}
                                                    onFocus={resetErrorMessage}
                                                    disabled={state.loading}/>
                                             <MessageAlertDiv message={state.phoneError} type={"error"}/>
@@ -275,6 +281,7 @@ export const EditProfile = () => {
                                                    onFocus={resetErrorMessage}
                                                    onBlur={checkValidation}
                                                    onChange={handleChange}
+                                                   maxLength={250}
                                                    disabled={state.loading}/>
                                             <MessageAlertDiv message={state.addressError} type={"error"}/>
                                         </div>

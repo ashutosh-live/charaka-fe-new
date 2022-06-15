@@ -120,7 +120,7 @@ export const ProductDetail = () => {
                                                         </label>
                                                         <textarea name="comment"
                                                                   className={`form-control ${state.commentError ? "error" : ""}`}
-                                                                  placeholder="Enter your comment`"
+                                                                  placeholder="Enter your comment"
                                                                   onChange={handleChange}
                                                                   disabled={state.loading}
                                                                   onFocus={resetErrorMessage}

@@ -195,15 +195,13 @@ export const changePassword = (params: ChangePasswordParams, callback: (status: 
   callback(status, response);
 };
 
-export const updateDetail = (params: FormData, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+export const updateDetail = (params: FormData, callback: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
   const { status, ...response } = await AuthService.updateDetail(params);
-  if (!status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(updateUserDetail(response.data));
+  if (!!status) {
     dispatch(pushAlertMessage({type: 'success', message: response.message}));
-    callback();
+    dispatch(updateUserDetail(response.data));
   }
+  callback(status, response);
 };
 
 // Other code such as selectors can use the imported `RootState` type

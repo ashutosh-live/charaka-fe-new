@@ -256,7 +256,7 @@ export const AddProduct = () => {
                                                        className={`form-control ${state.productNameError ? "error" : ""}`}
                                                        name="productName"
                                                        required={true}
-                                                       // pattern={'^[a-zA-Z ]*$'}
+                                                       maxLength={50}
                                                        disabled={state.loading}
                                                        onFocus={resetErrorMessage}
                                                        onBlur={checkValidation}
@@ -292,11 +292,12 @@ export const AddProduct = () => {
                                                 </label>
                                                 <textarea name="productDescription"
                                                           className={`form-control ${state.productDescriptionError ? "error" : ""}`}
-                                                          placeholder="Add Description`"
+                                                          placeholder="Add Description"
                                                           onChange={handleChange}
                                                           disabled={state.loading}
                                                           onFocus={resetErrorMessage}
                                                           onBlur={checkValidation}
+                                                          maxLength={5000}
                                                           value={state.productDescription}
                                                           rows={5}/>
                                                  <MessageAlertDiv message={state.productDescriptionError} type={"error"}/>
