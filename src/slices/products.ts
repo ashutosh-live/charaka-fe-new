@@ -163,13 +163,13 @@ export const productSlice = createSlice({
   },
 });
 
-const RemoveProduct = (products, payload) => {
-  let newProducts = products.rows.filter(obj => (payload.id !== obj.id));
+const RemoveProduct = (products: any, payload: any) => {
+  let newProducts = products.rows.filter((obj: any) => (payload.id !== obj.id));
   let count = products.count - 1;
   return({ ...products, count: count, rows: newProducts});
 }
 
-const AddNewProducts = (products, payload) => {
+const AddNewProducts = (products: any, payload: any) => {
   let newProducts = products.rows, count = payload.count ?? 0, currentPage = payload.currentPage ?? 0;
   if (payload.hasSearched) {
     newProducts = payload.rows || [];

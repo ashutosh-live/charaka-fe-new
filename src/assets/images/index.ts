@@ -16,6 +16,7 @@ import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
 import DummySvg from './dummy.svg'
 import EyeSvg from './eye.svg';
+import EyeOverlaySvg from './eye-overlay.svg';
 import EditSvg from './edit.svg';
 import EditIconSvg from './edit-icons.svg';
 import HomeJpg from './Home.jpg';
@@ -64,7 +65,7 @@ import DefaultProduct from './DefaultProduct.jpeg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
-    CameraSvg, DeleteSvg, DeleteBlackSvg,  DownloadBlackSvg, DummySvg, EyeSvg, EditSvg, HomeJpg, InfoIconSvg,
+    CameraSvg, DeleteSvg, DeleteBlackSvg, DownloadBlackSvg, DummySvg, EyeSvg, EyeOverlaySvg, EditSvg, HomeJpg, InfoIconSvg,
     LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
     SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,

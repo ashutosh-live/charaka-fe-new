@@ -106,10 +106,15 @@ export const SwiperContainer = (props: SwiperViewProps) =>{
             <div className="container-fluid">
                 <h2 className="mb-3 d-flex align-items-center">
                     {title}
-                    <Link to={url} >
-                        <span className="me-3">View All</span>
-                        <img src={Images.ArrowRightSvg}/>
-                    </Link>
+                    {
+                        (url && url != "#") &&
+                        (
+                            <Link to={url} className="view-all">
+                                <span className="me-3">View All</span>
+                                <img src={Images.ArrowRightSvg}/>
+                            </Link>
+                        )
+                    }
                 </h2>
                 {children}
             </div>

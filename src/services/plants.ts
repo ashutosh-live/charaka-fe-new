@@ -1,4 +1,5 @@
 import { API } from './api';
+import {ReturnData, ReturnError} from "./index";
 
 export type PlantPayload = {
     page?: number;
@@ -6,9 +7,6 @@ export type PlantPayload = {
     keyword?: string;
 }
 
-
-const ReturnData = (data) => (data);
-const ReturnError = (error) => ({status: false, message: error.message});
 
 export const getPlantData = ({ keyword, page, limit }: PlantPayload) => {
     return API.get('/plants/list-paginate', { keyword, page, limit })

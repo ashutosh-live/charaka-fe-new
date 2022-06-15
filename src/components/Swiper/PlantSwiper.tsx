@@ -1,6 +1,6 @@
 import Swiper, { SwiperSlide } from "./Swiper";
 import { PlantInterface } from "../../slices";
-import {PlantImage, S3ProductImage} from "../../helper";
+import { PlantImage } from "../../helper";
 import * as Images from '../../assets/images';
 
 interface Props {

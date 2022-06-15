@@ -1,6 +1,5 @@
 import { combineReducers } from 'redux';
 import { configureStore } from '@reduxjs/toolkit';
-import sessionStorage from 'redux-persist/lib/storage/session';
 import { persistReducer } from 'redux-persist'
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
@@ -14,11 +13,20 @@ import animationReducer from './slices/animation';
 import searchReplacementReducer from './slices/searchReplacement';
 import additivesReducer from './slices/additives';
 import plantsReducer from './slices/plants';
+import localStorage from "redux-persist/es/storage";
+
+const reHydrateStore =  () => {
+  const data = localStorage.getItem('persist:root');
+  console.log(data, "data\n\n\n");
+  if ( data !== null) {
+    return data;
+  }
+};
 
 const persistConfig = {
   key: 'root',
-  storage: sessionStorage,
-  whitelist: ["auth"]
+  storage: localStorage,
+  whitelist: ["auth"],
 };
 
 const appReducer = combineReducers({
@@ -38,12 +46,14 @@ const appReducer = combineReducers({
 const rootReducer = (state: any, action: AnyAction) => {
   if (action.type === 'auth/logout') {
     // for all keys defined in your persistConfig(s)
-    sessionStorage.removeItem('persist:root');
+    localStorage.removeItem('persist:root');
 
     return appReducer(undefined, action);
   }
+
   return appReducer(state, action);
 };
+
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

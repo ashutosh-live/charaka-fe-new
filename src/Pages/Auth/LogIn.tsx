@@ -139,14 +139,14 @@ export const LogIn = () => {
                                onBlur={checkValidation}
                                onChange={handleChange}
                                disabled={loading}/>
-                        <img src={Images.EyeSvg} className="eye-icon" onClick={() => toggleValue('showPassword')} alt="" />
+                        <img src={showPassword ? Images.EyeOverlaySvg : Images.EyeSvg} className="eye-icon" onClick={() => toggleValue('showPassword')} alt="" />
                         {passwordError && <p className="mt-1 ms-3 text-danger">{passwordError}</p>}
                     </div>
 
 
                     <div className="row mb-4">
-                        <div className="col d-flex justify-content-center">
-                            <div className="form-check">
+                        {/* <div className="col d-flex justify-content-center">
+                        <div className="form-check">
                                 <input className="form-check-input"
                                        name={'rememberMe'}
                                        type="checkbox"
@@ -155,7 +155,7 @@ export const LogIn = () => {
                                        disabled={loading}/>
                                 <label className="form-check-label" htmlFor="form2Example31"> Remember me </label>
                             </div>
-                        </div>
+                        </div> */}
 
                         <div className="col d-flex">
                             <Link to={'/forgotPassword'}

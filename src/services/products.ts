@@ -6,17 +6,13 @@ import {
     ProductIdPayload,
     UpdateProductInterface
 } from "../slices";
+import {ReturnData, ReturnError, ReturnSuccess} from "./index";
 
 export type ProductPayload = {
     page?: number;
     limit?: number;
     keyword?: string;
 }
-
-
-const ReturnData = (data) => (data);
-const ReturnSuccess = (data) => ({status: data.status, message: data?.data?.message ?? data.message});
-const ReturnError = (error) => ({status: false, message: error.message});
 
 export const createProduct = (bodyParams: FormData) => {
     return API.post('/products/add', bodyParams).then((response) => response.data)

@@ -1,5 +1,5 @@
 import Swiper, { SwiperSlide } from "./Swiper";
-import { ProductCategoryInterface, ProductInterface } from "../../slices";
+import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface } from "../../slices";
 import { GetCateoryName, S3ProductImage } from "../../helper";
 import * as Images from '../../assets/images';
 
@@ -15,7 +15,8 @@ export const ProductSwiper = (props: Props) => {
     return (
         <Swiper>
             {products && products.map((product: ProductInterface | any, index: number) => {
-                let image = product.product_photos && product.product_photos[0];
+                let product_photos = product.product_photos;
+                let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
                 return (
                     <SwiperSlide key={index}>
                         <div className="slider-inner full-width">
