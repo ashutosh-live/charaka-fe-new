@@ -4,23 +4,26 @@ import {MessageAlertDiv} from "./Common";
 
 interface Props {
     defaultTags: string[];
+    name: string;
     className?: string;
     disabled?: boolean;
     onChange: (tags: string[])=> void;
     onFocusEvent?: ()=> void;
     existingTags?: string[] | null;
     error?: string;
+    maxLength?: number;
 }
 
 interface TagDataState {
     tagData: string[];
     value: string;
+    lastValue: string;
     errorMessage: string;
 }
 
 export const TagInput = (props: Props) => {
-    const { defaultTags, onChange, existingTags, onFocusEvent, disabled, error } = props;
-    const [{tagData, value, errorMessage }, setState] = useState<TagDataState>({tagData: defaultTags ?? [], value: "", errorMessage: ""});
+    const { maxLength, defaultTags, onChange, existingTags, onFocusEvent, disabled, error, name } = props;
+    const [{tagData, value, lastValue,errorMessage }, setState] = useState<TagDataState>({tagData: defaultTags ?? [], value: "", lastValue: "", errorMessage: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
         onChangeData(tagsData);
@@ -52,16 +55,16 @@ export const TagInput = (props: Props) => {
         if ((lowerCaseTags.indexOf(NewValueToLowerCase) < 0) && !existingTags?.includes(NewValueToLowerCase)) {
             const tagsData = [...tagData, newValue];
             onChangeData(tagsData);
-            setState(prevProps => ({...prevProps, value: ""}));
+            setState(prevProps => ({...prevProps, value: "", lastValue: ""}));
         } else if(existingTags?.includes(NewValueToLowerCase)){
-            setErrorMessage("tag.exist.previousList");
+            setErrorMessage(`${name}.exist.previousList`);
         } else if(onBlur){
-            setState(prevProps => ({...prevProps, value: "", errorMessage: "tag.exist.autoRemove"}));
+            setState(prevProps => ({...prevProps, value: "", lastValue: "", errorMessage: `${name}.exist.autoRemove`}));
             setTimeout(()=>{
-                setState(prevProps => ({...prevProps, errorMessage: prevProps.errorMessage === "tag.exist.autoRemove" ? "" : prevProps.errorMessage}));
+                setState(prevProps => ({...prevProps, errorMessage: prevProps.errorMessage === `${name}.exist.autoRemove` ? "" : prevProps.errorMessage}));
             }, 4000)
         } else {
-            setErrorMessage("tag.alreadyExist");
+            setErrorMessage(`${name}.alreadyExist`);
         }
     };
 
@@ -76,7 +79,7 @@ export const TagInput = (props: Props) => {
 
     const onChangeEvent = (event: React.ChangeEvent<HTMLInputElement>) =>{
         const {target: {value: inputValue} } = event;
-        setState(prevProps => ({...prevProps, errorMessage: "", value: inputValue.split(",").join("")}));
+        setState(prevProps => ({...prevProps, errorMessage: "", lastValue: prevProps.value, value: inputValue.split(",").join("")}));
     }
 
     const onBlurEvent = () =>{
@@ -88,10 +91,12 @@ export const TagInput = (props: Props) => {
         event.preventDefault();
         if(key === 'Enter' || key === ','){
             addTagData(false);
-        } else if(key === 'Backspace' && value.split(",").join("") === ""){
-            if(tagData.length){
+        } else if(key === 'Backspace' && lastValue.split(",").join("") === ""  && value.split(",").join("") === ""){
+            if(tagData.length > 0){
                 removeTagData(tagData.length - 1);
             }
+        } else if(value.split(",").join("") === ""){
+            setState(prevProps => ({...prevProps, errorMessage: "", lastValue: ""}));
         }
     }
 
@@ -112,20 +117,22 @@ export const TagInput = (props: Props) => {
                     </span>
                 ))}
                 <input type="text"
-                       style={tagData.length > 0? {} : {minWidth: "100%"}}
+                       // style={{display: "block", width: "auto"}}
                        value={value}
                        ref={inputRef}
                        onFocus={()=> {
                            if(onFocusEvent) onFocusEvent();
                        } }
+                       maxLength={maxLength}
                        onBlur={onBlurEvent}
                        disabled={disabled}
                        onChange={onChangeEvent}
                        onKeyUp={onKeyUpEvent} />
             </div>
-            <input type="text" value={defaultTags} readOnly={true} style={{display: 'none'}} disabled={disabled}/>
+            <input type="text" value={defaultTags} readOnly={true}
+                   maxLength={maxLength} style={{display: 'none'}} disabled={disabled}/>
             <MessageAlertDiv message={errorMessage} type={'error'} />
-            <MessageAlertDiv message={"tags.splitInfo"} type={'success'} />
+            <MessageAlertDiv message={`${name}Tag.splitInfo`} type={'success'} />
         </>
     );
 }

@@ -19,7 +19,7 @@ import {
 } from "../../slices";
 import {convertError} from "../../utils";
 import * as Images from "../../assets/images";
-import { LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
+import {GetCategoryOption, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
 import {Tooltip} from "@mui/material";
 
 interface OptionType {
@@ -77,10 +77,7 @@ export const EditProduct = () => {
 
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const productCategoryOptions = productCategories && _.map(productCategories, (category, index) => ({
-        label: category.name,
-        value: category.id
-    }));
+    const productCategoryOptions = GetCategoryOption(productCategories);
 
     useEffect(() => {
         async function GetData() {
@@ -347,7 +344,7 @@ export const EditProduct = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-3 flex-wrap heading">
                             <h2>
-                                <Link to={'/products'} className={state.loading ? 'disabled' : ''}>
+                                <Link to={`/uploadLabel/${params.id}`} className={state.loading ? 'disabled' : ''}>
                                     <img src={Images.ChevronLeftSvg} className="me-3"/>
                                 </Link>
                                 Edit Product

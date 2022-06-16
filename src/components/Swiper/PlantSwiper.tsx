@@ -19,12 +19,12 @@ export const PlantSwiper = (props: Props) => {
                     <SwiperSlide key={index}>
                         <div className="slider-inner-product slider-inner full-width">
                             <PlantImage src={Images.DefaultPlant} alt=""/>
-                            <div className={`overlay-text product-overlay-text`}>
+                            <div className={`overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(plant.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
-                                <p>{plant.name}</p>
+                                <p>{plant.name.toLowerCase()}</p>
                             </div>
                         </div>
                     </SwiperSlide>

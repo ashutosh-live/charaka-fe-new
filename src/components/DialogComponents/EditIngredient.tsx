@@ -41,7 +41,7 @@ const EditIngredient = (props: Props) => {
     return (
         <>
             <h4 className="d-flex align-items-center">
-                <img src={Images.EditIconSvg} className="me-3 "/> Add Ingredients
+                <img src={Images.EditIconSvg} className="me-3 "/> Edit Ingredients
             </h4>
 
             <form className="mt-4" onSubmit={validateAndSubmit}>

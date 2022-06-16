@@ -9,7 +9,7 @@ import {
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import {useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import {GetCateoryName, GetFilteredReplacements, ReplacementOptions} from "../../helper";
+import {GetCategoryName, GetFilteredReplacements, ReplacementOptions} from "../../helper";
 import {ADD_INGREDIENTS} from "../../components/DialogComponents";
 
 type SelectOption = {
@@ -110,7 +110,7 @@ export const SearchReplacement = () => {
             const {product_name, product_category_id} = productData;
             setState(prevState => ({
                 ...prevState,
-                productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories)
+                productName: product_name, productCategory: GetCategoryName(product_category_id, productCategories)
             }));
         }
     }
@@ -183,8 +183,8 @@ export const SearchReplacement = () => {
                         </a>
                     </div>
                     <div className="searchHeading d-flex flex-wrap mb-3">
-                        <div className="searchText">{state.productName}</div>
-                        <span>{state.productCategory}</span>
+                        <div className="text-capitalize searchText">{state.productName.toLowerCase()}</div>
+                        <span className="text-capitalize">{state.productCategory.toLowerCase()}</span>
                     </div>
 
                     <CheckBoxData selected={state.selectedIngredients}

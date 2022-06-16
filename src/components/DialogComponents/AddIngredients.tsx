@@ -31,7 +31,7 @@ const AddIngredients = (props: Props) => {
         if(state.tags.length > 0){
             submit(state.tags);
         } else {
-            setState(prevState => ({...prevState, errorMessage: 'tags.required'}));
+            setState(prevState => ({...prevState, errorMessage: 'ingredient.required'}));
         }
     }
 
@@ -46,6 +46,8 @@ const AddIngredients = (props: Props) => {
                     <label className="form-label" htmlFor="form2Example1">Ingredient Name</label>
                     <div className="form-group Tag">
                         <TagInput onChange={changeEvent}
+                                  maxLength={50}
+                                  name={'ingredient'}
                                   defaultTags={defaultTags}
                                   error={state.errorMessage}
                                   existingTags={existingTags} />

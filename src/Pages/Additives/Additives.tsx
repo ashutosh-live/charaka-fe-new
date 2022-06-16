@@ -50,7 +50,7 @@ export const Additives = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                        <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>
                                 Additives ({totalAdditives})
                             </h2>
@@ -102,8 +102,8 @@ const AdditiveItems = ({ additives, loading }: AdditiveItemsProps) =>{
                                 <div className="slider-inner-product slider-inner my-product-screen">
                                     <AdditiveImage src={Images.DefaultAdditive}
                                                   className="w-100 product-image" alt=""/>
-                                    <div className={`overlay-text product-overlay-text`}>
-                                        <p>{additive.name}</p>
+                                    <div className={`overlay-text`}>
+                                        <p>{additive.name.toLowerCase()}</p>
                                     </div>
                                 </div>
                             </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { getPopularProducts, ProductInterface, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {GetCateoryName, Loader, S3ProductImage} from "../../helper";
+import {GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import {Link} from "react-router-dom";
 
@@ -52,7 +52,7 @@ export const TrendingProducts = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                        <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>
                                 Trending Replacements ({totalProducts})
                             </h2>
@@ -112,9 +112,9 @@ const ProductItems = (props: ProductItemsProps) =>{
                                                             src={Images.DefaultProduct}
                                                             className="w-100 product-image" alt=""/>
                                         </Link>
-                                        <div className={`overlay-text product-overlay-text`}>
+                                        <div className={`overlay-text`}>
                                             <p>{product.product_name}</p>
-                                            <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
+                                            <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                                         </div>
                                     </div>
                                 </div>

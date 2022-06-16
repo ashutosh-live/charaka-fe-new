@@ -3,7 +3,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {GetCateoryName, Loader, S3ProductImage} from "../../helper";
+import {GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import {Link} from "react-router-dom";
 
@@ -69,7 +69,7 @@ export const Products = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                        <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>
                                 My Products ({totalProducts})
                             </h2>
@@ -121,27 +121,27 @@ const ProductItems = (props: ProductItemsProps) =>{
         <>
             {
                 products.length > 0 ? products.map((product: ProductInterface, index: number) => {
-                    let product_photos = product.product_photos;
-                    let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
-                            return(
-                                <div className="col-sm-6 col-md-3 products" key={index}>
-                                    <div className="slider-inner-product slider-inner my-product-screen">
-                                        <Link to={`/productDetail/${product.id}`}>
-                                            <S3ProductImage image={imageObject}
-                                                            src={Images.DefaultProduct}
-                                                            className="w-100 product-image" alt=""/>
-                                        </Link>
-                                        <div className={`overlay-text product-overlay-text`}>
-                                            <button className="delete-icon" onClick={() => onDelete(product.id)}>
-                                                <img src={Images.DeleteSvg} alt=""/>
-                                            </button>
-                                            <p>{product.product_name}</p>
-                                            <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
-                                        </div>
+                        let product_photos = product.product_photos;
+                        let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
+                        return(
+                            <div className="col-sm-6 col-md-3 products" key={index}>
+                                <div className="slider-inner-product slider-inner my-product-screen">
+                                    <Link to={`/productDetail/${product.id}`}>
+                                        <S3ProductImage image={imageObject}
+                                                        src={Images.DefaultProduct}
+                                                        className="w-100 product-image" alt=""/>
+                                    </Link>
+                                    <div className={`overlay-text`}>
+                                        <button className="delete-icon" onClick={() => onDelete(product.id)}>
+                                            <img src={Images.DeleteSvg} alt=""/>
+                                        </button>
+                                        <p className="text-capitalize">{product.product_name.toLowerCase()}</p>
+                                        <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                                     </div>
                                 </div>
-                            )
-                }) :
+                            </div>
+                        )
+                    }) :
                     (<div className="col-12 text-center">
                         <h3>No Data Found</h3>
                     </div>)

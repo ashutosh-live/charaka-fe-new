@@ -503,25 +503,15 @@ input.disabled {
 
 .overlay-text {
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  text-align: center;
   background: rgba(6, 6, 6, 0.55);
-  opacity: 0;
   pointer-events: none;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
   transition: all ease 0.3s;
-  border-radius: 8px;
   display: flex;
-}
-
-.product-overlay-text {
   border-radius: 0;
-  display: flex;
   opacity: 1;
   top: inherit;
   align-items: flex-start;
@@ -530,7 +520,7 @@ input.disabled {
   padding: 5px 10px;
 }
 
-.product-overlay-text * {
+.overlay-text * {
   transform: inherit !important;
 }
 
@@ -579,7 +569,12 @@ input.disabled {
   font-size: 18px;
   line-height: 22px;
   color: #ffffff;
+  text-transform: capitalize;
   margin-bottom: 4px;
+  max-width: 95%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .overlay-text span {
@@ -587,7 +582,21 @@ input.disabled {
   font-size: 14px;
   line-height: 22px;
   text-align: center;
+  text-transform: capitalize;
+  max-width: 95%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #ffffff;
+}
+
+
+.shared-overlay-text p {
+  max-width: 45%;
+}
+
+.shared-overlay-text span {
+  max-width: 45%;
 }
 
 .delete-icon {
@@ -744,7 +753,7 @@ footer a {
 
 .inner-section h2 {
   font-weight: 700;
-  font-size: 32px;
+  font-size: 26px;
   line-height: 40px;
   color: #020202;
 }
@@ -968,12 +977,7 @@ label.labelBtn {
   width: calc(100% - 285px);
 }
 
-.uploadImage {
-  margin-bottom: 30px;
-}
-
-button,
-a {
+button, a {
   transition: all 0.2s ease-in-out 0s;
 }
 
@@ -1042,6 +1046,7 @@ a {
   font-size: 24px;
   line-height: 28px;
   color: #5e8e22;
+  text-transform: capitalize;
   margin-bottom: 2px;
 }
 
@@ -1059,6 +1064,7 @@ a {
   line-height: 22px;
   margin-bottom: 10px;
   color: #7a8188;
+  text-transform: capitalize;
   display: inline-block;
   width: 100%;
 }
@@ -2373,15 +2379,26 @@ a.addList {
   line-height: 16px;
   color: #ffffff;
   transition: all ease 0.3s;
+  text-transform: capitalize;
   transform: translateY(5px);
 }
 
+.slider-inner .shared {
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+  width: 48%;
+}
 .slider-inner .shared .share-Name {
   font-weight: 700;
   font-size: 14px;
   line-height: 22px;
   color: #ffffff;
   transition: all ease 0.3s;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transform: translateY(8px);
 }
 
@@ -3001,8 +3018,8 @@ img.edit-comment {
 }
 
 img.upload-label-image {
-  min-width: 371px;
-  max-width: 371px;
+  /*min-width: 371px;*/
+  /*max-width: 371px;*/
 }
 
 .crop-image-div{
@@ -3018,6 +3035,10 @@ img.upload-label-image {
 .crop-image-div.crop-image {
   max-width: 100%;
   min-height: 200px;
+}
+
+div.product-search-header {
+  margin-bottom: 1.5rem!important;
 }
 
 @media screen and (max-width: 1400px) {
@@ -3532,11 +3553,44 @@ img.upload-label-image {
   .footer-bottom div {
     text-align: center !important;
   }
+
+  .swiper-slide .overlay-text p {
+    font-size: 14px;
+    line-height: 14px;
+  }
+
+  .swiper-slide .overlay-text span {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .swiper-slide .slider-inner .shared {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    text-align: right;
+  }
+
+  .swiper-slide .slider-inner .shared .share-Name {
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 14px;
+  }
+
+  .swiper-slide .slider-inner .shared .share-by {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
 }
 
 @media screen and (max-width: 567px) {
   footer .row {
     flex-direction: column-reverse;
+  }
+
+  div.product-search-header {
+    margin-bottom: 0rem !important;
   }
 
   .searchDetail ul {
@@ -3552,15 +3606,22 @@ img.upload-label-image {
   }
 
   .inner-section h2 {
-    font-size: 28px;
+    font-size: 24px;
+    width: 100%;
+  }
+
+  .swiper-slide .overlay-text p {
+    font-size: 12px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .overlay-text span {
+    font-size: 10px;
+    line-height: 12px;
   }
 
   footer .col-sm-6 {
     text-align: center !important;
-  }
-
-  .inner-section h2 {
-    width: 100%;
   }
 
   .search-form {
@@ -3578,8 +3639,41 @@ img.upload-label-image {
     width: 100%;
   }
 
+  div.product-search-header {
+    margin-bottom: 0rem !important;
+  }
+
   .header--charaka .navbar-brand img {
     height: 32px;
+  }
+
+
+  .swiper-slide .overlay-text p {
+    font-size: 12px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .overlay-text span {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .slider-inner .shared {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    text-align: right;
+  }
+
+  .swiper-slide .slider-inner .shared .share-Name {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .swiper-slide .slider-inner .shared .share-by {
+    font-size: 10px;
+    line-height: 12px;
   }
 
   .multipleUpload .col-sm-4 {
@@ -3625,9 +3719,46 @@ img.upload-label-image {
 } */
 
 @media screen and (max-width: 400px) {
+
+  div.product-search-header {
+    margin-bottom: 0rem !important;
+  }
+
   .slider-inner > img {
     max-height: 150px;
     min-height: 150px;
+  }
+
+  .inner-section h2 {
+    font-size: 24px;
+  }
+
+  .swiper-slide .overlay-text p {
+    font-size: 12px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .overlay-text span {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .slider-inner .shared {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    text-align: right;
+  }
+
+  .swiper-slide .slider-inner .shared .share-by {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .swiper-slide .slider-inner .shared .share-Name {
+    font-weight: 700;
+    font-size: 10px;
+    line-height: 12px;
   }
 
   .slider-inner.full-width {

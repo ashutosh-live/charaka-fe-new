@@ -49,14 +49,14 @@ export const EmailTagInput = (props: Props) => {
                 setState(prevProps => ({ ...prevProps, errorMessage: "email.invalid" }));
             }
         } else if (existingTags?.includes(NewValueToLowerCase)) {
-            setState(prevProps => ({ ...prevProps, errorMessage: "tag.exist.previousList" }));
+            setState(prevProps => ({ ...prevProps, errorMessage: "email.exist.previousList" }));
         } else if (onBlur) {
-            setState(prevProps => ({ ...prevProps, value: "", errorMessage: "tag.exist.autoRemove" }));
+            setState(prevProps => ({ ...prevProps, value: "", errorMessage: "email.exist.autoRemove" }));
             setTimeout(() => {
-                setState(prevProps => ({ ...prevProps, errorMessage: prevProps.errorMessage === "tag.exist.autoRemove" ? "" : prevProps.errorMessage }));
+                setState(prevProps => ({ ...prevProps, errorMessage: prevProps.errorMessage === "email.exist.autoRemove" ? "" : prevProps.errorMessage }));
             }, 4000)
         } else {
-            setState(prevProps => ({ ...prevProps, errorMessage: "tag.alreadyExist" }));
+            setState(prevProps => ({ ...prevProps, errorMessage: "email.alreadyExist" }));
         }
     };
 
@@ -116,7 +116,7 @@ export const EmailTagInput = (props: Props) => {
             </div>
             <input type="text" value={tags} readOnly={true} style={{ display: 'none' }} disabled={disabled} />
             <MessageAlertDiv message={errorMessage} type={'error'} />
-            <MessageAlertDiv message={"tags.splitInfo"} type={'success'} />
+            <MessageAlertDiv message={"emailTags.splitInfo"} type={'success'} />
         </>
     );
 }

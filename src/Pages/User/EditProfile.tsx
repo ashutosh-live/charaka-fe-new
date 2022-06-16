@@ -153,7 +153,7 @@ export const EditProfile = () => {
             <section className="main-section profilePage">
                 <div className="container">
                     <div className="inner-section">
-                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                        <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>My Profile</h2>
                         </div>
 
