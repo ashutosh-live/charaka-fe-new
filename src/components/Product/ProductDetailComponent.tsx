@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
-import {GetCateoryName, S3ProductImage} from "../../helper";
+import {GetCategoryName, S3ProductImage} from "../../helper";
 import { Tooltip } from "@mui/material";
 import { closeDialog, createSharedProducts, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";
@@ -58,7 +58,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                 images.push(data);
             });
             setState(prevState => ({...prevState,
-                productName: product_name, productCategory: GetCateoryName(product_category_id, productCategories),
+                productName: product_name, productCategory: GetCategoryName(product_category_id, productCategories),
                 productDescription: description, images: images
             }));
         } else {

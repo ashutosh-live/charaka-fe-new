@@ -137,7 +137,7 @@ export const UploadLabel = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
-                                <Link to={'/products'} >
+                                <Link to={`/editProduct/${params.id}`} >
                                     <img src={Images.ChevronLeftSvg} className="me-3"/>
                                 </Link>
                                 Upload Label

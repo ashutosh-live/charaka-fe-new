@@ -33,7 +33,7 @@ const Swiper = (props: Props) => {
                         centeredSlides: false
                     },
                     340: {
-                        slidesPerView: 2,
+                        slidesPerView: 2.2,
                         slidesPerGroup: 2,
                         spaceBetween: 15,
                         centeredSlides: false

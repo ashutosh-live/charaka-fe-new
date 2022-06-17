@@ -1,6 +1,6 @@
 import Swiper, { SwiperSlide } from "./Swiper";
 import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface } from "../../slices";
-import { GetCateoryName, S3ProductImage } from "../../helper";
+import { GetCategoryName, S3ProductImage } from "../../helper";
 import * as Images from '../../assets/images';
 import { Link } from "react-router-dom";
 import React from "react";
@@ -23,13 +23,13 @@ export const ProductSwiper = (props: Props) => {
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width" to={`/productDetail/${product.id}`}>
                             <S3ProductImage image={image} alt=""/>
-                            <div className={`overlay-text product-overlay-text`}>
+                            <div className={`overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
-                                <p>{product.product_name}</p>
-                                <span>{GetCateoryName(product.product_category_id, productCategories)}</span>
+                                <p>{product.product_name.toLowerCase()}</p>
+                                <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                             </div>
                         </Link>
                     </SwiperSlide>

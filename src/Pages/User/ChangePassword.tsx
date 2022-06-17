@@ -112,7 +112,7 @@ export const ChangePassword = () => {
                     <div className="inner-section">
                         <div className="pe-lg-5 ps-lg-5">
 
-                            <div className="d-flex w-100 mb-4 flex-wrap heading">
+                            <div className="d-flex w-100 product-search-header flex-wrap heading">
                                 <h2>Change Password</h2>
                             </div>
 

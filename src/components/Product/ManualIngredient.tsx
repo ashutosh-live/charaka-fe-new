@@ -79,6 +79,8 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
             <label>Ingredients preview</label>
             <div className="form-group Tag">
                 <TagInput className={`form-control ${state.ingredientError ? 'error' : ''}`}
+                          name={'ingredient'}
+                          maxLength={50}
                           onChange={handleOnChange}
                           disabled={disabledAll}
                           existingTags={existingIngredients}

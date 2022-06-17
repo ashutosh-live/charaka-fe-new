@@ -202,7 +202,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                 </>
                                 :
                                 <>
-                                    {!!limit && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
+                                    {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
                                     {searchAvailable && <button className="btn-primary ms-3" onClick={searchReplacement}>Search Plant Replacement</button>}
                                 </>
                         }
@@ -224,13 +224,13 @@ const RenderIngredient = (props: IngredientProps) =>{
                            type="checkbox"
                            onChange={() => toggleCheckBox(id)}
                            checked={selectedIngredient.includes(id)}/>
-                    <label className={`form-check-label ${className ?? ''} ${!isExistInDB ? 'text-danger' : ""}`}>
-                        {additive_name}
+                    <label className={`align-items-center form-check-label ${className ?? ''} ${!isExistInDB ? 'orange' : ""}`}>
+                        <span className="text-capitalize">{additive_name.toLowerCase()}</span>
+                        {!isExistInDB &&
+                        <Tooltip title="Not Added in Database">
+                            <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+                        </Tooltip>}
                     </label>
-                    {!isExistInDB &&
-                    <Tooltip title="Not Added in Database">
-                        <i className="ms-2 fa-solid fa-circle-info" />
-                    </Tooltip> }
                 </div>
             </td>
             <td>{additive?.number}</td>

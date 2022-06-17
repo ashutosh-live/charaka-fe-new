@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import {createProduct, getProductCategories, pushAlertMessage} from "../../slices";
 import {useLocation, useNavigate} from "react-router-dom";
 import * as Images from '../../assets/images';
-import {LoaderButtonIcon, MessageAlertDiv} from "../../helper";
+import {GetCategoryOption, LoaderButtonIcon, MessageAlertDiv} from "../../helper";
 import {Tooltip} from "@mui/material";
 
 interface OptionType {
@@ -53,7 +53,7 @@ export const AddProduct = () => {
         GetData();
     }, [])
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const productCategoryOptions = productCategories && _.map(productCategories, (category, index)=>({label: category.name, value: category.id}));
+    const productCategoryOptions = GetCategoryOption(productCategories);
 
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = event.target;
@@ -86,15 +86,20 @@ export const AddProduct = () => {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, pattern } = e.target;
+        console.log(e.target, "target")
         if(!pattern || new RegExp(pattern).test(value)){
             setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
         }
 
     }
 
+    const checkSelectClose = (name: string) => {
+    }
+
     const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
         const {name, value} = e.target;
-        if (value.length === 0) {
+        console.log(e.target, "target")
+        if (!value || value.length === 0) {
             setState(prevState => ({...prevState, [`${name}Error`]: `${name}.required`}));
         }
     }

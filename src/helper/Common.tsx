@@ -117,3 +117,17 @@ export const Loader = ({loading, className}: LoaderProps) =>{
     }
     return null;
 }
+
+
+export function Camelize(name: string){
+    if(typeof(name) ==="string"){
+        const names = name.split(" ");
+        return(_.map(names,(nameValue)=>{
+            return(" " + nameValue).toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, function(match, chr)
+            {
+                return chr.toUpperCase();
+            });
+        }).join(" "));
+    }
+    return "";
+}

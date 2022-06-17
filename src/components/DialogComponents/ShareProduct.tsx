@@ -42,6 +42,8 @@ const ShareProduct = (props: Props) => {
     useEffect(() => {
         dispatch(getEmailsListProductAlreadyShared(productId));
     }, [])
+
+    const notExistedCount = notExistedEmails.length;
     return (
         <div>
             <h4 className="d-flex align-items-center">
@@ -60,7 +62,7 @@ const ShareProduct = (props: Props) => {
                             existingTags={existingTags}
                             loggedInUserEmail={userDetails ? userDetails.email : ""}
                         />
-                        <MessageAlertDiv message={notExistedEmails.length > 0 ? `Following email's does not exist : ${notExistedEmails.join(',')}.` : ""} type="error" />
+                        <MessageAlertDiv message={notExistedCount > 0 ? `Following email${notExistedCount > 1 ? "'s" : ""} does not exist : ${notExistedEmails.join(',')}.` : ""} type="error" />
                     </div>
                 </div>
             </form>

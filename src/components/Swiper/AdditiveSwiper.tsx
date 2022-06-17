@@ -19,12 +19,12 @@ export const AdditiveSwiper = (props: Props) => {
                     <SwiperSlide key={index}>
                         <div className="slider-inner-product slider-inner full-width">
                             <AdditiveImage src={Images.DefaultAdditive}/>
-                            <div className={`overlay-text product-overlay-text`}>
+                            <div className={`overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(additive.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
-                                <p>{additive.name}</p>
+                                <p>{(additive.name).toLowerCase()}</p>
                             </div>
                         </div>
                     </SwiperSlide>

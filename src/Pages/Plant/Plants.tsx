@@ -50,7 +50,7 @@ export const Plants = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <div className="d-flex w-100 mb-4 flex-wrap heading">
+                        <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>
                                 Plants ({totalPlants})
                             </h2>
@@ -102,8 +102,8 @@ const PlantItems = ({ plants, loading }: PlantItemsProps) =>{
                                 <div className="slider-inner-product slider-inner my-product-screen">
                                     <PlantImage src={Images.DefaultPlant}
                                                 className="w-100 product-image" alt=""/>
-                                    <div className={`overlay-text product-overlay-text`}>
-                                        <p>{plant.name}</p>
+                                    <div className={`overlay-text`}>
+                                        <p>{plant.name.toLowerCase()}</p>
                                     </div>
                                 </div>
                             </div>
