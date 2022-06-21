@@ -36,8 +36,8 @@ export function convertOcrValue(data: string, variables?: string[], startKey?: R
     if (parenthesisData) {
         _.map(parenthesisData, (pd) => {
             let value = pd.split("(").join("").split(")").join("").trim();
-            if (value) {
-                data.replace(pd, `,${value},`);
+            if (value && value.indexOf(",") > - 1) {
+                data= data.replace(pd, `,${value},`);
             }
         });
     }
