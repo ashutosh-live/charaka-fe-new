@@ -139,7 +139,7 @@ export const LogIn = () => {
                                onBlur={checkValidation}
                                onChange={handleChange}
                                disabled={loading}/>
-                        <img src={showPassword ? Images.EyeOverlaySvg : Images.EyeSvg} className="eye-icon" onClick={() => toggleValue('showPassword')} alt="" />
+                        <img src={!showPassword ? Images.EyeOverlaySvg : Images.EyeSvg} className="eye-icon" onClick={() => toggleValue('showPassword')} alt="" />
                         {passwordError && <p className="mt-1 ms-3 text-danger">{passwordError}</p>}
                     </div>
 

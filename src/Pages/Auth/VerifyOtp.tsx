@@ -22,7 +22,7 @@ export const VerifyOtp = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
   const errorMsg = useAppSelector((state) => state.auth.errorMsg);
   const successMsg = useAppSelector((state) => state.auth.successMsg);
-  const [cookies, setCookie] = useCookies(['email_address', 'email_otp']);
+  const [cookies, setCookie, clearCookies] = useCookies(['email_address', 'email_otp']);
   const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
@@ -87,7 +87,9 @@ export const VerifyOtp = () => {
     } else {
       setState((prevState => ({...prevState, verifyLoader: false})));
       dispatch(forgotPassword(email, ()=>{
-        setCookie('email_otp', otp, { maxAge: 1200 });
+        clearCookies("email_address");
+        clearCookies("email_otp");
+        setCookie('email_address', email, { maxAge: 600 });
       }));
     }
   }

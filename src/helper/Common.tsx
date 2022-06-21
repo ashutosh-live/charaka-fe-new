@@ -120,7 +120,7 @@ export const Loader = ({loading, className}: LoaderProps) =>{
 
 
 export function Camelize(name: string){
-    if(typeof(name) ==="string"){
+    if(typeof(name) === "string"){
         const names = name.split(" ");
         return(_.map(names,(nameValue)=>{
             return(" " + nameValue).toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, function(match, chr)
@@ -130,4 +130,17 @@ export function Camelize(name: string){
         }).join(" "));
     }
     return "";
+}
+
+export function dataUrlToFile(dataUrl: any, filename: string){
+    var arr = dataUrl.split(','),
+        mime = arr[0].match(/:(.*?);/)[1],
+        bstr = atob(arr[1]),
+        n = bstr.length,
+        u8arr = new Uint8Array(n);
+
+    while(n--){
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, {type:mime});
 }

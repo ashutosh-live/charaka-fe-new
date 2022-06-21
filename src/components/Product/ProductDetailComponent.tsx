@@ -110,7 +110,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                     <div className="upImg">
                         <Slider {...sliderSetting} className="slider">
                             {
-                                images && _.map(images, (image, key) => (
+                                (images && images.length > 0 ) ? _.map(images, (image, key) => (
                                     <div key={key} className="upload-label-images">
                                         <S3ProductImage image={image} className="wh-176"/>
                                         {
@@ -123,6 +123,10 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                                         }
                                     </div>
                                 ))
+                                    :
+                                    <>
+                                        <img src={Images.DefaultProduct} className="wh-176"/>
+                                    </>
                             }
                         </Slider>
                     </div>

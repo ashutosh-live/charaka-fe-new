@@ -1,8 +1,8 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import Select from "../../components/Select";
 import _ from "lodash";
-import {Link, useNavigate, useParams} from "react-router-dom";
-import {useAppDispatch, useAppSelector} from "../../hooks";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
     addProductImages,
     deleteProductImage,
@@ -17,15 +17,9 @@ import {
     UpdateProductInterface,
     UserProductPhotosInterface
 } from "../../slices";
-import {convertError} from "../../utils";
 import * as Images from "../../assets/images";
-import {GetCategoryOption, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
-import {Tooltip} from "@mui/material";
-
-interface OptionType {
-    label: string;
-    value: string | number;
-}
+import { GetCategoryOption, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
+import { Tooltip } from "@mui/material";
 
 interface DefaultImageInterface {
     type: string;
@@ -33,20 +27,20 @@ interface DefaultImageInterface {
 }
 
 interface productDataInterfaceType {
-    productName: string;
-    productCategory: string | number | undefined;
-    productDescription: string;
-    existingImages: UserProductPhotosInterface[];
-    imageFiles: File[];
+    product_name: string;
+    product_category_id: string | number | undefined;
+    product_description: string;
+    existing_images: UserProductPhotosInterface[];
+    image_files: File[];
     defaultImage: DefaultImageInterface;
 }
 
 interface productStateType extends productDataInterfaceType {
     existingImagesDeletedIds: number[],
-    imageFilesError: string;
-    productNameError: string;
-    productCategoryError: string;
-    productDescriptionError: string;
+    image_files_error: string;
+    product_name_error: string;
+    product_category_id_error: string;
+    product_description_error: string;
     loading: boolean;
     defaultImage: DefaultImageInterface;
     defaultImageId: undefined | number;
@@ -60,18 +54,18 @@ export const EditProduct = () => {
     let existingProductData = null as any;
 
     const [state, setState] = useState<productStateType>({
-        imageFiles: [],
+        image_files: [],
         defaultImageId: undefined,
         defaultImage: {type: "existing", id: undefined},
-        existingImages: [],
+        existing_images: [],
         existingImagesDeletedIds: [],
-        imageFilesError: "",
-        productName: "",
-        productNameError: "",
-        productCategory: "",
-        productCategoryError: "",
-        productDescription: "",
-        productDescriptionError: "",
+        image_files_error: "",
+        product_name: "",
+        product_name_error: "",
+        product_category_id: "",
+        product_category_id_error: "",
+        product_description: "",
+        product_description_error: "",
         loading: false
     });
 
@@ -108,19 +102,19 @@ export const EditProduct = () => {
 
     const getProductStateData = (productData: ProductWithAdditivesState) => {
         const {product_name, product_category_id, description, product_photos} = productData;
-        let existingImages = [] as UserProductPhotosInterface[], defaultId = undefined as number | undefined;
+        let existing_images = [] as UserProductPhotosInterface[], defaultId = undefined as number | undefined;
         product_photos && _.map(product_photos, (data, index: number) => {
-            existingImages.push(data);
+            existing_images.push(data);
             if (data.default_image) {
                 defaultId = data.id;
             }
         });
         return ({
-            productName: product_name, productCategory: product_category_id,
-            productDescription: description, existingImages: existingImages,
+            product_name: product_name, product_category_id: product_category_id,
+            product_description: description, existing_images: existing_images,
             defaultImage: {type: "existing", id: defaultId},
             defaultImageId: defaultId,
-            imageFiles: []
+            image_files: []
         })
     }
 
@@ -133,18 +127,18 @@ export const EditProduct = () => {
                 dispatch(pushAlertMessage({message: "imageUpload.exceedSizeLimit20mb", type: "error"}));
                 return;
             }
-            if ([...state.imageFiles, ...fileData, ...existingImages].length > 10) {
-                let remainingCount = (10 - [...state.imageFiles, ...existingImages].length);
+            if ([...state.image_files, ...fileData, ...existing_images].length > 10) {
+                let remainingCount = (10 - [...state.image_files, ...existing_images].length);
                 const remainingFiles = fileData.filter((data, index)=> index < remainingCount );
                 setState(prevState => ({...prevState,
-                    imageFiles: [...prevState.imageFiles, ...remainingFiles],
-                    imageFilesError: ""}));
+                    image_files: [...prevState.image_files, ...remainingFiles],
+                    image_files_error: ""}));
                 dispatch(pushAlertMessage({message: "imageUpload.limit10", type: "error"}));
             } else {
                 setState(prevState => ({
                     ...prevState,
-                    imageFiles: [...prevState.imageFiles, ...fileData],
-                    imageFilesError: ""
+                    image_files: [...prevState.image_files, ...fileData],
+                    image_files_error: ""
                 }));
             }
         }
@@ -152,15 +146,15 @@ export const EditProduct = () => {
     };
 
     const removeImage = (key: number, defaultImage: boolean) => {
-        const imageFiles = [...state.imageFiles.slice(0, key).concat(...state.imageFiles.slice(key + 1))];
+        const image_files = [...state.image_files.slice(0, key).concat(...state.image_files.slice(key + 1))];
         if (defaultImage) {
-            if (state.existingImages.length > 0) {
-                markDefaultImage('existing', state.existingImages[0].id)
+            if (state.existing_images.length > 0) {
+                markDefaultImage('existing', state.existing_images[0].id)
             } else {
                 markDefaultImage('new', 0)
             }
         }
-        setState(prevState => ({...prevState, imageFiles: imageFiles}));
+        setState(prevState => ({...prevState, image_files: image_files}));
     }
 
     const markDefaultImage = (type: 'existing' | 'new', id: number | string | undefined) => {
@@ -168,36 +162,36 @@ export const EditProduct = () => {
     }
 
     const removeExistingImage = (key: number, id: number, defaultImage: boolean) => {
-        const existingImages = [...state.existingImages.slice(0, key).concat(...state.existingImages.slice(key + 1))];
+        const existing_images = [...state.existing_images.slice(0, key).concat(...state.existing_images.slice(key + 1))];
         if (defaultImage) {
-            if(existingImages.length > 0){
-                markDefaultImage('existing', existingImages[0].id);
+            if(existing_images.length > 0){
+                markDefaultImage('existing', existing_images[0].id);
             } else {
                 markDefaultImage('new', 0);
             }
         }
         setState(prevState => ({
             ...prevState,
-            existingImages: existingImages,
+            existing_images: existing_images,
             existingImagesDeletedIds: [...state.existingImagesDeletedIds, id]
         }));
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name, value} = e.target;
-        setState(prevState => ({...prevState, [name]: value, [`${name}Error`]: ""}))
+        setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
     }
 
-    const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
+    const checkValidation = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
         if (value.length === 0) {
-            setState(prevState => ({...prevState, [`${name}Error`]: `${name}.required`}));
+            setState(prevState => ({...prevState, [`${name}_error`]: `${name}.required`}));
         }
     }
 
     const resetErrorMessage = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name} = e.target;
-        setState(prevState => ({...prevState, [`${name}Error`]: ""}));
+        setState(prevState => ({...prevState, [`${name}_error`]: ""}));
     }
 
     const startLoading = () =>{
@@ -214,8 +208,8 @@ export const EditProduct = () => {
         if (!validate() || !productId) return null;
 
         const ImageDataChanged = ValidateImageDataChanged(),
-              ProductDataChanged = validateChanges(),
-              DefaultImageChanged = validateDefaultImageChange();
+            ProductDataChanged = validateChanges(),
+            DefaultImageChanged = validateDefaultImageChange();
 
         if(ImageDataChanged || ProductDataChanged || DefaultImageChanged){
 
@@ -231,9 +225,9 @@ export const EditProduct = () => {
             }
 
             if(ImageDataChanged){
-                const { existingImagesDeletedIds, imageFiles, defaultImage } = state;
+                const { existingImagesDeletedIds, image_files, defaultImage } = state;
                 startLoading();
-                const newImageUploaded = imageFiles && imageFiles.length > 0;
+                const newImageUploaded = image_files && image_files.length > 0;
                 if (existingImagesDeletedIds.length > 0) {
                     await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
                         if(!!response.status && !newImageUploaded){
@@ -242,9 +236,9 @@ export const EditProduct = () => {
                         }
                     }));
                 }
-                if (imageFiles && imageFiles.length > 0) {
+                if (image_files && image_files.length > 0) {
                     let newImagesParams = new FormData();
-                    _.map(imageFiles, async (imageFile: File, index: number) => {
+                    _.map(image_files, async (imageFile: File, index: number) => {
                         if(defaultImage.type === 'new' && defaultImage.id == index){
                             newImagesParams.append(`default_image`, imageFile);
                         } else {
@@ -261,14 +255,22 @@ export const EditProduct = () => {
             }
 
             if(ProductDataChanged) {
-                const {productName, productCategory, productDescription} = state;
+                const {product_name, product_category_id, product_description} = state;
                 startLoading();
                 const paramsData: UpdateProductInterface = {
-                    product_name: productName.trim(),
-                    product_category_id: productCategory,
-                    product_description: productDescription.trim()
+                    product_name: product_name.trim(),
+                    product_category_id: product_category_id,
+                    product_description: product_description.trim()
                 }
-                await dispatch(updateProduct(productId, paramsData, ()=> navigateToUploadLabel(true)));
+                await dispatch(updateProduct(productId, paramsData, (status: boolean, response: any)=> {
+                    if(!status){
+                        response.errors && _.map(response.errors, (error)=>{
+                            setState(prevState=> ({...prevState, [`${error.param}_error`]: error.msg}));
+                        });
+                    } else {
+                        navigateToUploadLabel(true)
+                    }
+                }));
                 stopLoading();
             }
         } else {
@@ -282,8 +284,8 @@ export const EditProduct = () => {
     }
 
     const ValidateImageDataChanged = () => {
-        const { existingImagesDeletedIds, imageFiles } = state;
-        return(existingImagesDeletedIds.length > 0 || imageFiles.length > 0);
+        const { existingImagesDeletedIds, image_files } = state;
+        return(existingImagesDeletedIds.length > 0 || image_files.length > 0);
     }
 
     const validateDefaultImageChange = () =>{
@@ -293,49 +295,50 @@ export const EditProduct = () => {
 
     const validateChanges = () => {
         if (!productData) return false;
-        const {productName, productCategory, productDescription } = state;
+        const {product_name, product_category_id, product_description } = state;
         const productStateData: productDataInterfaceType = getProductStateData(productData);
-        if (productName.trim() !== productStateData.productName.trim()) {
+        if (product_name.trim() !== productStateData.product_name.trim()) {
             return true;
         }
-        if (productDescription.trim() !== productStateData.productDescription.trim()) {
+        if (product_description.trim() !== productStateData.product_description.trim()) {
             return true;
         }
-        if (productCategory !== productStateData.productCategory) {
+        if (product_category_id !== productStateData.product_category_id) {
             return true;
         }
         return false;
     }
 
     const validate = () => {
+        return true;
         let error = false;
         setState(prevState => ({
             ...prevState,
-            productNameError: "", productCategoryError: "", productDescriptionError: "", imageFilesError: ""
+            product_name_error: "", product_category_id_error: "", product_description_error: "", image_files_error: ""
         }));
-        if (state.productName.length === 0) {
-            setState(prevState => ({...prevState, productNameError: convertError('productName.required')}));
+        if (state.product_name.length === 0) {
+            setState(prevState => ({...prevState, product_name_error: 'product_name.required'}));
             error = true;
         }
-        if (state.productCategory === "") {
-            setState(prevState => ({...prevState, productCategoryError: convertError('productCategory.required')}));
+        if (state.product_category_id === "") {
+            setState(prevState => ({...prevState, product_category_id_error: 'product_category_id.required'}));
             error = true;
         }
-        if (state.productDescription === "") {
+        if (state.product_description === "") {
             setState(prevState => ({
                 ...prevState,
-                productDescriptionError: convertError('productDescription.required')
+                product_description_error: 'product_description.required'
             }));
             error = true;
         }
-        if (!state.imageFiles?.length && !state.existingImages?.length) {
-            setState(prevState => ({...prevState, imageFilesError: convertError('imageFile.required')}));
+        if (!state.image_files?.length && !state.existing_images?.length) {
+            setState(prevState => ({...prevState, image_files_error: 'imageFile.required'}));
             error = true;
         }
         return !error;
     }
 
-    const {imageFiles, existingImages} = state;
+    const {image_files, existing_images} = state;
 
     return (
         <>
@@ -364,10 +367,10 @@ export const EditProduct = () => {
                                            onChange={uploadImage}/>
 
                                     {
-                                        !((imageFiles && imageFiles.length !== 0) || (existingImages && existingImages.length !== 0)) ?
+                                        !((image_files && image_files.length !== 0) || (existing_images && existing_images.length !== 0)) ?
                                             <>
                                                 <div
-                                                    className={`multipleUpload uploadSec ${state.imageFilesError ? "error" : ""}`}>
+                                                    className={`multipleUpload uploadSec ${state.image_files_error ? "error" : ""}`}>
                                                     <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                                         <img className="dummy" src={Images.DummySvg} alt=""/>
                                                         <div>
@@ -375,13 +378,13 @@ export const EditProduct = () => {
                                                         </div>
                                                     </label>
                                                 </div>
-                                                <MessageAlertDiv message={state.imageFilesError} type={"error"}/>
+                                                <MessageAlertDiv message={state.image_files_error} type={"error"}/>
                                             </>
                                             :
                                             <div className="multipleUpload">
                                                 <div className="row">
                                                     {
-                                                        existingImages && _.map(existingImages, (image, key) => {
+                                                        existing_images && _.map(existing_images, (image, key) => {
                                                                 const defaultImage = (state.defaultImage.type === 'existing' && state.defaultImage.id == image.id);
                                                                 return (
                                                                     <div className="col-sm-4" key={key}>
@@ -400,7 +403,7 @@ export const EditProduct = () => {
                                                                                             :
                                                                                             <Tooltip title="Mark default Image">
                                                                                                 <label className={`markDefaultBtn default-unmarked`}
-                                                                                                    onClick={() => markDefaultImage("existing", image.id)}>
+                                                                                                       onClick={() => markDefaultImage("existing", image.id)}>
                                                                                                     <img src={Images.StarOutlineSvg}/>
                                                                                                 </label>
                                                                                             </Tooltip>
@@ -408,7 +411,7 @@ export const EditProduct = () => {
                                                                                     <Tooltip title="Delete Image">
                                                                                         <label className="removeBtn"
                                                                                                onClick={() => removeExistingImage(key, image.id, defaultImage)}>
-                                                                                                <img src={Images.CloseImageIcon}/>
+                                                                                            <img src={Images.CloseImageIcon}/>
                                                                                         </label>
                                                                                     </Tooltip>
                                                                                 </>
@@ -420,7 +423,7 @@ export const EditProduct = () => {
                                                         )
                                                     }
                                                     {
-                                                        imageFiles && _.map(imageFiles, (image, key) => {
+                                                        image_files && _.map(image_files, (image, key) => {
                                                                 const defaultImage = (state.defaultImage.type === 'new' && state.defaultImage.id == key);
                                                                 return (
                                                                     <div className="col-sm-4" key={key}>
@@ -440,14 +443,14 @@ export const EditProduct = () => {
                                                                                             <Tooltip title="Mark default Image">
                                                                                                 <label className={`markDefaultBtn default-unmarked`}
                                                                                                        onClick={() => markDefaultImage("new", key)}>
-                                                                                                        <img src={Images.StarOutlineSvg}/>
+                                                                                                    <img src={Images.StarOutlineSvg}/>
                                                                                                 </label>
                                                                                             </Tooltip>
                                                                                     }
                                                                                     <Tooltip title="Delete Image">
                                                                                         <label className="removeBtn"
                                                                                                onClick={() => removeImage(key, defaultImage)}>
-                                                                                                <img src={Images.CloseImageIcon}/>
+                                                                                            <img src={Images.CloseImageIcon}/>
                                                                                         </label>
                                                                                     </Tooltip>
                                                                                 </>
@@ -460,7 +463,7 @@ export const EditProduct = () => {
                                                         )
                                                     }
                                                     {
-                                                        ((existingImages.length + imageFiles.length) < 10 && !state.loading) &&
+                                                        ((existing_images.length + image_files.length) < 10 && !state.loading) &&
                                                         <div className="col-sm-4">
                                                             <div className="multiImg">
                                                                 <div className="d-flex align-items-center justify-content-center flex-column">
@@ -492,16 +495,16 @@ export const EditProduct = () => {
                                                 </label>
                                                 <input type="text"
                                                        placeholder="Enter Product Name"
-                                                       className={`form-control ${state.productNameError ? "error" : ""}`}
-                                                       name="productName"
+                                                       className={`form-control ${state.product_name_error ? "error" : ""}`}
+                                                       name="product_name"
                                                        required={true}
                                                        maxLength={50}
                                                        onBlur={checkValidation}
                                                        onFocus={resetErrorMessage}
                                                        onChange={handleChange}
                                                        disabled={state.loading}
-                                                       value={state.productName}/>
-                                                <MessageAlertDiv message={state.productNameError} type={"error"}/>
+                                                       value={state.product_name}/>
+                                                <MessageAlertDiv message={state.product_name_error} type={"error"}/>
                                             </div>
                                         </div>
 
@@ -511,14 +514,14 @@ export const EditProduct = () => {
                                                     Product Category
                                                     <b className="text-danger m-lg-1">*</b>
                                                 </label>
-                                                <Select value={state.productCategory}
-                                                        name="productCategory"
+                                                <Select value={state.product_category_id}
+                                                        name="product_category_id"
                                                         onChange={handleChange}
                                                         required={true}
                                                         disabled={state.loading}
                                                         options={productCategoryOptions}
-                                                        className={`form-select ${state.productCategoryError ? "error" : ""}`}/>
-                                                <MessageAlertDiv message={state.productCategoryError} type={"error"}/>
+                                                        className={`form-select ${state.product_category_id_error ? "error" : ""}`}/>
+                                                <MessageAlertDiv message={state.product_category_id_error} type={"error"}/>
                                             </div>
                                         </div>
 
@@ -528,17 +531,17 @@ export const EditProduct = () => {
                                                     Product Description
                                                     <b className="text-danger m-lg-1">*</b>
                                                 </label>
-                                                <textarea name="productDescription"
-                                                          className={`form-control ${state.productDescriptionError ? "error" : ""}`}
+                                                <textarea name="product_description"
+                                                          className={`form-control ${state.product_description_error ? "error" : ""}`}
                                                           placeholder="Add Description"
                                                           onChange={handleChange}
                                                           onFocus={resetErrorMessage}
                                                           onBlur={checkValidation}
                                                           disabled={state.loading}
                                                           maxLength={5000}
-                                                          value={state.productDescription}
+                                                          value={state.product_description}
                                                           rows={5}/>
-                                                <MessageAlertDiv message={state.productDescriptionError}
+                                                <MessageAlertDiv message={state.product_description_error}
                                                                  type={"error"}/>
                                             </div>
                                         </div>

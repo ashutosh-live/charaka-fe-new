@@ -16,12 +16,14 @@ const Toaster = () => {
         <div className="toaster-main-div">
             {
                 alerts.map((record, k) => {
-                    return(
-                        <div key={k} onClick={() => deleteAlert(k)} className="toaster-class">
-                            <ToasterMessage message={convertError(record.message)}
-                                            type={record.type as 'error' | 'warning' | 'success'} />
-                        </div>
-                    )
+                    if(!record.skip){
+                        return(
+                            <div key={k} onClick={() => deleteAlert(k)} className="toaster-class">
+                                <ToasterMessage message={convertError(record.message)}
+                                                type={record.type as 'error' | 'warning' | 'success'} />
+                            </div>
+                        )
+                    }
                 })
             }
         </div>

@@ -3,9 +3,9 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {GetCategoryName, Loader, S3ProductImage} from "../../helper";
+import { GetCategoryName, Loader, S3ProductImage } from "../../helper";
 import * as Images from "../../assets/images";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export const Products = () => {
     const dispatch = useAppDispatch();

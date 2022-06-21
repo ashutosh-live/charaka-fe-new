@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { getPopularProducts, ProductInterface, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {GetCategoryName, Loader, S3ProductImage} from "../../helper";
+import { GetCategoryName, Loader, S3ProductImage } from "../../helper";
 import * as Images from "../../assets/images";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export const TrendingProducts = () => {
     const dispatch = useAppDispatch();

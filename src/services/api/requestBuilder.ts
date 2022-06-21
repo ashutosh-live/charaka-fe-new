@@ -1,4 +1,6 @@
 import axios, { AxiosError, AxiosPromise, AxiosRequestConfig, AxiosRequestHeaders } from 'axios';
+import {store} from "../../store";
+import {logout} from "../../slices";
 
 export type HTTPMethod = 'get' | 'post' | 'delete' | 'put' | 'patch';
 
@@ -38,6 +40,18 @@ const buildRequest = (request: Request) => {
     return requestConfig;
 };
 
+const buildGoogleRequest = (request: Request) => {
+    const { body, method, url } = request;
+
+    const requestConfig: AxiosRequestConfig = {
+        baseURL: apiUrl,
+        data: body,
+        method,
+        url
+    };
+    return requestConfig;
+};
+
 export const defaultResponse: Partial<AxiosError['response']> = {
     status: 500,
     data: {
@@ -47,17 +61,33 @@ export const defaultResponse: Partial<AxiosError['response']> = {
 
 export const formatError = (responseError: AxiosError) => {
     const response = responseError.response || defaultResponse;
-    const errorMessage = response.data && response.data.message;
-    const errors = response.data && response.data.data;
+    let errorMessage = response.data && response.data.message;
+    let errors = (response.data && response.data.data);
+    if(typeof(errorMessage) === "string" && errorMessage.toLowerCase().trim() === "unauthorised access"){
+        store.dispatch(logout());
+        errorMessage = "session.expired";
+    }
     return {
         code: response.status,
         message: errorMessage,
-        errors: errors
+        errors: errors ?? []
     };
 };
 
 export const makeRequest = async (request: Request) => {
     const requestConfig = buildRequest(request);
+    return new Promise((resolve, reject) => {
+        const axiosRequest: AxiosPromise = axios(requestConfig);
+        axiosRequest
+            .then(resolve)
+            .catch((error: AxiosError) => {
+                reject(formatError(error));
+            });
+    });
+};
+
+export const makeGoogleRequest = async (request: Request) => {
+    const requestConfig = buildGoogleRequest(request);
     return new Promise((resolve, reject) => {
         const axiosRequest: AxiosPromise = axios(requestConfig);
         axiosRequest

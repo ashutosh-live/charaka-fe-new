@@ -1,12 +1,12 @@
 import React, {useEffect, useState} from "react";
 import * as Images from '../../assets/images';
-import { createWorker } from 'tesseract.js';
-import {ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage} from "../../helper";
+import { ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
 import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
-import { IDENTIFY_INGREDIENTS } from "../DialogComponents";
-import {useAppDispatch} from "../../hooks";
-import {convertOcrValue} from "../../helper/ocr";
-import {useParams} from "react-router-dom";
+import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
+import { useAppDispatch } from "../../hooks";
+import { convertOcrValue } from "../../helper/ocr";
+import { useParams } from "react-router-dom";
+import { getOcrData } from "../../services/ocr";
 
 interface UploadLabelStateInterface {
     ingredientImage: File | string | null;
@@ -61,27 +61,26 @@ export const UploadImage = (props: UploadImageInterface) => {
         }
     },[show])
 
-    const worker = createWorker({logger: m => console.log(m)});
-
     const IdentifyIngredient = async () =>{
         if(state.imageChanged === false){
             await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
         } else if (state.ingredientImage) {
             let ocrData: string[] = [];
             try {
-                await setState(prevState => ({...prevState, loading: true }));
-                await worker.load();
-                await worker.loadLanguage('eng');
-                await worker.initialize('eng');
-                const { data: { text } } = await worker.recognize(state.ingredientImage);
-                if(text && text.length > 0){
-                    ocrData = convertOcrValue(text, "INGREDIENT",".", ["INGREDIENTS","CONTAINS", ":", "|"]);
+                const loadImageData: any = await loadImage(state.ingredientImage);
+                if(loadImageData){
+                    await setState(prevState => ({...prevState, loading: true }));
+                    const text = await getOcrData(loadImageData);
+                    if(text){
+                        ocrData = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
+                    }
+                    await setState(prevState => ({...prevState, loading: false }));
                 }
             } catch (e) {
                 console.log(e, "error");
             }
             if(ocrData && ocrData.length > 0){
-                UploadIngredient(ocrData);
+                await openAddIngredientModal(ocrData);
             } else {
                 dispatch(pushAlertMessage({type: 'error', message: 'ocr.failed'}))
             }
@@ -96,6 +95,17 @@ export const UploadImage = (props: UploadImageInterface) => {
                 submit: UploadIngredient,
                 defaultTags: tags,
                 existingTags: []
+            }
+        }));
+    }
+
+    const openCropper = (file: File) => {
+        dispatch(openDialog({
+            config: CROP_IMAGE,
+            options: {
+                image: file,
+                enableZoom: true,
+                submit: setNewImage,
             }
         }));
     }
@@ -116,15 +126,30 @@ export const UploadImage = (props: UploadImageInterface) => {
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = e.target;
         if (files && files[0]) {
-            setState(prevState => ({...prevState, ingredientImage: files[0], identifyIngredient: false, imageChanged: true}));
+            openCropper(files[0]);
         } else {
             setState(prevState => ({...prevState, identifyIngredient: false}));
         }
     }
 
+    const setNewImage = (files: File) =>{
+        setState(prevState => ({...prevState, ingredientImage: files, identifyIngredient: false, imageChanged: true}));
+    }
+
     const resetImage = () =>{
         setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null, errorMessage: "" }));
     }
+
+    const loadImage = (src) => new Promise((resolve, reject) => {
+        if (src) {
+            const reader = new FileReader();
+            reader.addEventListener('load', () => {
+                const b64data = reader.result.replace(/^data:image\/(png|jpg);base64,/, '');
+                resolve(b64data);
+            });
+            reader.readAsDataURL(src);
+        }
+    })
 
     const disabledAll = disabled || state.loading;
 

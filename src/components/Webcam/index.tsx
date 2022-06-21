@@ -1,5 +1,5 @@
 import Webcam from "react-webcam";
-import {useCallback, useRef} from "react";
+import { useCallback, useRef } from "react";
 
 const videoConstraints = {
     width: 1920,

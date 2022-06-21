@@ -13,7 +13,6 @@ export interface ProductCategoryInterface {
   updated_by: string | null;
 }
 
-
 interface ProductCategoryState {
   data: ProductCategoryInterface[];
 }

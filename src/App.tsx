@@ -21,6 +21,7 @@ import {
 import {
   Plants
 } from "./Pages/Plant";
+import ImageCropper from "./components/DialogComponents/ImageCropper";
 
 const App = () => (
   <Routes>
@@ -60,6 +61,10 @@ const App = () => (
 
       {/* Additive Route Start*/}
       <Route path="/plants" element={<Plants />} />
+      {/* Additive Route End*/}
+
+      {/* Additive Route Start*/}
+      <Route path="/cropper" element={<ImageCropper />} />
       {/* Additive Route End*/}
 
       <Route path="*" element={<NotFound />} />

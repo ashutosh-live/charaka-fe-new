@@ -17,7 +17,7 @@ export const AdditiveSwiper = (props: Props) => {
             {additives && additives.map((additive: AdditiveInterface, index: number) => {
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner-product slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width pointer-events-none">
                             <AdditiveImage src={Images.DefaultAdditive}/>
                             <div className={`overlay-text`}>
                                 {showDelete &&

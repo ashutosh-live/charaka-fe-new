@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from "react";
-import {Link, useNavigate, useParams} from "react-router-dom";
-import {useAppDispatch} from "../../hooks";
-import {getProduct, getProductCategories, startAnimation, stopAnimation} from "../../slices";
-import {IngredientList, ProductDetailComponent, SearchReplacementComponent} from "../../components/Product";
-import {MessageAlertDiv} from "../../helper";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch } from "../../hooks";
+import { getProduct, getProductCategories, startAnimation, stopAnimation } from "../../slices";
+import { IngredientList, ProductDetailComponent, SearchReplacementComponent } from "../../components/Product";
+import { MessageAlertDiv } from "../../helper";
 import * as Images from "../../assets/images";
 
 
@@ -79,7 +79,7 @@ export const ProductDetail = () => {
 
                         <div className="additivesList">
                             <IngredientList title="Ingredients"
-                                            limit={5}
+                                            limit={10}
                                             searchAvailable={true}
                                             productId={params.id}/>
 

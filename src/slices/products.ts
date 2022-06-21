@@ -189,28 +189,26 @@ const {
   revokeEmailProductAlreadyShared
 } = productSlice.actions;
 
-export const createProduct = (params: FormData, callBack: (id: number) => void) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.createProduct(params);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+export const createProduct = (params: FormData, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
+  const {status, ...response} = await ProductService.createProduct(params);
+  if(!status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
   } else {
     dispatch(setProductData({ product: response.data }));
     dispatch(pushAlertMessage({ message: "product.created", type: "success" }));
-    callBack(response.data.id);
-    return(response.data);
   }
+  callBack(status, response);
 }
 
-export const updateProduct = (id: number | string | undefined, params: UpdateProductInterface, callBack: VoidFunction) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.updateProduct(id, params);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+export const updateProduct = (id: number | string | undefined, params: UpdateProductInterface, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
+  const {status, ...response} = await ProductService.updateProduct(id, params);
+  if(!status) {
+    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
   } else {
     dispatch(setProductData({ product: response.data }));
     dispatch(pushAlertMessage({ message: "product.updated", type: "success" }));
-    callBack();
-    return(response.data);
   }
+  callBack(status, response);
 }
 
 export const getProduct = (id: number | string | undefined, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
