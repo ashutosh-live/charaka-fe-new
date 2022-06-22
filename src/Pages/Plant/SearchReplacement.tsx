@@ -9,7 +9,7 @@ import {
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import {useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import {GetCategoryName, GetFilteredReplacements, ReplacementOptions} from "../../helper";
+import {decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions} from "../../helper";
 import {ADD_INGREDIENTS} from "../../components/DialogComponents";
 
 type SelectOption = {
@@ -42,7 +42,11 @@ export const SearchReplacement = () => {
     const params = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const productId = params.id;
+    const productId = decryptNumber(params.id);
+    if(isNaN(productId)){
+        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+    }
+
     const [searchParams, setSearchParams] = useSearchParams();
     let selectedIds = [] as number[], selectedData = searchParams && searchParams.get('selected');
     if (selectedData) {
@@ -72,7 +76,7 @@ export const SearchReplacement = () => {
     const replacementData = useAppSelector((state) => state.searchReplacement.rows);
 
     useEffect(() => {
-        async function GetData(id: string | number) {
+        async function GetData(id: number) {
             await dispatch(startAnimation());
             await dispatch(getProductCategories());
             await dispatch(getProduct(id, navigateToDashboard));
@@ -80,12 +84,12 @@ export const SearchReplacement = () => {
             await dispatch(stopAnimation());
         }
 
-        if (params.id) {
-            GetData(params.id);
+        if (productId) {
+            GetData(productId);
         } else {
             navigateToDashboard();
         }
-    }, [params.id]);
+    }, [productId]);
 
     const navigateToDashboard = () => {
         navigate('/', {replace: true});

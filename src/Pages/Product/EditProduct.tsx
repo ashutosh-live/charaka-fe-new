@@ -18,7 +18,14 @@ import {
     UserProductPhotosInterface
 } from "../../slices";
 import * as Images from "../../assets/images";
-import { GetCategoryOption, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
+import {
+    decryptNumber,
+    GetCategoryOption,
+    LoaderButtonIcon,
+    MessageAlertDiv,
+    NavigateWithToaster,
+    S3ProductImage
+} from "../../helper";
 import { Tooltip } from "@mui/material";
 
 interface DefaultImageInterface {
@@ -51,6 +58,11 @@ export const EditProduct = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
+    const productId = decryptNumber(params.id);
+    if(isNaN(productId)){
+        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+    }
+
     let existingProductData = null as any;
 
     const [state, setState] = useState<productStateType>({
@@ -75,10 +87,9 @@ export const EditProduct = () => {
 
     useEffect(() => {
         async function GetData() {
-            const {id} = params;
             await dispatch(startAnimation());
-            await dispatch(getProduct(id, () => navigate('/', {replace: true})));
             await dispatch(getProductCategories());
+            await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
             await dispatch(stopAnimation());
         }
 
@@ -204,7 +215,6 @@ export const EditProduct = () => {
 
     const handleUpdateProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        const {id: productId} = params;
         if (!validate() || !productId) return null;
 
         const ImageDataChanged = ValidateImageDataChanged(),
@@ -279,8 +289,8 @@ export const EditProduct = () => {
     }
 
     const navigateToUploadLabel = (replace?: boolean) =>{
-        const { id: productId} = params;
-        navigate(`/uploadLabel/${productId}`, {replace: !!replace});
+        const { id: encryptedProductId } = params;
+        navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
     }
 
     const ValidateImageDataChanged = () => {
@@ -338,6 +348,14 @@ export const EditProduct = () => {
         return !error;
     }
 
+    function goBack(){
+        if(window.history.state && window.history.state.idx > 0){
+            navigate(-1);
+        } else {
+            navigate(`/uploadLabel/${params.id}`);
+        }
+    }
+
     const {image_files, existing_images} = state;
 
     return (
@@ -347,9 +365,9 @@ export const EditProduct = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-3 flex-wrap heading">
                             <h2>
-                                <Link to={`/uploadLabel/${params.id}`} className={state.loading ? 'disabled' : ''}>
+                                <span onClick={goBack} className={state.loading ? 'disabled' : 'cursor-pointer'}>
                                     <img src={Images.ChevronLeftSvg} className="me-3"/>
-                                </Link>
+                                </span>
                                 Edit Product
                             </h2>
                         </div>

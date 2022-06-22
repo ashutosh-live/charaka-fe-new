@@ -1,6 +1,3 @@
-import { store } from "../store";
-import { logout } from '../slices';
-
 export const authSuccessData = (data: any) => {
   return({
     status: data.status,

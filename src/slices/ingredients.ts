@@ -40,7 +40,7 @@ interface updateIngredient {
 }
 
 export interface EditIngredientInterface {
-    productId: number | string | undefined;
+    productId: number;
     id: number;
     additive_name: string;
 }
@@ -98,18 +98,13 @@ const checkData = (arr: any[], isExistInDB?: boolean) => {
     return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
 };
 
-export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface[]) => void) => async (dispatch: AppDispatch) => {
+export const saveIngredients = (productId: number, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface[]) => void) => async (dispatch: AppDispatch) => {
     const response = await IngredientService.saveIngredients(productId, bodyParams);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         const ingredientData = convertToIngredientArray(response.data);
         dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
-        // if(plusAddIngredient){
-        //     dispatch(pushAlertMessage({ message: "ingredient.added", type: "success" }));
-        // } else {
-        //     dispatch(pushAlertMessage({ message: "ingredient.listed", type: "success" }));
-        // }
         callback && callback(ingredientData);
         return true;
     }
@@ -128,7 +123,7 @@ export const updateIngredients = (updateIngredientsData: EditIngredientInterface
     }
 };
 
-export const deleteIngredients = (productId: string | undefined | number, ingredientId: number) => async (dispatch: AppDispatch) => {
+export const deleteIngredients = (productId: number, ingredientId: number) => async (dispatch: AppDispatch) => {
     const response = await IngredientService.deleteIngredient(productId,ingredientId);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));

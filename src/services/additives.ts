@@ -1,5 +1,5 @@
 import { API } from './api';
-import {ReturnData, ReturnError} from "./index";
+import { ReturnData, ReturnError } from "./index";
 
 export type AdditivePayload = {
     page?: number;

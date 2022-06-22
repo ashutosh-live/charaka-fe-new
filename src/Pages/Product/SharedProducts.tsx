@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
+import {
+    getSharedProducts,
+    SharedProductInterface,
+    ProductCategoryInterface,
+    getProductCategories,
+    UserProductPhotosInterface
+} from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import { GetCategoryName, Loader, S3ProductImage } from "../../helper";
+import {encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
 
-export const Products = () => {
+export const MySharedProducts = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
@@ -16,7 +21,7 @@ export const Products = () => {
         async function getData(){
             await setLoading(true);
             await dispatch(getProductCategories());
-            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true }));
+            await dispatch(getSharedProducts({ page: 1, limit: 10, hasSearched: true }));
             await setLoading(false);
         }
         if (!search) {
@@ -25,28 +30,13 @@ export const Products = () => {
     }, [search])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
-    const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.products);
+    const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.sharedProducts);
 
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
+            dispatch(getSharedProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
         }, 500);
-    }
-
-    const deleteProductItem = (id: number) => {
-        dispatch(openDialog({
-            config: CONFIRMATION_BOX,
-            options: {
-                confirmationText: "Are you sure you want to delete this product?",
-                submit: ()=> softDelete(id)
-            }
-        }));
-    }
-
-    const softDelete = (id: number) =>{
-        dispatch(deleteProduct({id: id}));
-        dispatch(closeDialog());
     }
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,9 +48,8 @@ export const Products = () => {
         event.preventDefault();
         if (search) {
             await setLoading(true);
-            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await dispatch(getSharedProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
             await setLoading(false);
-
         }
     }
 
@@ -71,7 +60,7 @@ export const Products = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 product-search-header flex-wrap heading">
                             <h2>
-                                My Products ({totalProducts})
+                                Shared Products ({totalProducts})
                             </h2>
                             <form className="search-form ms-auto position-relative">
                                 <input type="text"
@@ -90,8 +79,7 @@ export const Products = () => {
                                         next={loadNextData}
                                         hasMore={products.length !== totalProducts}
                                         loader={<Loader loading={!loading} />}>
-                            <ProductItems products={products}
-                                          onDelete={deleteProductItem}
+                            <ProductItems sharedProducts={products}
                                           loading={loading}
                                           productCategories={productCategories} />
                         </InfiniteScroll>
@@ -105,14 +93,13 @@ export const Products = () => {
 
 
 interface ProductItemsProps {
-    products: ProductInterface[];
-    onDelete: (id :number) => void;
+    sharedProducts: SharedProductInterface[];
     productCategories: ProductCategoryInterface[];
     loading: boolean;
 }
 
 const ProductItems = (props: ProductItemsProps) =>{
-    const { products, onDelete, productCategories, loading } = props;
+    const { sharedProducts, productCategories, loading } = props;
 
     if(loading){
         return(<Loader loading={loading}/>)
@@ -120,23 +107,27 @@ const ProductItems = (props: ProductItemsProps) =>{
     return(
         <>
             {
-                products.length > 0 ? products.map((product: ProductInterface, index: number) => {
+                sharedProducts.length > 0 ? sharedProducts.map((sharedProduct: SharedProductInterface, index: number) => {
+                        const product = sharedProduct.userProducts;
                         let product_photos = product.product_photos;
-                        let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
+                        let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
+                        let fullName = ([product.product_users.first_name ?? "", product.product_users.last_name ?? ""].join(" ")) ?? "";
                         return(
                             <div className="col-sm-6 col-md-3 products" key={index}>
                                 <div className="slider-inner-product slider-inner my-product-screen">
-                                    <Link to={`/productDetail/${product.id}`}>
-                                        <S3ProductImage image={imageObject}
-                                                        src={Images.DefaultProduct}
+                                    <Link to={`/productDetail/${encrypt(product.id)}`}>
+                                        <S3ProductImage image={image} src={Images.DefaultProduct}
                                                         className="w-100 product-image" alt=""/>
                                     </Link>
                                     <div className={`overlay-text`}>
-                                        <button className="delete-icon" onClick={() => onDelete(product.id)}>
-                                            <img src={Images.DeleteSvg} alt=""/>
-                                        </button>
                                         <p className="text-capitalize">{product.product_name.toLowerCase()}</p>
                                         <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
+                                        <div className="shared">
+                                            <div className="share-by">Shared By</div>
+                                            <div className="share-Name">
+                                                {fullName}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

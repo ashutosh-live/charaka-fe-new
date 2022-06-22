@@ -4,16 +4,13 @@ import { ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from 
 import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import { useAppDispatch } from "../../hooks";
-import { convertOcrValue } from "../../helper/ocr";
-import { useParams } from "react-router-dom";
+import { convertOcrValue, convertToBase64 } from "../../helper/Ocr";
 import { getOcrData } from "../../services/ocr";
 
 interface UploadLabelStateInterface {
     ingredientImage: File | string | null;
     ingredients: string[];
     loading: boolean;
-    ingredientsError: string;
-    identifyIngredient: boolean;
     imageChanged: boolean;
     errorMessage: string;
 }
@@ -24,40 +21,36 @@ interface UploadImageInterface {
     disabled?: boolean;
     defaultImage: string | null;
     show: boolean;
+    productId: number;
 }
 
 export const UploadImage = (props: UploadImageInterface) => {
     const dispatch = useAppDispatch();
-    const params = useParams();
-    const { disabled, identifyIngredientFunc, defaultImage, show } = props;
+    const { disabled, identifyIngredient, identifyIngredientFunc, defaultImage, show, productId } = props;
 
     const [state, setState] = useState<UploadLabelStateInterface>({
         ingredientImage: defaultImage,
         ingredients: [],
         loading: false,
-        ingredientsError: "",
-        identifyIngredient: !!defaultImage,
         imageChanged: false,
         errorMessage: ""
     });
 
 
     useEffect(()=>{
-        setState(prevState => ({...prevState, ingredientImage: defaultImage, identifyIngredient: !!defaultImage}));
+        setState(prevState => ({...prevState, ingredientImage: defaultImage}));
     },[defaultImage])
 
     useEffect(()=>{
         if(!show){
             setState(prevState => ({
-                    ...prevState,
-                    ingredientImage: null,
-                    ingredients: [],
-                    loading: false,
-                    ingredientsError: "",
-                    identifyIngredient: false,
-                    imageChanged: false,
-                    errorMessage: ""
-                }));
+                ...prevState,
+                ingredientImage: null,
+                ingredients: [],
+                loading: false,
+                imageChanged: false,
+                errorMessage: ""
+            }));
         }
     },[show])
 
@@ -67,7 +60,7 @@ export const UploadImage = (props: UploadImageInterface) => {
         } else if (state.ingredientImage) {
             let ocrData: string[] = [];
             try {
-                const loadImageData: any = await loadImage(state.ingredientImage);
+                const loadImageData: any = await convertToBase64(state.ingredientImage);
                 if(loadImageData){
                     await setState(prevState => ({...prevState, loading: true }));
                     const text = await getOcrData(loadImageData);
@@ -127,29 +120,16 @@ export const UploadImage = (props: UploadImageInterface) => {
         const {files} = e.target;
         if (files && files[0]) {
             openCropper(files[0]);
-        } else {
-            setState(prevState => ({...prevState, identifyIngredient: false}));
         }
     }
 
     const setNewImage = (files: File) =>{
-        setState(prevState => ({...prevState, ingredientImage: files, identifyIngredient: false, imageChanged: true}));
+        setState(prevState => ({...prevState, ingredientImage: files, imageChanged: true}));
     }
 
     const resetImage = () =>{
-        setState(prevState => ({...prevState, identifyIngredient: false, ingredientImage: null, errorMessage: "" }));
+        setState(prevState => ({...prevState, ingredientImage: null, errorMessage: "" }));
     }
-
-    const loadImage = (src) => new Promise((resolve, reject) => {
-        if (src) {
-            const reader = new FileReader();
-            reader.addEventListener('load', () => {
-                const b64data = reader.result.replace(/^data:image\/(png|jpg);base64,/, '');
-                resolve(b64data);
-            });
-            reader.readAsDataURL(src);
-        }
-    })
 
     const disabledAll = disabled || state.loading;
 
@@ -162,7 +142,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                         <div className="labelPreview">
                             {
                                 (typeof(state.ingredientImage) === "string") ?
-                                    <S3ProductImage productId={params.id} src={state.ingredientImage} className="upload-label-image"/>
+                                    <S3ProductImage productId={productId} src={state.ingredientImage} className="upload-label-image"/>
                                     :
                                     <ImageWithUrl src={URL.createObjectURL(state.ingredientImage)} className="upload-label-image"/>
                             }
@@ -172,7 +152,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 Upload Again
                             </button>
                             {
-                                !state.identifyIngredient &&
+                                !identifyIngredient &&
                                 <button className="btn-primary mr-0-imp" disabled={disabledAll} onClick={IdentifyIngredient}>
                                     Identify Ingredients
                                     <LoaderButtonIcon loading={state.loading}/>
@@ -195,7 +175,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                                 <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                     <img className="dummy" src={Images.DummySvg} alt=""/>
-                                    <div><span>Add product to see product</span></div>
+                                    <div><span>Upload Label Image </span></div>
                                 </label>
                             </div>
                         </div>

@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import { createProduct, getProductCategories, pushAlertMessage } from "../../slices";
 import { useLocation, useNavigate} from "react-router-dom";
 import * as Images from '../../assets/images';
-import { GetCategoryOption, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
+import { encrypt, GetCategoryOption, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
 import { Tooltip } from "@mui/material";
 
 interface productStateType {
@@ -118,7 +118,8 @@ export const AddProduct = () => {
                         setState(prevState=> ({...prevState, [`${error.param}_error`]: error.msg}));
                     });
                 } else {
-                    navigate(`/uploadLabel/${response?.data?.id}`);
+                    let encryptId = encrypt(response.data.id);
+                    navigate(`/uploadLabel/${encryptId}`);
                 }
             }));
             await setState(prevState => ({...prevState, loading: false}));

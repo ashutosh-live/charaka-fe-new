@@ -7,7 +7,7 @@ import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
 import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
 import {
-  AddProduct, EditProduct, UploadLabel, Products, ProductDetail, TrendingProducts
+  AddProduct, EditProduct, UploadLabel, MyProductList, ProductDetail, TrendingProducts, MySharedProducts
 } from "./Pages/Product";
 import {
   SearchReplacement, PlantDetail
@@ -21,7 +21,6 @@ import {
 import {
   Plants
 } from "./Pages/Plant";
-import ImageCropper from "./components/DialogComponents/ImageCropper";
 
 const App = () => (
   <Routes>
@@ -36,7 +35,8 @@ const App = () => (
       <Route path="/dashboard" element={<Dashboard />} />
 
       {/* Product Route Start*/}
-        <Route path="/products" element={<Products />} />
+        <Route path="/products" element={<MyProductList />} />
+        <Route path="/sharedProducts" element={<MySharedProducts />} />
         <Route path="/productDetail/:id" element={<ProductDetail />} />
         <Route path="/searchReplacement/:id" element={<SearchReplacement />} />
         <Route path="/addProduct" element={<AddProduct />} />
@@ -61,10 +61,6 @@ const App = () => (
 
       {/* Additive Route Start*/}
       <Route path="/plants" element={<Plants />} />
-      {/* Additive Route End*/}
-
-      {/* Additive Route Start*/}
-      <Route path="/cropper" element={<ImageCropper />} />
       {/* Additive Route End*/}
 
       <Route path="*" element={<NotFound />} />

@@ -1,12 +1,11 @@
 import {useEffect} from "react";
-import { useAppDispatch, useAppSelector } from "../../hooks";
+import { useAppDispatch } from "../../hooks";
 import { closeDialog } from "../../slices";
 import * as Images from '../../assets/images';
 
 const Dialog = (props: any) => {
 
     const dispatch = useAppDispatch();
-    const dialog = useAppSelector((state) => state.dialog);
 
     const close = () => {
         dispatch(closeDialog());

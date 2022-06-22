@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import * as Images from '../../assets/images';
 import {Tooltip} from "@mui/material";
 import { useEffect, useState } from "react";
-import {MessageAlertDiv} from "../../helper";
+import {encrypt, MessageAlertDiv} from "../../helper";
 import {useNavigate} from "react-router-dom";
 
 interface IObjectKeys {
@@ -23,7 +23,7 @@ interface IngredientProps extends IngredientInterface {
 interface IngredientListProps {
     title: string;
     className?: string | null;
-    productId: number | string | undefined;
+    productId: number;
     searchAvailable?: boolean;
     limit?: number | null;
 }
@@ -127,7 +127,7 @@ export const IngredientList = (props: IngredientListProps) => {
         if(state.selectedIngredient.length === 0){
             setState(prevState => ({...prevState, selectedIngredientError: "ingredient.selectedFailed"}));
         } else {
-            navigate(`/searchReplacement/${productId}?selected=${state.selectedIngredient.join(",")}`)
+            navigate(`/searchReplacement/${encrypt(productId)}?selected=${state.selectedIngredient.join(",")}`)
         }
     }
 
@@ -148,13 +148,16 @@ export const IngredientList = (props: IngredientListProps) => {
                         <table className="table table-striped">
                             <thead>
                             <tr>
-                                <th scope="col">
+                                <th scope="col" className="ingredient-name">
                                     <div className="form-check">
-                                        <input className="form-check-input"
-                                               type="checkbox"
-                                               id="flexCheckChecked"
-                                               checked={state.selectedIngredient.length === ingredients.length}
-                                               onChange={() => toggleAllSelected()}/>
+                                        {
+                                            ingredients.length > 0 &&
+                                            <input className="form-check-input"
+                                                   type="checkbox"
+                                                   id="flexCheckChecked"
+                                                   checked={state.selectedIngredient.length === ingredients.length}
+                                                   onChange={() => toggleAllSelected()}/>
+                                        }
                                         <label className="form-check-label"
                                                htmlFor="flexCheckChecked">
                                             Ingredients

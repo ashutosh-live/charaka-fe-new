@@ -1,17 +1,17 @@
 import Swiper, {SwiperSlide} from "./Swiper";
 import {ProductCategoryInterface, SharedProductInterface, UserProductPhotosInterface} from "../../slices";
-import {GetCategoryName, S3ProductImage} from "../../helper";
+import {encrypt, GetCategoryName, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
+import {Link} from "react-router-dom";
+import React from "react";
 
 interface Props {
     products: SharedProductInterface[];
     productCategories: ProductCategoryInterface[];
-    onDelete?: (id: number) => void;
-    showDelete: boolean;
 }
 
 export const SharedProductSwiper = (props: Props) => {
-    const {products, onDelete, productCategories, showDelete} = props;
+    const { products, productCategories } = props;
     return (
         <Swiper>
             {products && products.map((sharedProduct: SharedProductInterface, index: number) => {
@@ -21,14 +21,10 @@ export const SharedProductSwiper = (props: Props) => {
                 let fullName = ([product.product_users.first_name ?? "", product.product_users.last_name ?? ""].join(" ")) ?? "";
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner-product slider-inner full-width">
+                        <Link className="slider-inner-product slider-inner full-width"
+                              to={`/productDetail/${encrypt(product.id)}`}>
                             <S3ProductImage image={image} src={Images.NotFoundImage} alt=""/>
                             <div className={`overlay-text shared-overlay-text`}>
-                                {showDelete &&
-                                <button className="delete-icon" onClick={() => onDelete && onDelete(sharedProduct.id)}>
-                                    <img src={Images.DeleteSvg} alt=""/>
-                                </button>
-                                }
                                 <p>{product.product_name.toLowerCase()}</p>
                                 <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                                 <div className="shared">
@@ -38,7 +34,7 @@ export const SharedProductSwiper = (props: Props) => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </Link>
                     </SwiperSlide>
                 )
             })}

@@ -75,6 +75,8 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
         IngredientData = [...IngredientData, ...(_.filter(ingredients, (ingredient) => !(selected.includes(ingredient.id))))]
     }
 
+    const moreAvailable = IngredientData?.length != ingredients?.length;
+
     return (
         <>
             <div className="searchTags">
@@ -89,7 +91,7 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
                     })
                 }
                 {
-                    (state.showMore && state.selectedMore) &&
+                    (state.showMore && state.selectedMore && moreAvailable) &&
                     <button className="btn-primary searchBtn searchBtn1 padd50" onClick={() => toggleValue("showMore")}>
                         Show More
                     </button>

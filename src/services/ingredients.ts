@@ -1,8 +1,8 @@
 import { EditIngredientInterface } from "../slices";
 import { API } from "./api";
-import {ReturnData, ReturnError} from "./index";
+import { ReturnData, ReturnError } from "./index";
 
-export const saveIngredients = (productId: number | string | undefined, bodyParams: FormData) => {
+export const saveIngredients = (productId: number, bodyParams: FormData) => {
     return API.post(`products/${productId}/add-bulk-product-additives`, bodyParams)
         .then((response) => response.data)
         .then(ReturnData)
@@ -17,7 +17,7 @@ export const updateIngredient = (updatedIngredientsData: EditIngredientInterface
         .catch(ReturnError);
 };
 
-export const deleteIngredient = (productId: string | undefined | number, ingredientId: number) => {
+export const deleteIngredient = (productId: number, ingredientId: number) => {
     return API.delete(`products/${productId}/delete-product-additive/${ingredientId}`)
         .then((response) => response.data)
         .then(ReturnData)

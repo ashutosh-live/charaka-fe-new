@@ -20,13 +20,13 @@ export const createProduct = (bodyParams: FormData) => {
         .catch(ReturnError);
 }
 
-export const updateProduct = (id: number | string | undefined, params: UpdateProductInterface) => {
+export const updateProduct = (id: number, params: UpdateProductInterface) => {
     return API.put(`/products/edit/${id}`, params).then((response) => response.data)
         .then(ReturnData)
         .catch(ReturnError);
 }
 
-export const getProduct = (id: number | string | undefined) => {
+export const getProduct = (id: number) => {
     return API.get(`/products/detail/${id}`).then((response) => response.data)
         .then(ReturnData)
         .catch(ReturnError);
@@ -81,7 +81,7 @@ export const setProductDefaultImage =  async (productId: number | string, params
         .catch(ReturnError);
 };
 
-export const addSharedProduct = async (id: number | string | undefined, emailsArray: string[]) => {
+export const addSharedProduct = async (id: number, emailsArray: string[]) => {
     return API.post(`/products/${id}/share-product`, emailsArray)
         .then((response) => response.data)
         .then(ReturnData)
@@ -95,14 +95,14 @@ export const getSharedProducts = ({ keyword, page, limit }: ProductPayload) => {
         .catch(ReturnError);
 }
 
-export const getListEmailsProductAlreadySharedWith = (id: number | string | undefined) => {
+export const getListEmailsProductAlreadySharedWith = (id: number) => {
     return API.get(`/products/${id}/share-products/already-shared-list`)
         .then((response) => response.data)
         .then(ReturnData)
         .catch(ReturnError);
 };
 
-export const RevokeEmailProductAlreadySharedWith = async (productId: number | string | undefined, userId: number) => {
+export const RevokeEmailProductAlreadySharedWith = async (productId: number, userId: number) => {
     return API.post(`/products/${productId}/share-products/revoke-email/${userId}`)
         .then((response) => response.data)
         .then(ReturnSuccess)

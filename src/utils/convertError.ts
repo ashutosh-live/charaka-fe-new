@@ -50,6 +50,7 @@ const errors = {
     'change.uploadImage': `Please update Image.`,
     'ocr.failed': `Failed to detect text from image.`,
     'session.expired': `Your session has expired. Please login again.`,
+    'product.invalidId': `Invalid Product Id.`,
 };
 
 export const convertError = (value: string) => {

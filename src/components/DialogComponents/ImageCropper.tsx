@@ -42,7 +42,7 @@ const ImageCropper = (props: ImageCropperInterface) => {
         if (!cropper) return null;
         let croppedCanvas = cropper.getCroppedCanvas();
         const dataURL = croppedCanvas.toDataURL('image/jpg');
-        const file = dataUrlToFile(dataURL, image?.name);
+        const file = dataUrlToFile(dataURL, image?.name ?? "image");
         submit(file);
         close();
     }

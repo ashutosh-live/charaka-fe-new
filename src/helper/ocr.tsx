@@ -1,5 +1,18 @@
 import _ from "lodash";
 
+export const convertToBase64 = (src: any) => new Promise((resolve, reject) => {
+    if (src) {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            if(typeof(reader.result) === "string"){
+                const b64data = reader.result.replace(/^data:image\/(png|jpg);base64,/, '');
+                resolve(b64data);
+            }
+        });
+        reader.readAsDataURL(src);
+    }
+})
+
 export function IgnoreVariables(data: string, variables: string[]) {
     variables.map((variable) => {
         let index = data.toLowerCase().indexOf(variable.toLowerCase());
@@ -14,7 +27,7 @@ export function IgnoreVariables(data: string, variables: string[]) {
 export const filterText = (data: string, startKey: RegExp, endKey: RegExp) => {
     let startRegex = data.toLowerCase().match(startKey);
     let endRegex = data.toLowerCase().match(endKey);
-    if (startRegex && startRegex.index != null && endRegex) {
+    if (startRegex && startRegex.index != null && endRegex && endRegex.index != null) {
         if (startRegex.index != -1 && endRegex.index != -1 && startRegex.index < endRegex.index) {
             return (data.slice(startRegex.index, endRegex.index).trim());
         }

@@ -77,7 +77,6 @@ export const authSlice = createSlice({
       state.status = AUTH_STATUS.FAILED;
     },
     logout: () => {
-      console.log("logouttt------")
       // We do not need to make any changes in state as we remove session storage completely in store.ts
       return initialState;
     },

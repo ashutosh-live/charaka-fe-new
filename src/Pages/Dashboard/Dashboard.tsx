@@ -63,8 +63,7 @@ export const Dashboard = () => {
                              show={sharedProducts && sharedProducts.length > 0}
                              title={"Shared Products"}>
                 <SharedProductSwiper products={sharedProducts}
-                                     productCategories={productCategories}
-                                     showDelete={false}/>
+                                     productCategories={productCategories}/>
             </SwiperContainer>
 
             {/* ------------ Popular Replacements ------------*/}

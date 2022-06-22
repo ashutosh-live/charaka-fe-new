@@ -1,48 +1,151 @@
 import WebcamCapture from "../Webcam";
 import * as Images from '../../assets/images';
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
+import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
+import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
+import { useAppDispatch } from "../../hooks";
+import { getOcrData } from "../../services/ocr";
+import { convertOcrValue, convertToBase64 } from "../../helper/Ocr";
+import { dataUrlToFile, ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
 
 interface CaptureImageInterface {
-    identifyIngredientFunc: (ingredients: FormData) => void;
+    identifyIngredientFunc: (paramsData: FormData) => void;
     identifyIngredient: boolean;
-    show: boolean;
     disabled?: boolean;
+    defaultImage: string | null;
+    show: boolean;
+    productId: number;
 }
 
 interface CaptureImageStateInterface {
-    identifyIngredient: false;
-    imageSrc: any;
+    ingredientImage: File | string | null;
     ingredients: string[];
     loading: boolean;
+    imageChanged: false;
+    errorMessage: string;
 }
 
 export const CaptureImage = (props: CaptureImageInterface) => {
-    const {show, disabled, identifyIngredient, identifyIngredientFunc} = props;
+    const dispatch = useAppDispatch();
+    const {defaultImage, show, disabled, identifyIngredient, productId, identifyIngredientFunc} = props;
 
     const [state, setState] = useState<CaptureImageStateInterface>({
-        identifyIngredient: false,
-        imageSrc: null,
+        ingredientImage: defaultImage,
         ingredients: [],
-        loading: false
+        loading: false,
+        imageChanged: false,
+        errorMessage: ""
     });
 
 
+    useEffect(()=>{
+        setState(prevState => ({...prevState, ingredientImage: defaultImage}));
+    },[defaultImage])
+
+    useEffect(()=>{
+        if(!show){
+            setState(prevState => ({
+                ...prevState,
+                ingredientImage: null,
+                ingredients: [],
+                loading: false,
+                imageChanged: false,
+                errorMessage: ""
+            }));
+        }
+    },[show])
+
+    const IdentifyIngredient = async () => {
+        if(state.imageChanged === false){
+            await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
+        } else if (state.ingredientImage) {
+            let ocrData: string[] = [];
+            try {
+                const loadImageData: any = await convertToBase64(state.ingredientImage);
+                if(loadImageData){
+                    await setState(prevState => ({...prevState, loading: true }));
+                    const text = await getOcrData(loadImageData);
+                    if(text){
+                        ocrData = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
+                    }
+                    await setState(prevState => ({...prevState, loading: false }));
+                }
+            } catch (e) {
+                console.log(e, "error");
+            }
+            if(ocrData && ocrData.length > 0){
+                await openAddIngredientModal(ocrData);
+            } else {
+                dispatch(pushAlertMessage({type: 'error', message: 'ocr.failed'}))
+            }
+            await setState(prevState => ({...prevState, loading: false }));
+        }
+    }
+
+
+    const openAddIngredientModal = (tags: string[]) => {
+        dispatch(openDialog({
+            config: IDENTIFY_INGREDIENTS,
+            options: {
+                submit: UploadIngredient,
+                defaultTags: tags,
+                existingTags: []
+            }
+        }));
+    }
+
+    const UploadIngredient = async (ingredients: string[]) => {
+        await dispatch(closeDialog());
+        await setState(prevState => ({...prevState, loading: true }));
+        let formData = new FormData();
+        if(state.ingredientImage){
+            formData.append("label_image", state.ingredientImage);
+        }
+        formData.append(`ingredients`, ingredients.join(","));
+        formData.append("addIngredient", "false");
+        await identifyIngredientFunc(formData);
+        await setState(prevState => ({...prevState, loading: false, imageChanged: false }));
+    }
+
+    const openCropper = (file: File) => {
+        dispatch(openDialog({
+            config: CROP_IMAGE,
+            options: {
+                image: file,
+                enableZoom: true,
+                submit: setNewImage,
+            }
+        }));
+    }
+
     const scanImage = (imageSrc: any) => {
-        setState(prevState => ({...prevState, imageSrc: imageSrc}));
+        if(imageSrc){
+            const file = dataUrlToFile(imageSrc, `scan-image.png`);
+            openCropper(file);
+        }
+    }
+
+    const setNewImage = (ingredientImage: File | null) => {
+        setState(prevState => ({...prevState, ingredientImage: ingredientImage, imageChanged: true}));
     }
 
     const resetScan = () => {
-        setState(prevState => ({...prevState, imageSrc: null, identifyIngredient: false}));
+        setState(prevState => ({...prevState, ingredientImage: null}));
     }
 
     const disabledAll = disabled || state.loading;
 
-    if (state.imageSrc) {
+    if (state.ingredientImage) {
         return(
             <>
                 <label>Label preview</label>
                 <div className="labelPreview">
-                    <img src={state.imageSrc}/>
+                    {
+                        (typeof(state.ingredientImage) === "string") ?
+                            <S3ProductImage productId={productId} src={state.ingredientImage} className="upload-label-image"/>
+                            :
+                            <ImageWithUrl src={URL.createObjectURL(state.ingredientImage)} className="upload-label-image"/>
+                    }
                 </div>
                 <div className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                     <button className="btn-outline" disabled={disabledAll} onClick={() => resetScan()}>
@@ -50,14 +153,17 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                     </button>
                     {
                         !identifyIngredient &&
-                        <button className="btn-primary" disabled={disabledAll}>
+                        <button className="btn-primary" onClick={IdentifyIngredient} disabled={disabledAll}>
                             Identify Ingredients
+                            <LoaderButtonIcon loading={state.loading}/>
                         </button>
                     }
+                    <MessageAlertDiv message={state.errorMessage} type={"error"} />
                 </div>
             </>
         )
     }
+
     return (
         <>
             <label>Label preview</label>
