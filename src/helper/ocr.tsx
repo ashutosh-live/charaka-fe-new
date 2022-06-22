@@ -14,7 +14,7 @@ export function IgnoreVariables(data: string, variables: string[]) {
 export const filterText = (data: string, startKey: RegExp, endKey: RegExp) => {
     let startRegex = data.toLowerCase().match(startKey);
     let endRegex = data.toLowerCase().match(endKey);
-    if(startRegex && startRegex.index != null && endRegex){
+    if (startRegex && startRegex.index != null && endRegex) {
         if (startRegex.index != -1 && endRegex.index != -1 && startRegex.index < endRegex.index) {
             return (data.slice(startRegex.index, endRegex.index).trim());
         }
@@ -22,7 +22,50 @@ export const filterText = (data: string, startKey: RegExp, endKey: RegExp) => {
     return data;
 }
 
-export function convertOcrValue(data: string, variables?: string[], startKey?: RegExp, endKey?: RegExp, ) {
+type bracesType = "[]" | "()" | "{}";
+const ReplaceBracesData = (data: string, braces: bracesType) => {
+    let startIndexArray: number[] = [], endIndexArray: number[] = [], newData: string = data,
+        startIndex: number = newData.indexOf(braces[0]),
+        endIndex: number = newData.indexOf(braces[1]);
+
+    while (startIndex > -1) {
+        startIndexArray.push(startIndex);
+        startIndex = data.indexOf(braces[0], startIndex + 1);
+    }
+    while (endIndex > -1) {
+        endIndexArray.push(endIndex);
+        endIndex = data.indexOf(braces[1], endIndex + 1);
+    }
+    let indexArrayData = [];
+
+    for (let i = 0; i < startIndexArray.length; i++) {
+        let startIndex: number = startIndexArray[i];
+        let endIndex: number = endIndexArray[0]
+        let nextStartIndex: number = startIndexArray[i + 1];
+        if (!nextStartIndex) {
+            nextStartIndex = data.length;
+        }
+
+        if (startIndex < endIndex && endIndex < nextStartIndex) {
+            indexArrayData.push([startIndex, endIndex]);
+            startIndexArray = startIndexArray.filter(obj => obj != startIndex);
+            endIndexArray = endIndexArray.filter(obj => obj != endIndex);
+            i = -1;
+        }
+    }
+
+    _.map(indexArrayData, ([start, end]) => {
+        const pd = data.slice(start, end + 1);
+        let value = data.slice(start + 1, end).trim();
+        if (value && value.indexOf(",") > -1) {
+            data = data.replace(pd, `,${value},`);
+        }
+    });
+
+    return data;
+}
+
+export function convertOcrValue(data: string, variables?: string[], startKey?: RegExp, endKey?: RegExp,) {
     if (startKey && endKey) {
         data = filterText(data, startKey, endKey);
     }
@@ -30,35 +73,13 @@ export function convertOcrValue(data: string, variables?: string[], startKey?: R
         data = IgnoreVariables(data, variables);
     }
 
-    data = data.replace(/\n/g," ").replace(/ and | AND | And /g,",");
-
-    var parenthesisData = data.match(/\((.+?)\)/g);
-    if (parenthesisData) {
-        _.map(parenthesisData, (pd) => {
-            let value = pd.split("(").join("").split(")").join("").trim();
-            if (value && value.indexOf(",") > - 1) {
-                data= data.replace(pd, `,${value},`);
-            }
-        });
-    }
+    data = data.replace(/\n/g, " ").replace(/ and | AND | And /g, ",");
+    data = ReplaceBracesData(data, "[]");
+    data = ReplaceBracesData(data, "()");
 
     let newDataArray: string[] = [], convertedData: string = "";
     data.split(",").map(async (d) => {
-        convertedData = "";
-        if (d.includes("(") && d.includes(")")) {
-            let startIndex = d.indexOf("(");
-            if (startIndex > 0) {
-                convertedData = d.trim();
-            } else {
-                convertedData = d.split("(").join("").split(")").join("").trim();
-            }
-        } else if (d.includes("(") || d.includes(")")) {
-            d.split("(").join(")").split(")").map(d1 => {
-                convertedData = d1.trim();
-            })
-        } else {
-            convertedData = d.split("(").join("").split(")").join("").trim();
-        }
+        convertedData = d.trim();
         if (convertedData && convertedData.length > 0) {
             newDataArray.push(convertedData)
         }
