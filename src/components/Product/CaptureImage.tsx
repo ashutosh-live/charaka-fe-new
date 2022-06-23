@@ -22,6 +22,7 @@ interface CaptureImageStateInterface {
     loading: boolean;
     imageChanged: false;
     errorMessage: string;
+    ocrData: string[];
 }
 
 export const CaptureImage = (props: CaptureImageInterface) => {
@@ -33,7 +34,8 @@ export const CaptureImage = (props: CaptureImageInterface) => {
         ingredients: [],
         loading: false,
         imageChanged: false,
-        errorMessage: ""
+        errorMessage: "",
+        ocrData: []
     });
 
 
@@ -55,7 +57,9 @@ export const CaptureImage = (props: CaptureImageInterface) => {
     },[show])
 
     const IdentifyIngredient = async () => {
-        if(state.imageChanged === false){
+        if(state.ocrData.length > 0){
+            await openAddIngredientModal(state.ocrData);
+        } else if(state.imageChanged === false){
             await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
         } else if (state.ingredientImage) {
             let ocrData: string[] = [];
@@ -67,7 +71,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                     if(text){
                         ocrData = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
                     }
-                    await setState(prevState => ({...prevState, loading: false }));
+                    await setState(prevState => ({...prevState, loading: false, ocrData: ocrData }));
                 }
             } catch (e) {
                 console.log(e, "error");
@@ -103,7 +107,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
         formData.append(`ingredients`, ingredients.join(","));
         formData.append("addIngredient", "false");
         await identifyIngredientFunc(formData);
-        await setState(prevState => ({...prevState, loading: false, imageChanged: false }));
+        await setState(prevState => ({...prevState, loading: false, imageChanged: false, ocrData: [] }));
     }
 
     const openCropper = (file: File) => {
@@ -137,7 +141,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
     if (state.ingredientImage) {
         return(
             <>
-                <label>Label preview</label>
+                <label>Label Preview</label>
                 <div className="labelPreview">
                     {
                         (typeof(state.ingredientImage) === "string") ?
@@ -151,9 +155,9 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                         Scan Again
                     </button>
                     {
-                        !identifyIngredient &&
+                        state.imageChanged &&
                         <button className="btn-primary" onClick={IdentifyIngredient} disabled={disabledAll}>
-                            Identify Ingredients
+                            {state.ocrData.length > 0 && state.loading ? "Save Ingredients": "Identify Ingredients"}
                             <LoaderButtonIcon loading={state.loading}/>
                         </button>
                     }
@@ -165,12 +169,12 @@ export const CaptureImage = (props: CaptureImageInterface) => {
 
     return (
         <>
-            <label>Label preview</label>
+            <label>Label Preview</label>
             <div className="labelPreview">
                 <WebcamCapture height={300}
                                disabled={disabledAll}
                                show={show}
-                               width={400}
+                               width={"90%"}
                                captureImage={scanImage}
                                className={"btn-outline scanBtn"}
                                icon={<img className="me-2" src={Images.CameraSvg} alt=""/>}/>

@@ -76,7 +76,7 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
 
     return (
         <>
-            <label>Ingredients preview</label>
+            <label>Ingredients Preview</label>
             <div className="form-group Tag">
                 <TagInput className={`form-control ${state.ingredientError ? 'error' : ''}`}
                           name={'ingredient'}

@@ -65,7 +65,7 @@ export const ingredientsSlice = createSlice({
                 const { ingredientsArray } = action.payload;
                 const existingIngredientsId = state.ingredients.map((obj) => obj.id);
                 const filteredIngredients = ingredientsArray.filter((obj) => !existingIngredientsId.includes(obj.id));
-                state.ingredients = [...state.ingredients, ...filteredIngredients];
+                state.ingredients = [ ...filteredIngredients, ...state.ingredients];
             }
         },
         editIngredient: (state, action: PayloadAction<updateIngredient>) => {
