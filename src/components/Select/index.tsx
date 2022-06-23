@@ -28,9 +28,6 @@ const Select = (props: Props) => {
                          displayEmpty
                          defaultValue={placeholder}
                          value={value}
-                         onAbort={()=> console.log("abort", value)}
-                         onClose={()=> console.log("close", value)}
-                         onBlur={()=> console.log("blur", value)}
                          disableUnderline={true}
                          MenuProps={{PaperProps: {style: {maxHeight: 48 * 4.5 + 8, width: 250}}}}
                          {...otherProps}>

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { LoaderButtonIcon, MessageAlertDiv} from "../../helper";
-import {changePassword, pushAlertMessage} from "../../slices";
+import { changePassword } from "../../slices";
 import { validatePassword } from "../../utils";
+import _ from 'lodash';
 
 interface ChangePasswordStateInterface {
     currentPassword: string;
@@ -97,7 +98,6 @@ export const ChangePassword = () => {
                         setState(prevState=> ({...prevState, [`${error.param}Error`]: error.msg}));
                     });
                 } else {
-                    dispatch(pushAlertMessage({type: 'success', message: response.message}));
                     setState(prevState=> ({...prevState, ...DefaultState}));
                 }
             }));

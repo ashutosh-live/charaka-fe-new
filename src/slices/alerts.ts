@@ -6,6 +6,7 @@ import type { AppDispatch } from '../store';
 interface Alert {
   type: string;
   code?: number;
+  skip?: boolean;
   message: string;
 }
 

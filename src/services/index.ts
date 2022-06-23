@@ -1,6 +1,3 @@
-import {store} from "../store";
-import { logout } from '../slices';
-
 export const authSuccessData = (data: any) => {
   return({
     status: data.status,
@@ -17,12 +14,10 @@ export const ReturnData = (data: any) => (data);
 
 export const ReturnSuccess = (data: any) => ({
   status: data.status,
-  message: data?.data?.message ?? data.message
+  message: data?.data?.message ?? data.message,
+  errors: []
 });
 
 export const ReturnError = (error: any) => {
-  if(error.message === "Unauthorized Access"){
-    store.dispatch(logout());
-  }
   return({status: false, message: error.message, errors: error.errors ?? []});
 };

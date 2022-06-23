@@ -18,9 +18,9 @@ const errors = {
     'product.created': 'Product created successfully.',
     'product.updated': 'Product data updated successfully.',
     'product.deleted': 'Product deleted successfully.',
-    'productName.required': 'Product name is required.',
-    'productCategory.required': 'Product Category is required.',
-    'productDescription.required': 'Product Description is required.',
+    'product_name.required': 'Product Name is required.',
+    'product_category_id.required': 'Product Category is required.',
+    'product_description.required': 'Product Description is required.',
     'imageFile.required': 'Image is required.',
     'imageFiles.required': 'Images are required.',
     'ingredient.deleted': 'Ingredient deleted successfully.',
@@ -35,13 +35,12 @@ const errors = {
     'imageUpload.limit10': 'You cannot upload more than 10 images',
     'imageUpload.exceedSizeLimit': 'Image exceed size limit',
     'imageUpload.exceedSizeLimit20mb': 'Image exceed size limit of 20MB',
-    'uploadFile.limit.files10.size20mb': 'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file',
+    'uploadFile.limit.files10.size20mb': 'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file. Extensions allowed are .png, .jpeg',
     'ingredientTag.splitInfo': `You can add ingredients by pressing ' , ' or 'ENTER' key`,
     'ingredient.required': `Ingredient is required`,
     'ingredient.alreadyExist': `Ingredient already Exist`,
     'ingredient.exist.autoRemove': `Ingredient removed because it is already exist`,
     'ingredient.exist.previousList': `Ingredient already added in previous list`,
-
     'emailTags.splitInfo': `You can add multiple emails by pressing ' , ' or 'ENTER' key`,
     'tag.required': `Tag is required`,
     'email.alreadyExist': `Tag already Exist`,
@@ -49,6 +48,9 @@ const errors = {
     'email.exist.previousList': `Tag already added in previous list`,
     'emailTag.selfEmail': `You cannot share product with yourself`,
     'change.uploadImage': `Please update Image.`,
+    'ocr.failed': `Failed to detect text from image.`,
+    'session.expired': `Your session has expired. Please login again.`,
+    'product.invalidId': `Invalid Product Id.`,
 };
 
 export const convertError = (value: string) => {

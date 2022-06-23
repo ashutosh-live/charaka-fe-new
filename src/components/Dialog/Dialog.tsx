@@ -1,12 +1,11 @@
 import {useEffect} from "react";
-import { useAppDispatch, useAppSelector } from "../../hooks";
-import { closeDialog } from "../../slices/dialog";
+import { useAppDispatch } from "../../hooks";
+import { closeDialog } from "../../slices";
 import * as Images from '../../assets/images';
 
 const Dialog = (props: any) => {
 
     const dispatch = useAppDispatch();
-    const dialog = useAppSelector((state) => state.dialog);
 
     const close = () => {
         dispatch(closeDialog());
@@ -33,8 +32,8 @@ const Dialog = (props: any) => {
     const DialogComponent = component;
     return (
         <>
-            <div className={`modal fade show wkModal ${className}`}
-                 id="lostData" tabIndex={-1} aria-hidden="true" style={{display: 'block'}}>
+            <div className={`modal fade show wkModal display-block ${className ?? ''}`}
+                 id="lostData" tabIndex={-1} aria-hidden="true">
                 <div className="modal-dialog">
                     <div className="modal-content">
                         <button type="button"

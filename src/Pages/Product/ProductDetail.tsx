@@ -1,11 +1,10 @@
 import React, {useEffect, useState} from "react";
-import {Link, useNavigate, useParams} from "react-router-dom";
-import {useAppDispatch} from "../../hooks";
-import {getProduct, getProductCategories, startAnimation, stopAnimation} from "../../slices";
-import {IngredientList, ProductDetailComponent, SearchReplacementComponent} from "../../components/Product";
-import {MessageAlertDiv} from "../../helper";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch } from "../../hooks";
+import { getProduct, getProductCategories, startAnimation, stopAnimation } from "../../slices";
+import { IngredientList, ProductDetailComponent, SearchReplacementComponent } from "../../components/Product";
+import { decryptNumber, MessageAlertDiv, NavigateWithToaster } from "../../helper";
 import * as Images from "../../assets/images";
-
 
 interface IObjectKeys {
     [key: string]: any;
@@ -31,15 +30,17 @@ export const ProductDetail = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
+    const productId = decryptNumber(params.id);
+    if(isNaN(productId)){
+        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+    }
 
     const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductDetailState);
-
     useEffect(() => {
         async function GetData() {
-            const {id} = params;
             await dispatch(startAnimation());
             await dispatch(getProductCategories());
-            await dispatch(getProduct(id, () => navigate('/', {replace: true})));
+            await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
             await dispatch(stopAnimation());
         }
 
@@ -75,13 +76,13 @@ export const ProductDetail = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <ProductDetailComponent disabled={state.loading} productId={params.id}/>
+                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
 
                         <div className="additivesList">
                             <IngredientList title="Ingredients"
-                                            limit={5}
+                                            limit={10}
                                             searchAvailable={true}
-                                            productId={params.id}/>
+                                            productId={productId}/>
 
                             <SearchReplacementComponent />
 
@@ -102,7 +103,7 @@ export const ProductDetail = () => {
                                                     <div className="form-outline mb-4 mt-5 formInput">
                                                         <label className="form-label cursor-pointer"
                                                                onClick={() => toggleValue('commentBoxOpened')}>
-                                                               Comment
+                                                            Comment
                                                             <img src={Images.EditGreenSvg} className="edit-comment" alt=""/>
                                                         </label>
                                                         <hr className="m-2 mr-0 ml-0"/>

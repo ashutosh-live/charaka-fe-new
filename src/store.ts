@@ -15,14 +15,6 @@ import additivesReducer from './slices/additives';
 import plantsReducer from './slices/plants';
 import localStorage from "redux-persist/es/storage";
 
-const reHydrateStore =  () => {
-  const data = localStorage.getItem('persist:root');
-  console.log(data, "data\n\n\n");
-  if ( data !== null) {
-    return data;
-  }
-};
-
 const persistConfig = {
   key: 'root',
   storage: localStorage,

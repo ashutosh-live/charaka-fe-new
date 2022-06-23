@@ -20,7 +20,7 @@ export const TrendingReplacementSwiper = (props: Props) => {
                 let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner-product slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width cursor-none">
                             <S3ProductImage image={image} alt=""/>
                             <div className={`overlay-text`}>
                                 {showDelete &&

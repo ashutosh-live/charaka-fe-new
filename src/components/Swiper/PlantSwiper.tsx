@@ -17,7 +17,7 @@ export const PlantSwiper = (props: Props) => {
             {plants && plants.map((plant: PlantInterface, index: number) => {
                 return (
                     <SwiperSlide key={index}>
-                        <div className="slider-inner-product slider-inner full-width">
+                        <div className="slider-inner-product slider-inner full-width pointer-events-none">
                             <PlantImage src={Images.DefaultPlant} alt=""/>
                             <div className={`overlay-text`}>
                                 {showDelete &&

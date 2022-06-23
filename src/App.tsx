@@ -7,7 +7,7 @@ import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
 import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
 import {
-  AddProduct, EditProduct, UploadLabel, Products, ProductDetail, TrendingProducts
+  AddProduct, EditProduct, UploadLabel, MyProductList, ProductDetail, TrendingProducts, MySharedProducts
 } from "./Pages/Product";
 import {
   SearchReplacement, PlantDetail
@@ -35,7 +35,8 @@ const App = () => (
       <Route path="/dashboard" element={<Dashboard />} />
 
       {/* Product Route Start*/}
-        <Route path="/products" element={<Products />} />
+        <Route path="/products" element={<MyProductList />} />
+        <Route path="/sharedProducts" element={<MySharedProducts />} />
         <Route path="/productDetail/:id" element={<ProductDetail />} />
         <Route path="/searchReplacement/:id" element={<SearchReplacement />} />
         <Route path="/addProduct" element={<AddProduct />} />

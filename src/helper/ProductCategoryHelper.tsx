@@ -15,7 +15,7 @@ export function GetCategoryName(categoryId: number, productCategories: ProductCa
 
 export const GetCategoryOption = (productCategories: ProductCategoryInterface[]) =>{
     if(productCategories){
-        return _.map(productCategories, (category, index)=>({label: Camelize(category.name), value: category.id}));
+        return _.map(productCategories, (category)=>({label: Camelize(category.name), value: category.id}));
 
     }
     return[];

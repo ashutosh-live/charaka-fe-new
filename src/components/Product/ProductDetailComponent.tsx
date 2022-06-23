@@ -2,9 +2,16 @@ import { Link, useNavigate } from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
-import {GetCategoryName, S3ProductImage} from "../../helper";
+import {encrypt, GetCategoryName, S3ProductImage} from "../../helper";
 import { Tooltip } from "@mui/material";
-import { closeDialog, createSharedProducts, deleteProduct, openDialog, UserProductPhotosInterface } from "../../slices";
+import {
+    closeDialog,
+    createSharedProducts,
+    deleteProduct,
+    openDialog,
+    startAnimation, stopAnimation,
+    UserProductPhotosInterface
+} from "../../slices";
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from "../DialogComponents";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { useEffect, useState } from "react";
@@ -19,7 +26,7 @@ const sliderSetting = {
 
 interface ProductDetailPropsInterface {
     disabled: boolean;
-    productId: string | undefined;
+    productId: number;
 }
 
 interface ProductDetailStateInterface {
@@ -27,13 +34,15 @@ interface ProductDetailStateInterface {
     productCategory: string;
     productDescription: string;
     images: UserProductPhotosInterface[];
+    userProductId: number;
 }
 
 const DefaultProductState: ProductDetailStateInterface = {
     productName: "",
     productCategory: "",
     productDescription: "",
-    images: []
+    images: [],
+    userProductId: -1
 }
 
 
@@ -43,6 +52,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
 
     const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductState);
 
+    const currentUser = useAppSelector((state) => state.auth.userDetails);
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
 
@@ -52,21 +62,22 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
 
     const setProductData = () => {
         if(productData){
-            const {product_name, product_category_id, description, product_photos } = productData;
+            const { product_name, product_category_id, description, product_photos, user_id } = productData;
             let images = [] as UserProductPhotosInterface[];
             product_photos && _.map(product_photos, (data, index: number)=>{
                 images.push(data);
             });
             setState(prevState => ({...prevState,
                 productName: product_name, productCategory: GetCategoryName(product_category_id, productCategories),
-                productDescription: description, images: images
+                productDescription: description, images: images,
+                userProductId: user_id
             }));
         } else {
             setState(prevState => ({...prevState, ...DefaultProductState}))
         }
     }
 
-    const { images, productName, productCategory, productDescription } = state;
+    const { images, productName, productCategory, productDescription, userProductId } = state;
     const { disabled, productId } = props;
 
     const openSharedProductModal = () => {
@@ -84,7 +95,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         }));
     }
 
-    const openDeleteProductModal = (id: number | string | undefined) => {
+    const openDeleteProductModal = (id: number) => {
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
@@ -94,9 +105,11 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         }));
     }
 
-    const softDeleteProduct = (id: number | string | undefined) =>{
-        dispatch(deleteProduct({id: id}, () => navigate('/products', {replace: true})));
+    const softDeleteProduct = async (id: number) =>{
         closeDialogBox();
+        await dispatch(startAnimation());
+        await dispatch(deleteProduct({id: id}, () => navigate('/products', {replace: true})));
+        await dispatch(stopAnimation());
     }
 
     const closeDialogBox = () => {
@@ -110,19 +123,23 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                     <div className="upImg">
                         <Slider {...sliderSetting} className="slider">
                             {
-                                images && _.map(images, (image, key) => (
-                                    <div key={key} className="upload-label-images">
-                                        <S3ProductImage image={image} className="wh-176"/>
-                                        {
-                                            image.default_image &&
-                                            <label className={`markDefaultBtn "default-marked"`}>
-                                                <Tooltip title="Default Image">
-                                                    <img src={Images.StarGreenSvg}/>
-                                                </Tooltip>
-                                            </label>
-                                        }
-                                    </div>
-                                ))
+                                (images && images.length > 0 ) ? _.map(images, (image, key) => (
+                                        <div key={key} className="upload-label-images">
+                                            <S3ProductImage image={image} className="wh-176"/>
+                                            {
+                                                image.default_image &&
+                                                <label className={`markDefaultBtn "default-marked"`}>
+                                                    <Tooltip title="Default Image">
+                                                        <img src={Images.StarGreenSvg}/>
+                                                    </Tooltip>
+                                                </label>
+                                            }
+                                        </div>
+                                    ))
+                                    :
+                                    <>
+                                        <img src={Images.DefaultProduct} className="wh-176"/>
+                                    </>
                             }
                         </Slider>
                     </div>
@@ -135,21 +152,26 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                         {productDescription}
                     </p>
                     <div className="productBtnOuter">
-                        <Link to={`/editProduct/${productId}`}
+                        <Link to={`/editProduct/${encrypt(productId)}`}
                               className={`productBtn transparent ${disabled ? 'disabled' : ''}`}>
                             Edit Product
                             <img src={Images.EditSvg} alt=""/>
                         </Link>
-                        <button className="productBtn transparent"
-                                disabled={disabled}
-                                onClick={() => openDeleteProductModal(productId)}>
-                            Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
-                        </button>
-                        <button className="productBtn transparent"
-                                disabled={disabled}
-                                onClick={() => openSharedProductModal()}>
-                            Share Product <img src={Images.ShareSvg} alt=""/>
-                        </button>
+                        {
+                            currentUser.id === userProductId &&
+                            <>
+                                <button className="productBtn transparent"
+                                        disabled={disabled}
+                                        onClick={() => openDeleteProductModal(productId)}>
+                                    Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
+                                </button>
+                                <button className="productBtn transparent"
+                                        disabled={disabled}
+                                        onClick={() => openSharedProductModal()}>
+                                    Share Product <img src={Images.ShareSvg} alt=""/>
+                                </button>
+                            </>
+                        }
                     </div>
                 </div>
             </div>

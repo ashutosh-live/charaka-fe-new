@@ -21,6 +21,7 @@ import {
     ManualIngredient
 } from "../../components/Product";
 import * as Images from "../../assets/images";
+import {decryptNumber, NavigateWithToaster} from "../../helper";
 
 const LABEL_TYPE = {
     UPLOAD: "UPLOAD",
@@ -40,6 +41,10 @@ export const UploadLabel = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
+    const productId = decryptNumber(params.id);
+    if(isNaN(productId)){
+        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+    }
 
     const [state, setState] = useState<UploadLabelStateInterface>({
         labelType: LABEL_TYPE.UPLOAD,
@@ -54,10 +59,9 @@ export const UploadLabel = () => {
 
     useEffect(() => {
         async function GetData() {
-            const { id } = params;
             await dispatch(startAnimation());
             await dispatch(getProductCategories());
-            await dispatch(getProduct(id, () => navigate('/', {replace: true})));
+            await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
             await dispatch(stopAnimation());
         }
         GetData();
@@ -110,7 +114,6 @@ export const UploadLabel = () => {
 
     const IdentifyIngredientFunc = async (paramsData: FormData, callBack?: VoidFunction) => {
         setState(prevState => ({ ...prevState, loading: true }));
-        const { id: productId } = params;
         await dispatch(saveIngredients(productId, paramsData, false, ()=>{
             setState(prevState => ({ ...prevState, identifyIngredient: true, loading: false }));
             callBack && callBack();
@@ -144,7 +147,7 @@ export const UploadLabel = () => {
                             </h2>
                         </div>
 
-                        <ProductDetailComponent disabled={state.loading} productId={params.id}/>
+                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
 
                         <hr className="mt-5"/>
                         <div className="row">
@@ -213,12 +216,15 @@ export const UploadLabel = () => {
                                                      identifyIngredientFunc={IdentifyIngredientFunc}
                                                      defaultImage={state.labelImagePath}
                                                      disabled={state.loading}
+                                                     productId={productId}
                                                      identifyIngredient={state.identifyIngredient}/>
                                     </div>
 
                                     <div className={`tab-pane ${ state.labelType === LABEL_TYPE.SCAN ? 'd-block' : ''}`}>
                                         <CaptureImage show={state.labelType === LABEL_TYPE.SCAN} 
                                                       disabled={state.loading}
+                                                      defaultImage={state.labelImagePath}
+                                                      productId={productId}
                                                       identifyIngredientFunc={IdentifyIngredientFunc}
                                                       identifyIngredient={state.identifyIngredient}/>
                                     </div>
@@ -238,7 +244,7 @@ export const UploadLabel = () => {
                             <IngredientList title="Ingredients List"
                                             className="additivesList"
                                             searchAvailable={true}
-                                            productId={params.id}/>
+                                            productId={productId}/>
                         }
 
                     </div>

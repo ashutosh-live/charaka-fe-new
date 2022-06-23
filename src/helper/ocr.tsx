@@ -1,7 +1,22 @@
-export function IgnoreVariables(data: string, variables: string[]){
-    variables.map((variable) =>{
+import _ from "lodash";
+
+export const convertToBase64 = (src: any) => new Promise((resolve, reject) => {
+    if (src) {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            if(typeof(reader.result) === "string"){
+                const b64data = reader.result.replace(/^data:image\/(png|jpg);base64,/, '');
+                resolve(b64data);
+            }
+        });
+        reader.readAsDataURL(src);
+    }
+})
+
+export function IgnoreVariables(data: string, variables: string[]) {
+    variables.map((variable) => {
         let index = data.toLowerCase().indexOf(variable.toLowerCase());
-        while(index != -1){
+        while (index != -1) {
             data = `${data.slice(0, index)}${data.slice(index + variable.length)}`
             index = data.toLowerCase().indexOf(variable.toLowerCase());
         }
@@ -9,64 +24,79 @@ export function IgnoreVariables(data: string, variables: string[]){
     return data;
 }
 
-export const filterText = (data: string, startKey: string, endKey: string) => {
-    let startIndex = data.toLowerCase().indexOf(startKey.toLowerCase());
-    let endIndex = data.toLowerCase().indexOf(endKey.toLowerCase(), startIndex);
-    if(startIndex != -1 && endIndex != -1){
-        return(data.slice(startIndex,endIndex).trim());
-    } else {
-        return data;
+export const filterText = (data: string, startKey: RegExp, endKey: RegExp) => {
+    let startRegex = data.toLowerCase().match(startKey);
+    let endRegex = data.toLowerCase().match(endKey);
+    if (startRegex && startRegex.index != null && endRegex && endRegex.index != null) {
+        if (startRegex.index != -1 && endRegex.index != -1 && startRegex.index < endRegex.index) {
+            return (data.slice(startRegex.index, endRegex.index).trim());
+        }
     }
+    return data;
 }
 
-export function convertOcrValue(data: string, startKey?: string, endKey?: string, variables?: string[]){
-    if(startKey && endKey){
-        data = filterText(data, startKey,endKey);
+type bracesType = "[]" | "()" | "{}";
+const ReplaceBracesData = (data: string, braces: bracesType) => {
+    let startIndexArray: number[] = [], endIndexArray: number[] = [], newData: string = data,
+        startIndex: number = newData.indexOf(braces[0]),
+        endIndex: number = newData.indexOf(braces[1]);
+
+    while (startIndex > -1) {
+        startIndexArray.push(startIndex);
+        startIndex = data.indexOf(braces[0], startIndex + 1);
     }
-    if(variables && variables.length > 0){
+    while (endIndex > -1) {
+        endIndexArray.push(endIndex);
+        endIndex = data.indexOf(braces[1], endIndex + 1);
+    }
+    let indexArrayData = [];
+
+    for (let i = 0; i < startIndexArray.length; i++) {
+        let startIndex: number = startIndexArray[i];
+        let endIndex: number = endIndexArray[0]
+        let nextStartIndex: number = startIndexArray[i + 1];
+        if (!nextStartIndex) {
+            nextStartIndex = data.length;
+        }
+
+        if (startIndex < endIndex && endIndex < nextStartIndex) {
+            indexArrayData.push([startIndex, endIndex]);
+            startIndexArray = startIndexArray.filter(obj => obj != startIndex);
+            endIndexArray = endIndexArray.filter(obj => obj != endIndex);
+            i = -1;
+        }
+    }
+
+    _.map(indexArrayData, ([start, end]) => {
+        const pd = data.slice(start, end + 1);
+        let value = data.slice(start + 1, end).trim();
+        if (value && value.indexOf(",") > -1) {
+            data = data.replace(pd, `,${value},`);
+        }
+    });
+
+    return data;
+}
+
+export function convertOcrValue(data: string, variables?: string[], startKey?: RegExp, endKey?: RegExp,) {
+    if (startKey && endKey) {
+        data = filterText(data, startKey, endKey);
+    }
+    if (variables && variables.length > 0) {
         data = IgnoreVariables(data, variables);
     }
-    data = data.split(".").join(",");
-    let dataArray: string[] = [], newDataArray: string[] = [],    
-        startIndex: number = 0, endIndex: number = 0, startCommaIndex: number = 0;
-    while(data != ''){
-        startCommaIndex = data.indexOf(',');
-        startIndex = data.indexOf('(');
-        endIndex = data.indexOf(')');
-        if(startCommaIndex == -1){
-            dataArray.push(data.trim());
-            data = "";
-        } else if(startIndex > 0 && endIndex > 0 && (startCommaIndex > endIndex)){
-            dataArray.push(data.slice(0,endIndex + 1).trim())
-            data = data.slice(endIndex + 1);
-        } else if(startCommaIndex > 0) {
-            dataArray.push(data.slice(0,startCommaIndex).trim())
-            data = data.slice(startCommaIndex + 1);
-        } else {
-            dataArray.push(data.trim());
-            data = "";
+
+    data = data.replace(/\n/g, " ").replace(/ and | AND | And /g, ",");
+    data = ReplaceBracesData(data, "[]");
+    data = ReplaceBracesData(data, "()");
+
+    let newDataArray: string[] = [], convertedData: string = "";
+    data.split(",").map(async (d) => {
+        convertedData = d.trim();
+        if (convertedData && convertedData.length > 0) {
+            newDataArray.push(convertedData)
         }
-        if(data.indexOf(',') == 0){
-            data = data.slice(1).trim();
-        }
-    }
-    dataArray.map(async (data)=> {
-        await data.split(",").map(d => {
-            if (d.includes("(") && d.includes(")")) {
-                let startIndex = d.indexOf("(");
-                if (startIndex > 0) {
-                    newDataArray.push(d.trim());
-                } else {
-                    newDataArray.push(d.split("(").join("").split(")").join("").trim())
-                }
-            } else if (d.includes("(") || d.includes(")")) {
-                d.split("(").join(")").split(")").map(d1 => {
-                    newDataArray.push(d1.trim());
-                })
-            } else {
-                newDataArray.push(d.split("(").join("").split(")").join("").trim())
-            }
-        });
-    })
-    return(newDataArray.filter(data => data.split(",").join("")));
+    });
+
+    return (newDataArray);
 }

@@ -1,6 +1,6 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../assets/css/tag-input.css';
-import {MessageAlertDiv} from "./Common";
+import { MessageAlertDiv } from "./Common";
 
 interface Props {
     defaultTags: string[];

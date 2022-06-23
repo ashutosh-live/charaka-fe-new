@@ -1,9 +1,11 @@
-import React, {useState} from 'react';
-import {useAppDispatch, useAppSelector} from '../../hooks';
-import {LoaderButtonIcon, MessageAlertDiv, S3UserImage} from "../../helper";
+import React, { useState } from 'react';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { LoaderButtonIcon, MessageAlertDiv, S3UserImage } from "../../helper";
 import * as Images from '../../assets/images';
-import {pushAlertMessage, updateDetail} from "../../slices";
-import {validatePhone} from "../../utils";
+import { openDialog, pushAlertMessage, updateDetail } from "../../slices";
+import { validatePhone } from "../../utils";
+import { CROP_IMAGE } from "../../components/DialogComponents";
+import _ from 'lodash';
 
 interface EditProfileStateInterface {
     firstName: string;
@@ -48,10 +50,27 @@ export const EditProfile = () => {
                 dispatch(pushAlertMessage({message: "imageUpload.exceedSizeLimit20mb", type: "error"}));
                 return;
             }
-            setState(prevState => ({...prevState, avatar: files[0], imageChanged: true}));
+            openCropper(files[0]);
         }
         event.target.files = null;
-    };
+    }
+
+    const openCropper = (file: File) => {
+        dispatch(openDialog({
+            config: CROP_IMAGE,
+            options: {
+                image: file,
+                aspectRatio: 1,
+                enableZoom: true,
+                submit: setAvatarImage,
+            }
+        }));
+    }
+
+    const setAvatarImage = (file: File) =>{
+        setState(prevState => ({...prevState, avatar: file, imageChanged: true}));
+    }
+
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, pattern } = e.target;
@@ -306,4 +325,3 @@ export const EditProfile = () => {
         </>
     );
 };
-
