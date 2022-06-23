@@ -1,10 +1,9 @@
 import React, {useEffect, useState} from "react";
 import * as Images from '../../assets/images';
-import { ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
+import { ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage,convertOcrValue, convertToBase64 } from "../../helper";
 import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import { useAppDispatch } from "../../hooks";
-import { convertOcrValue, convertToBase64 } from "../../helper/Ocr";
 import { getOcrData } from "../../services/ocr";
 
 interface UploadLabelStateInterface {

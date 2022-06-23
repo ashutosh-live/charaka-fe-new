@@ -5,8 +5,7 @@ import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import { useAppDispatch } from "../../hooks";
 import { getOcrData } from "../../services/ocr";
-import { convertOcrValue, convertToBase64 } from "../../helper/Ocr";
-import { dataUrlToFile, ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
+import { convertOcrValue, convertToBase64, dataUrlToFile, ImageWithUrl, LoaderButtonIcon, MessageAlertDiv, S3ProductImage } from "../../helper";
 
 interface CaptureImageInterface {
     identifyIngredientFunc: (paramsData: FormData) => void;

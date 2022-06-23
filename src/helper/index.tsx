@@ -6,3 +6,4 @@ export * from "./ScrollToTop";
 export * from "./SearchReplacementHelper";
 export * from "./Encryption";
 export * from "./NavigationHelper";
+export * from "./Ocr";
