@@ -320,7 +320,6 @@ export const EditProduct = () => {
     }
 
     const validate = () => {
-        return true;
         let error = false;
         setState(prevState => ({
             ...prevState,
@@ -334,7 +333,7 @@ export const EditProduct = () => {
             setState(prevState => ({...prevState, product_category_id_error: 'product_category_id.required'}));
             error = true;
         }
-        if (state.product_description === "") {
+        if (state.product_description.length === 0) {
             setState(prevState => ({
                 ...prevState,
                 product_description_error: 'product_description.required'
