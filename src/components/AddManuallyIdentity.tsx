@@ -93,7 +93,7 @@ const AddManuallyIdentity = () => {
                                         </div>
                                     </div>
                                     <div className="tab-pane" id="home" role="tabpanel" aria-labelledby="home-tab">
-                                        <label>Label preview</label>
+                                        <label>Label Preview</label>
                                         <div className="labelPreview">
                                             <img src="/images/image 5.jpg"/>
                                         </div>
@@ -105,7 +105,7 @@ const AddManuallyIdentity = () => {
                                     </div>
                                     <div className="tab-pane" id="profile" role="tabpanel"
                                          aria-labelledby="profile-tab">
-                                        <label>Label preview</label>
+                                        <label>Label Preview</label>
                                         <div className="labelPreview">
                                             <img src="/images/image 8.jpg"/>
                                         </div>
@@ -118,7 +118,7 @@ const AddManuallyIdentity = () => {
                                     </div>
                                     <div className="tab-pane" id="messages" role="tabpanel"
                                          aria-labelledby="messages-tab">
-                                        <label>Ingredients preview</label>
+                                        <label>Ingredients Preview</label>
 
                                         <div className="form-group Tag">
                                             <input type="text"

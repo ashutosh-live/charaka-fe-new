@@ -11,8 +11,8 @@ interface WebcamProps {
     captureImage: (source: any) => void;
     className?: string;
     icon?: any;
-    height?: number;
-    width?: number;
+    height?: number | string;
+    width?: number | string;
     show?: boolean | undefined;
     disabled?: boolean | undefined;
 }
@@ -65,7 +65,7 @@ const WebcamCapture = (props: WebcamProps) => {
                                 videoConstraints={videoConstraints}/>
                         <div>
                             <button onClick={capture} disabled={disabled} className={className}>
-                                {icon} Capture photo
+                                {icon} Capture Photo
                             </button>
                         </div>
 

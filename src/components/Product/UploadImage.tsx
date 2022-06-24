@@ -12,6 +12,7 @@ interface UploadLabelStateInterface {
     loading: boolean;
     imageChanged: boolean;
     errorMessage: string;
+    ocrData: string[];
 }
 
 interface UploadImageInterface {
@@ -32,7 +33,8 @@ export const UploadImage = (props: UploadImageInterface) => {
         ingredients: [],
         loading: false,
         imageChanged: false,
-        errorMessage: ""
+        errorMessage: "",
+        ocrData: []
     });
 
 
@@ -54,7 +56,9 @@ export const UploadImage = (props: UploadImageInterface) => {
     },[show])
 
     const IdentifyIngredient = async () =>{
-        if(state.imageChanged === false){
+        if(state.ocrData.length > 0){
+            await openAddIngredientModal(state.ocrData);
+        } else if(state.imageChanged === false){
             await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
         } else if (state.ingredientImage) {
             let ocrData: string[] = [];
@@ -66,7 +70,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                     if(text){
                         ocrData = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
                     }
-                    await setState(prevState => ({...prevState, loading: false }));
+                    await setState(prevState => ({...prevState, loading: false, ocrData: ocrData }));
                 }
             } catch (e) {
                 console.log(e, "error");
@@ -104,7 +108,7 @@ export const UploadImage = (props: UploadImageInterface) => {
 
     const UploadIngredient = async (ingredients: string[]) => {
         await dispatch(closeDialog());
-        await setState(prevState => ({...prevState, loading: true }));
+        await setState(prevState => ({...prevState, loading: true,  }));
         let formData = new FormData();
         if(state.ingredientImage){
             formData.append("label_image", state.ingredientImage);
@@ -112,7 +116,7 @@ export const UploadImage = (props: UploadImageInterface) => {
         formData.append(`ingredients`, ingredients.join(","));
         formData.append("addIngredient", "false");
         await identifyIngredientFunc(formData);
-        await setState(prevState => ({...prevState, loading: false, imageChanged: false }));
+        await setState(prevState => ({...prevState, loading: false, imageChanged: false, ocrData: [] }));
     }
 
     const uploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,7 +141,7 @@ export const UploadImage = (props: UploadImageInterface) => {
             {
                 state.ingredientImage ?
                     <>
-                        <label>Label preview</label>
+                        <label>Label Preview</label>
                         <div className="labelPreview">
                             {
                                 (typeof(state.ingredientImage) === "string") ?
@@ -151,9 +155,9 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 Upload Again
                             </button>
                             {
-                                !identifyIngredient &&
+                                state.imageChanged &&
                                 <button className="btn-primary mr-0-imp" disabled={disabledAll} onClick={IdentifyIngredient}>
-                                    Identify Ingredients
+                                    {state.ocrData.length > 0 && state.loading ? "Save Ingredients": "Identify Ingredients"}
                                     <LoaderButtonIcon loading={state.loading}/>
                                 </button>
                             }

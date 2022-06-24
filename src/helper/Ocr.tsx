@@ -91,12 +91,28 @@ export function convertOcrValue(data: string, variables?: string[], startKey?: R
     data = ReplaceBracesData(data, "()");
 
     let newDataArray: string[] = [], convertedData: string = "";
-    data.split(",").map(async (d) => {
+    _.map(data.split(","),async (d, i) => {
         convertedData = d.trim();
+        if (d.includes("(") && d.includes(")") || d.includes("[") && d.includes("]")) {
+            convertedData = getConvertedData(d,"(", ")");
+            convertedData = getConvertedData(convertedData,"[", "]");
+        } else if (d.includes("(") || d.includes(")") ||d.includes("[") || d.includes("]")) {
+            convertedData = d.split("(").join("").split(")").join("").trim();
+            convertedData = convertedData.split("[").join("").split("]").join("").trim();
+        }
         if (convertedData && convertedData.length > 0) {
             newDataArray.push(convertedData)
         }
     });
 
     return (newDataArray);
+}
+
+function getConvertedData(data: string, startBrace: string, endedBrace: string){
+    let startIndex = data.indexOf(startBrace);
+    if (startIndex > 0) {
+        return data.trim();
+    } else {
+        return data.split(startBrace).join("").split(endedBrace).join("").trim();
+    }
 }
