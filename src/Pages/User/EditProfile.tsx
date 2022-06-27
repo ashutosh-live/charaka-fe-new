@@ -139,7 +139,7 @@ export const EditProfile = () => {
             error = true;
         }
 
-        if(phone.length < 0 && (!validatePhoneNumber())){
+        if(phone.length > 0 && (!validatePhoneNumber())){
             setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
             error = true;
         }
