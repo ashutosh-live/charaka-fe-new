@@ -6,6 +6,9 @@ import { openDialog, pushAlertMessage, updateDetail } from "../../slices";
 import { validatePhone } from "../../utils";
 import { CROP_IMAGE } from "../../components/DialogComponents";
 import _ from 'lodash';
+import PhoneInput,{parsePhoneNumber,isValidPhoneNumber} from 'react-phone-number-input'
+import 'react-phone-number-input/style.css'
+import {E164Number} from 'libphonenumber-js/core';
 
 interface EditProfileStateInterface {
     firstName: string;
@@ -32,7 +35,7 @@ export const EditProfile = () => {
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
-        phone: (user?.phone ?? ""),
+        phone: ((user?.country_code ? `+${user.country_code}` : "" ) + user?.phone ?? ""),
         avatar: user?.avatar ?? null,
         firstNameError: "",
         lastNameError: "",
@@ -78,6 +81,28 @@ export const EditProfile = () => {
             setState(prevState => ({...prevState, [name]: value}))
         }
     }
+    const handlePhoneChange = (phone: E164Number)=>{ 
+        if(phone){
+            setState(prevState => ({...prevState, phone: phone}))
+            }
+        else{
+            setState(prevState => ({...prevState, phone: ""}))
+        }
+    }
+    const validatePhoneNumber = ()=>{
+        if(state.phone.length>0){
+            if(isValidPhoneNumber(state.phone)){
+                setState(prevState => ({...prevState, phoneError: ""}));
+                return true
+            }else{
+                setState(prevState => ({...prevState, phoneError: "phone.validationError"}));
+                return false
+            }
+        }else{
+            setState(prevState => ({...prevState, phoneError: ""}));
+            return true
+        }
+    }
 
     const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
         const {name, value} = e.target;
@@ -114,7 +139,7 @@ export const EditProfile = () => {
             error = true;
         }
 
-        if(phone.length > 0 && (!validatePhone(phone) || !(phone.length >= 5 && phone.length <= 12))){
+        if(phone.length < 0 && (!validatePhoneNumber())){
             setState(prevState => ({...prevState, phoneError: `phone.validationError`}));
             error = true;
         }
@@ -150,7 +175,16 @@ export const EditProfile = () => {
                 }
                 params.append('firstName', firstName.trim());
                 params.append('lastName', lastName.trim());
-                params.append('phone', phone.trim());
+
+                if(phone && phone.length > 0){
+                    const phoneNumber = parsePhoneNumber(phone)
+                    params.append('country_code', (phoneNumber && phoneNumber.countryCallingCode) ?? "");
+                    params.append('phone', (phoneNumber && phoneNumber.nationalNumber) ?? "");
+                } else {
+                    params.append('phone', "");
+                    params.append('country_code', "");
+                }
+
                 params.append('address', address.trim());
                 await setState(prevState => ({...prevState, loading: true}));
                 await dispatch(updateDetail(params, (status, response) => {
@@ -273,7 +307,7 @@ export const EditProfile = () => {
                                             <label className="form-label">
                                                 Phone Number
                                             </label>
-                                            <input type="text"
+                                            {/* <input type="text"
                                                    className={`form-control ${state.phoneError ? "error" : ""}`}
                                                    name="phone"
                                                    placeholder="Enter Phone Number"
@@ -282,7 +316,21 @@ export const EditProfile = () => {
                                                    onChange={handleChange}
                                                    maxLength={13}
                                                    onFocus={resetErrorMessage}
-                                                   disabled={state.loading}/>
+                                                   disabled={state.loading}/> */}
+
+                                             <PhoneInput
+                                              international
+                                              name="phone"
+                                              className={`form-control ${state.phoneError ? "error" : ""}`}                                           
+                                              placeholder="Enter Phone Number"
+                                              value={state.phone}                                                                                   
+                                              disabled={state.loading}
+                                              defaultCountry="IN"
+                                              onChange={handlePhoneChange}
+                                              onBlur={validatePhoneNumber}  
+                                              maxLength={18}                                         
+                                              />
+
                                             <MessageAlertDiv message={state.phoneError} type={"error"}/>
                                         </div>
                                     </div>
