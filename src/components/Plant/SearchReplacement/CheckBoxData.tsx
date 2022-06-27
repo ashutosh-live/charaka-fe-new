@@ -2,13 +2,6 @@ import _ from "lodash";
 import * as Images from "../../../assets/images";
 import React, {useEffect, useState} from "react";
 import {IngredientInterface} from "../../../slices";
-import {useNavigate, useParams} from "react-router-dom";
-
-interface TagsDataInterface {
-    id: number;
-    title: string;
-    checked: boolean;
-}
 
 interface IObjectKeys {
     [key: string]: any;
@@ -28,8 +21,6 @@ interface CheckBoxDataState extends IObjectKeys {
 
 export const CheckBoxData = (props: CheckBoxDataProps) => {
     const {ingredients, selected, submit} = props;
-    const params = useParams();
-    const navigate = useNavigate();
     const [state, setState] = useState<CheckBoxDataState>({
         selectedIds: selected,
         showMore: false,
@@ -45,7 +36,7 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
         if (ingredients) {
             let ids = ingredients.map((ingredient => ingredient.id));
             showMore = selected.length !== ingredients.length;
-            selectedMore = !(_.isEqual(ids, selected));
+            selectedMore = !(_.isEqual(ids.sort(), selected.sort()));
         }
         setState(prevState => ({...prevState, selectedIds: selected, showMore, selectedMore}))
     }
@@ -54,16 +45,8 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
         setState({...state, [name]: !state[name]});
     }
 
-    const toggleCheckBox = (id: number) => {
-        if (state.selectedIds.includes(id)) {
-            setState(prevState => ({...prevState, selectedIds: prevState.selectedIds.filter((obj) => obj != id)}))
-        } else {
-            setState(prevState => ({...prevState, selectedIds: [...prevState.selectedIds, id]}))
-        }
-    }
-
-    const onSubmit = async () => {
-        submit(state.selectedIds);
+    const onSubmit = async (ids?: number[]) => {
+        submit(ids ?? state.selectedIds);
     }
 
     const onCancel = async () => {
@@ -73,9 +56,26 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
     let IngredientData = ingredients && _.filter(ingredients, (ingredient) => selected.includes(ingredient.id));
     if ((!state.showMore && state.selectedMore) && IngredientData) {
         IngredientData = [...IngredientData, ...(_.filter(ingredients, (ingredient) => !(selected.includes(ingredient.id))))]
+
     }
 
     const moreAvailable = IngredientData?.length != ingredients?.length;
+
+    const toggleCheckBox = async (id: number) => {
+        if (state.selectedIds.includes(id)) {
+            const selectedIds = state.selectedIds.filter((obj) => obj != id);
+            setState(prevState => ({...prevState, selectedIds: prevState.selectedIds.filter((obj) => obj != id)}))
+            if(state.showMore && state.selectedMore && moreAvailable){
+                await onSubmit(selectedIds);
+            }
+        } else {
+            const selectedIds = [...state.selectedIds, id];
+            setState(prevState => ({...prevState, selectedIds: [...prevState.selectedIds, id]}))
+            if(state.showMore && state.selectedMore && moreAvailable){
+                await onSubmit(selectedIds);
+            }
+        }
+    }
 
     return (
         <>

@@ -67,6 +67,20 @@ export const S3UserImage = (props: any) =>{
     return(<UserImage {...propsData} src={src} component={"avatar"}/>);
 }
 
+export const S3PlantImage = (props: any) =>{
+    let { image, plant_id, src, ...propsData} = props;
+    if(image && image.file_path){
+        if(image.file_path.includes("https://") || image.file_path.includes("http://")){
+            src = image.file_path;
+        } else {
+            src = `${process.env.S3_BASE_URL}/plants/images/${image.plant_id}/${image.file_path}`;
+        }
+    } else if(plant_id){
+        src = `${process.env.S3_BASE_URL}/plants/images/${plant_id}/${src}`;
+    }
+    return(<PlantImage {...propsData} src={src} component={"plants"}/>);
+}
+
 const ProductImage = (props: any) => {
     function addDefaultSrc(event: any){
         event.target.src = Images.DefaultProduct;

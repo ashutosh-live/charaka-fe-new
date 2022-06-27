@@ -5,7 +5,7 @@ import Select, {MultipleSelect} from "../../components/Select";
 import {
     getProduct, getProductCategories, getSearchReplacementData,
     openDialog, closeDialog, saveIngredients,
-    startAnimation, stopAnimation, IngredientInterface,
+    startAnimation, stopAnimation, IngredientInterface, setDefaultSearchReplacementData,
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import {useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
@@ -35,6 +35,7 @@ interface SearchReplacementState extends IObjectKeys {
     selectedIngredients: number[];
     hideFilters: boolean;
     search: string;
+    searchedIds: number[];
 }
 
 export const SearchReplacement = () => {
@@ -66,7 +67,8 @@ export const SearchReplacement = () => {
         viscosityOptions: [],
         selectedIngredients: selectedIds,
         hideFilters: false,
-        search: ""
+        search: "",
+        searchedIds: []
     });
 
     const productData = useAppSelector((state) => state.product.product);
@@ -75,12 +77,12 @@ export const SearchReplacement = () => {
     const totalRecords = useAppSelector((state) => state.searchReplacement.count);
     const replacementData = useAppSelector((state) => state.searchReplacement.rows);
 
+
     useEffect(() => {
         async function GetData(id: number) {
             await dispatch(startAnimation());
-            await dispatch(getProductCategories());
             await dispatch(getProduct(id, navigateToDashboard));
-            await dispatch(getSearchReplacementData());
+            await dispatch(getProductCategories());
             await dispatch(stopAnimation());
         }
 
@@ -91,10 +93,37 @@ export const SearchReplacement = () => {
         }
     }, [productId]);
 
+    useEffect(() => {
+        async function GetData() {
+            await dispatch(startAnimation());
+            await GetReplacementFromApi();
+            await dispatch(stopAnimation());
+        }
+        GetData();
+    }, [ingredients]);
+
+    const GetReplacementFromApi = async (selectedIngredients: number[] = state.selectedIngredients) =>{
+        let additivesIds: number[] = [];
+        ingredients && ingredients.map(({additive_id, id})=>{
+            if(selectedIngredients.includes(id) && additive_id){
+                additivesIds.push(additive_id);
+            }
+        });
+        console.log(selectedIngredients, "selectedIngredients", additivesIds);
+        additivesIds = _.uniq(additivesIds);
+        if(state.searchedIds && additivesIds && !(_.isEqual(state.searchedIds.sort(), additivesIds.sort()))){
+            if(additivesIds.length > 0){
+                await dispatch(getSearchReplacementData({additivesId: additivesIds}));
+            } else {
+                await dispatch(setDefaultSearchReplacementData());
+            }
+            setState(prevState => ({...prevState, searchedIds: additivesIds}));
+        }
+    }
+
     const navigateToDashboard = () => {
         navigate('/', {replace: true});
     }
-
 
     useEffect(() => {
         setReplacementData();
@@ -129,10 +158,11 @@ export const SearchReplacement = () => {
     }
 
     const setIngredients = async (selected: number[]) => {
-        setSearchParams({selected: selected.join(",")});
-        setState({...state, selectedIngredients: selected});
+        console.log(selected, "selected");
+        await setSearchParams({selected: selected.join(",")});
+        await setState(prevProps => ({...prevProps, selectedIngredients: selected}));
         await dispatch(startAnimation());
-        await dispatch(getSearchReplacementData());
+        await GetReplacementFromApi(selected);
         await dispatch(stopAnimation());
     }
 
@@ -162,6 +192,7 @@ export const SearchReplacement = () => {
     const setNewIngredient = (newIngredients: IngredientInterface[]) =>{
         const ids = newIngredients && newIngredients.map((ingredient: IngredientInterface)=> ingredient.id);
         setIngredients([...state.selectedIngredients,...ids])
+
     }
 
     const closeDialogBox = () =>{
@@ -261,7 +292,7 @@ export const SearchReplacement = () => {
                                 <div className="form-outline mb-4 formInput">
                                     <label className="form-label" htmlFor="form2Example1">Viscosity</label>
                                     <Select value={state.viscosity}
-                                            placeholder={"Select Viscosity"}
+                                            // placeholder={"Select Viscosity"}
                                             name="viscosity"
                                             onChange={handleSelect}
                                             options={state.viscosityOptions}

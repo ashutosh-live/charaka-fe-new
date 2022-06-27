@@ -3,33 +3,61 @@ import * as SearchReplacementService from '../services/searchReplacement';
 import {AppDispatch} from "../store";
 import {pushAlertMessage} from "./alerts";
 
+export interface SearchReplacementPayloadInterface {
+    additivesId: number[];
+}
+
 export interface PlantReplacementInterface {
-    plant: {
-        plant_id: number,
-        plant_name: string,
-        plantsFunctionalities: PlantFunctionalityInterface[]
-    }
+    plantExtractions: PlantExtractionsInterface;
+    plantFunctionalities: PlantFunctionalityInterface[];
 }
 
-interface PlantFunctionalityInterface {
-    plant_part_id: number,
-    functionality_id: number,
-    Functionalities: Functionalities[],
-    plantsParts: PlantPart[],
-    plantsNutrionalProperties: PlantsNutritionalInterface;
-    plantsPhysicochemicalProperties: PlantsPhysicochemicalInterface;
-    plantsOrganolepticSensoryProperties: PlantsOrganolepticSensoryInterface;
+interface PlantExtractionsInterface {
+    id: number;
+    plant_id: number;
+    plant_part_id: number;
+    form_id: number;
+    preparation: string;
+    status: number;
+    plant: PlantDetailInterface;
+    plantAyurvedas: any;
+    plantParts: PlantPartInterface;
+    plantForms: PlantFormsInterface;
+    plantNutrionalProperties: PlantNutrionalPropertyInterface;
+    plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface;
+    plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface;
 }
 
-interface Functionalities {
-    plant_functionality: string;
+interface PlantDetailInterface {
+    plant_id: number;
+    plant_name: string;
+    plantImages: PlantImageInterface[];
 }
 
-interface PlantPart {
+export interface PlantImageInterface {
+    id: number;
+    plant_id: number;
+    status: number;
+    created_by: number | null;
+    default: number
+    created_at: string;
+    file_name: string;
+    file_path: string;
+    updated_at: string;
+    updated_by: null | number;
+}
+
+interface PlantPartInterface {
     plants_part_name: string;
 }
 
-interface PlantsNutritionalInterface {
+interface PlantFormsInterface {
+    id: number;
+    name: string;
+    status: number;
+}
+
+interface PlantNutrionalPropertyInterface {
     calories: string;
     proteins: string;
     net_carbohydrates: string;
@@ -48,8 +76,7 @@ interface PlantsNutritionalInterface {
     minerals: string;
 }
 
-
-interface PlantsPhysicochemicalInterface {
+interface PlantPhysicochemicalPropertyInterface {
     melting_freezing_point: string;
     boiling_point: string;
     pka: string;
@@ -76,7 +103,7 @@ interface PlantsPhysicochemicalInterface {
     others: string;
 }
 
-interface PlantsOrganolepticSensoryInterface {
+interface PlantOrganolepticSensoryPropertyInterface {
     form_shape_size: string;
     taste_purge_trap: string;
     juiciness: string;
@@ -88,6 +115,16 @@ interface PlantsOrganolepticSensoryInterface {
     smell: string;
     sound: string;
     color_appearance: string;
+}
+
+
+interface PlantFunctionalityInterface {
+    functionality_id: number,
+    Functionalities: Functionalities[],
+}
+
+interface Functionalities {
+    plant_functionality: string;
 }
 
 interface SearchReplacementPayloadAction {
@@ -116,14 +153,18 @@ const {
     setReplacementData
 } = searchReplacementSlice.actions;
 
-export const getSearchReplacementData = () => async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetSearchReplacementData();
+export const getSearchReplacementData = (params: SearchReplacementPayloadInterface) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetSearchReplacementData(params);
     if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
     } else {
         dispatch(setReplacementData(response.data));
-        dispatch(pushAlertMessage({ type: 'success', message: response.message }))
+        dispatch(pushAlertMessage({type: 'success', message: response.message}))
     }
+}
+
+export const setDefaultSearchReplacementData = () => async (dispatch: AppDispatch) => {
+    dispatch(setReplacementData({rows: [], count: 0}));
 }
 
 export default searchReplacementSlice.reducer;

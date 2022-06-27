@@ -306,9 +306,7 @@ export const EditProfile = () => {
                                         </div>
                                     </div>
 
-
-                                    <div
-                                        className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                    <div className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                         <button className="btn-primary "
                                                 onClick={handleSubmit}
                                                 disabled={state.loading}>

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {ImageWithUrl, Loader, PlantImage} from "../../helper";
+import {ImageWithUrl, Loader, PlantImage, S3PlantImage} from "../../helper";
 import * as Images from "../../assets/images";
-import { getPlants, PlantInterface } from "../../slices";
+import {getPlants, PlantInterface, UserProductPhotosInterface} from "../../slices";
 
 export const Plants = () => {
     const dispatch = useAppDispatch();
@@ -97,10 +97,12 @@ const PlantItems = ({ plants, loading }: PlantItemsProps) =>{
         <>
             {
                 plants.length > 0 ? plants.map((plant: PlantInterface, index: number) => {
+                    let plantsImages = plant.plantsImages;
+                    let image = plantsImages && (plantsImages.find((image: UserProductPhotosInterface) => image.default_image) ?? plantsImages[0]);
                         return(
                             <div className="col-sm-6 col-md-3 products" key={index}>
                                 <div className="slider-inner-product slider-inner my-product-screen">
-                                    <PlantImage src={Images.DefaultPlant}
+                                    <S3PlantImage image={image} src={Images.DefaultPlant}
                                                 className="w-100 product-image" alt=""/>
                                     <div className={`overlay-text`}>
                                         <p>{plant.name.toLowerCase()}</p>
