@@ -45,8 +45,6 @@ export const EditProfile = () => {
         imageChanged: false,
     })
 
-    console.log(user?.phone ?? "", "phone")
-
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = event.target;
         if (files && files[0]) {
