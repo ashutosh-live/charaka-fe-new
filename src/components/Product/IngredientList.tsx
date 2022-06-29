@@ -230,13 +230,13 @@ const RenderIngredient = (props: IngredientProps) =>{
                     <label className={`align-items-center form-check-label ${className ?? ''} ${!isExistInDB ? 'orange' : ""}`}>
                         <span className="text-capitalize">{additive_name.toLowerCase()}</span>
                         {!isExistInDB &&
-                        <Tooltip title="Not Added in Database">
+                        <Tooltip title="Not available in our database">
                             <i className="ms-2 fa-solid fa-circle-info align-items-center" />
                         </Tooltip>}
                     </label>
                 </div>
             </td>
-            <td>{additive?.number}</td>
+            <td>{additive?.enumber}</td>
             <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
             <td className="text-end">
                 <Tooltip title="Edit Ingredients">

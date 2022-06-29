@@ -3042,8 +3042,8 @@ img.edit-comment {
 }
 
 img.upload-label-image {
-  /*min-width: 371px;*/
-  /*max-width: 371px;*/
+  min-width: 80%;
+  max-width: 100%;
 }
 
 .crop-image-div{

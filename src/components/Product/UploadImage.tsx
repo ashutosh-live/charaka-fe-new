@@ -127,7 +127,7 @@ export const UploadImage = (props: UploadImageInterface) => {
     }
 
     const setNewImage = (files: File) =>{
-        setState(prevState => ({...prevState, ingredientImage: files, imageChanged: true}));
+        setState(prevState => ({...prevState, ingredientImage: files, imageChanged: true, ocrData: []}));
     }
 
     const resetImage = () =>{
