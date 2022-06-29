@@ -30,6 +30,7 @@ export interface UserDetails {
   email: string;
   token: string;
   address: string;
+  country_code: string;
   avatar: string;
   phone: string;
 }
