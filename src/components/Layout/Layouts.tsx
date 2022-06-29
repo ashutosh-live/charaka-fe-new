@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout } from '../../slices';
 import { Copyright, Footer } from '.';
@@ -65,6 +65,7 @@ export const PrivateLayout = () => {
     const user = useAppSelector((state) => state.auth.userDetails);
     const location = useLocation();
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
 
     if (authStatus === AUTH_STATUS.FAILED) {
         // Redirect them to the /login page, but save the current location they were
@@ -101,22 +102,23 @@ export const PrivateLayout = () => {
                             <div className="collapse navbar-collapse" id="navbarSupportedContent">
                                 <ul className="navbar-nav me-auto mb-lg-0">
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`} to={'/addProduct'}>
-                                            <span data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                                                  aria-controls="navbarSupportedContent"
-                                                  aria-expanded="false" aria-label="Toggle navigation">
+                                        <span className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`}
+                                              data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                                              aria-controls="navbarSupportedContent"
+                                              onClick={()=> navigate("/addProduct")}
+                                              aria-expanded="false" aria-label="Toggle navigation">
                                             Add Product
-                                            </span>
-                                        </Link>
+                                        </span>
                                     </li>
                                     <li className="nav-item">
-                                        <Link className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`} to={'/products'}>
-                                            <span data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                                                  aria-controls="navbarSupportedContent"
-                                                  aria-expanded="false" aria-label="Toggle navigation">
-                                                My Products
-                                            </span>
-                                        </Link>
+                                        <span className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`}
+                                              data-bs-toggle="collapse"
+                                              data-bs-target="#navbarSupportedContent"
+                                              aria-controls="navbarSupportedContent"
+                                              onClick={()=> navigate("/products")}
+                                              aria-expanded="false" aria-label="Toggle navigation">
+                                            My Products
+                                        </span>
                                     </li>
                                 </ul>
                             </div>

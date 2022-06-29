@@ -6,13 +6,20 @@ import * as AdditiveService from '../services/additives';
 export interface AdditiveInterface {
     id: number;
     name: string;
-    number: null | string;
+    enumber: null | string;
     max_level: null | string;
     status: number;
     created_at: null | string;
     created_by: null | string;
     updated_at: null | string;
     updated_by: null | string;
+    comments: string | null;
+    food_category_id: number;
+    functionality_id: number;
+    prior_research_ids: any;
+    product_category_id: number;
+    public_id: string;
+    remarks: any;
 }
 
 

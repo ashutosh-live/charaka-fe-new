@@ -65,7 +65,7 @@ export const ingredientsSlice = createSlice({
                 const { ingredientsArray } = action.payload;
                 const existingIngredientsId = state.ingredients.map((obj) => obj.id);
                 const filteredIngredients = ingredientsArray.filter((obj) => !existingIngredientsId.includes(obj.id));
-                state.ingredients = [ ...filteredIngredients, ...state.ingredients];
+                state.ingredients = [...OrderById(state.ingredients), ...OrderById(filteredIngredients)];
             }
         },
         editIngredient: (state, action: PayloadAction<updateIngredient>) => {
@@ -83,6 +83,12 @@ const {
     editIngredient,
     removeIngredient
 } = ingredientsSlice.actions;
+
+function OrderById(data: IngredientInterface[]){
+    return data.sort(function(a: IngredientInterface, b: IngredientInterface) {
+        return (a.id - b.id);
+    })
+}
 
 export const SaveProductIngredientData = (ingredients: IngredientInterface[] | null) =>  async (dispatch: AppDispatch) => {
     if(ingredients){

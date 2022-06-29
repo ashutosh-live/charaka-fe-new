@@ -129,7 +129,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
     }
 
     const setNewImage = (ingredientImage: File | null) => {
-        setState(prevState => ({...prevState, ingredientImage: ingredientImage, imageChanged: true}));
+        setState(prevState => ({...prevState, ingredientImage: ingredientImage, imageChanged: true, ocrData: []}));
     }
 
     const resetScan = () => {
