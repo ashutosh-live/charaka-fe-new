@@ -6,7 +6,7 @@ import { openDialog, pushAlertMessage, updateDetail } from "../../slices";
 import { validatePhone } from "../../utils";
 import { CROP_IMAGE } from "../../components/DialogComponents";
 import _ from 'lodash';
-import PhoneInput,{parsePhoneNumber,isValidPhoneNumber} from 'react-phone-number-input'
+import PhoneInput,{parsePhoneNumber,isValidPhoneNumber} from 'react-phone-number-input';
 import 'react-phone-number-input/style.css'
 import {E164Number} from 'libphonenumber-js/core';
 

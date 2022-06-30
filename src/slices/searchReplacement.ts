@@ -12,7 +12,7 @@ export interface PlantReplacementInterface {
     plantFunctionalities: PlantFunctionalityInterface[];
 }
 
-interface PlantExtractionsInterface {
+interface ReplacementExtractionCommonInterface {
     id: number;
     plant_id: number;
     plant_part_id: number;
@@ -20,9 +20,32 @@ interface PlantExtractionsInterface {
     preparation: string;
     status: number;
     plant: PlantDetailInterface;
-    plantAyurvedas: any;
     plantParts: PlantPartInterface;
     plantForms: PlantFormsInterface;
+    productAdditiveReplacements: ProductAdditiveReplacementInterface;
+}
+
+interface ReplacementExtractionsInterface extends ReplacementExtractionCommonInterface {
+    Functionalities: PlantFunctionalityInterface[];
+}
+
+export interface PlantFunctionalityInterface {
+    id: number;
+    name: string,
+    description: null | string;
+    status: number
+}
+
+
+export interface ProductAdditiveReplacementInterface {
+    id: number;
+    user_product_id: number;
+    plant_extraction_id: number;
+    status: number;
+}
+
+interface PlantExtractionsInterface extends ReplacementExtractionCommonInterface {
+    plantAyurvedas: any;
     plantNutrionalProperties: PlantNutrionalPropertyInterface;
     plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface;
     plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface;
@@ -132,9 +155,26 @@ interface SearchReplacementPayloadAction {
     count: number
 }
 
-const initialState: SearchReplacementPayloadAction = {
-    rows: [],
-    count: 0,
+interface Functionalities {
+    plant_functionality: string;
+}
+
+interface searchReplacementStateInterface {
+    searchReplacements: SearchReplacementPayloadAction,
+    searchReplacementList: SearchReplacementListInterface[];
+}
+
+export interface SearchReplacementListInterface {
+    replacement_id: number;
+    plantExtractions: ReplacementExtractionsInterface;
+}
+
+const initialState: searchReplacementStateInterface = {
+    searchReplacements: {
+        rows: [],
+        count: 0
+    },
+    searchReplacementList: []
 }
 
 
@@ -143,23 +183,106 @@ export const searchReplacementSlice = createSlice({
     initialState,
     reducers: {
         setReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
-            state.count = action.payload.count || 0;
-            state.rows = action.payload.rows || []
+            state.searchReplacements =  {count: action.payload.count || 0,rows: action.payload.rows || [] }
         },
+        setReplacementLogData: (state, action: PayloadAction<any>) => {
+            // state.replacementLogData = action.payload;
+        },
+        SetProductReplacementListData: (state, action: PayloadAction<Partial<SearchReplacementListInterface[]>>) => {
+            state.searchReplacementList = action.payload ?? [];
+        },
+        addProductReplacementData: (state, action: PayloadAction<Partial<ProductAdditiveReplacementInterface>>) =>{
+            state.searchReplacements = updateProductAdditiveData(state.searchReplacements,action.payload);
+        },
+        removeProductReplacementData: (state, action: PayloadAction<Partial<number>>) =>{
+            state.searchReplacements = removeProductAdditiveData(state.searchReplacements,action.payload);
+            state.searchReplacementList = action.payload ?? [];
+        }
     }
 });
 
-const {
-    setReplacementData
+const updateProductAdditiveData = (searchReplacements: searchReplacementStateInterface, productAdditiveReplacement: ProductAdditiveReplacementInterface) => {
+    let { rows, count } = searchReplacements;
+    if(productAdditiveReplacement){
+        const { plant_extraction_id } = productAdditiveReplacement;
+        if(rows && rows.length > 0){
+            rows.map(({plantExtractions})=>{
+                if(plantExtractions && plantExtractions.id === plant_extraction_id){
+                    plantExtractions.productAdditiveReplacements = [productAdditiveReplacement];
+                }
+            });
+        }
+    }
+    return({count: count, rows: rows});
+}
+
+const removeProductAdditiveData = (searchReplacements: searchReplacementStateInterface, plantAdditiveReplacementId: number) => {
+    let { rows, count } = searchReplacements;
+    if(plantAdditiveReplacementId){
+        if(rows && rows.length > 0){
+            rows.map(({plantExtractions})=>{
+                if(plantExtractions && plantExtractions && plantExtractions?.productAdditiveReplacements.length > 0){
+                    let dataFound = false;
+                    plantExtractions.productAdditiveReplacements.map((replacementData)=>{
+                        if(replacementData && replacementData.id === plantAdditiveReplacementId){
+                            dataFound = true;
+                        }
+                    });
+                    if(dataFound){
+                        plantExtractions.productAdditiveReplacements = [];
+                    }
+                }
+            });
+        }
+    }
+    return({count: count, rows: rows});
+}
+
+export const {
+    setReplacementData,
+    addProductReplacementData,
+    removeProductReplacementData,
+    SetProductReplacementListData
 } = searchReplacementSlice.actions;
 
-export const getSearchReplacementData = (params: SearchReplacementPayloadInterface) => async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetSearchReplacementData(params);
+export const getSearchReplacementData = (productId: number,params: SearchReplacementPayloadInterface) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetSearchReplacementData(productId, params);
     if (!response.status) {
         dispatch(pushAlertMessage({type: 'error', message: response.message}));
     } else {
         dispatch(setReplacementData(response.data));
+    }
+}
+
+export const AddReplacementToList = (productId: number, extractionId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.AddReplacementToList(productId, extractionId);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        dispatch(addProductReplacementData(response.data));
         dispatch(pushAlertMessage({type: 'success', message: response.message}))
+        callback && callback();
+    }
+}
+
+export const DeleteReplacementToList = (productId: number, plantReplacementAdditiveId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.DeleteReplacementToList(productId, plantReplacementAdditiveId);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        dispatch(removeProductReplacementData(plantReplacementAdditiveId));
+        dispatch(pushAlertMessage({type: 'success', message: response.message}))
+        callback && callback();
+    }
+}
+
+export const AddReplacementLog = (productId: number, replacementId: number, formData: FormData, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.AddReplacementLog(productId, replacementId, formData);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        dispatch(pushAlertMessage({type: 'success', message: response.message}))
+        callback && callback();
     }
 }
 

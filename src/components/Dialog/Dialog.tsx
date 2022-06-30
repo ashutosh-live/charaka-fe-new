@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import { useEffect } from "react";
 import { useAppDispatch } from "../../hooks";
 import { closeDialog } from "../../slices";
 import * as Images from '../../assets/images';

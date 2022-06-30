@@ -1,0 +1,400 @@
+import React, {useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router-dom";
+import {useAppDispatch, useAppSelector} from "../../hooks";
+import {
+    AddReplacementLog,
+    getProduct,
+    getProductCategories,
+    pushAlertMessage,
+    startAnimation,
+    stopAnimation
+} from "../../slices";
+import {ProductDetailComponent} from "../../components/Product";
+import {
+    decryptNumber,
+    FilterReplacementListData,
+    MessageAlertDiv,
+    NavigateWithToaster,
+    S3ProductImage,
+    TagInput
+} from "../../helper";
+import * as Images from "../../assets/images";
+import {FileUploader} from "react-drag-drop-files";
+import _ from "lodash";
+import TinyMCEEditor from "../../components/Editor";
+import ReactHtmlParser from 'html-react-parser'
+
+interface IObjectKeys {
+    [key: string]: any;
+}
+
+interface ProductAddtiveReplacementStateInterface extends IObjectKeys {
+    loading: boolean;
+    commentBoxOpened: boolean;
+    comment: string;
+    commentError: string;
+    commentState: string;
+    tags: string[];
+    newDocuments: File[];
+    existingDocuments: any[];
+    existingDocumentDeletedIds: number[];
+    documentsError: string;
+    editForm: boolean;
+    replacementData: any;
+}
+
+const DefaultProductAddtiveReplacementState: ProductAddtiveReplacementStateInterface = {
+    loading: false,
+    commentBoxOpened: false,
+    comment: "",
+    commentError: "",
+    commentState: "new",
+    tags: [],
+    newDocuments: [],
+    existingDocuments: [],
+    existingDocumentDeletedIds: [],
+    documentsError: "",
+    editForm: true,
+    replacementData: null
+}
+
+export const ProductAdditiveReplacementLogs = () => {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const params = useParams();
+    const productId = decryptNumber(params.product_id);
+    if (isNaN(productId)) {
+        return (<NavigateWithToaster message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+    }
+    const productReplacementAdditiveId = decryptNumber(params.product_replacement_additive_id);
+    if (isNaN(productReplacementAdditiveId)) {
+        return (<NavigateWithToaster message={"product.productReplacementAdditiveId"} type={'error'} to={'/'} replace={true}/>);
+    }
+
+    const [state, setState] = useState<ProductAddtiveReplacementStateInterface>(DefaultProductAddtiveReplacementState);
+    const searchReplacementListData = useAppSelector((state) => state.searchReplacement.searchReplacementList);
+
+    useEffect(() => {
+        async function GetData() {
+            await dispatch(startAnimation());
+            await dispatch(getProductCategories());
+            await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
+            await dispatch(stopAnimation());
+        }
+        GetData();
+    }, []);
+
+    useEffect(()=>{
+        const newData = FilterReplacementListData(searchReplacementListData);
+        if(newData.length > 0){
+            newData.map((data)=>{
+                if(data.replacement_id === productReplacementAdditiveId){
+                    setState(prevState => ({...prevState, replacementData: data}));
+                }
+            })
+        }
+    },[searchReplacementListData]);
+
+
+    const handleCommentChange = (comment: any) => {
+        setState(prevState => ({...prevState, comment: comment}))
+    }
+
+    const resetErrorMessage = () => {
+        setState(prevState => ({...prevState, commentError: ""}))
+    }
+
+    const checkValidationError = () => {
+        let comment = state.comment;
+        comment = comment.replace(/\n/g, "");
+        comment = comment.split("<br>").join("");
+        comment = comment.split("&nbsp;").join("");
+        comment = comment.replace(/ style="[^"]*"/g, '');
+        comment = comment.split("<p></p>").join("");
+        comment = comment.split("<div></div>").join("");
+        comment = comment.split("<pre></pre>").join("");
+        comment = comment.split("<div></div>").join("");
+        comment = comment.split("<h1></h1>").join("");
+        comment = comment.split("<h2></h2>").join("");
+        comment = comment.split("<h3></h3>").join("");
+        comment = comment.split("<h4></h4>").join("");
+        comment = comment.split("<h5></h5>").join("");
+        comment = comment.split("<h6></h6>").join("");
+
+        let error = false;
+        if (comment.trim().length === 0) {
+            setState(prevState => ({...prevState, commentError: "comment.required"}));
+            error = true;
+        }
+        return error;
+    }
+
+    const toggleValue = (name: string) => {
+        setState(prevState => ({...prevState, [name]: !state[name]}));
+    }
+
+    const changeEvent = (tags: string[]) =>{
+        setState(prevProps => ({...prevProps, tags: tags}));
+    }
+
+    const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        if (!checkValidationError()) {
+            const {tags, comment, newDocuments} = state;
+            let formData = new FormData();
+            formData.append(`tags`, tags.join(","));
+            newDocuments && _.map(newDocuments, async (imageFile: File, index: number) => {
+                formData.append(`file${index + 1}`, imageFile);
+            });
+            formData.append("comment", comment);
+            dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, () => {
+                setState(prevState => ({...prevState, editForm: false}));
+            }))
+        }
+    }
+
+    const RemoveDocument = (key: number, newDocument?: boolean) => {
+        if (newDocument) {
+            const newDocuments = [...state.newDocuments.slice(0, key).concat(...state.newDocuments.slice(key + 1))];
+            setState(prevState => ({...prevState, newDocuments: newDocuments, documentsError: ""}));
+        } else {
+
+            const existingDocuments = [...state.existingDocuments.slice(0, key).concat(...state.existingDocuments.slice(key + 1))];
+            setState(prevState => ({
+                ...prevState, existingDocuments: existingDocuments,
+                existingDocumentDeletedIds: [...state.existingDocumentDeletedIds, key]
+            }));
+        }
+    }
+
+    const handleDocument = (files: File[]) => {
+        if (files && files.length > 0) {
+            let fileData = _.map(files, (file) => file);
+            let fixSizeExceeded = fileData.find((data) => data.size > 10 * 1024000);
+            if (fixSizeExceeded) {
+                dispatch(pushAlertMessage({message: "documentUpload.exceedSizeLimit10mb", type: "error"}));
+                return;
+            }
+            setState(prevState => ({
+                ...prevState,
+                newDocuments: [...prevState.newDocuments, ...fileData],
+                documentsError: ""
+            }));
+        }
+    };
+
+
+    const documentUploaded = (state.existingDocuments.length + state.newDocuments.length) > 0;
+    const { replacementData } = state;
+
+    return (
+        <>
+            <section className="main-section">
+                <div className="container">
+                    <div className="inner-section">
+                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
+
+                        <div className="additivesList  addLOgs">
+                            <h4>Replacement</h4>
+                            {
+                                replacementData &&
+                                <div className="smallBOx">
+                                    <div className="prdctImg">
+                                        <S3ProductImage image={replacementData.plantImage}
+                                                        src={Images.DefaultProduct}
+                                                        alt=""/>
+                                    </div>
+                                    <div className="prdcttext">
+                                        <h6>{replacementData.plantName}</h6>
+                                        <span><strong>Part of Plant:</strong>{replacementData.plantParts}</span>
+                                        <span><strong>Form:</strong>{replacementData.plantForm}</span>
+                                        <span><strong>Functionalities:</strong>{replacementData.functionalities.length  ? replacementData.functionalities.join(", ") : "N/A"}</span>
+                                    </div>
+                                </div>
+                            }
+                            <h4>Add Logs</h4>
+
+                            {
+                                state.editForm ?
+                                    <>
+                                        <div className="addTables">
+                                            <div className="form-outline mb-4 position-relative">
+                                                <label>
+                                                    {state.commentState === "new" ? "Comments" : "Edit Comment"}
+                                                </label>
+
+                                                <TinyMCEEditor value={state.comment}
+                                                               init={{
+                                                                   minHeight: 200,
+                                                                   menubar: false,
+                                                                   branding: false,
+                                                                   setup: (editor) => {
+                                                                       editor.on("focus", function (e) {
+                                                                           const element = editor.getContainer();
+                                                                           if (element) {
+                                                                               element.style.borderColor = "#eee";
+                                                                           }
+                                                                       });
+                                                                       editor.on("blur", function (e) {
+                                                                           const element = editor.getContainer();
+                                                                           if (element) {
+                                                                               element.style.borderColor = "red";
+                                                                           }
+                                                                       });
+                                                                   }
+                                                               }}
+                                                               className={`error`}
+                                                               onFocus={resetErrorMessage}
+                                                               onBlur={checkValidationError}
+                                                               onEditorChange={handleCommentChange}/>
+                                                <MessageAlertDiv message={state.commentError} type={"error"}/>
+                                            </div>
+
+                                            <div className="row docS">
+                                                {
+                                                    documentUploaded &&
+                                                    <div className="col-sm-7">
+                                                        <UploadedDocumentView
+                                                            existingDocuments={state.existingDocuments}
+                                                            newDocuments={state.newDocuments}
+                                                            removeDocument={RemoveDocument}/>
+                                                    </div>
+                                                }
+
+                                                <div className={"col-sm-5"}>
+                                                    <div className="form-outline mb-4 position-relative">
+                                                        <label>Documents/Images</label>
+                                                        <div className="dragAndDrop w-100">
+                                                            <FileUploader handleChange={handleDocument}
+                                                                          name="file"
+                                                                          multiple={true}
+                                                                          className="form-control"
+                                                                          id="formFile"
+                                                                          types={['png', 'jpeg', "jpg", "pdf", "txt"]}>
+                                                                <label className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                                                       htmlFor="formFile">
+                                                                    <img className="dummy"
+                                                                         src={Images.DocumentCombo}
+                                                                         alt=""/>
+                                                                    <div>
+                                                                        <span className="mt-2">
+                                                                            Drag and drop documents or images
+                                                                        </span>
+                                                                    </div>
+                                                                </label>
+                                                            </FileUploader>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="form-outline mb-4 formInput">
+                                                <label className="form-label" htmlFor="form2Example1">
+                                                    Tags
+                                                </label>
+                                                <div className="form-group Tag">
+                                                    <TagInput onChange={changeEvent}
+                                                              maxLength={50}
+                                                              name={'tag'}
+                                                              defaultTags={state.tags}
+                                                              error={state.errorMessage}
+                                                              existingTags={state.tags} />
+                                                </div>
+                                            </div>
+
+                                            <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
+                                                <button className="btn-primary ms-3" onClick={handleSubmit}>Submit
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </>
+                                    :
+                                    <>
+                                        <div className="addTables addLogs">
+                                            <div className="analysisHeading">Ingredient Analysis</div>
+                                            <div className="commentSec">
+                                                Comment
+                                                <span className="EditICOn" onClick={() => toggleValue("editForm")}>Edit
+                                                    <img src={Images.EditGreenSvg} className="edit-comment" alt=""/>
+                                                </span>
+                                            </div>
+                                            {ReactHtmlParser(state.comment)}
+
+                                            <h6>Documents/Images</h6>
+                                            <UploadedDocumentView existingDocuments={state.existingDocuments}
+                                                                  newDocuments={state.newDocuments}
+                                                                  removeDocument={RemoveDocument}/>
+
+
+                                            <h6>Tags</h6>
+                                            <ul className="ulTags">
+                                                {
+                                                    state.tags ?
+                                                        state.tags.map((ingredient: string, key: number) => (
+                                                            <li key={key}>{ingredient}</li>))
+                                                        :
+                                                        <>
+                                                            No Ingredient Present.
+                                                        </>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </>
+    )
+}
+
+interface UploadedDocumentViewPropInterface {
+    existingDocuments: File[];
+    newDocuments: any[];
+    removeDocument: Function;
+}
+
+const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
+    const {existingDocuments, newDocuments, removeDocument} = props;
+    return (
+        <>
+            <div className="docUpload">
+                {existingDocuments && existingDocuments.map((file: any, key: number) => (
+                    <UploadedDocFile onDelete={() => removeDocument(file.id)}
+                                     fileName={file.name}
+                                     key={key}
+                                     fileType={file.type}/>))}
+                {newDocuments && newDocuments.map((file: File, key: number) => (
+                    <UploadedDocFile onDelete={() => removeDocument(key, true)}
+                                     fileName={file.name}
+                                     key={key}
+                                     fileType={file.type}/>))}
+            </div>
+        </>
+    )
+}
+
+
+const UploadedDocFile = (props: any) => {
+    let {onDelete, fileName, fileType} = props;
+    fileType = fileType.split("/");
+    fileType = fileType[fileType.length - 1];
+    return (
+        <div className="docUploadInner">
+            <div className="docImg">
+                <button className="removeBox" onClick={onDelete}>
+                    <img src={Images.CrossGraySvg}/>
+                </button>
+                {
+                    ["png", "jpg", "jpeg", "tif"].includes(fileType) ?
+                        <img src={Images.ImageFile}/>
+                        :
+                        <img src={fileType === "pdf" ? Images.PdfFileSvg : Images.DocFileSvg}/>
+                }
+            </div>
+            <span className="file-name">{fileName}</span>
+        </div>
+    )
+}

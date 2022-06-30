@@ -1,52 +1,22 @@
 import * as Images from "../../assets/images";
 import _ from "lodash";
-import {ImageWithUrl} from "../../helper";
+import {encrypt, FilterReplacementListData, ImageWithUrl, S3ProductImage} from "../../helper";
+import { useAppSelector } from "../../hooks";
+import {PlantFunctionalityInterface, SearchReplacementListInterface, UserProductPhotosInterface} from "../../slices";
+import {Link, useParams} from "react-router-dom";
+import React from "react";
 
+interface SearchReplacementComponentProps {
+    productId: number;
+    deleteSearchAdditive: Function;
+}
 
-const SearchReplacementData: any = [
-    {
-        id: 1,
-        photo_url: "https://swiperjs.com/demos/images/nature-1.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 2,
-        photo_url: "https://swiperjs.com/demos/images/nature-2.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 3,
-        photo_url: "https://swiperjs.com/demos/images/nature-3.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 4,
-        photo_url: "https://swiperjs.com/demos/images/nature-4.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 5,
-        photo_url: "https://swiperjs.com/demos/images/nature-5.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    }
-]
+export const SearchReplacementComponent = (props: SearchReplacementComponentProps) => {
+    const { deleteSearchAdditive } = props;
+    const params = useParams();
+    const data = useAppSelector((state) => state.searchReplacement.searchReplacementList);
+    const filteredData = FilterReplacementListData(data);
 
-export const SearchReplacementComponent = () => {
     return (
         <>
             <h4 className="mt-4">Selected Replacements</h4>
@@ -57,7 +27,7 @@ export const SearchReplacementComponent = () => {
                         <tr>
                             <th scope="col">Plant name</th>
                             <th scope="col">Part of Plant</th>
-                            <th scope="col">Food Category</th>
+                            <th scope="col">Form</th>
                             <th scope="col">Functionalities</th>
                             <th scope="col" className="text-center">Add Logs</th>
                             <th scope="col"/>
@@ -66,34 +36,36 @@ export const SearchReplacementComponent = () => {
                         <tbody>
 
                         {
-                            SearchReplacementData && SearchReplacementData.length > 0 ?
+                            filteredData && filteredData.length > 0 ?
                                 <>
                                     {
-                                        _.map(SearchReplacementData, (replacement: any, index: number) =>
-                                        <tr key={index}>
-                                            <td>
-                                                <div className="d-flex align-items-center">
-                                                    <div className="avatarImg">
-                                                        <ImageWithUrl src={replacement.photo_url}/>
+                                        _.map(filteredData, (replacement: any, index: number) =>
+                                            <tr key={index}>
+                                                <td>
+                                                    <div className="d-flex align-items-center">
+                                                        <div className="avatarImg">
+                                                            <S3ProductImage image={replacement.plantImage}
+                                                                            src={Images.DefaultProduct}
+                                                                            alt=""/>
+                                                        </div>
+                                                        <span>{replacement.plantName}</span>
                                                     </div>
-                                                    <span>Banana</span>
-                                                </div>
-                                            </td>
-                                            <td>Stem</td>
-                                            <td>Sweetener, Flavouring</td>
-                                            <td>Texturizer, Emulsifier, Anticaking agent, Bulking agent</td>
-                                            <td className="text-center">
-                                                <a className="cursor-pointer">
-                                                    <img src={Images.PlusGraySvg}/>
-                                                </a>
-                                            </td>
-                                            <td className="text-center">
-                                                <a className="cursor-pointer">
-                                                    <img src={Images.DeleteGraySvg}/>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    )}
+                                                </td>
+                                                <td>{replacement.plantParts}</td>
+                                                <td>{replacement.plantForm}</td>
+                                                <td>{replacement.functionalities.length  ? replacement.functionalities.join(", ") : "N/A"}</td>
+                                                <td className="text-center">
+                                                    <Link to={`/productLogs/${params.product_id}/${encrypt(replacement.replacement_id)}`} className="cursor-pointer">
+                                                        <img src={Images.PlusGraySvg}/>
+                                                    </Link>
+                                                </td>
+                                                <td className="text-center">
+                                                    <span className="cursor-pointer" onClick={()=> deleteSearchAdditive(replacement.replacement_id)}>
+                                                        <img src={Images.DeleteGraySvg}/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        )}
                                 </>
                                 :
                                 <>

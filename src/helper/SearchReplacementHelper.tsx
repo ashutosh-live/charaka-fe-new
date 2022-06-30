@@ -1,6 +1,6 @@
 import _ from "lodash";
 import React from "react";
-import {PlantImageInterface} from "../slices";
+import {PlantImageInterface, ProductAdditiveReplacementInterface} from "../slices";
 
 type SelectOption = {
     label: string;
@@ -24,6 +24,8 @@ export interface ReplacementRecordInterface {
     flavour: string;
     tag_values: string[];
     plant_images: PlantImageInterface[];
+    plant_extraction_id: number;
+    productAdditiveReplacementData: ProductAdditiveReplacementInterface | null;
 }
 
 export const ReplacementOptions = (replacementData: any) => {
@@ -44,9 +46,13 @@ export const ReplacementOptions = (replacementData: any) => {
                 } = plantExtractions;
 
                 if(plantOrganolepticSensoryProperties){
-                    const { smell } = plantOrganolepticSensoryProperties;
+                    const { smell, taste_purge_trap } = plantOrganolepticSensoryProperties;
                     if (!smellOptions.includes(smell)) {
                         smellOptions.push(smell);
+                    }
+
+                    if(!flavourOptions.includes(taste_purge_trap)){
+                        flavourOptions.push(taste_purge_trap);
                     }
                 }
 
@@ -87,11 +93,33 @@ export function GetFilteredReplacements(records: any, filters: any){
             smellValue: string = "",
             viscosityValue: string= "",
             functionalityNames: string[] = [],
-            push = true;
-        const { plantsFunctionalities, plantExtractions } = record;
-        if(plantExtractions){
-            const { plantOrganolepticSensoryProperties, plantPhysicochemicalProperties } = plantExtractions;
+            push = true,
+            plant_extraction_id: number = 0,
+            productAdditiveReplacementData: ProductAdditiveReplacementInterface | null = null,
+            plant_id: number = 0, plant_name: string = "", plant_part_names: string = "",
+            plant_form: string = "", ph_value: string = "",
+            nutritional_score: string = "", match_score: string = "", hlb_score: string = "",
+            shelf_life_score: string = "", sustainability_score: string = "",
+            tag_values: string[] = ["Benzaldehyde Propylene Glycol", "AcetalAcetic And Fatty Acid Esters Of Glycerol", "Acetylated Oxidized Starch"],
+            plant_images: PlantImageInterface[] = [], flavour: string = "";
 
+        const { plantsFunctionalities, plantExtractions } = record;
+
+        plantsFunctionalities && plantsFunctionalities.map((data: any) => {
+            const { Functionalities } = data;
+            _.map(Functionalities, ({plant_functionality}, key) => {
+                if (!functionalityNames.includes(plant_functionality)) {
+                    functionalityNames.push(plant_functionality);
+                }
+            });
+        })
+
+        if(plantExtractions){
+            const {
+                id, plant_id: plantId, plant, plantParts, plantForms, plantOrganolepticSensoryProperties,
+                plantPhysicochemicalProperties, productAdditiveReplacements
+            } = plantExtractions;
+            plant_extraction_id = id;
             if(plantOrganolepticSensoryProperties){
                 const { smell } = plantOrganolepticSensoryProperties;
                 if(smell){
@@ -105,36 +133,27 @@ export function GetFilteredReplacements(records: any, filters: any){
                     viscosityValue = viscosity;
                 }
             }
-        }
 
-        plantsFunctionalities && plantsFunctionalities.map((data: any) => {
-            const { Functionalities } = data;
-            _.map(Functionalities, ({plant_functionality}, key) => {
-                if (!functionalityNames.includes(plant_functionality)) {
-                    functionalityNames.push(plant_functionality);
-                }
-            });
-        })
-
-
-        let plant_id: number = 0, plant_name: string = "", plant_part_names: string = "",
-            plant_form: string = "", ph_value: string = "",
-            nutritional_score: string = "", match_score: string = "", hlb_score: string = "",
-            shelf_life_score: string = "", sustainability_score: string = "",
-            tag_values: string[] = ["Benzaldehyde Propylene Glycol", "AcetalAcetic And Fatty Acid Esters Of Glycerol", "Acetylated Oxidized Starch"],
-            plant_images: PlantImageInterface[] = [], flavour: string = "";
-        if(plantExtractions) {
-            const { plant_id: plantId, plant, plantParts, plantForms, plantPhysicochemicalProperties } = plantExtractions;
+            if(productAdditiveReplacements && productAdditiveReplacements.length){
+                 productAdditiveReplacements.map((p)=>{
+                     productAdditiveReplacementData = p;
+                 });
+            }
             plant_id = plantId;
             plant_name = (plant && plant.plant_name) ?? "";
             plant_part_names = (plantParts && plantParts.plants_part_name) ?? "";
             plant_images = (plant && plant.plantsImages) ?? [];
             plant_form = (plantForms && plantForms.name) ?? "";
             ph_value = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.ph_maximum_concentration) ?? "";
+            flavour = (plantOrganolepticSensoryProperties && plantOrganolepticSensoryProperties.taste_purge_trap) ?? "";
         }
 
-        if(plant_name.length > 0 && search.length > 0){
-            push = (plant_name.toLowerCase()).indexOf((search.toLowerCase())) >= 0;
+        if(search.length > 0){
+            if(plant_name.length > 0){
+                push = (plant_name.toLowerCase()).indexOf((search.toLowerCase())) >= 0;
+            } else {
+                push = false;
+            }
             if(!push) return;
         }
 
@@ -156,10 +175,18 @@ export function GetFilteredReplacements(records: any, filters: any){
             }
         }
 
+        if(flavourOption && flavourOption.length > 0){
+            if(!flavourOption.includes(flavour)){
+                return;
+            }
+        }
+
         const recordData: ReplacementRecordInterface = {
+            plant_extraction_id: plant_extraction_id,
             plant_id, viscosity: viscosityValue, smell: smellValue, plant_name, ph_value, plant_part_names,
             plant_form, nutritional_score, match_score, hlb_score, shelf_life_score, sustainability_score,
-            functionalities: functionalityNames.join(","), tag_values, plant_images, flavour
+            functionalities: functionalityNames.join(","), tag_values, plant_images, flavour,
+            productAdditiveReplacementData: productAdditiveReplacementData,
         };
 
         data.push(recordData);
@@ -170,18 +197,4 @@ export function GetFilteredReplacements(records: any, filters: any){
 
 function IntersectTwoArray(array1: any[], array2: any[]){
     return(array1.filter(value => array2.includes(value)));
-}
-
-function areEqual(array1: any[], array2: any[]) {
-    if (array1.length === array2.length) {
-        return array1.every(element => {
-            if (array2.includes(element)) {
-                return true;
-            }
-
-            return false;
-        });
-    }
-
-    return false;
 }

@@ -21,9 +21,11 @@ interface SearchedReplacementProps {
     records: any[];
     search: (value: string) => void;
     productId: any;
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
-    const {toggleFilters, hideFilters, records, search, productId} = props;
+    const { toggleFilters, hideFilters, records, search, productId, addReplacementToList,deleteReplacementToList } = props;
 
     const [searchValue, setSearch] = useState<string>("");
     const [timeout, setTimeoutEvent] = useState<any>();
@@ -81,7 +83,9 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                     </div>
                 </div>
                 {records && _.map(records, (record: ReplacementRecordInterface, key: number) => (
-                    <ReplacementSearchedBox {...record} key={key}/>))}
+                    <ReplacementSearchedBox addReplacementToList={addReplacementToList}
+                                            deleteReplacementToList={deleteReplacementToList}
+                                            {...record} key={key}/>))}
             </div>
         </>
     )
@@ -91,7 +95,8 @@ const ReplacementSearchedBox = (props: ReplacementRecordInterface) => {
     const {
         plant_id, viscosity, smell, plant_name, plant_form, ph_value, plant_part_names, functionalities,
         nutritional_score, match_score, hlb_score, shelf_life_score, sustainability_score, tag_values,
-        plant_images, flavour
+        plant_images, flavour, plant_extraction_id, productAdditiveReplacementData,
+        addReplacementToList, deleteReplacementToList
     } = props;
 
     return (
@@ -119,10 +124,23 @@ const ReplacementSearchedBox = (props: ReplacementRecordInterface) => {
             <div className="searchContent">
                 <h6 className="d-flex flex-wrap align-items-start">
                     <div className="col">{checkAvailable(plant_name)}</div>
-                    <a href="#" className="addList">
-                        <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
-                        Add to list
-                    </a>
+                    {
+                        productAdditiveReplacementData && productAdditiveReplacementData.plant_extraction_id === plant_extraction_id ?
+                            <>
+                                <span className="addedInList" onClick={()=> deleteReplacementToList(productAdditiveReplacementData.id)}>
+                                    <img className="me-2 added-in-list" src={Images.AddedOutline}/>
+                                    Added to list
+                                </span>
+                            </>
+                            :
+                            <>
+                                <span className="addList cursor-pointer" onClick={()=> addReplacementToList(plant_extraction_id)}>
+                                    <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
+                                    Add to list
+                                </span>
+                            </>
+
+                    }
                 </h6>
 
                 <div className="catagoryText">
@@ -135,21 +153,21 @@ const ReplacementSearchedBox = (props: ReplacementRecordInterface) => {
                     <span>Functionalities:</span> {checkAvailable(functionalities)}
                 </div>
 
-                <div className="tagBOx">
-                    {_.map(tag_values, (tag, key) =>(<span key={key}>{tag}</span>))}
-                </div>
+                {/*<div className="tagBOx">*/}
+                {/*    {_.map(tag_values, (tag, key) =>(<span key={key}>{tag}</span>))}*/}
+                {/*</div>*/}
             </div>
             <div className="contentRight">
                 <ul>
-                    <li><span>Match Score</span>{checkAvailable(match_score)}</li>
+                    {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
                     <li><span>Viscosity</span>{checkAvailable(viscosity)}</li>
-                    <li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>
+                    {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
                     <li><span>Smell</span>{checkAvailable(smell)}</li>
                     <li><span>Flavour</span>{checkAvailable(flavour)}</li>
                     <li><span>pH</span>{checkAvailable(ph_value)}</li>
-                    <li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>
-                    <li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>
-                    <li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>
+                    {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
+                    {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
+                    {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
                 </ul>
             </div>
         </div>

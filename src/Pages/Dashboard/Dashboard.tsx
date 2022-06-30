@@ -59,7 +59,7 @@ export const Dashboard = () => {
             </SwiperContainer>
 
             {/* ------------ Shared Products ------------*/}
-            <SwiperContainer url={'#'}
+            <SwiperContainer url={'/sharedProducts'}
                              show={sharedProducts && sharedProducts.length > 0}
                              title={"Shared Products"}>
                 <SharedProductSwiper products={sharedProducts}

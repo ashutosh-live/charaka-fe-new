@@ -1,10 +1,19 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch } from "../../hooks";
-import { getProduct, getProductCategories, startAnimation, stopAnimation } from "../../slices";
+import {
+    DeleteReplacementToList,
+    getProduct,
+    getProductCategories,
+    openDialog,
+    closeDialog,
+    startAnimation,
+    stopAnimation
+} from "../../slices";
 import { IngredientList, ProductDetailComponent, SearchReplacementComponent } from "../../components/Product";
 import { decryptNumber, MessageAlertDiv, NavigateWithToaster } from "../../helper";
 import * as Images from "../../assets/images";
+import {CONFIRMATION_BOX} from "../../components/DialogComponents";
 
 interface IObjectKeys {
     [key: string]: any;
@@ -30,12 +39,12 @@ export const ProductDetail = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
-    const productId = decryptNumber(params.id);
+    const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
-
     const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductDetailState);
+
     useEffect(() => {
         async function GetData() {
             await dispatch(startAnimation());
@@ -68,7 +77,23 @@ export const ProductDetail = () => {
         } else {
             setState(prevState => ({...prevState, commentError: "", commentBoxOpened: false, commentState: "save"}));
         }
+    }
 
+    const deleteSearchAdditive = async (plantAdditiveReplacementId: number) =>{
+        dispatch(closeDialog())
+        await dispatch(startAnimation());
+        await dispatch(DeleteReplacementToList(productId, plantAdditiveReplacementId));
+        await dispatch(stopAnimation());
+    }
+
+    const openDeleteSearchAdditiveModal = (plantAdditiveReplacementId: number) =>{
+        dispatch(openDialog({
+            config: CONFIRMATION_BOX,
+            options: {
+                confirmationText: "Are you sure you want to delete this search replacement?",
+                submit: async () => await deleteSearchAdditive(plantAdditiveReplacementId)
+            }
+        }));
     }
 
     return (
@@ -84,7 +109,8 @@ export const ProductDetail = () => {
                                             searchAvailable={true}
                                             productId={productId}/>
 
-                            <SearchReplacementComponent />
+                            <SearchReplacementComponent productId={productId}
+                                                        deleteSearchAdditive={openDeleteSearchAdditiveModal}/>
 
 
                             {

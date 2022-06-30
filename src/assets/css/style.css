@@ -1836,20 +1836,32 @@ img.shape31 {
   color: #a3c65d;
 }
 
-a.addList {
+span.addList {
   display: flex;
   font-weight: 400;
   font-size: 14px;
   line-height: 18px;
   text-align: center;
-  color: #000000;
+  color: #000000 !important;
   margin-left: auto;
   align-items: center;
   margin-top: 5px;
 }
 
-.addList:hover {
-  color: rgba(163, 198, 93, 1);
+span.addedInList {
+  display: flex;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 18px;
+  text-align: center;
+  color: #5e8e22 !important;
+  margin-left: auto;
+  align-items: center;
+  margin-top: 5px;
+}
+
+span.addList:hover {
+  color: rgba(163, 198, 93, 1) !important;
 }
 
 .catagoryText {
@@ -1891,12 +1903,17 @@ a.addList {
   padding-left: 24px;
   margin-left: 24px;
   margin-right: 20px;
+  width:235px;
 }
 
 .contentRight ul {
   padding: 0;
   margin: 0;
   list-style-type: none;
+}
+
+.added-in-list {
+  font-weight: 700px;
 }
 
 .contentRight ul li {
@@ -2240,7 +2257,7 @@ a.addList {
   padding-left: 22px;
 }
 
-.singlePageSidebar .accordion-body ul li a {
+.singlePageSidebar .accordion-body ul li span {
   font-weight: 400;
   font-size: 18px;
   line-height: 26px;
@@ -2249,7 +2266,7 @@ a.addList {
   position: relative;
 }
 
-.singlePageSidebar .accordion-body ul li.active a {
+.singlePageSidebar .accordion-body ul li.active span {
   color: rgba(94, 142, 34, 1);
   font-weight: 700;
 }
@@ -2264,7 +2281,7 @@ a.addList {
   border-radius: 2px;
 }
 
-.singlePageSidebar .accordion-body ul li:hover a {
+.singlePageSidebar .accordion-body ul li:hover span {
   color: rgba(94, 142, 34, 1);
 }
 
@@ -2459,6 +2476,10 @@ a.addList {
   min-height: 280px;
 }
 
+.multipleUpload.combineDocument {
+  min-height: 150px;
+}
+
 .multipleUpload.error {
   border: 2px dashed red !important;
 }
@@ -2588,6 +2609,10 @@ a.addList {
 
 .uploadImage1 {
   width: 485px;
+}
+
+.uploadDocument {
+  width: 450px;
 }
 
 .multipleUpload .col-sm-4 {
@@ -3118,6 +3143,13 @@ col.ingredient-name {
   max-width: 50%;
 }
 
+.docUploadInner > span.file-name {
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media screen and (max-width: 1400px) {
   .tabsInner {
     padding: 20px 5px;
@@ -3173,7 +3205,7 @@ col.ingredient-name {
     width: 33.33%;
   }
 
-  .uploadImage1 {
+  .uploadImage1, .uploadDocument {
     width: 100%;
   }
 
@@ -3357,7 +3389,7 @@ col.ingredient-name {
     font-size: 18px;
   }
 
-  .singlePageSidebar .accordion-body ul li a {
+  .singlePageSidebar .accordion-body ul li span {
     font-size: 16px;
   }
 

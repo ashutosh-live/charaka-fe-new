@@ -2,6 +2,7 @@ import _ from "lodash";
 import React from "react";
 import * as Images from "../assets/images";
 import {convertError} from "../utils";
+import {PlantFunctionalityInterface, SearchReplacementListInterface, UserProductPhotosInterface} from "../slices";
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
 type ErrorDivType = {
@@ -158,4 +159,41 @@ export function dataUrlToFile(dataUrl: any, filename: string){
         u8arr[n] = bstr.charCodeAt(n);
     }
     return new File([u8arr], filename, {type:mime});
+}
+
+export const FilterReplacementListData = (replacementData: SearchReplacementListInterface[]) =>{
+    let data = [];
+    if(replacementData && replacementData.length > 0){
+        _.map(replacementData, ({replacement_id, plantExtractions}: SearchReplacementListInterface, index: number) =>{
+            let extractionData = {
+                plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: [], extractionId: 0,
+                plantParts: "N/A", replacement_id: replacement_id
+            };
+            if(plantExtractions){
+                const { plant, plantForms, plantParts, functionalities } = plantExtractions;
+
+                if(plant){
+                    let plantsImages = plant?.plantsImages;
+                    let image = plantsImages && (plantsImages.find((image: UserProductPhotosInterface) => image.default_image) ?? plantsImages[0]);
+                    extractionData = {...extractionData, plantName: plant.plant_name, plantImage: image}
+                }
+                if(plantForms){
+                    extractionData = {...extractionData, plantForm: plantForms.name}
+                }
+
+                if(functionalities && functionalities.length > 0){
+                    let functionalityNames = functionalities.map((f: PlantFunctionalityInterface)=> f.name);
+                    extractionData = {...extractionData, functionalities: functionalityNames}
+                }
+
+                if(plantParts){
+                    extractionData = {...extractionData, plantParts: plantParts.plants_part_name}
+                }
+
+                data.push(extractionData);
+            }
+        });
+    }
+
+    return(data);
 }
