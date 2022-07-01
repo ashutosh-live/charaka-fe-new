@@ -167,7 +167,7 @@ export const FilterReplacementListData = (replacementData: SearchReplacementList
         _.map(replacementData, ({replacement_id, plantExtractions, productReplacementLog }: SearchReplacementListInterface, index: number) =>{
             let extractionData = {
                 plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: [], extractionId: 0,
-                plantParts: "N/A", replacement_id: replacement_id, replacement_log_id: 10
+                plantParts: "N/A", replacement_id: replacement_id, replacement_log_id: null
             };
             if(productReplacementLog && productReplacementLog.id){
                 extractionData = {...extractionData, replacement_log_id: productReplacementLog.id}
