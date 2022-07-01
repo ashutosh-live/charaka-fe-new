@@ -1,10 +1,10 @@
 import * as Images from "../../../assets/images";
 import Slider from "react-slick";
-import React, {useState} from "react";
-import {ImageWithUrl, LoaderButtonIcon} from "../../../helper";
-import {PlantInterface} from "../../../slices";
+import React, { useState } from "react";
+import { ReplacementRecordInterface, S3PlantImage } from "../../../helper";
 import _ from "lodash";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
+import { PlantImageInterface } from "../../../slices";
 
 const sliderSetting = {
     dots: true,
@@ -21,9 +21,11 @@ interface SearchedReplacementProps {
     records: any[];
     search: (value: string) => void;
     productId: any;
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
-    const {toggleFilters, hideFilters, records, search, productId} = props;
+    const { toggleFilters, hideFilters, records, search, productId, addReplacementToList,deleteReplacementToList } = props;
 
     const [searchValue, setSearch] = useState<string>("");
     const [timeout, setTimeoutEvent] = useState<any>();
@@ -80,86 +82,98 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                         </Link>
                     </div>
                 </div>
-                {records && _.map(records, (record: PlantInterface, key: number) => (
-                    <ReplacementSearchedBox record={record} key={key}/>))}
+                {records && _.map(records, (record: ReplacementRecordInterface, key: number) => (
+                    <ReplacementSearchedBox addReplacementToList={addReplacementToList}
+                                            deleteReplacementToList={deleteReplacementToList}
+                                            {...record} key={key}/>))}
             </div>
         </>
     )
 }
 
-interface ReplacementSearchedBoxProps {
-    record: any;
-}
-
-const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
+const ReplacementSearchedBox = (props: ReplacementRecordInterface) => {
     const {
-        record: {
-            plant_id,
-            viscosity,
-            smell,
-            plant_name,
-            plant_part_names,
-            functionalities
-        }
+        plant_id, viscosity, smell, plant_name, plant_form, ph_value, plant_part_names, functionalities,
+        nutritional_score, match_score, hlb_score, shelf_life_score, sustainability_score, tag_values,
+        plant_images, flavour, plant_extraction_id, productAdditiveReplacementData,
+        addReplacementToList, deleteReplacementToList
     } = props;
 
     return (
+
         <div className="SearchBox">
             <div className="searchIMg">
                 <Slider {...sliderSetting} className="slider single-item">
-                    <div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/banana.jpg"
-                                      className="wh-160"/>
-                        <div className="sliderOverlay">Fig</div>
-                    </div>
-                    <div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/img1.jpg" className="wh-160"/>
-                        <div className="sliderOverlay">Fig1</div>
-                    </div>
-                    <div>
-                        <div className="sliderOverlay">Fig2</div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/img2.jpg" className="wh-160"/>
-                    </div>
+                    {
+                        plant_images && plant_images.length > 0 ? _.map(plant_images, (plantImage: PlantImageInterface, key: number) =>(
+                            <div key={key}>
+                                <S3PlantImage image={plant_images} className="wh-160"/>
+                                {
+                                    plantImage?.file_name &&
+                                    <div className="sliderOverlay">{plantImage?.file_name}</div>
+                                }
+                            </div>
+                        ))
+                            :
+                            <div>
+                                <S3PlantImage src={Images.DefaultProduct} className="wh-160"/>
+                            </div>
+                    }
                 </Slider>
             </div>
             <div className="searchContent">
                 <h6 className="d-flex flex-wrap align-items-start">
-                    <div className="col">{plant_name}</div>
-                    <a href="#" className="addList">
-                        <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
-                        Add to list
-                    </a>
+                    <div className="col">{checkAvailable(plant_name)}</div>
+                    {
+                        productAdditiveReplacementData && productAdditiveReplacementData.plant_extraction_id === plant_extraction_id ?
+                            <>
+                                <span className="addedInList" onClick={()=> deleteReplacementToList(productAdditiveReplacementData.id)}>
+                                    <img className="me-2 added-in-list" src={Images.AddedOutline}/>
+                                    Added to list
+                                </span>
+                            </>
+                            :
+                            <>
+                                <span className="addList cursor-pointer" onClick={()=> addReplacementToList(plant_extraction_id)}>
+                                    <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
+                                    Add to list
+                                </span>
+                            </>
+
+                    }
                 </h6>
 
                 <div className="catagoryText">
-                    <span>Part of Plant:</span> {plant_part_names}
+                    <span>Part of Plant:</span> {checkAvailable(plant_part_names)}
                 </div>
                 <div className="catagoryText">
-                    <span>Food Category:</span> Sweetener, Flavouring
+                    <span>Form:</span> {checkAvailable(plant_form)}
                 </div>
                 <div className="catagoryText">
-                    <span>Functionalities:</span> {functionalities}
+                    <span>Functionalities:</span> {checkAvailable(functionalities)}
                 </div>
 
-                <div className="tagBOx">
-                    <span>Benzaldehyde Propylene Glycol Acetal</span>
-                    <span>Acetic And Fatty Acid Esters Of Glycerol</span>
-                    <span>Acetylated Oxidized Starch</span>
-                </div>
+                {/*<div className="tagBOx">*/}
+                {/*    {_.map(tag_values, (tag, key) =>(<span key={key}>{tag}</span>))}*/}
+                {/*</div>*/}
             </div>
             <div className="contentRight">
                 <ul>
-                    <li><span>Match Score</span> 20 - 80</li>
-                    <li><span>Viscosity</span>{viscosity}</li>
-                    <li><span>HLB Score</span> 11-25</li>
-                    <li><span>Smell</span>{smell}</li>
-                    <li><span>Flavour</span> Sweet</li>
-                    <li><span>pH</span> 0-14</li>
-                    <li><span>Nutritional Score</span> 10 - 50</li>
-                    <li><span>Shelf Life Score</span> 20 - 60</li>
-                    <li><span>Sustainability Score</span> 30 - 70</li>
+                    {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
+                    <li><span>Viscosity</span>{checkAvailable(viscosity)}</li>
+                    {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
+                    <li><span>Smell</span>{checkAvailable(smell)}</li>
+                    <li><span>Flavour</span>{checkAvailable(flavour)}</li>
+                    <li><span>pH</span>{checkAvailable(ph_value)}</li>
+                    {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
+                    {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
+                    {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
                 </ul>
             </div>
         </div>
     )
+}
+
+function checkAvailable(value: any){
+    return (value && value.length > 0 ? value : "N/A")
 }

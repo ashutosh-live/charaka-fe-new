@@ -3,14 +3,25 @@ import * as Images from "../../assets/images";
 import {SearchedReplacements, CheckBoxData} from "../../components/Plant";
 import Select, {MultipleSelect} from "../../components/Select";
 import {
-    getProduct, getProductCategories, getSearchReplacementData,
-    openDialog, closeDialog, saveIngredients,
-    startAnimation, stopAnimation, IngredientInterface,
+    getProduct,
+    getProductCategories,
+    getSearchReplacementData,
+    openDialog,
+    closeDialog,
+    saveIngredients,
+    startAnimation,
+    stopAnimation,
+    IngredientInterface,
+    setDefaultSearchReplacementData,
+    AddReplacementToList,
+    DeleteReplacementToList,
 } from "../../slices";
-import {useAppDispatch, useAppSelector} from "../../hooks";
-import {useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import {decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions} from "../../helper";
-import {ADD_INGREDIENTS} from "../../components/DialogComponents";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import {Link, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
+import {
+    decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions
+} from "../../helper";
+import { ADD_INGREDIENTS } from "../../components/DialogComponents";
 
 type SelectOption = {
     label: string;
@@ -30,11 +41,14 @@ interface SearchReplacementState extends IObjectKeys {
     smellOptions: string[];
     flavour: string[];
     flavourOptions: string[];
-    viscosity: string;
-    viscosityOptions: SelectOption[];
+    viscosity: string[];
+    viscosityOptions: string[];
+    ph_value: string[];
+    phOptions: string[];
     selectedIngredients: number[];
     hideFilters: boolean;
     search: string;
+    searchedIds: number[];
 }
 
 export const SearchReplacement = () => {
@@ -42,7 +56,7 @@ export const SearchReplacement = () => {
     const params = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const productId = decryptNumber(params.id);
+    const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
@@ -62,25 +76,28 @@ export const SearchReplacement = () => {
         smellOptions: [],
         flavour: [],
         flavourOptions: [],
-        viscosity: "",
+        viscosity: [],
         viscosityOptions: [],
+        ph_value: [],
+        phOptions: [],
         selectedIngredients: selectedIds,
         hideFilters: false,
-        search: ""
+        search: "",
+        searchedIds: [],
+        listedReplacementExtractionIds: [10]
     });
 
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const { ingredients } = useAppSelector((state) => state.ingredients);
-    const totalRecords = useAppSelector((state) => state.searchReplacement.count);
-    const replacementData = useAppSelector((state) => state.searchReplacement.rows);
+    const { count: totalRecords, rows: replacementData } = useAppSelector((state) => state.searchReplacement.searchReplacements);
+
 
     useEffect(() => {
         async function GetData(id: number) {
             await dispatch(startAnimation());
-            await dispatch(getProductCategories());
             await dispatch(getProduct(id, navigateToDashboard));
-            await dispatch(getSearchReplacementData());
+            await dispatch(getProductCategories());
             await dispatch(stopAnimation());
         }
 
@@ -91,10 +108,48 @@ export const SearchReplacement = () => {
         }
     }, [productId]);
 
+    useEffect(() => {
+        async function GetData() {
+            await dispatch(startAnimation());
+            await GetReplacementFromApi();
+            await dispatch(stopAnimation());
+        }
+        GetData();
+    }, [ingredients]);
+
+    const GetReplacementFromApi = async (selectedIngredients: number[] = state.selectedIngredients) =>{
+        let additivesIds: number[] = [];
+        ingredients && ingredients.map(({additive_id, id})=>{
+            if(selectedIngredients.includes(id) && additive_id){
+                additivesIds.push(additive_id);
+            }
+        });
+        additivesIds = _.uniq(additivesIds);
+        if(state.searchedIds && additivesIds && !(_.isEqual(state.searchedIds.sort(), additivesIds.sort()))){
+            if(additivesIds.length > 0){
+                await dispatch(getSearchReplacementData(productId,{additivesId: additivesIds}));
+            } else {
+                await dispatch(setDefaultSearchReplacementData());
+            }
+            setState(prevState => ({...prevState, searchedIds: additivesIds}));
+        }
+    }
+
+    const addReplacementToList = async (extractionId: number) =>{
+        await dispatch(startAnimation());
+        await dispatch(AddReplacementToList(productId, extractionId));
+        await dispatch(stopAnimation());
+    }
+
+    const deleteReplacementToList = async (plantAdditiveReplacementId: number) =>{
+        await dispatch(startAnimation());
+        await dispatch(DeleteReplacementToList(productId, plantAdditiveReplacementId));
+        await dispatch(stopAnimation());
+    }
+
     const navigateToDashboard = () => {
         navigate('/', {replace: true});
     }
-
 
     useEffect(() => {
         setReplacementData();
@@ -129,10 +184,10 @@ export const SearchReplacement = () => {
     }
 
     const setIngredients = async (selected: number[]) => {
-        setSearchParams({selected: selected.join(",")});
-        setState({...state, selectedIngredients: selected});
+        await setSearchParams({selected: selected.join(",")});
+        await setState(prevProps => ({...prevProps, selectedIngredients: selected}));
         await dispatch(startAnimation());
-        await dispatch(getSearchReplacementData());
+        await GetReplacementFromApi(selected);
         await dispatch(stopAnimation());
     }
 
@@ -149,7 +204,9 @@ export const SearchReplacement = () => {
                         let formData = new FormData();
                         formData.append(`ingredients`, tags.join(","));
                         formData.append("addIngredient", "true");
+                        await dispatch(startAnimation());
                         await dispatch(saveIngredients(productId, formData, true, setNewIngredient));
+                        await dispatch(stopAnimation());
                         closeDialogBox();
                     }
                 },
@@ -162,6 +219,7 @@ export const SearchReplacement = () => {
     const setNewIngredient = (newIngredients: IngredientInterface[]) =>{
         const ids = newIngredients && newIngredients.map((ingredient: IngredientInterface)=> ingredient.id);
         setIngredients([...state.selectedIngredients,...ids])
+
     }
 
     const closeDialogBox = () =>{
@@ -174,7 +232,8 @@ export const SearchReplacement = () => {
         functionalityOptions: state.functionalities,
         flavourOptions: state.flavour,
         smellOptions: state.smell,
-        viscosity: state.viscosity
+        viscosityOptions: state.viscosity,
+        phOptions: state.ph_value
     });
 
     return(
@@ -182,9 +241,9 @@ export const SearchReplacement = () => {
             <section className="search-banner searchBg">
                 <div className="container">
                     <div className="d-flex mb-4">
-                        <a href="#" className="backBtn">
+                        <Link to={`/productDetail/${params.product_id}`} className="backBtn">
                             <i className="fa-solid fa-angle-left me-2"/> Back
-                        </a>
+                        </Link>
                     </div>
                     <div className="searchHeading d-flex flex-wrap mb-3">
                         <div className="text-capitalize searchText">{state.productName.toLowerCase()}</div>
@@ -260,27 +319,18 @@ export const SearchReplacement = () => {
 
                                 <div className="form-outline mb-4 formInput">
                                     <label className="form-label" htmlFor="form2Example1">Viscosity</label>
-                                    <Select value={state.viscosity}
-                                            placeholder={"Select Viscosity"}
-                                            name="viscosity"
-                                            onChange={handleSelect}
-                                            options={state.viscosityOptions}
-                                            className="form-select"/>
+                                    <MultipleSelect selected={state.viscosity}
+                                                    placeholder={"Select Viscosity"}
+                                                    name="viscosity"
+                                                    onChange={handleSelect}
+                                                    options={state.viscosityOptions}
+                                                    className="form-select"/>
                                 </div>
-
 
                                 <div className="form-check mb-4 mt-2 CustomCHeckbox">
                                     <input className="form-check-input" type="checkbox" value=""
                                            id="flexCheckChecked71"/>
                                     <label className="form-check-label" htmlFor="flexCheckChecked71">
-                                        O/W emulsion
-                                    </label>
-                                </div>
-
-                                <div className="form-check mb-4 CustomCHeckbox">
-                                    <input className="form-check-input" type="checkbox" value=""
-                                           id="flexCheckChecked72"/>
-                                    <label className="form-check-label" htmlFor="flexCheckChecked72">
                                         O/W emulsion
                                     </label>
                                 </div>
@@ -293,40 +343,23 @@ export const SearchReplacement = () => {
                                     </label>
                                 </div>
 
-
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">Nutritional Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
-                                </div>
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">Shelf-Life Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
-                                </div>
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">Sustainability Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
-                                </div>
-
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">Match Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
-                                </div>
-
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">HLB Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">PH</label>
+                                    <MultipleSelect selected={state.ph_value}
+                                                    placeholder={"Select PH"}
+                                                    name="ph_value"
+                                                    onChange={handleSelect}
+                                                    options={state.phOptions}
+                                                    className="form-select"/>
                                 </div>
                             </div>
                         </div>
                         <SearchedReplacements hideFilters={state.hideFilters}
+                                              addReplacementToList={addReplacementToList}
+                                              deleteReplacementToList={deleteReplacementToList}
                                               records={replacementRecords}
                                               search={searchByName}
-                                              productId={params.id}
+                                              productId={params.product_id}
                                               toggleFilters={() => toggleValue("hideFilters")}/>
 
                     </div>

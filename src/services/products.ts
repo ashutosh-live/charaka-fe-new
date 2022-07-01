@@ -89,7 +89,7 @@ export const addSharedProduct = async (id: number, emailsArray: string[]) => {
 };
 
 export const getSharedProducts = ({ keyword, page, limit }: ProductPayload) => {
-    return API.get('/products/share-products/list', { keyword, page, limit })
+    return API.get('/products/shared-products/list', { keyword, page, limit })
         .then((response) => response.data)
         .then(ReturnData)
         .catch(ReturnError);

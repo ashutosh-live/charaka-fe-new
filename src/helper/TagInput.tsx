@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../assets/css/tag-input.css';
 import { MessageAlertDiv } from "./Common";
+import _ from "lodash";
 
 interface Props {
     defaultTags: string[];
@@ -132,7 +133,7 @@ export const TagInput = (props: Props) => {
             <input type="text" value={defaultTags} readOnly={true}
                    maxLength={maxLength} style={{display: 'none'}} disabled={disabled}/>
             <MessageAlertDiv message={errorMessage} type={'error'} />
-            <MessageAlertDiv message={`${name}Tag.splitInfo`} type={'success'} />
+            <MessageAlertDiv message={`${name}.splitInfo`} type={'success'} />
         </>
     );
 }

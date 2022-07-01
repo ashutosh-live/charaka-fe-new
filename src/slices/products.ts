@@ -1,6 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData } from ".";
+import {
+  UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData,
+  SetProductReplacementListData
+} from ".";
 import * as ProductService from '../services/products';
 
 export interface UserProductPhotosInterface {
@@ -245,7 +248,8 @@ export const getProduct = (id: number, callBack?: VoidFunction) => async (dispat
     }
   } else {
     dispatch(setProductData({ product: response.data }));
-    dispatch(SaveProductIngredientData(response.data?.product_additives))
+    dispatch(SaveProductIngredientData(response.data?.product_additives));
+    dispatch(SetProductReplacementListData(response.data?.replacementData));
   }
   return(response.data);
 }

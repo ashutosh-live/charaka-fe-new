@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import '../assets/css/tag-input.css';
 import { validateEmail } from '../utils';
 import { MessageAlertDiv } from "./Common";
@@ -9,7 +9,7 @@ interface Props {
     disabled?: boolean;
     onChange: (tags: string[]) => void;
     onFocusEvent?: () => void;
-    existingTags?: string[] | null;
+    existingEmails?: string[] | null;
     loggedInUserEmail?: string;
 }
 
@@ -20,12 +20,17 @@ interface TagDataState {
 }
 
 export const EmailTagInput = (props: Props) => {
-    const { tags, onChange, existingTags, onFocusEvent, disabled, loggedInUserEmail } = props;
+    const { tags, onChange, existingEmails, onFocusEvent, disabled, loggedInUserEmail } = props;
     const [{ tagData, value, errorMessage }, setState] = useState<TagDataState>({ tagData: tags, value: "", errorMessage: "" });
+
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
         onChangeData(tagsData);
     };
+
+    useEffect(()=>{
+        setState(prevProps => ({ ...prevProps, tagData: tags }));
+    },[tags])
 
     const inputRef = useRef(null);
 
@@ -36,7 +41,7 @@ export const EmailTagInput = (props: Props) => {
         if (newValue === '') {
             return null;
         }
-        if ((lowerCaseTags.indexOf(NewValueToLowerCase) < 0) && !existingTags?.includes(NewValueToLowerCase)) {
+        if ((lowerCaseTags.indexOf(NewValueToLowerCase) < 0) && !existingEmails?.includes(NewValueToLowerCase)) {
             if (validateEmail(newValue)) {
                 if (NewValueToLowerCase === loggedInUserEmail?.toLowerCase()) {
                     setState(prevProps => ({ ...prevProps, errorMessage: "emailTag.selfEmail" }));
@@ -48,7 +53,7 @@ export const EmailTagInput = (props: Props) => {
             } else {
                 setState(prevProps => ({ ...prevProps, errorMessage: "email.invalid" }));
             }
-        } else if (existingTags?.includes(NewValueToLowerCase)) {
+        } else if (existingEmails?.includes(NewValueToLowerCase)) {
             setState(prevProps => ({ ...prevProps, errorMessage: "email.exist.previousList" }));
         } else if (onBlur) {
             setState(prevProps => ({ ...prevProps, value: "", errorMessage: "email.exist.autoRemove" }));

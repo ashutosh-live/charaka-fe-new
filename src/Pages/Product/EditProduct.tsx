@@ -58,7 +58,7 @@ export const EditProduct = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
-    const productId = decryptNumber(params.id);
+    const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
@@ -289,7 +289,7 @@ export const EditProduct = () => {
     }
 
     const navigateToUploadLabel = (replace?: boolean) =>{
-        const { id: encryptedProductId } = params;
+        const { product_id: encryptedProductId } = params;
         navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
     }
 
@@ -351,7 +351,7 @@ export const EditProduct = () => {
         if(window.history.state && window.history.state.idx > 0){
             navigate(-1);
         } else {
-            navigate(`/uploadLabel/${params.id}`);
+            navigate(`/uploadLabel/${params.product_id}`);
         }
     }
 
@@ -572,7 +572,7 @@ export const EditProduct = () => {
                                                 Update
                                                 <LoaderButtonIcon loading={state.loading}/>
                                             </button>
-                                            <Link to={`/uploadLabel/${params.id}`} className="btn-outline ms-3 mb-2 ">
+                                            <Link to={`/uploadLabel/${params.product_id}`} className="btn-outline ms-3 mb-2 ">
                                                 Edit Ingredients
                                             </Link>
                                         </div>
