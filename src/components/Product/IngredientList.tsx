@@ -205,8 +205,8 @@ export const IngredientList = (props: IngredientListProps) => {
                                 </>
                                 :
                                 <>
-                                    {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3" onClick={()=> toggleValue('showMore')}>Cancel</button>}
-                                    {searchAvailable && <button className="btn-primary ms-3" onClick={searchReplacement}>Search Plant Replacement</button>}
+                                    {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3 mb-2" onClick={()=> toggleValue('showMore')}>Cancel</button>}
+                                    {searchAvailable && <button className="btn-primary ms-3 mb-2" onClick={searchReplacement}>Search Plant Replacement</button>}
                                 </>
                         }
                     </>

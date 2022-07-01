@@ -1,9 +1,8 @@
 import * as Images from "../../assets/images";
 import _ from "lodash";
-import {encrypt, FilterReplacementListData, ImageWithUrl, S3ProductImage} from "../../helper";
+import { encrypt, FilterReplacementListData, S3ProductImage } from "../../helper";
 import { useAppSelector } from "../../hooks";
-import {PlantFunctionalityInterface, SearchReplacementListInterface, UserProductPhotosInterface} from "../../slices";
-import {Link, useParams} from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import React from "react";
 
 interface SearchReplacementComponentProps {
@@ -29,8 +28,7 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                             <th scope="col">Part of Plant</th>
                             <th scope="col">Form</th>
                             <th scope="col">Functionalities</th>
-                            <th scope="col" className="text-center">Add Logs</th>
-                            <th scope="col"/>
+                            <th scope="col" colSpan={2} className="text-center mw-100px">Add Logs</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -41,7 +39,7 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                     {
                                         _.map(filteredData, (replacement: any, index: number) =>
                                             <tr key={index}>
-                                                <td>
+                                                <td scope="col">
                                                     <div className="d-flex align-items-center">
                                                         <div className="avatarImg">
                                                             <S3ProductImage image={replacement.plantImage}
@@ -51,16 +49,14 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                                         <span>{replacement.plantName}</span>
                                                     </div>
                                                 </td>
-                                                <td>{replacement.plantParts}</td>
-                                                <td>{replacement.plantForm}</td>
-                                                <td>{replacement.functionalities.length  ? replacement.functionalities.join(", ") : "N/A"}</td>
-                                                <td className="text-center">
-                                                    <Link to={`/productLogs/${params.product_id}/${encrypt(replacement.replacement_id)}`} className="cursor-pointer">
+                                                <td scope="col">{replacement.plantParts}</td>
+                                                <td scope="col">{replacement.plantForm}</td>
+                                                <td scope="col">{replacement.functionalities.length  ? replacement.functionalities.join(", ") : "N/A"}</td>
+                                                <td scope="col" colSpan={2} className="text-center mw-100px">
+                                                    <Link to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.replacement_id)}`} className="tableBtnIcon">
                                                         <img src={Images.PlusGraySvg}/>
                                                     </Link>
-                                                </td>
-                                                <td className="text-center">
-                                                    <span className="cursor-pointer" onClick={()=> deleteSearchAdditive(replacement.replacement_id)}>
+                                                    <span className="cursor-pointer tableBtnIcon ms-2" onClick={()=> deleteSearchAdditive(replacement.replacement_id)}>
                                                         <img src={Images.DeleteGraySvg}/>
                                                     </span>
                                                 </td>

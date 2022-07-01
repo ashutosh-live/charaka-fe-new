@@ -33,8 +33,9 @@ export const ReplacementOptions = (replacementData: any) => {
     let functionalityOptions: string[] = [],
         smellOptions: string[] = [],
         flavourOptions: string[] = [],
-        viscosityOptions: SelectOption[] = [{label: "Select Viscosity", value : ""}],
-        viscosities: string[] = [];
+        phOptions: string[] = [],
+        viscosityOptions: string[] = [];
+
 
     if (replacementData) {
         _.map(replacementData, (replacement) => {
@@ -47,25 +48,28 @@ export const ReplacementOptions = (replacementData: any) => {
 
                 if(plantOrganolepticSensoryProperties){
                     const { smell, taste_purge_trap } = plantOrganolepticSensoryProperties;
-                    if (!smellOptions.includes(smell)) {
+                    if (smell && !smellOptions.includes(smell)) {
                         smellOptions.push(smell);
                     }
 
-                    if(!flavourOptions.includes(taste_purge_trap)){
+                    if(taste_purge_trap && !flavourOptions.includes(taste_purge_trap)){
                         flavourOptions.push(taste_purge_trap);
                     }
                 }
 
                 if(plantPhysicochemicalProperties){
-                    const { viscosity } = plantPhysicochemicalProperties;
-                    if (!viscosities.includes(viscosity)) {
-                        viscosities.push(viscosity);
+                    const { viscosity, ph_maximum_concentration } = plantPhysicochemicalProperties;
+                    if (viscosity && !viscosityOptions.includes(viscosity)) {
+                        viscosityOptions.push(viscosity);
+                    }
+                    if(ph_maximum_concentration && !phOptions.includes(ph_maximum_concentration)){
+                        phOptions.push(ph_maximum_concentration);
                     }
                 }
             }
             plantsFunctionalities && plantsFunctionalities.map(({Functionalities}: any) => {
                 Functionalities && _.map(Functionalities, ({plant_functionality}, key) => {
-                    if (!functionalityOptions.includes(plant_functionality)) {
+                    if (plant_functionality && !functionalityOptions.includes(plant_functionality)) {
                         functionalityOptions.push(plant_functionality);
                     }
                 });
@@ -73,19 +77,16 @@ export const ReplacementOptions = (replacementData: any) => {
         })
     }
 
-    if(viscosities){
-        viscosityOptions = [...viscosityOptions,...(_.map(viscosities, (viscosity, key) => ({label: viscosity, value: viscosity})))];
-    }
-
     return({
         smellOptions: smellOptions, viscosityOptions: viscosityOptions,
-        functionalityOptions: functionalityOptions, flavourOptions: flavourOptions
+        functionalityOptions: functionalityOptions, flavourOptions: flavourOptions,
+        phOptions: phOptions
     });
 }
 
 
 export function GetFilteredReplacements(records: any, filters: any){
-    const { search, functionalityOptions, viscosity, flavourOption, smellOptions } = filters;
+    const { search, functionalityOptions, viscosityOptions, flavourOption, smellOptions, phOptions } = filters;
     let data: ReplacementRecordInterface[] = [];
 
     records && _.map(records, (record) =>{
@@ -169,14 +170,20 @@ export function GetFilteredReplacements(records: any, filters: any){
                 return;
             }
         }
-        if(viscosity && viscosity.length > 0){
-            if(viscosity != viscosityValue){
+        if(viscosityOptions && viscosityOptions.length > 0){
+            if(!viscosityOptions.includes(viscosityValue)){
                 return;
             }
         }
 
         if(flavourOption && flavourOption.length > 0){
             if(!flavourOption.includes(flavour)){
+                return;
+            }
+        }
+
+        if(phOptions && phOptions.length > 0){
+            if(!phOptions.includes(ph_value)){
                 return;
             }
         }

@@ -164,11 +164,14 @@ export function dataUrlToFile(dataUrl: any, filename: string){
 export const FilterReplacementListData = (replacementData: SearchReplacementListInterface[]) =>{
     let data = [];
     if(replacementData && replacementData.length > 0){
-        _.map(replacementData, ({replacement_id, plantExtractions}: SearchReplacementListInterface, index: number) =>{
+        _.map(replacementData, ({replacement_id, plantExtractions, productReplacementLog }: SearchReplacementListInterface, index: number) =>{
             let extractionData = {
                 plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: [], extractionId: 0,
-                plantParts: "N/A", replacement_id: replacement_id
+                plantParts: "N/A", replacement_id: replacement_id, replacement_log_id: 10
             };
+            if(productReplacementLog && productReplacementLog.id){
+                extractionData = {...extractionData, replacement_log_id: productReplacementLog.id}
+            }
             if(plantExtractions){
                 const { plant, plantForms, plantParts, functionalities } = plantExtractions;
 

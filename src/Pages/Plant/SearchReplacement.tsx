@@ -41,8 +41,10 @@ interface SearchReplacementState extends IObjectKeys {
     smellOptions: string[];
     flavour: string[];
     flavourOptions: string[];
-    viscosity: string;
-    viscosityOptions: SelectOption[];
+    viscosity: string[];
+    viscosityOptions: string[];
+    ph_value: string[];
+    phOptions: string[];
     selectedIngredients: number[];
     hideFilters: boolean;
     search: string;
@@ -74,8 +76,10 @@ export const SearchReplacement = () => {
         smellOptions: [],
         flavour: [],
         flavourOptions: [],
-        viscosity: "",
+        viscosity: [],
         viscosityOptions: [],
+        ph_value: [],
+        phOptions: [],
         selectedIngredients: selectedIds,
         hideFilters: false,
         search: "",
@@ -228,7 +232,8 @@ export const SearchReplacement = () => {
         functionalityOptions: state.functionalities,
         flavourOptions: state.flavour,
         smellOptions: state.smell,
-        viscosity: state.viscosity
+        viscosityOptions: state.viscosity,
+        phOptions: state.ph_value
     });
 
     return(
@@ -314,14 +319,13 @@ export const SearchReplacement = () => {
 
                                 <div className="form-outline mb-4 formInput">
                                     <label className="form-label" htmlFor="form2Example1">Viscosity</label>
-                                    <Select value={state.viscosity}
-                                        // placeholder={"Select Viscosity"}
-                                            name="viscosity"
-                                            onChange={handleSelect}
-                                            options={state.viscosityOptions}
-                                            className="form-select"/>
+                                    <MultipleSelect selected={state.viscosity}
+                                                    placeholder={"Select Viscosity"}
+                                                    name="viscosity"
+                                                    onChange={handleSelect}
+                                                    options={state.viscosityOptions}
+                                                    className="form-select"/>
                                 </div>
-
 
                                 <div className="form-check mb-4 mt-2 CustomCHeckbox">
                                     <input className="form-check-input" type="checkbox" value=""
@@ -339,11 +343,14 @@ export const SearchReplacement = () => {
                                     </label>
                                 </div>
 
-
-                                <div className="rangeSLider">
-                                    <label htmlFor="customRange3" className="form-label">PH Score</label>
-                                    <input type="range" className="form-range" min="0" max="5" step="0.5"
-                                           id="customRange3"/>
+                                <div className="form-outline mb-4 formInput">
+                                    <label className="form-label" htmlFor="form2Example1">PH</label>
+                                    <MultipleSelect selected={state.ph_value}
+                                                    placeholder={"Select PH"}
+                                                    name="ph_value"
+                                                    onChange={handleSelect}
+                                                    options={state.phOptions}
+                                                    className="form-select"/>
                                 </div>
                             </div>
                         </div>

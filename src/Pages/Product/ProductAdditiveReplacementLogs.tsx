@@ -4,15 +4,15 @@ import {useAppDispatch, useAppSelector} from "../../hooks";
 import {
     AddReplacementLog,
     getProduct,
-    getProductCategories,
+    getProductCategories, GetReplacementLog, ProductReplacementLogsFileInterface,
     pushAlertMessage,
     startAnimation,
-    stopAnimation
+    stopAnimation, UpdateReplacementLog
 } from "../../slices";
 import {ProductDetailComponent} from "../../components/Product";
 import {
     decryptNumber,
-    FilterReplacementListData,
+    FilterReplacementListData, LoaderButtonIcon,
     MessageAlertDiv,
     NavigateWithToaster,
     S3ProductImage,
@@ -30,22 +30,21 @@ interface IObjectKeys {
 
 interface ProductAddtiveReplacementStateInterface extends IObjectKeys {
     loading: boolean;
-    commentBoxOpened: boolean;
     comment: string;
     commentError: string;
     commentState: string;
     tags: string[];
     newDocuments: File[];
-    existingDocuments: any[];
+    existingDocuments: ProductReplacementLogsFileInterface[];
     existingDocumentDeletedIds: number[];
     documentsError: string;
     editForm: boolean;
     replacementData: any;
+    replacementLogId: null | number;
 }
 
 const DefaultProductAddtiveReplacementState: ProductAddtiveReplacementStateInterface = {
     loading: false,
-    commentBoxOpened: false,
     comment: "",
     commentError: "",
     commentState: "new",
@@ -55,6 +54,7 @@ const DefaultProductAddtiveReplacementState: ProductAddtiveReplacementStateInter
     existingDocumentDeletedIds: [],
     documentsError: "",
     editForm: true,
+    replacementLogId: null,
     replacementData: null
 }
 
@@ -73,6 +73,8 @@ export const ProductAdditiveReplacementLogs = () => {
 
     const [state, setState] = useState<ProductAddtiveReplacementStateInterface>(DefaultProductAddtiveReplacementState);
     const searchReplacementListData = useAppSelector((state) => state.searchReplacement.searchReplacementList);
+    const replacementLogData = useAppSelector((state) => state.searchReplacement.replacementLogData);
+    const productData = useAppSelector((state) => state.product.product);
 
     useEffect(() => {
         async function GetData() {
@@ -84,14 +86,41 @@ export const ProductAdditiveReplacementLogs = () => {
         GetData();
     }, []);
 
+
+    useEffect(() => {
+       if(state.replacementLogId){
+           dispatch(GetReplacementLog(productId, productReplacementAdditiveId, state.replacementLogId));
+       }
+    },[state.replacementLogId]);
+
+    useEffect(() => {
+        if(replacementLogData){
+            const { id, comment, productReplacementLogsFiles, productReplacementLogsTags } = replacementLogData;
+            let tags = [];
+            if(productReplacementLogsTags && productReplacementLogsTags.length > 0){
+                tags = productReplacementLogsTags.map((tag)=> tag.tag);
+            }
+            setState(prevState => ({...prevState,
+                comment, existingDocuments: productReplacementLogsFiles ?? [], commentError: "", commentState: "existing",
+                tags, newDocuments: [], existingDocumentDeletedIds: [], documentsError: "", replacementLogId: id, editForm: false
+            }));
+        }
+    }, [replacementLogData]);
+
     useEffect(()=>{
         const newData = FilterReplacementListData(searchReplacementListData);
+        let dataNotFound: boolean = true;
         if(newData.length > 0){
             newData.map((data)=>{
                 if(data.replacement_id === productReplacementAdditiveId){
-                    setState(prevState => ({...prevState, replacementData: data}));
+                    dataNotFound = false;
+                    setState(prevState => ({...prevState, replacementData: data, replacementLogId: data.replacement_log_id}));
                 }
             })
+        }
+        if(dataNotFound && productData){
+            dispatch(pushAlertMessage({message: "product.productReplacementAdditiveId", type: 'error'}))
+            navigate('/',{replace: true});
         }
     },[searchReplacementListData]);
 
@@ -140,16 +169,29 @@ export const ProductAdditiveReplacementLogs = () => {
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if (!checkValidationError()) {
-            const {tags, comment, newDocuments} = state;
+            const { tags, comment, newDocuments, replacementLogId, existingDocumentDeletedIds } = state;
             let formData = new FormData();
             formData.append(`tags`, tags.join(","));
             newDocuments && _.map(newDocuments, async (imageFile: File, index: number) => {
                 formData.append(`file${index + 1}`, imageFile);
             });
             formData.append("comment", comment);
-            dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, () => {
-                setState(prevState => ({...prevState, editForm: false}));
-            }))
+            if(existingDocumentDeletedIds.length){
+                formData.append("fileIds", existingDocumentDeletedIds.join(","));
+            }
+            await setState(prevState => ({...prevState, loading: true}));
+            if(replacementLogId){
+                await dispatch(UpdateReplacementLog(productId, productReplacementAdditiveId, replacementLogId, formData, async () => {
+                    await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, replacementLogId));
+                    setState(prevState => ({...prevState, editForm: false}));
+                }));
+            } else {
+                await dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, async ({id}) => {
+                    await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, id));
+                    setState(prevState => ({...prevState, editForm: false}));
+                }));
+            }
+            await setState(prevState => ({...prevState, loading: false}));
         }
     }
 
@@ -158,7 +200,6 @@ export const ProductAdditiveReplacementLogs = () => {
             const newDocuments = [...state.newDocuments.slice(0, key).concat(...state.newDocuments.slice(key + 1))];
             setState(prevState => ({...prevState, newDocuments: newDocuments, documentsError: ""}));
         } else {
-
             const existingDocuments = [...state.existingDocuments.slice(0, key).concat(...state.existingDocuments.slice(key + 1))];
             setState(prevState => ({
                 ...prevState, existingDocuments: existingDocuments,
@@ -220,33 +261,41 @@ export const ProductAdditiveReplacementLogs = () => {
                                         <div className="addTables">
                                             <div className="form-outline mb-4 position-relative">
                                                 <label>
-                                                    {state.commentState === "new" ? "Comments" : "Edit Comment"}
+                                                    {state.replacementLogId ? "Comments" : "Edit Comment"}
                                                 </label>
 
-                                                <TinyMCEEditor value={state.comment}
-                                                               init={{
-                                                                   minHeight: 200,
-                                                                   menubar: false,
-                                                                   branding: false,
-                                                                   setup: (editor) => {
-                                                                       editor.on("focus", function (e) {
-                                                                           const element = editor.getContainer();
-                                                                           if (element) {
-                                                                               element.style.borderColor = "#eee";
+                                                {
+                                                    !state.loading ?
+                                                        <TinyMCEEditor value={state.comment}
+                                                                       init={{
+                                                                           minHeight: 200,
+                                                                           menubar: false,
+                                                                           branding: false,
+                                                                           setup: (editor) => {
+                                                                               editor.on("focus", function (e) {
+                                                                                   const element = editor.getContainer();
+                                                                                   if (element) {
+                                                                                       element.style.borderColor = "#eee";
+                                                                                   }
+                                                                               });
+                                                                               editor.on("blur", function (e) {
+                                                                                   const element = editor.getContainer();
+                                                                                   if (element) {
+                                                                                       element.style.borderColor = "red";
+                                                                                   }
+                                                                               });
                                                                            }
-                                                                       });
-                                                                       editor.on("blur", function (e) {
-                                                                           const element = editor.getContainer();
-                                                                           if (element) {
-                                                                               element.style.borderColor = "red";
-                                                                           }
-                                                                       });
-                                                                   }
-                                                               }}
-                                                               className={`error`}
-                                                               onFocus={resetErrorMessage}
-                                                               onBlur={checkValidationError}
-                                                               onEditorChange={handleCommentChange}/>
+                                                                       }}
+                                                                       className={`error`}
+                                                                       onFocus={resetErrorMessage}
+                                                                       onBlur={checkValidationError}
+                                                                       onEditorChange={handleCommentChange}/>
+                                                        :
+                                                        <>
+                                                            {ReactHtmlParser(state.comment)}
+                                                        </>
+                                                }
+
                                                 <MessageAlertDiv message={state.commentError} type={"error"}/>
                                             </div>
 
@@ -254,38 +303,43 @@ export const ProductAdditiveReplacementLogs = () => {
                                                 {
                                                     documentUploaded &&
                                                     <div className="col-sm-7">
-                                                        <UploadedDocumentView
-                                                            existingDocuments={state.existingDocuments}
-                                                            newDocuments={state.newDocuments}
-                                                            removeDocument={RemoveDocument}/>
+                                                        <UploadedDocumentView existingDocuments={state.existingDocuments}
+                                                                              newDocuments={state.newDocuments}
+                                                                              disabled={state.loading}
+                                                                              deletedIds={state.existingDocumentDeletedIds}
+                                                                              removeDocument={RemoveDocument}/>
                                                     </div>
                                                 }
 
-                                                <div className={"col-sm-5"}>
-                                                    <div className="form-outline mb-4 position-relative">
-                                                        <label>Documents/Images</label>
-                                                        <div className="dragAndDrop w-100">
-                                                            <FileUploader handleChange={handleDocument}
-                                                                          name="file"
-                                                                          multiple={true}
-                                                                          className="form-control"
-                                                                          id="formFile"
-                                                                          types={['png', 'jpeg', "jpg", "pdf", "txt"]}>
-                                                                <label className="cursor-pointer  combineDocument uploadSec cursor-pointer"
-                                                                       htmlFor="formFile">
-                                                                    <img className="dummy"
-                                                                         src={Images.DocumentCombo}
-                                                                         alt=""/>
-                                                                    <div>
+                                                {
+                                                    !state.loading &&
+                                                    <div className={"col-sm-5"}>
+                                                        <div className="form-outline mb-4 position-relative">
+                                                            <label>Documents/Images</label>
+                                                            <div className="dragAndDrop w-100">
+                                                                <FileUploader handleChange={handleDocument}
+                                                                              name="file"
+                                                                              multiple={true}
+                                                                              className="form-control"
+                                                                              id="formFile"
+                                                                              types={['png', 'jpeg', "jpg", "pdf", "txt"]}>
+                                                                    <label className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                                                           htmlFor="formFile">
+                                                                        <img className="dummy"
+                                                                             src={Images.DocumentCombo}
+                                                                             alt=""/>
+                                                                        <div>
                                                                         <span className="mt-2">
                                                                             Drag and drop documents or images
                                                                         </span>
-                                                                    </div>
-                                                                </label>
-                                                            </FileUploader>
+                                                                        </div>
+                                                                    </label>
+                                                                </FileUploader>
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                }
+
                                             </div>
 
                                             <div className="form-outline mb-4 formInput">
@@ -296,6 +350,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                     <TagInput onChange={changeEvent}
                                                               maxLength={50}
                                                               name={'tag'}
+                                                              disabled={state.loading}
                                                               defaultTags={state.tags}
                                                               error={state.errorMessage}
                                                               existingTags={state.tags} />
@@ -303,7 +358,11 @@ export const ProductAdditiveReplacementLogs = () => {
                                             </div>
 
                                             <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
-                                                <button className="btn-primary ms-3" onClick={handleSubmit}>Submit
+                                                <button className="btn-primary ms-3"
+                                                        disabled={state.loading}
+                                                        onClick={handleSubmit}>
+                                                    {state.replacementLogId ? "Update" : "Submit"}
+                                                    <LoaderButtonIcon loading={state.loading} />
                                                 </button>
                                             </div>
                                         </div>
@@ -322,9 +381,8 @@ export const ProductAdditiveReplacementLogs = () => {
 
                                             <h6>Documents/Images</h6>
                                             <UploadedDocumentView existingDocuments={state.existingDocuments}
-                                                                  newDocuments={state.newDocuments}
+                                                                  disabled={true}
                                                                   removeDocument={RemoveDocument}/>
-
 
                                             <h6>Tags</h6>
                                             <ul className="ulTags">
@@ -334,7 +392,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                             <li key={key}>{ingredient}</li>))
                                                         :
                                                         <>
-                                                            No Ingredient Present.
+                                                            No Tag Available.
                                                         </>
                                                 }
                                             </ul>
@@ -352,24 +410,34 @@ export const ProductAdditiveReplacementLogs = () => {
 
 interface UploadedDocumentViewPropInterface {
     existingDocuments: File[];
-    newDocuments: any[];
+    newDocuments?: any[];
     removeDocument: Function;
+    disabled: boolean;
+    deletedIds?: number[];
 }
 
 const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
-    const {existingDocuments, newDocuments, removeDocument} = props;
+    const {existingDocuments, newDocuments, removeDocument, disabled, deletedIds} = props;
     return (
         <>
             <div className="docUpload">
-                {existingDocuments && existingDocuments.map((file: any, key: number) => (
-                    <UploadedDocFile onDelete={() => removeDocument(file.id)}
-                                     fileName={file.name}
-                                     key={key}
-                                     fileType={file.type}/>))}
-                {newDocuments && newDocuments.map((file: File, key: number) => (
+                {existingDocuments && existingDocuments.length > 0 && existingDocuments.map((file: any, key: number) => {
+                        if(deletedIds && deletedIds.includes(file.id)){
+                            return null;
+                        }
+                        return(
+                            <UploadedDocFile onDelete={() => removeDocument(file.id)}
+                                             fileName={file.file}
+                                             key={key}
+                                             disabled={disabled}
+                                             fileType={file.file}/>)
+                    }
+                )}
+                {newDocuments && newDocuments.length > 0 && newDocuments.map((file: File, key: number) => (
                     <UploadedDocFile onDelete={() => removeDocument(key, true)}
                                      fileName={file.name}
                                      key={key}
+                                     disabled={disabled}
                                      fileType={file.type}/>))}
             </div>
         </>
@@ -378,15 +446,18 @@ const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
 
 
 const UploadedDocFile = (props: any) => {
-    let {onDelete, fileName, fileType} = props;
-    fileType = fileType.split("/");
+    let {onDelete, fileName, fileType, disabled} = props;
+    fileType = fileType.split("/").join(".").split(".");
     fileType = fileType[fileType.length - 1];
     return (
         <div className="docUploadInner">
             <div className="docImg">
-                <button className="removeBox" onClick={onDelete}>
-                    <img src={Images.CrossGraySvg}/>
-                </button>
+                {
+                    !disabled &&
+                    <button className="removeBox" onClick={onDelete}>
+                        <img src={Images.CrossGraySvg}/>
+                    </button>
+                }
                 {
                     ["png", "jpg", "jpeg", "tif"].includes(fileType) ?
                         <img src={Images.ImageFile}/>

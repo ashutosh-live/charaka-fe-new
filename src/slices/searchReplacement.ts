@@ -162,11 +162,46 @@ interface Functionalities {
 interface searchReplacementStateInterface {
     searchReplacements: SearchReplacementPayloadAction,
     searchReplacementList: SearchReplacementListInterface[];
+    replacementLogData: ReplacementLogInterface | null;
 }
 
 export interface SearchReplacementListInterface {
     replacement_id: number;
     plantExtractions: ReplacementExtractionsInterface;
+    productReplacementLog?: ProductReplacementLogInterface;
+}
+
+export interface ProductReplacementLogsFileInterface {
+    id: number;
+    user_product_replacement_log_id: number;
+    file: string;
+    status: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface  ProductReplacementLogsTagInterface {
+    id: number;
+    user_product_replacement_log_id: number;
+    tag: string;
+    status: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ProductReplacementLogInterface {
+    id: number;
+    user_product_id: number;
+    user_product_additive_replacement_id: number;
+    comment: string;
+    status: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ReplacementLogInterface extends ProductReplacementLogInterface {
+    productReplacementLogsFiles: ProductReplacementLogsFileInterface[];
+    productReplacementLogsTags: ProductReplacementLogsTagInterface[];
 }
 
 const initialState: searchReplacementStateInterface = {
@@ -174,6 +209,7 @@ const initialState: searchReplacementStateInterface = {
         rows: [],
         count: 0
     },
+    replacementLogData: null,
     searchReplacementList: []
 }
 
@@ -185,8 +221,8 @@ export const searchReplacementSlice = createSlice({
         setReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
             state.searchReplacements =  {count: action.payload.count || 0,rows: action.payload.rows || [] }
         },
-        setReplacementLogData: (state, action: PayloadAction<any>) => {
-            // state.replacementLogData = action.payload;
+        setReplacementLogData: (state, action: PayloadAction<ReplacementLogInterface>) => {
+            state.replacementLogData = action.payload;
         },
         SetProductReplacementListData: (state, action: PayloadAction<Partial<SearchReplacementListInterface[]>>) => {
             state.searchReplacementList = action.payload ?? [];
@@ -240,6 +276,7 @@ const removeProductAdditiveData = (searchReplacements: searchReplacementStateInt
 
 export const {
     setReplacementData,
+    setReplacementLogData,
     addProductReplacementData,
     removeProductReplacementData,
     SetProductReplacementListData
@@ -281,8 +318,25 @@ export const AddReplacementLog = (productId: number, replacementId: number, form
     if (!response.status) {
         dispatch(pushAlertMessage({type: 'error', message: response.message}));
     } else {
-        dispatch(pushAlertMessage({type: 'success', message: response.message}))
-        callback && callback();
+        callback && callback(response.data);
+    }
+}
+
+export const UpdateReplacementLog = (productId: number, replacementId: number, logId: number, formData: FormData, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.UpdateReplacementLog(productId, replacementId, logId, formData);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        callback && callback(response.data);
+    }
+}
+
+export const GetReplacementLog = (productId: number, replacementId: number, logId: number) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetReplacementLog(productId, replacementId, logId);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        dispatch(setReplacementLogData(response.data))
     }
 }
 

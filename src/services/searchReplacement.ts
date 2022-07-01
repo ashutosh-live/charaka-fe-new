@@ -29,3 +29,17 @@ export const AddReplacementLog = async (productId: number, productReplacementId:
         .then(ReturnData)
         .catch(ReturnError);
 };
+
+export const UpdateReplacementLog = async (productId: number, productReplacementId: number, logId: number, formData: FormData) => {
+    return API.put(`products/${productId}/${productReplacementId}/replacement-log-edit/${logId}`, formData)
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+};
+
+export const GetReplacementLog = async (productId: number, productReplacementId: number, logId: number) => {
+    return API.get(`products/${productId}/${productReplacementId}/replacement-log-details/${logId}`)
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+};
