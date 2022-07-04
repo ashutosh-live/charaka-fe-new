@@ -65,7 +65,7 @@ export const ingredientsSlice = createSlice({
                 const { ingredientsArray } = action.payload;
                 const existingIngredientsId = state.ingredients.map((obj) => obj.id);
                 const filteredIngredients = ingredientsArray.filter((obj) => !existingIngredientsId.includes(obj.id));
-                state.ingredients = [...OrderById(state.ingredients), ...OrderById(filteredIngredients)];
+                state.ingredients = _.uniq([...state.ingredients, ...filteredIngredients]);
             }
         },
         editIngredient: (state, action: PayloadAction<updateIngredient>) => {
@@ -84,24 +84,18 @@ const {
     removeIngredient
 } = ingredientsSlice.actions;
 
-function OrderById(data: IngredientInterface[]){
-    return data.sort(function(a: IngredientInterface, b: IngredientInterface) {
-        return (a.id - b.id);
-    })
-}
-
 export const SaveProductIngredientData = (ingredients: IngredientInterface[] | null) =>  async (dispatch: AppDispatch) => {
     if(ingredients){
-        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients, true) }));
+        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients) }));
     }
 }
 
 const convertToIngredientArray = (data: any) =>{
-    return [...checkData(data.NotSearchedProductAdditives, false), ...checkData(data.SearchedProductAdditives, true)];
+    return [...checkData(data.NotSearchedProductAdditives), ...checkData(data.SearchedProductAdditives)];
 }
 
-const checkData = (arr: any[], isExistInDB?: boolean) => {
-    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
+const checkData = (arr: any[]) => {
+    return _.map(arr, (data: any) => ({...data, isExistInDB: !!data.additive_id})).filter(data => data.status != 0);
 };
 
 export const saveIngredients = (productId: number, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface[]) => void) => async (dispatch: AppDispatch) => {

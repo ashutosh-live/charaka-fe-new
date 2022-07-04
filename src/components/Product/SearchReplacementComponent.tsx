@@ -67,7 +67,9 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                 <>
                                     <tr>
                                         <td colSpan={6}>
-                                            No Record Present
+                                            <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                                No Record Present
+                                            </div>
                                         </td>
                                     </tr>
                                 </>

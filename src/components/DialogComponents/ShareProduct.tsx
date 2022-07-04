@@ -81,7 +81,8 @@ const ShareProduct = (props: Props) => {
                                        tags={tags}
                                        existingEmails={existingEmails}
                                        loggedInUserEmail={userDetails ? userDetails.email : ""}/>
-                        <MessageAlertDiv message={notExistedCount > 0 ? `Following email${notExistedCount > 1 ? "s" : ""} does not exist: ${notExistedEmails.join(', ')}.` : ""} type="error" />
+                        <MessageAlertDiv message={notExistedCount > 0 ? `Following email${notExistedCount > 1 ? "s" : ""} does not exist: ${notExistedEmails.join(', ')}.` : ""}
+                                         type="error" className={"p-0"}/>
                     </div>
                 </div>
             </form>

@@ -84,7 +84,6 @@ export const SearchReplacement = () => {
         hideFilters: false,
         search: "",
         searchedIds: [],
-        listedReplacementExtractionIds: [10]
     });
 
     const productData = useAppSelector((state) => state.product.product);
@@ -327,21 +326,21 @@ export const SearchReplacement = () => {
                                                     className="form-select"/>
                                 </div>
 
-                                <div className="form-check mb-4 mt-2 CustomCHeckbox">
-                                    <input className="form-check-input" type="checkbox" value=""
-                                           id="flexCheckChecked71"/>
-                                    <label className="form-check-label" htmlFor="flexCheckChecked71">
-                                        O/W emulsion
-                                    </label>
-                                </div>
+                                {/*<div className="form-check mb-4 mt-2 CustomCHeckbox">*/}
+                                {/*    <input className="form-check-input" type="checkbox" value=""*/}
+                                {/*           id="flexCheckChecked71"/>*/}
+                                {/*    <label className="form-check-label" htmlFor="flexCheckChecked71">*/}
+                                {/*        O/W emulsion*/}
+                                {/*    </label>*/}
+                                {/*</div>*/}
 
-                                <div className="form-check mb-4 CustomCHeckbox">
-                                    <input className="form-check-input" type="checkbox" value=""
-                                           id="flexCheckChecked73"/>
-                                    <label className="form-check-label" htmlFor="flexCheckChecked73">
-                                        Neutral
-                                    </label>
-                                </div>
+                                {/*<div className="form-check mb-4 CustomCHeckbox">*/}
+                                {/*    <input className="form-check-input" type="checkbox" value=""*/}
+                                {/*           id="flexCheckChecked73"/>*/}
+                                {/*    <label className="form-check-label" htmlFor="flexCheckChecked73">*/}
+                                {/*        Neutral*/}
+                                {/*    </label>*/}
+                                {/*</div>*/}
 
                                 <div className="form-outline mb-4 formInput">
                                     <label className="form-label" htmlFor="form2Example1">PH</label>

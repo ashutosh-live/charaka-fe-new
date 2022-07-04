@@ -233,7 +233,10 @@ export const ProductAdditiveReplacementLogs = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
+                        <ProductDetailComponent disabled={state.loading}
+                                                encryptedProductId={params.product_id}
+                                                showButtons={false}
+                                                productId={productId}/>
 
                         <div className="additivesList  addLOgs">
                             <h4>Replacement</h4>
@@ -247,9 +250,9 @@ export const ProductAdditiveReplacementLogs = () => {
                                     </div>
                                     <div className="prdcttext">
                                         <h6>{replacementData.plantName}</h6>
-                                        <span><strong>Part of Plant:</strong>{replacementData.plantParts}</span>
-                                        <span><strong>Form:</strong>{replacementData.plantForm}</span>
-                                        <span><strong>Functionalities:</strong>{replacementData.functionalities.length  ? replacementData.functionalities.join(", ") : "N/A"}</span>
+                                        <span><strong>Part of Plant:  </strong>{replacementData.plantParts}</span>
+                                        <span><strong>Form:  </strong>{replacementData.plantForm}</span>
+                                        <span><strong>Functionalities:  </strong>{replacementData.functionalities.length  ? replacementData.functionalities.join(", ") : "N/A"}</span>
                                     </div>
                                 </div>
                             }
@@ -261,14 +264,14 @@ export const ProductAdditiveReplacementLogs = () => {
                                         <div className="addTables">
                                             <div className="form-outline mb-4 position-relative">
                                                 <label>
-                                                    {state.replacementLogId ? "Comments" : "Edit Comment"}
+                                                    Comments
                                                 </label>
 
                                                 {
                                                     !state.loading ?
                                                         <TinyMCEEditor value={state.comment}
                                                                        init={{
-                                                                           minHeight: 200,
+                                                                           height: 250,
                                                                            menubar: false,
                                                                            branding: false,
                                                                            setup: (editor) => {
@@ -322,7 +325,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                                               multiple={true}
                                                                               className="form-control"
                                                                               id="formFile"
-                                                                              types={['png', 'jpeg', "jpg", "pdf", "txt"]}>
+                                                                              types={["doc", "docx", "odt", "pdf", "rtf", "txt", "xls", "xlsx", "jpg", "jpeg", "png", "webp"]}>
                                                                     <label className="cursor-pointer  combineDocument uploadSec cursor-pointer"
                                                                            htmlFor="formFile">
                                                                         <img className="dummy"
@@ -357,7 +360,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="d-flex mt-5 d-flex justify-content-end align-items-center flex-wrap">
+                                            <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
                                                 <button className="btn-primary ms-3"
                                                         disabled={state.loading}
                                                         onClick={handleSubmit}>
@@ -380,22 +383,33 @@ export const ProductAdditiveReplacementLogs = () => {
                                             {ReactHtmlParser(state.comment)}
 
                                             <h6>Documents/Images</h6>
-                                            <UploadedDocumentView existingDocuments={state.existingDocuments}
-                                                                  disabled={true}
-                                                                  removeDocument={RemoveDocument}/>
+                                            {
+                                                state.existingDocuments && state.existingDocuments.length ?
+                                                    <UploadedDocumentView existingDocuments={state.existingDocuments}
+                                                                          disabled={true}
+                                                                          removeDocument={RemoveDocument}/>
+                                                                          :
+                                                    <div className={"mt-1 mb-2"}>
+                                                        No Document Available.
+                                                    </div>
+
+                                            }
+
 
                                             <h6>Tags</h6>
-                                            <ul className="ulTags">
                                                 {
-                                                    state.tags ?
-                                                        state.tags.map((ingredient: string, key: number) => (
-                                                            <li key={key}>{ingredient}</li>))
+                                                    state.tags && state.tags.length ?
+                                                        <ul className="ulTags">
+                                                            {
+                                                                state.tags.map((ingredient: string, key: number) => (
+                                                                    <li key={key}>{ingredient}</li>))
+                                                            }
+                                                        </ul>
                                                         :
-                                                        <>
+                                                        <div className={"mt-1"}>
                                                             No Tag Available.
-                                                        </>
+                                                        </div>
                                                 }
-                                            </ul>
                                         </div>
                                     </>
                             }
@@ -459,7 +473,7 @@ const UploadedDocFile = (props: any) => {
                     </button>
                 }
                 {
-                    ["png", "jpg", "jpeg", "tif"].includes(fileType) ?
+                    ["png", "jpg", "jpeg", "webp"].includes(fileType) ?
                         <img src={Images.ImageFile}/>
                         :
                         <img src={fileType === "pdf" ? Images.PdfFileSvg : Images.DocFileSvg}/>

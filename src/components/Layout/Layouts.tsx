@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useState, useEffect, useRef} from "react";
 import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout } from '../../slices';
@@ -61,6 +61,8 @@ export const BaseLayout = () => {
 }
 
 export const PrivateLayout = () => {
+    const [buttonClick,toggleButton] = useState<boolean>(false);
+    let buttonRef = useRef(null);
     const authStatus = useAppSelector((state) => state.auth.status);
     const user = useAppSelector((state) => state.auth.userDetails);
     const location = useLocation();
@@ -85,6 +87,21 @@ export const PrivateLayout = () => {
         userFullName = `${user.firstName.toString()} ${user.lastName.toString()}`;
     }
 
+    const handleButtonEvent = () =>{
+        toggleButton(!buttonClick);
+    }
+
+    const handleButtonEventData = () =>{
+        if(buttonClick && buttonRef){
+            try {
+                buttonRef?.current.click();
+                toggleButton(!buttonClick)
+            } catch (e) {
+
+            }
+        }
+    }
+
     return (
         <>
             <header className="header--charaka bg-white">
@@ -95,30 +112,27 @@ export const PrivateLayout = () => {
                         </Link>
                         <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                                aria-expanded="false" aria-label="Toggle navigation">
-                            <span className="navbar-toggler-icon"/>
+                                aria-expanded="false" aria-label="Toggle navigation"
+                                ref={buttonRef}
+                                onClick={handleButtonEvent}>
+                            <span className="navbar-toggler-icon" />
                         </button>
                         <div className="header-nav">
                             <div className="collapse navbar-collapse" id="navbarSupportedContent">
                                 <ul className="navbar-nav me-auto mb-lg-0">
                                     <li className="nav-item">
-                                        <span className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`}
-                                              data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-                                              aria-controls="navbarSupportedContent"
-                                              onClick={()=> navigate("/addProduct")}
-                                              aria-expanded="false" aria-label="Toggle navigation">
+                                        <Link to={"/addProduct"}
+                                              onClick={handleButtonEventData}
+                                              className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`}>
                                             Add Product
-                                        </span>
+                                        </Link>
                                     </li>
                                     <li className="nav-item">
-                                        <span className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`}
-                                              data-bs-toggle="collapse"
-                                              data-bs-target="#navbarSupportedContent"
-                                              aria-controls="navbarSupportedContent"
-                                              onClick={()=> navigate("/products")}
-                                              aria-expanded="false" aria-label="Toggle navigation">
+                                        <Link to={"/products"}
+                                              onClick={handleButtonEventData}
+                                              className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`}>
                                             My Products
-                                        </span>
+                                        </Link>
                                     </li>
                                 </ul>
                             </div>
@@ -130,7 +144,7 @@ export const PrivateLayout = () => {
                                       aria-expanded="false"
                                       to={'#'}>
                                     {
-                                            (user && user.avatar) ?
+                                        (user && user.avatar) ?
                                             <S3UserImage user={user} alt="mdo" width="32" height="32"
                                                          className="rounded-circle me-2 avatar-logo"/>
                                             :

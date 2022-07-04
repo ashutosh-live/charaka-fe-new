@@ -178,13 +178,25 @@ export const IngredientList = (props: IngredientListProps) => {
                             </thead>
                             <tbody>
                             {
-                                ingredientData && _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
-                                    <RenderIngredient key={index}
-                                                      selectedIngredient={state.selectedIngredient}
-                                                      toggleCheckBox={toggleSelectedIngredient}
-                                                      deleteIngredient={openDeleteIngredientModal}
-                                                      editIngredient={openEditIngredientModal}
-                                                      {...ingredient}/>)
+                                ingredientData && ingredientData.length > 0 ? _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
+                                        <RenderIngredient key={index}
+                                                          selectedIngredient={state.selectedIngredient}
+                                                          toggleCheckBox={toggleSelectedIngredient}
+                                                          deleteIngredient={openDeleteIngredientModal}
+                                                          editIngredient={openEditIngredientModal}
+                                                          {...ingredient}/>)
+                                    :
+                                    <>
+                                        <tr/>
+                                        <tr className={"w-100 background-transparent"}>
+                                            <th colSpan={4} >
+                                                <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                                    No Ingredient Present.
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </>
+
                             }
                             </tbody>
                         </table>
@@ -195,8 +207,8 @@ export const IngredientList = (props: IngredientListProps) => {
                 <MessageAlertDiv message={state.selectedIngredientError} type={"error"}/>
             </div>
             <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
-            {
-                totalIngredient > 0 &&
+                {
+                    totalIngredient > 0 &&
                     <>
                         {
                             (state.showMore && limit && totalIngredient > limit) ?

@@ -147,7 +147,10 @@ export const UploadLabel = () => {
                             </h2>
                         </div>
 
-                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
+                        <ProductDetailComponent disabled={state.loading}
+                                                encryptedProductId={params.product_id}
+                                                showButtons={true}
+                                                productId={productId}/>
 
                         <hr className="mt-5"/>
                         <div className="row">

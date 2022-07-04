@@ -17,64 +17,66 @@ interface CheckBoxDataState extends IObjectKeys {
     showMore: boolean;
     selectedMore: boolean;
     selectedIds: number[];
+    defaultSelectedIds: number[];
 }
 
 export const CheckBoxData = (props: CheckBoxDataProps) => {
     const {ingredients, selected, submit} = props;
     const [state, setState] = useState<CheckBoxDataState>({
         selectedIds: selected,
+        defaultSelectedIds: selected,
         showMore: false,
         selectedMore: false,
     });
 
     useEffect(() => {
         setDefaultSelected();
-    }, [selected])
+    }, [selected || ingredients]);
 
     const setDefaultSelected = () => {
-        let showMore = false, selectedMore = false;
-        if (ingredients) {
-            let ids = ingredients.map((ingredient => ingredient.id));
-            showMore = selected.length !== ingredients.length;
-            selectedMore = !(_.isEqual(ids.sort(), selected.sort()));
+        let showMore = true, selectedMore = false;
+        let { defaultSelectedIds } = state;
+        if (ingredients && ingredients.length) {
+            let ids = ingredients.map(ingredient => ingredient.id);
+            const selectedIds = selected.filter(id => ids.includes(id));
+            let filterUnSelectedIds = selectedIds.filter(id => !(defaultSelectedIds.includes(id)));
+            defaultSelectedIds = [...defaultSelectedIds, ...filterUnSelectedIds];
+            showMore = selectedIds.length !== ids.length;
         }
-        setState(prevState => ({...prevState, selectedIds: selected, showMore, selectedMore}))
+        setState(prevState => ({...prevState, selectedIds: selected, showMore, selectedMore, defaultSelectedIds}));
     }
 
     const toggleValue = (name: any) => {
         setState({...state, [name]: !state[name]});
     }
 
-    const onSubmit = async (ids?: number[]) => {
-        submit(ids ?? state.selectedIds);
+    const onSubmit = async () => {
+        setState(prevState => ({...prevState, defaultSelectedIds: state.selectedIds, selectedMore: false}));
+        submit(state.selectedIds);
     }
 
     const onCancel = async () => {
-        setState(prevState => ({...prevState, selectedIds: selected, showMore: true}));
+        setState(prevState => ({...prevState, selectedIds: selected, selectedMore: false}));
     }
-
-    let IngredientData = ingredients && _.filter(ingredients, (ingredient) => selected.includes(ingredient.id));
-    if ((!state.showMore && state.selectedMore) && IngredientData) {
-        IngredientData = [...IngredientData, ...(_.filter(ingredients, (ingredient) => !(selected.includes(ingredient.id))))]
-
-    }
-
-    const moreAvailable = IngredientData?.length != ingredients?.length;
 
     const toggleCheckBox = async (id: number) => {
+        let { defaultSelectedIds, selectedIds, selectedMore } = state;
         if (state.selectedIds.includes(id)) {
-            const selectedIds = state.selectedIds.filter((obj) => obj != id);
-            setState(prevState => ({...prevState, selectedIds: prevState.selectedIds.filter((obj) => obj != id)}))
-            if(state.showMore && state.selectedMore && moreAvailable){
-                await onSubmit(selectedIds);
-            }
+            selectedIds = state.selectedIds.filter((obj) => obj != id);
+            setState(prevState => ({...prevState, selectedIds: selectedIds}))
         } else {
-            const selectedIds = [...state.selectedIds, id];
-            setState(prevState => ({...prevState, selectedIds: [...prevState.selectedIds, id]}))
-            if(state.showMore && state.selectedMore && moreAvailable){
-                await onSubmit(selectedIds);
-            }
+            selectedIds = [...state.selectedIds, id];
+            setState(prevState => ({...prevState, selectedIds: selectedIds}))
         }
+        if(defaultSelectedIds.includes(id) && !selectedMore){
+            submit(selectedIds);
+        }
+    }
+
+    const { defaultSelectedIds } = state;
+    let IngredientData = ingredients && _.filter(ingredients, (ingredient) => defaultSelectedIds.includes(ingredient.id));
+    if (state.showMore && state.selectedMore) {
+        IngredientData = _.uniq([...IngredientData, ...(_.filter(ingredients, (ingredient) => !(defaultSelectedIds.includes(ingredient.id))))]);
     }
 
     return (
@@ -91,14 +93,14 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
                     })
                 }
                 {
-                    (state.showMore && state.selectedMore && moreAvailable) &&
-                    <button className="btn-primary searchBtn searchBtn1 padd50" onClick={() => toggleValue("showMore")}>
+                    (state.showMore && !state.selectedMore && IngredientData && ingredients && IngredientData.length != ingredients.length) &&
+                    <button className="btn-primary searchBtn searchBtn1 padd50" onClick={() => toggleValue("selectedMore")}>
                         Show More
                     </button>
                 }
             </div>
             {
-                (!state.showMore && state.selectedMore) &&
+                (state.showMore && state.selectedMore) &&
                 <div className="row">
                     <div className="col-sm-6">
                     </div>
@@ -124,7 +126,7 @@ const SearchReplacementCheckBox = (props: any) => {
     return (
         <div className="searchTagBtn" key={ingredient.id}>
             <span className="cursor-pointer"> {ingredient.additive_name}
-                <img src={Images.ShareIconSvg} className={"p-sm-1"}/>
+                {/*<img src={Images.ShareIconSvg} className={"p-sm-1"}/>*/}
             </span>
             <input type="checkbox"
                    className="btn-check"
