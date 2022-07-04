@@ -16,12 +16,13 @@ interface Props {
 interface TagDataState {
     tagData: string[];
     value: string;
+    lastValue: string;
     errorMessage: string;
 }
 
 export const EmailTagInput = (props: Props) => {
     const { tags, onChange, existingEmails, onFocusEvent, disabled, loggedInUserEmail } = props;
-    const [{ tagData, value, errorMessage }, setState] = useState<TagDataState>({ tagData: tags, value: "", errorMessage: "" });
+    const [{ tagData, value, errorMessage, lastValue }, setState] = useState<TagDataState>({ tagData: tags, lastValue: "", value: "", errorMessage: "" });
 
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
@@ -48,7 +49,7 @@ export const EmailTagInput = (props: Props) => {
                 } else {
                     const tagsData = [...tagData, newValue];
                     onChangeData(tagsData);
-                    setState(prevProps => ({ ...prevProps, value: "" }));
+                    setState(prevProps => ({ ...prevProps, value: "",lastValue: "" }));
                 }
             } else {
                 setState(prevProps => ({ ...prevProps, errorMessage: "email.invalid" }));
@@ -56,7 +57,7 @@ export const EmailTagInput = (props: Props) => {
         } else if (existingEmails?.includes(NewValueToLowerCase)) {
             setState(prevProps => ({ ...prevProps, errorMessage: "email.exist.previousList" }));
         } else if (onBlur) {
-            setState(prevProps => ({ ...prevProps, value: "", errorMessage: "email.exist.autoRemove" }));
+            setState(prevProps => ({ ...prevProps, value: "", lastValue: "", errorMessage: "email.exist.autoRemove" }));
             setTimeout(() => {
                 setState(prevProps => ({ ...prevProps, errorMessage: prevProps.errorMessage === "email.exist.autoRemove" ? "" : prevProps.errorMessage }));
             }, 4000)
@@ -72,7 +73,10 @@ export const EmailTagInput = (props: Props) => {
 
     const onChangeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { target: { value: inputValue } } = event;
-        setState(prevProps => ({ ...prevProps, errorMessage: "", value: inputValue.split(",").join("") }));
+        setState(prevState => ({ ...prevState,
+            errorMessage: "",
+            lastValue: prevState.value,
+            value: inputValue.split(",").join("") }));
     }
 
     const onBlurEvent = () => {
@@ -84,10 +88,12 @@ export const EmailTagInput = (props: Props) => {
         event.preventDefault();
         if (key === 'Enter' || key === ',') {
             addTagData(false);
-        } else if (key === 'Backspace' && value.split(",").join("") === "") {
-            if (tagData.length) {
+        } else if(key === 'Backspace' && lastValue.split(",").join("") === ""  && value.split(",").join("") === ""){
+            if(tagData.length > 0){
                 removeTagData(tagData.length - 1);
             }
+        } else if(value.split(",").join("") === ""){
+            setState(prevProps => ({...prevProps, errorMessage: "", lastValue: ""}));
         }
     }
 
@@ -120,8 +126,8 @@ export const EmailTagInput = (props: Props) => {
                     onKeyUp={onKeyUpEvent} />
             </div>
             <input type="text" value={tags} readOnly={true} style={{ display: 'none' }} disabled={disabled} />
-            <MessageAlertDiv message={errorMessage} type={'error'} />
-            <MessageAlertDiv message={"emailTags.splitInfo"} type={'success'} />
+            <MessageAlertDiv message={errorMessage} type={'error'} className="par-p0"/>
+            <MessageAlertDiv message={"emailTags.splitInfo"} type={'success'}  className="par-p0"/>
         </>
     );
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Select from "../../components/Select";
 import _ from "lodash";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
     addProductImages,
@@ -58,6 +58,7 @@ export const EditProduct = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
+    const location = useLocation();
     const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
@@ -215,6 +216,15 @@ export const EditProduct = () => {
 
     const handleUpdateProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
+        await UpdateData("productDetail");
+    }
+
+    const handleEditIngredientProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        await UpdateData("uploadLabel");
+    }
+
+    const UpdateData = async (redirectTo) =>{
         if (!validate() || !productId) return null;
 
         const ImageDataChanged = ValidateImageDataChanged(),
@@ -228,7 +238,7 @@ export const EditProduct = () => {
                 const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
                 await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response)=>{
                     if(!!response.status && onlyDefaultImageChanged){
-                        navigateToUploadLabel(true);
+                        navigateToProduct(redirectTo,true);
                         stopLoading();
                     }
                 }));
@@ -241,7 +251,7 @@ export const EditProduct = () => {
                 if (existingImagesDeletedIds.length > 0) {
                     await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
                         if(!!response.status && !newImageUploaded){
-                            navigateToUploadLabel(true);
+                            navigateToProduct(redirectTo,true);
                             stopLoading();
                         }
                     }));
@@ -257,7 +267,7 @@ export const EditProduct = () => {
                     });
                     await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response)=>{
                         if(!!response.status && !ProductDataChanged){
-                            navigateToUploadLabel(true);
+                            navigateToProduct(redirectTo,true);
                             stopLoading();
                         }
                     }));
@@ -278,13 +288,13 @@ export const EditProduct = () => {
                             setState(prevState=> ({...prevState, [`${error.param}_error`]: error.msg}));
                         });
                     } else {
-                        navigateToUploadLabel(true)
+                        navigateToProduct(redirectTo,true)
                     }
                 }));
                 stopLoading();
             }
         } else {
-            navigateToUploadLabel(true)
+            navigateToProduct(redirectTo,true)
         }
     }
 
@@ -292,6 +302,12 @@ export const EditProduct = () => {
         const { product_id: encryptedProductId } = params;
         navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
     }
+
+    const navigateToProduct = (url,replace?: boolean) =>{
+        const { product_id: encryptedProductId } = params;
+        navigate(`/${url}/${encryptedProductId}`, {replace: !!replace});
+    }
+
 
     const ValidateImageDataChanged = () => {
         const { existingImagesDeletedIds, image_files } = state;
@@ -378,7 +394,7 @@ export const EditProduct = () => {
                                     <input className="form-control"
                                            type="file"
                                            value=""
-                                           accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                                           accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                            multiple={true}
                                            id="formFile"
                                            onChange={uploadImage}/>
@@ -572,9 +588,15 @@ export const EditProduct = () => {
                                                 Update
                                                 <LoaderButtonIcon loading={state.loading}/>
                                             </button>
-                                            <Link to={`/uploadLabel/${params.product_id}`} className="btn-outline ms-3 mb-2 ">
-                                                Edit Ingredients
-                                            </Link>
+                                            {
+                                                !(location.state && location.state.fromUploadLabelScreen) &&
+                                                <button onClick={handleEditIngredientProduct}
+                                                        className="btn-outline ms-3 mb-2 "
+                                                        disabled={state.loading}>
+                                                    Edit Ingredients
+                                                    <LoaderButtonIcon loading={state.loading}/>
+                                                </button>
+                                            }
                                         </div>
                                     </div>
                                 </div>

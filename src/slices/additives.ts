@@ -20,9 +20,15 @@ export interface AdditiveInterface {
     product_category_id: number;
     public_id: string;
     remarks: any;
+    food_category: FoodCategoryInterface;
 }
 
-
+interface FoodCategoryInterface {
+    description: null | string;
+    id: number
+    name: string
+    status: number;
+}
 interface AdditiveDataInterface {
     rows: AdditiveInterface[];
     count: number;

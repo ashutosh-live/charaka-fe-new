@@ -81,8 +81,8 @@ export const setProductDefaultImage =  async (productId: number | string, params
         .catch(ReturnError);
 };
 
-export const addSharedProduct = async (id: number, emailsArray: string[]) => {
-    return API.post(`/products/${id}/share-product`, emailsArray)
+export const addSharedProduct = async (id: number, encryptedProductId: string, emailsArray: string[]) => {
+    return API.post(`/products/${id}/share-product/${encryptedProductId}`, emailsArray)
         .then((response) => response.data)
         .then(ReturnData)
         .catch(ReturnError);

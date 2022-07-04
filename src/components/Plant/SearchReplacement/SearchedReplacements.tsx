@@ -5,6 +5,7 @@ import { ReplacementRecordInterface, S3PlantImage } from "../../../helper";
 import _ from "lodash";
 import { Link } from "react-router-dom";
 import { PlantImageInterface } from "../../../slices";
+import {Tooltip} from "@mui/material";
 
 const sliderSetting = {
     dots: true,
@@ -127,10 +128,12 @@ const ReplacementSearchedBox = (props: ReplacementRecordInterface) => {
                     {
                         productAdditiveReplacementData && productAdditiveReplacementData.plant_extraction_id === plant_extraction_id ?
                             <>
+                            <Tooltip title="Remove from List">
                                 <span className="addedInList" onClick={()=> deleteReplacementToList(productAdditiveReplacementData.id)}>
                                     <img className="me-2 added-in-list" src={Images.AddedOutline}/>
                                     Added to list
                                 </span>
+                            </Tooltip>
                             </>
                             :
                             <>

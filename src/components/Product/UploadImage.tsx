@@ -169,7 +169,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                         <input type="file"
                                multiple={false}
                                disabled={disabledAll}
-                               accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                               accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                id="formFile"
                                style={{display: 'none'}}
                                onChange={uploadImage}/>
@@ -179,6 +179,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                     <img className="dummy" src={Images.DummySvg} alt=""/>
                                     <div><span>Upload Label Image </span></div>
+                                    <div><span>Extensions allowed are png, jpeg and webp.</span></div>
                                 </label>
                             </div>
                         </div>

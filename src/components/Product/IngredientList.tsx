@@ -165,6 +165,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                     </div>
                                 </th>
                                 <th scope="col">E-Number</th>
+                                <th scope="col">Food Category</th>
                                 <th scope="col">Functionality</th>
                                 <th scope="col" className="text-end">
                                     <Tooltip title="Add More Ingredients">
@@ -178,13 +179,25 @@ export const IngredientList = (props: IngredientListProps) => {
                             </thead>
                             <tbody>
                             {
-                                ingredientData && _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
-                                    <RenderIngredient key={index}
-                                                      selectedIngredient={state.selectedIngredient}
-                                                      toggleCheckBox={toggleSelectedIngredient}
-                                                      deleteIngredient={openDeleteIngredientModal}
-                                                      editIngredient={openEditIngredientModal}
-                                                      {...ingredient}/>)
+                                ingredientData && ingredientData.length > 0 ? _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
+                                        <RenderIngredient key={index}
+                                                          selectedIngredient={state.selectedIngredient}
+                                                          toggleCheckBox={toggleSelectedIngredient}
+                                                          deleteIngredient={openDeleteIngredientModal}
+                                                          editIngredient={openEditIngredientModal}
+                                                          {...ingredient}/>)
+                                    :
+                                    <>
+                                        <tr/>
+                                        <tr className={"w-100 background-transparent"}>
+                                            <th colSpan={4} >
+                                                <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                                    No Ingredient Present.
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </>
+
                             }
                             </tbody>
                         </table>
@@ -195,8 +208,8 @@ export const IngredientList = (props: IngredientListProps) => {
                 <MessageAlertDiv message={state.selectedIngredientError} type={"error"}/>
             </div>
             <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
-            {
-                totalIngredient > 0 &&
+                {
+                    totalIngredient > 0 &&
                     <>
                         {
                             (state.showMore && limit && totalIngredient > limit) ?
@@ -237,6 +250,7 @@ const RenderIngredient = (props: IngredientProps) =>{
                 </div>
             </td>
             <td>{additive?.enumber}</td>
+            <td>{additive?.food_category?.name}</td>
             <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
             <td className="text-end">
                 <Tooltip title="Edit Ingredients">

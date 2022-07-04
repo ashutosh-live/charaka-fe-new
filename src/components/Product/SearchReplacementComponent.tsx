@@ -3,7 +3,7 @@ import _ from "lodash";
 import { encrypt, FilterReplacementListData, S3ProductImage } from "../../helper";
 import { useAppSelector } from "../../hooks";
 import { Link, useParams } from "react-router-dom";
-import React from "react";
+import React, {useEffect, useState} from "react";
 
 interface SearchReplacementComponentProps {
     productId: number;
@@ -13,8 +13,13 @@ interface SearchReplacementComponentProps {
 export const SearchReplacementComponent = (props: SearchReplacementComponentProps) => {
     const { deleteSearchAdditive } = props;
     const params = useParams();
+    const [filteredData, setFilteredData] = useState<any>(null);
     const data = useAppSelector((state) => state.searchReplacement.searchReplacementList);
-    const filteredData = FilterReplacementListData(data);
+
+    useEffect(()=>{
+        const filteredData = FilterReplacementListData(data);
+        setFilteredData(filteredData);
+    },[data]);
 
     return (
         <>
@@ -67,7 +72,9 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                 <>
                                     <tr>
                                         <td colSpan={6}>
-                                            No Record Present
+                                            <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                                No Record Present
+                                            </div>
                                         </td>
                                     </tr>
                                 </>

@@ -357,12 +357,12 @@ input.disabled {
   padding: 31px 20px;
   font-size: 16px;
   position: relative;
-  background-image: linear-gradient(
-    transparent 0%,
-    transparent 96%,
-    rgba(147, 192, 32, 1) 96%,
-    rgba(147, 192, 32, 1) 100%
-  );
+  /*background-image: linear-gradient(*/
+  /*  transparent 0%,*/
+  /*  transparent 96%,*/
+  /*  rgba(147, 192, 32, 1) 96%,*/
+  /*  rgba(147, 192, 32, 1) 100%*/
+  /*);*/
   background-repeat: no-repeat;
   background-size: 0% 100%;
   background-position-x: right;
@@ -617,10 +617,16 @@ input.disabled {
   height: 32px;
   border-radius: 100%;
   position: absolute;
+  padding: 0 !important;
   right: 10px;
   top: 10px;
   transform: translateX(5px);
   transition: all ease 0.3s;
+}
+
+p.par-p0 {
+  padding: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .slider-inner:hover .delete-icon {
@@ -2910,8 +2916,8 @@ span.addList:hover {
 }
 
 .prdctImg {
-  width: 90px;
-  height: 90px;
+  width: 100px;
+  height: 100px;
   margin-right: 28px;
   border-radius: 8px;
 }
@@ -3077,7 +3083,7 @@ button.show-top {
 
 img.edit-comment {
   margin-left: 10px;
-  padding-bottom: 5px;
+  padding-bottom: 0px;
 }
 
 img.upload-label-image {

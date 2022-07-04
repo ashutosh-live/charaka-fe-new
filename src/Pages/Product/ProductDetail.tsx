@@ -101,7 +101,10 @@ export const ProductDetail = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="inner-section">
-                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
+                        <ProductDetailComponent disabled={state.loading}
+                                                showButtons={true}
+                                                encryptedProductId={params.product_id}
+                                                productId={productId}/>
 
                         <div className="additivesList">
                             <IngredientList title="Ingredients"
