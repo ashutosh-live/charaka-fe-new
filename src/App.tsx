@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import "./assets/css/bootstrap.min.css";
 import "./assets/css/style.css";
-import AddManuallyIdentity from "./components/AddManuallyIdentity";
 import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
@@ -44,7 +43,6 @@ const App = () => (
         <Route path="/addProduct" element={<AddProduct />} />
         <Route path="/editProduct/:product_id" element={<EditProduct />} />
         <Route path="/uploadLabel/:product_id" element={<UploadLabel />} />
-        <Route path="/addManuallyIdentity" element={<AddManuallyIdentity />} />
         <Route path="/trendingProducts" element={<TrendingProducts />} />
       {/* Product Route End*/}
 

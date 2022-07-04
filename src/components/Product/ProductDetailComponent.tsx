@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
@@ -52,6 +52,7 @@ const DefaultProductState: ProductDetailStateInterface = {
 export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductState);
 
@@ -161,6 +162,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                         showButtons &&
                         <div className="productBtnOuter">
                             <Link to={`/editProduct/${encrypt(productId)}`}
+                                  state={{ fromUploadLabelScreen: !!(location.pathname && location.pathname.includes("/uploadLabel")) }}
                                   className={`productBtn transparent ${disabled ? 'disabled' : ''}`}>
                                 Edit Product
                                 <img src={Images.EditSvg} alt=""/>

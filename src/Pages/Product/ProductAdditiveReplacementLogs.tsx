@@ -94,7 +94,7 @@ export const ProductAdditiveReplacementLogs = () => {
     },[state.replacementLogId]);
 
     useEffect(() => {
-        if(replacementLogData){
+        if(replacementLogData && state.replacementLogId){
             const { id, comment, productReplacementLogsFiles, productReplacementLogsTags } = replacementLogData;
             let tags = [];
             if(productReplacementLogsTags && productReplacementLogsTags.length > 0){

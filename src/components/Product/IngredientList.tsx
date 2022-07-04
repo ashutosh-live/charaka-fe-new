@@ -165,6 +165,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                     </div>
                                 </th>
                                 <th scope="col">E-Number</th>
+                                <th scope="col">Food Category</th>
                                 <th scope="col">Functionality</th>
                                 <th scope="col" className="text-end">
                                     <Tooltip title="Add More Ingredients">
@@ -249,6 +250,7 @@ const RenderIngredient = (props: IngredientProps) =>{
                 </div>
             </td>
             <td>{additive?.enumber}</td>
+            <td>{additive?.food_category?.name}</td>
             <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
             <td className="text-end">
                 <Tooltip title="Edit Ingredients">
