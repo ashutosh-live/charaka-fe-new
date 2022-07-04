@@ -190,7 +190,7 @@ export const IngredientList = (props: IngredientListProps) => {
                                     <>
                                         <tr/>
                                         <tr className={"w-100 background-transparent"}>
-                                            <th colSpan={4} >
+                                            <th colSpan={5} >
                                                 <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
                                                     No Ingredient Present.
                                                 </div>
