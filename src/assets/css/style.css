@@ -2791,13 +2791,19 @@ span.addList:hover {
 
 .docImg {
   background: #edf2f4;
-  border-radius: 8px;
+  border-radius: 8px !important;
   width: 115px;
   height: 115px;
   display: flex;
   position: relative;
   align-items: center;
   justify-content: center;
+}
+
+img.document-image {
+  /*border-radius: 8px !important;*/
+  width: 90%;
+  max-height: 115px;
 }
 
 .removeBox img {
@@ -3245,7 +3251,7 @@ div.tag-input-handle-overflow {
   }
 
   .dragAndDrop {
-    min-width: 300px;
+    min-width: 100%;
   }
 
   .slider-section h2 a span {
@@ -3394,6 +3400,11 @@ div.tag-input-handle-overflow {
     width: 100px;
     height: 100px;
   }
+
+  img.document-image {
+    max-height: 80px;
+  }
+
 
   .dragAndDrop {
     min-width: inherit;
