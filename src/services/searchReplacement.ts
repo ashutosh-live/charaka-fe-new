@@ -43,3 +43,10 @@ export const GetReplacementLog = async (productId: number, productReplacementId:
         .then(ReturnData)
         .catch(ReturnError);
 };
+
+export const GetReplacementDetail = async (productId: number, productReplacementId: number) => {
+    return API.get(`products/${productId}/replacement-details/${productReplacementId}`)
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+};

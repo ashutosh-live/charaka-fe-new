@@ -1,10 +1,10 @@
-export function encrypt(key: number | string) {
+export function encrypt(key: number | string): string {
     let encode = window.btoa(`${key}${process.env.ENCRYPTED_STRING}`);
     encode = window.btoa(`${encode}${process.env.ENCRYPTED_STRING}`);
     return (encode);
 }
 
-export function decrypt(key: string | undefined, decrypted?: boolean) {
+export function decrypt(key: string | undefined, decrypted?: boolean): any {
     if (key === undefined) {
         return "";
     }
@@ -22,7 +22,7 @@ export function decrypt(key: string | undefined, decrypted?: boolean) {
     }
 }
 
-export const decryptNumber = (key: string | undefined) =>{
+export const decryptNumber = (key: string | undefined): number =>{
     const decodeString = decrypt(key);
     return(parseInt(decodeString));
 }

@@ -10,7 +10,7 @@ type Props = {
     close: () => void;
     title: string;
     confirmationText: string;
-    productId: string | number;
+    productId: number;
     handleRevokeCancel: () => void;
 }
 

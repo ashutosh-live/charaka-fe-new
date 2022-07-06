@@ -178,7 +178,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                                 <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                     <img className="dummy" src={Images.DummySvg} alt=""/>
-                                    <div><span>Upload Label Image </span></div>
+                                    <div><strong className="mt-2 d-inline-block">Click Here to Upload Label Image </strong></div>
                                     <div><span>Extensions allowed are png, jpeg and webp.</span></div>
                                 </label>
                             </div>

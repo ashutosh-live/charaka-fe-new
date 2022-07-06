@@ -1,13 +1,18 @@
 import _ from "lodash";
 import React from "react";
-import {PlantImageInterface, ProductAdditiveReplacementInterface} from "../slices";
-
-type SelectOption = {
-    label: string;
-    value: string | number;
-}
+import {
+    PlantDetailInterface, PlantFormsInterface,
+    PlantFunctionalityInterface,
+    PlantImageInterface,
+    PlantNutrionalPropertyInterface,
+    PlantOrganolepticSensoryPropertyInterface, PlantPartInterface,
+    PlantPhysicochemicalPropertyInterface, PlantReplacementDetailInterface,
+    PlantReplacementInterface,
+    ProductAdditiveReplacementInterface
+} from "../slices";
 
 export interface ReplacementRecordInterface {
+    additives_plant_replacement_id: number;
     plant_id: number;
     viscosity: string;
     smell: string;
@@ -22,13 +27,23 @@ export interface ReplacementRecordInterface {
     shelf_life_score: string;
     sustainability_score: string;
     flavour: string;
-    tag_values: string[];
+    additive_names: string[];
     plant_images: PlantImageInterface[];
     plant_extraction_id: number;
     productAdditiveReplacementData: ProductAdditiveReplacementInterface | null;
 }
 
-export const ReplacementOptions = (replacementData: any) => {
+export interface SelectedReplacementDetailInterface {
+    functionalities: PlantFunctionalityInterface | null;
+    plant: PlantDetailInterface | null;
+    plantParts: PlantPartInterface | null;
+    plantForms: PlantFormsInterface | null;
+    plantNutrionalProperties: PlantNutrionalPropertyInterface | null;
+    plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
+    plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface | null;
+}
+
+export const ReplacementOptions = (replacementData: PlantReplacementInterface[]) => {
 
     let functionalityOptions: string[] = [],
         smellOptions: string[] = [],
@@ -38,8 +53,8 @@ export const ReplacementOptions = (replacementData: any) => {
 
 
     if (replacementData) {
-        _.map(replacementData, (replacement) => {
-            const { plantsFunctionalities, plantExtractions } = replacement;
+        _.map(replacementData, (replacement: PlantReplacementInterface) => {
+            const { plantFunctionality, plantExtractions } = replacement;
             if(plantExtractions){
                 const {
                     plantOrganolepticSensoryProperties,
@@ -67,13 +82,12 @@ export const ReplacementOptions = (replacementData: any) => {
                     }
                 }
             }
-            plantsFunctionalities && plantsFunctionalities.map(({Functionalities}: any) => {
-                Functionalities && _.map(Functionalities, ({plant_functionality}, key) => {
-                    if (plant_functionality && !functionalityOptions.includes(plant_functionality)) {
-                        functionalityOptions.push(plant_functionality);
-                    }
-                });
-            })
+            if(plantFunctionality && plantFunctionality.functionality && plantFunctionality.functionality.functionality_name){
+                let name = plantFunctionality.functionality.functionality_name;
+                if (name && !functionalityOptions.includes(name)) {
+                    functionalityOptions.push(name);
+                }
+            }
         })
     }
 
@@ -85,41 +99,40 @@ export const ReplacementOptions = (replacementData: any) => {
 }
 
 
-export function GetFilteredReplacements(records: any, filters: any){
-    const { search, functionalityOptions, viscosityOptions, flavourOption, smellOptions, phOptions } = filters;
+export function GetFilteredReplacements(records: PlantReplacementInterface[], filters: any){
+    const { search, functionalityOptions, viscosityOptions, flavourOptions, smellOptions, phOptions } = filters;
     let data: ReplacementRecordInterface[] = [];
 
-    records && _.map(records, (record) =>{
-        let plantForm: string = "",
+    records && _.map(records, (record: PlantReplacementInterface) =>{
+        let additives_plant_replacement_id: number = record.id,
             smellValue: string = "",
             viscosityValue: string= "",
-            functionalityNames: string[] = [],
+            functionalityName: string = "N/A",
             push = true,
             plant_extraction_id: number = 0,
-            productAdditiveReplacementData: ProductAdditiveReplacementInterface | null = null,
+            productAdditiveReplacementData: ProductAdditiveReplacementInterface | null =  record.productAdditiveReplacements,
             plant_id: number = 0, plant_name: string = "", plant_part_names: string = "",
             plant_form: string = "", ph_value: string = "",
             nutritional_score: string = "", match_score: string = "", hlb_score: string = "",
             shelf_life_score: string = "", sustainability_score: string = "",
-            tag_values: string[] = ["Benzaldehyde Propylene Glycol", "AcetalAcetic And Fatty Acid Esters Of Glycerol", "Acetylated Oxidized Starch"],
+            additive_names: string[] = [],
             plant_images: PlantImageInterface[] = [], flavour: string = "";
 
-        const { plantsFunctionalities, plantExtractions } = record;
+        const { plantFunctionality, plantExtractions, productAdditive } = record;
 
-        plantsFunctionalities && plantsFunctionalities.map((data: any) => {
-            const { Functionalities } = data;
-            _.map(Functionalities, ({plant_functionality}, key) => {
-                if (!functionalityNames.includes(plant_functionality)) {
-                    functionalityNames.push(plant_functionality);
-                }
-            });
-        })
+        if(plantFunctionality && plantFunctionality.functionality && plantFunctionality.functionality.functionality_name){
+            functionalityName = plantFunctionality.functionality.functionality_name;
+        }
+
+        if(productAdditive && productAdditive.additive_name){
+            additive_names = [productAdditive.additive_name];
+        }
 
         if(plantExtractions){
             const {
-                id, plant_id: plantId, plant, plantParts, plantForms, plantOrganolepticSensoryProperties,
-                plantPhysicochemicalProperties, productAdditiveReplacements
-            } = plantExtractions;
+                id, plant_id: plantId, plant, plantParts, plantForms,
+                plantOrganolepticSensoryProperties, plantPhysicochemicalProperties
+            }  = plantExtractions;
             plant_extraction_id = id;
             if(plantOrganolepticSensoryProperties){
                 const { smell } = plantOrganolepticSensoryProperties;
@@ -135,15 +148,10 @@ export function GetFilteredReplacements(records: any, filters: any){
                 }
             }
 
-            if(productAdditiveReplacements && productAdditiveReplacements.length){
-                 productAdditiveReplacements.map((p)=>{
-                     productAdditiveReplacementData = p;
-                 });
-            }
             plant_id = plantId;
             plant_name = (plant && plant.plant_name) ?? "";
             plant_part_names = (plantParts && plantParts.plants_part_name) ?? "";
-            plant_images = (plant && plant.plantsImages) ?? [];
+            plant_images = (plant && plant.plantImages) ?? [];
             plant_form = (plantForms && plantForms.name) ?? "";
             ph_value = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.ph_maximum_concentration) ?? "";
             flavour = (plantOrganolepticSensoryProperties && plantOrganolepticSensoryProperties.taste_purge_trap) ?? "";
@@ -159,8 +167,7 @@ export function GetFilteredReplacements(records: any, filters: any){
         }
 
         if(functionalityOptions && functionalityOptions.length > 0){
-            let newArray = IntersectTwoArray(functionalityNames, functionalityOptions);
-            if(newArray.length < functionalityOptions.length){
+            if(!functionalityOptions.includes(functionalityName)){
                 return;
             }
         }
@@ -176,8 +183,8 @@ export function GetFilteredReplacements(records: any, filters: any){
             }
         }
 
-        if(flavourOption && flavourOption.length > 0){
-            if(!flavourOption.includes(flavour)){
+        if(flavourOptions && flavourOptions.length > 0){
+            if(!flavourOptions.includes(flavour)){
                 return;
             }
         }
@@ -189,10 +196,11 @@ export function GetFilteredReplacements(records: any, filters: any){
         }
 
         const recordData: ReplacementRecordInterface = {
+            additives_plant_replacement_id,
             plant_extraction_id: plant_extraction_id,
             plant_id, viscosity: viscosityValue, smell: smellValue, plant_name, ph_value, plant_part_names,
             plant_form, nutritional_score, match_score, hlb_score, shelf_life_score, sustainability_score,
-            functionalities: functionalityNames.join(","), tag_values, plant_images, flavour,
+            functionalities: functionalityName, additive_names, plant_images, flavour,
             productAdditiveReplacementData: productAdditiveReplacementData,
         };
 
@@ -202,6 +210,33 @@ export function GetFilteredReplacements(records: any, filters: any){
     return(data);
 }
 
-function IntersectTwoArray(array1: any[], array2: any[]){
-    return(array1.filter(value => array2.includes(value)));
+export function FilterReplacementDetailData(records: PlantReplacementDetailInterface): SelectedReplacementDetailInterface{
+    let data: SelectedReplacementDetailInterface = {
+        functionalities: null,
+        plant: null,
+        plantParts: null,
+        plantForms: null,
+        plantNutrionalProperties: null,
+        plantPhysicochemicalProperties: null,
+        plantOrganolepticSensoryProperties: null
+    };
+
+    if(records){
+        const { plantExtractions,plantFunctionality } = records;
+        if(plantFunctionality){
+            data = {...data,functionalities: plantFunctionality}
+        }
+        if(plantExtractions){
+            data = {
+                ...data,
+                plant: plantExtractions.plant,
+                plantParts: plantExtractions.plantParts,
+                plantForms: plantExtractions.plantForms,
+                plantNutrionalProperties: plantExtractions.plantNutrionalProperties,
+                plantPhysicochemicalProperties: plantExtractions.plantPhysicochemicalProperties,
+                plantOrganolepticSensoryProperties: plantExtractions.plantOrganolepticSensoryProperties
+            }
+        }
+    }
+    return(data);
 }

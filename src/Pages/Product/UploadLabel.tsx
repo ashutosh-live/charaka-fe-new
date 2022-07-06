@@ -149,7 +149,7 @@ export const UploadLabel = () => {
                         </div>
 
                         <ProductDetailComponent disabled={state.loading}
-                                                encryptedProductId={params.product_id}
+                                                encryptedProductId={params.product_id ?? ""}
                                                 showButtons={true}
                                                 productId={productId}/>
 

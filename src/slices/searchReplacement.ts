@@ -1,15 +1,42 @@
-import {createSlice, PayloadAction} from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import * as SearchReplacementService from '../services/searchReplacement';
-import {AppDispatch} from "../store";
-import {pushAlertMessage} from "./alerts";
+import { AppDispatch } from "../store";
+import { pushAlertMessage } from "./alerts";
 
-export interface SearchReplacementPayloadInterface {
-    additivesId: number[];
+// ------------- Search Replacement Interfaces Start -------------
+export interface PlantReplacementDetailInterface {
+    id: number;
+    additive_id: number;
+    plant_extraction_id: number;
+    plant_functionality_id: number;
+    plantExtractions: PlantExtractionsInterface;
+    plantFunctionality: PlantFunctionalityInterface | null;
 }
 
-export interface PlantReplacementInterface {
-    plantExtractions: PlantExtractionsInterface;
-    plantFunctionalities: PlantFunctionalityInterface[];
+export interface PlantReplacementInterface extends PlantReplacementDetailInterface {
+    productAdditive: ProductAdditiveInterface;
+    productAdditiveReplacements: ProductAdditiveReplacementInterface | null;
+}
+
+export interface ProductAdditiveInterface {
+    additive: UserProductAdditiveInterface
+    additive_id: number;
+    additive_name: string;
+    id: number;
+    status: number;
+    user_product_id: number;
+}
+
+export interface UserProductAdditiveInterface {
+    id: number;
+    name: string;
+}
+
+export interface ProductAdditiveReplacementInterface {
+    id: number;
+    user_product_id: number;
+    additives_plant_replacement_id: number;
+    status: number;
 }
 
 interface ReplacementExtractionCommonInterface {
@@ -22,38 +49,15 @@ interface ReplacementExtractionCommonInterface {
     plant: PlantDetailInterface;
     plantParts: PlantPartInterface;
     plantForms: PlantFormsInterface;
-    productAdditiveReplacements: ProductAdditiveReplacementInterface;
 }
 
-interface ReplacementExtractionsInterface extends ReplacementExtractionCommonInterface {
-    Functionalities: PlantFunctionalityInterface[];
-}
-
-export interface PlantFunctionalityInterface {
-    id: number;
-    name: string,
-    description: null | string;
-    status: number
-}
-
-
-export interface ProductAdditiveReplacementInterface {
-    id: number;
-    user_product_id: number;
-    plant_extraction_id: number;
-    status: number;
-}
-
-interface PlantExtractionsInterface extends ReplacementExtractionCommonInterface {
-    plantAyurvedas: any;
-    plantNutrionalProperties: PlantNutrionalPropertyInterface;
-    plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface;
-    plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface;
-}
-
-interface PlantDetailInterface {
+export interface PlantDetailInterface {
     plant_id: number;
     plant_name: string;
+    plant_scientific_name?: string;
+    plant_family_name?: string;
+    plant_species_name?: string;
+    plant_genus_name?: string;
     plantImages: PlantImageInterface[];
 }
 
@@ -62,7 +66,7 @@ export interface PlantImageInterface {
     plant_id: number;
     status: number;
     created_by: number | null;
-    default: number
+    default: number;
     created_at: string;
     file_name: string;
     file_path: string;
@@ -70,17 +74,23 @@ export interface PlantImageInterface {
     updated_by: null | number;
 }
 
-interface PlantPartInterface {
+export interface PlantPartInterface {
     plants_part_name: string;
 }
 
-interface PlantFormsInterface {
+export interface PlantFormsInterface {
     id: number;
     name: string;
     status: number;
 }
 
-interface PlantNutrionalPropertyInterface {
+interface PlantExtractionsInterface extends ReplacementExtractionCommonInterface {
+    plantNutrionalProperties: PlantNutrionalPropertyInterface;
+    plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface;
+    plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface;
+}
+
+export interface PlantNutrionalPropertyInterface {
     calories: string;
     proteins: string;
     net_carbohydrates: string;
@@ -99,7 +109,7 @@ interface PlantNutrionalPropertyInterface {
     minerals: string;
 }
 
-interface PlantPhysicochemicalPropertyInterface {
+export interface PlantPhysicochemicalPropertyInterface {
     melting_freezing_point: string;
     boiling_point: string;
     pka: string;
@@ -126,7 +136,7 @@ interface PlantPhysicochemicalPropertyInterface {
     others: string;
 }
 
-interface PlantOrganolepticSensoryPropertyInterface {
+export interface PlantOrganolepticSensoryPropertyInterface {
     form_shape_size: string;
     taste_purge_trap: string;
     juiciness: string;
@@ -140,36 +150,53 @@ interface PlantOrganolepticSensoryPropertyInterface {
     color_appearance: string;
 }
 
-
-interface PlantFunctionalityInterface {
-    functionality_id: number,
-    Functionalities: Functionalities[],
+export interface PlantFunctionalityInterface {
+    id: number;
+    plant_id: number;
+    plant_part_id: number;
+    functionality_id: number;
+    plant_sub_part: any;
+    source: any;
+    source_link: any;
+    edible_parts: any;
+    additionalInfo: any;
+    bioActiveCompounds: any;
+    functionalityJustification: any;
+    status: number;
+    functionality: PlantReplacementFunctionalityInterface,
 }
 
-interface Functionalities {
-    plant_functionality: string;
+interface PlantReplacementFunctionalityInterface {
+    functionality_id: number;
+    functionality_name: string;
+    functionality_desc: null | string;
+    functionality_status: number;
 }
 
-interface SearchReplacementPayloadAction {
-    rows: PlantReplacementInterface[],
-    count: number
-}
+// ------------- Search Replacement Interfaces END -------------
 
-interface Functionalities {
-    plant_functionality: string;
-}
-
-interface searchReplacementStateInterface {
-    searchReplacements: SearchReplacementPayloadAction,
-    searchReplacementList: SearchReplacementListInterface[];
-    replacementLogData: ReplacementLogInterface | null;
-}
+// ------------- Replacement List Interfaces START -------------
 
 export interface SearchReplacementListInterface {
-    replacement_id: number;
-    plantExtractions: ReplacementExtractionsInterface;
-    productReplacementLog?: ProductReplacementLogInterface;
+    user_product_additive_replacement_id: number;
+    additives_plant_replacement_id: number;
+    user_product_id: number;
+    additives_plant_replacement: AdditivePlantReplacementInterface;
+    productReplacementLog: ProductReplacementLogInterface | null;
 }
+
+interface AdditivePlantReplacementInterface {
+    id: number;
+    plant_extraction_id: number;
+    additive_id: number;
+    plant_functionality_id: number;
+    plantFunctionality: PlantFunctionalityInterface | null;
+    plantExtractions: ReplacementExtractionCommonInterface;
+}
+
+// ------------- Replacement List Interfaces END -------------
+
+// ------------- Product Replacement Log Interfaces START -------------
 
 export interface ProductReplacementLogsFileInterface {
     id: number;
@@ -204,13 +231,35 @@ export interface ReplacementLogInterface extends ProductReplacementLogInterface 
     productReplacementLogsTags: ProductReplacementLogsTagInterface[];
 }
 
+// ------------- Product Replacement Log Interfaces END -------------
+
+// --------------------- Payload and State Interfaces START ---------------------
+export interface SearchReplacementPayloadInterface {
+    additivesId: number[];
+}
+
+interface SearchReplacementPayloadAction {
+    rows: PlantReplacementInterface[],
+    count: number
+}
+
+interface searchReplacementStateInterface {
+    searchReplacements: SearchReplacementPayloadAction,
+    searchReplacementList: SearchReplacementListInterface[];
+    replacementLogData: ReplacementLogInterface | null;
+    replacementDetail: PlantReplacementDetailInterface | null;
+}
+
+// --------------------- Payload and State Interfaces END ---------------------
+
 const initialState: searchReplacementStateInterface = {
     searchReplacements: {
         rows: [],
         count: 0
     },
     replacementLogData: null,
-    searchReplacementList: []
+    searchReplacementList: [],
+    replacementDetail: null
 }
 
 
@@ -224,27 +273,33 @@ export const searchReplacementSlice = createSlice({
         setReplacementLogData: (state, action: PayloadAction<ReplacementLogInterface>) => {
             state.replacementLogData = action.payload;
         },
+        setReplacementDetail: (state, action: PayloadAction<PlantReplacementDetailInterface>) => {
+            state.replacementDetail = action.payload;
+        },
         SetProductReplacementListData: (state, action: PayloadAction<Partial<SearchReplacementListInterface[]>>) => {
-            state.searchReplacementList = action.payload ?? [];
+            if(action.payload && action.payload.length > 0){
+                state.searchReplacementList = action.payload;
+            } else {
+                state.searchReplacementList = [];
+            }
         },
         addProductReplacementData: (state, action: PayloadAction<Partial<ProductAdditiveReplacementInterface>>) =>{
             state.searchReplacements = updateProductAdditiveData(state.searchReplacements,action.payload);
         },
         removeProductReplacementData: (state, action: PayloadAction<Partial<number>>) =>{
             state.searchReplacements = removeProductAdditiveData(state.searchReplacements,action.payload);
-            state.searchReplacementList = action.payload ?? [];
+            state.searchReplacementList = removeProductAdditiveFromList(state.searchReplacementList, action.payload);
         }
     }
 });
 
-const updateProductAdditiveData = (searchReplacements: searchReplacementStateInterface, productAdditiveReplacement: ProductAdditiveReplacementInterface) => {
+const updateProductAdditiveData = (searchReplacements: SearchReplacementPayloadAction, productAdditiveReplacementData: ProductAdditiveReplacementInterface) => {
     let { rows, count } = searchReplacements;
-    if(productAdditiveReplacement){
-        const { plant_extraction_id } = productAdditiveReplacement;
+    if(productAdditiveReplacementData && productAdditiveReplacementData.additives_plant_replacement_id){
         if(rows && rows.length > 0){
-            rows.map(({plantExtractions})=>{
-                if(plantExtractions && plantExtractions.id === plant_extraction_id){
-                    plantExtractions.productAdditiveReplacements = [productAdditiveReplacement];
+            rows.map((row,key)=>{
+                if(row.id === productAdditiveReplacementData.additives_plant_replacement_id){
+                    row.productAdditiveReplacements = productAdditiveReplacementData;
                 }
             });
         }
@@ -252,20 +307,14 @@ const updateProductAdditiveData = (searchReplacements: searchReplacementStateInt
     return({count: count, rows: rows});
 }
 
-const removeProductAdditiveData = (searchReplacements: searchReplacementStateInterface, plantAdditiveReplacementId: number) => {
+const removeProductAdditiveData = (searchReplacements: SearchReplacementPayloadAction, plantAdditiveReplacementId: number) => {
     let { rows, count } = searchReplacements;
     if(plantAdditiveReplacementId){
         if(rows && rows.length > 0){
-            rows.map(({plantExtractions})=>{
-                if(plantExtractions && plantExtractions && plantExtractions?.productAdditiveReplacements.length > 0){
-                    let dataFound = false;
-                    plantExtractions.productAdditiveReplacements.map((replacementData)=>{
-                        if(replacementData && replacementData.id === plantAdditiveReplacementId){
-                            dataFound = true;
-                        }
-                    });
-                    if(dataFound){
-                        plantExtractions.productAdditiveReplacements = [];
+            rows.map((row)=>{
+                if(row.productAdditiveReplacements){
+                    if(row.productAdditiveReplacements && row.productAdditiveReplacements.id === plantAdditiveReplacementId){
+                        row.productAdditiveReplacements = null;
                     }
                 }
             });
@@ -274,8 +323,23 @@ const removeProductAdditiveData = (searchReplacements: searchReplacementStateInt
     return({count: count, rows: rows});
 }
 
+const removeProductAdditiveFromList = (searchReplacementList: SearchReplacementListInterface[], replacementId: number) => {
+    let newRecords: SearchReplacementListInterface[] = [];
+    if(replacementId){
+        if(searchReplacementList && searchReplacementList.length > 0){
+            searchReplacementList.map((record: SearchReplacementListInterface)=>{
+                if(record && record.user_product_additive_replacement_id !== replacementId){
+                    newRecords.push(record);
+                }
+            });
+        }
+    }
+    return(newRecords);
+}
+
 export const {
     setReplacementData,
+    setReplacementDetail,
     setReplacementLogData,
     addProductReplacementData,
     removeProductReplacementData,
@@ -342,6 +406,16 @@ export const GetReplacementLog = (productId: number, replacementId: number, logI
 
 export const setDefaultSearchReplacementData = () => async (dispatch: AppDispatch) => {
     dispatch(setReplacementData({rows: [], count: 0}));
+}
+
+export const GetPlantReplacementDetail = (productId: number, replacementId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetReplacementDetail(productId, replacementId);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+        callback && callback();
+    } else {
+        dispatch(setReplacementDetail(response.data))
+    }
 }
 
 export default searchReplacementSlice.reducer;

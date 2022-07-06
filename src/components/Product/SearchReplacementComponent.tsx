@@ -1,6 +1,6 @@
 import * as Images from "../../assets/images";
 import _ from "lodash";
-import { encrypt, FilterReplacementListData, S3ProductImage } from "../../helper";
+import { encrypt, FilterReplacementListData, S3PlantImage } from "../../helper";
 import { useAppSelector } from "../../hooks";
 import { Link, useParams } from "react-router-dom";
 import React, {useEffect, useState} from "react";
@@ -47,21 +47,21 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                                 <td scope="col">
                                                     <div className="d-flex align-items-center">
                                                         <div className="avatarImg">
-                                                            <S3ProductImage image={replacement.plantImage}
-                                                                            src={Images.DefaultProduct}
-                                                                            alt=""/>
+                                                            <S3PlantImage image={replacement.plantImage}
+                                                                          src={Images.DefaultProduct}
+                                                                          alt=""/>
                                                         </div>
                                                         <span>{replacement.plantName}</span>
                                                     </div>
                                                 </td>
                                                 <td scope="col">{replacement.plantParts}</td>
                                                 <td scope="col">{replacement.plantForm}</td>
-                                                <td scope="col">{replacement.functionalities.length  ? replacement.functionalities.join(", ") : "N/A"}</td>
+                                                <td scope="col">{replacement.functionalities ?? "N/A"}</td>
                                                 <td scope="col" colSpan={2} className="text-center mw-100px">
-                                                    <Link to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.replacement_id)}`} className="tableBtnIcon">
+                                                    <Link to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.user_product_additive_replacement_id)}`} className="tableBtnIcon">
                                                         <img src={Images.PlusGraySvg}/>
                                                     </Link>
-                                                    <span className="cursor-pointer tableBtnIcon ms-2" onClick={()=> deleteSearchAdditive(replacement.replacement_id)}>
+                                                    <span className="cursor-pointer tableBtnIcon ms-2" onClick={()=> deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
                                                         <img src={Images.DeleteGraySvg}/>
                                                     </span>
                                                 </td>

@@ -98,8 +98,8 @@ const AdditiveItems = ({ additives, loading }: AdditiveItemsProps) =>{
             {
                 additives.length > 0 ? additives.map((additive: AdditiveInterface, index: number) => {
                         return(
-                            <div className="col-sm-6 col-md-3 products" key={index}>
-                                <div className="slider-inner-product slider-inner my-product-screen">
+                            <div className="col-sm-6 col-md-3 products pointer-events-none" key={index}>
+                                <div className="slider-inner-product slider-inner my-product-screen pointer-events-none">
                                     <AdditiveImage src={Images.DefaultAdditive}
                                                   className="w-100 product-image" alt=""/>
                                     <div className={`overlay-text`}>

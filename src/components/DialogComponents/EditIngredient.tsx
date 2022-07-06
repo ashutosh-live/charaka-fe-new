@@ -51,6 +51,7 @@ const EditIngredient = (props: Props) => {
                            name="name"
                            className={errorMessage ? "form-control error" : "form-control"}
                            value={name}
+                           maxLength={50}
                            onChange={changeEvent}
                            placeholder="Ingredient"/>
                     <MessageAlertDiv message={errorMessage} type="error"/>

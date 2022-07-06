@@ -1,6 +1,6 @@
 import Swiper, { SwiperSlide } from "./Swiper";
-import {PlantInterface, UserProductPhotosInterface} from "../../slices";
-import {PlantImage, S3PlantImage} from "../../helper";
+import { PlantImageInterface, PlantInterface } from "../../slices";
+import { S3PlantImage } from "../../helper";
 import * as Images from '../../assets/images';
 import React from "react";
 
@@ -16,7 +16,7 @@ export const PlantSwiper = (props: Props) => {
         <Swiper>
             {plants && plants.map((plant: PlantInterface, index: number) => {
                 let plantsImages = plant.plantsImages;
-                let image = plantsImages && (plantsImages.find((image: UserProductPhotosInterface) => image.default_image) ?? plantsImages[0]);
+                let image = plantsImages && (plantsImages.find((image: PlantImageInterface) => image.default) ?? plantsImages[0]);
                 return (
                     <SwiperSlide key={index}>
                         <div className="slider-inner-product slider-inner full-width pointer-events-none">

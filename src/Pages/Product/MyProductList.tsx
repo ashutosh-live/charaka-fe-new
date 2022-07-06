@@ -129,7 +129,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                     <Link to={`/productDetail/${encrypt(product.id)}`}>
                                         <S3ProductImage image={imageObject}
                                                         src={Images.DefaultProduct}
-                                                        className="w-100 product-image" alt=""/>
+                                                        className="product-image" alt=""/>
                                     </Link>
                                     <div className={`overlay-text`}>
                                         <button className="delete-icon" onClick={() => onDelete(product.id)}>
