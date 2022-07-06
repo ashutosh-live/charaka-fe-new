@@ -224,7 +224,7 @@ export const EditProduct = () => {
         await UpdateData("uploadLabel");
     }
 
-    const UpdateData = async (redirectTo) =>{
+    const UpdateData = async (redirectTo: string) =>{
         if (!validate() || !productId) return null;
 
         const ImageDataChanged = ValidateImageDataChanged(),
@@ -236,7 +236,7 @@ export const EditProduct = () => {
             if(DefaultImageChanged){
                 startLoading();
                 const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
-                await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response)=>{
+                await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response: any)=>{
                     if(!!response.status && onlyDefaultImageChanged){
                         navigateToProduct(redirectTo,true);
                         stopLoading();
@@ -249,7 +249,7 @@ export const EditProduct = () => {
                 startLoading();
                 const newImageUploaded = image_files && image_files.length > 0;
                 if (existingImagesDeletedIds.length > 0) {
-                    await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
+                    await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response: any)=>{
                         if(!!response.status && !newImageUploaded){
                             navigateToProduct(redirectTo,true);
                             stopLoading();
@@ -265,7 +265,7 @@ export const EditProduct = () => {
                             newImagesParams.append(`images${index + 1}`, imageFile);
                         }
                     });
-                    await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response)=>{
+                    await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response: any)=>{
                         if(!!response.status && !ProductDataChanged){
                             navigateToProduct(redirectTo,true);
                             stopLoading();
@@ -291,8 +291,8 @@ export const EditProduct = () => {
                         navigateToProduct(redirectTo,true)
                     }
                 }));
-                stopLoading();
             }
+            stopLoading();
         } else {
             navigateToProduct(redirectTo,true)
         }
@@ -303,7 +303,7 @@ export const EditProduct = () => {
         navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
     }
 
-    const navigateToProduct = (url,replace?: boolean) =>{
+    const navigateToProduct = (url: string,replace?: boolean) =>{
         const { product_id: encryptedProductId } = params;
         navigate(`/${url}/${encryptedProductId}`, {replace: !!replace});
     }
@@ -582,7 +582,7 @@ export const EditProduct = () => {
 
                                         <div
                                             className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                            <button onClick={handleUpdateProduct}
+                                            <button onClick={!(location.state && location.state.fromUploadLabelScreen) ? handleUpdateProduct : handleEditIngredientProduct}
                                                     className="btn-primary  ms-3 mb-2 "
                                                     disabled={state.loading}>
                                                 Update

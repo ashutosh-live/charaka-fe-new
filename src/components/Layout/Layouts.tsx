@@ -62,7 +62,7 @@ export const BaseLayout = () => {
 
 export const PrivateLayout = () => {
     const [buttonClick,toggleButton] = useState<boolean>(false);
-    let buttonRef = useRef(null);
+    let buttonRef = useRef<HTMLButtonElement>(null);
     const authStatus = useAppSelector((state) => state.auth.status);
     const user = useAppSelector((state) => state.auth.userDetails);
     const location = useLocation();
@@ -94,8 +94,8 @@ export const PrivateLayout = () => {
     const handleButtonEventData = () =>{
         if(buttonClick && buttonRef){
             try {
-                buttonRef?.current.click();
-                toggleButton(!buttonClick)
+                buttonRef.current && buttonRef.current.click();
+                toggleButton(!buttonClick);
             } catch (e) {
 
             }

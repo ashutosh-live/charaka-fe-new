@@ -23,7 +23,7 @@ export const ProductSwiper = (props: Props) => {
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width"
                               to={`/productDetail/${encrypt(product.id)}`}>
-                            <S3ProductImage image={image} alt=""/>
+                            <S3ProductImage image={image}  src={Images.DefaultProduct} alt=""/>
                             <div className={`overlay-text`}>
                                 {showDelete &&
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>

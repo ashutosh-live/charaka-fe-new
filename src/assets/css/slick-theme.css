@@ -192,10 +192,9 @@
 }
 
 .slick-slide div img.wh-176 {
+    margin: auto;
     min-height: 176px !important;
     max-height: 176px !important;
-    min-width: 176px !important;
-    /*max-width: 176px !important;*/
 }
 
 .slick-slide div img.wh-160 {

@@ -39,7 +39,7 @@ const App = () => (
         <Route path="/productDetail/:product_id" element={<ProductDetail />} />
         <Route path="/productReplacementLog/:product_id/:product_replacement_additive_id" element={<ProductAdditiveReplacementLogs />} />
         <Route path="/searchReplacement/:product_id" element={<SearchReplacement />} />
-        <Route path="/searchReplacement/:product_id/detail" element={<ReplacementDetail />} />
+        <Route path="/searchReplacement/:product_id/detail/:plant_replacement_id" element={<ReplacementDetail />} />
         <Route path="/addProduct" element={<AddProduct />} />
         <Route path="/editProduct/:product_id" element={<EditProduct />} />
         <Route path="/uploadLabel/:product_id" element={<UploadLabel />} />

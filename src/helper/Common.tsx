@@ -2,7 +2,12 @@ import _ from "lodash";
 import React from "react";
 import * as Images from "../assets/images";
 import {convertError} from "../utils";
-import {PlantFunctionalityInterface, SearchReplacementListInterface, UserProductPhotosInterface} from "../slices";
+import {
+    PlantFunctionalityInterface,
+    PlantImageInterface,
+    SearchReplacementListInterface,
+    UserProductPhotosInterface
+} from "../slices";
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
 type ErrorDivType = {
@@ -48,7 +53,7 @@ export const LoaderButtonIcon = ({loading, type}: LoadingButtonType) => {
 
 export const S3ProductImage = (props: any) =>{
     let { image, productId, src, ...propsData} = props;
-    if(image){
+    if(image && image.photo_path){
         if(image.photo_path.includes("https://") || image.photo_path.includes("http://")){
             src = image.photo_path;
         } else {
@@ -58,6 +63,20 @@ export const S3ProductImage = (props: any) =>{
         src = `${process.env.S3_BASE_URL}/products/images/${productId}/${src}`;
     }
     return(<ProductImage {...propsData} src={src} component={"product"}/>);
+}
+
+export const S3ReplacementImage = (props: any) =>{
+    let { image, replacementId, src, ...propsData} = props;
+    if(image && image.file){
+        if(image.file.includes("https://") || image.file.includes("http://")){
+            src = image.file;
+        } else {
+            src = `${process.env.S3_BASE_URL}/productReplacementLog/files/${image.user_product_replacement_log_id}/${image.file}`;
+        }
+    } else if(replacementId){
+        src = `${process.env.S3_BASE_URL}/products/images/${replacementId}/${src}`;
+    }
+    return(<ReplacementImage {...propsData} src={src} component={"replacement_image"}/>);
 }
 
 export const S3UserImage = (props: any) =>{
@@ -85,6 +104,13 @@ export const S3PlantImage = (props: any) =>{
 const ProductImage = (props: any) => {
     function addDefaultSrc(event: any){
         event.target.src = Images.DefaultProduct;
+    }
+    return(<img {...props} onError={addDefaultSrc}/>);
+}
+
+export const ReplacementImage = (props: any) => {
+    function addDefaultSrc(event: any){
+        event.target.src = Images.ImageFile;
     }
     return(<img {...props} onError={addDefaultSrc}/>);
 }
@@ -161,32 +187,55 @@ export function dataUrlToFile(dataUrl: any, filename: string){
     return new File([u8arr], filename, {type:mime});
 }
 
+interface ReplacementDataInterface {
+    plantImage: any;
+    plantName: string;
+    plantForm: string;
+    functionalities: string;
+    extractionId: number
+    plantParts: string;
+    user_product_additive_replacement_id: number;
+    replacement_log_id: null | number;
+}
+
 export const FilterReplacementListData = (replacementData: SearchReplacementListInterface[]) =>{
-    let data = [];
+    let data: ReplacementDataInterface[] = [];
     if(replacementData && replacementData.length > 0){
-        _.map(replacementData, ({replacement_id, plantExtractions, productReplacementLog }: SearchReplacementListInterface, index: number) =>{
-            let extractionData = {
-                plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: [], extractionId: 0,
-                plantParts: "N/A", replacement_id: replacement_id, replacement_log_id: null
+        _.map(replacementData, (searchReplacementData: SearchReplacementListInterface, index: number) =>{
+            const {
+                additives_plant_replacement,
+                user_product_additive_replacement_id,
+                productReplacementLog
+            } = searchReplacementData;
+
+            let plantExtractions: any = additives_plant_replacement && additives_plant_replacement.plantExtractions;
+            let plantFunctionality: any = additives_plant_replacement && additives_plant_replacement.plantFunctionality;
+
+            let extractionData: ReplacementDataInterface = {
+                plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: "N/A", extractionId: 0,
+                plantParts: "N/A", user_product_additive_replacement_id: user_product_additive_replacement_id, replacement_log_id: null
             };
             if(productReplacementLog && productReplacementLog.id){
                 extractionData = {...extractionData, replacement_log_id: productReplacementLog.id}
             }
+
+            if(plantFunctionality){
+                const { functionality } = plantFunctionality;
+                if(functionality && functionality.functionality_name){
+                    extractionData = {...extractionData, functionalities: functionality.functionality_name};
+                }
+            }
+
             if(plantExtractions){
-                const { plant, plantForms, plantParts, functionalities } = plantExtractions;
+                const { plant, plantForms, plantParts } = plantExtractions;
 
                 if(plant){
-                    let plantsImages = plant?.plantsImages;
-                    let image = plantsImages && (plantsImages.find((image: UserProductPhotosInterface) => image.default_image) ?? plantsImages[0]);
+                    let plantImages = plant?.plantImages;
+                    let image = plantImages && (plantImages.find((image: PlantImageInterface) => image.default) ?? plantImages[0]);
                     extractionData = {...extractionData, plantName: plant.plant_name, plantImage: image}
                 }
                 if(plantForms){
                     extractionData = {...extractionData, plantForm: plantForms.name}
-                }
-
-                if(functionalities && functionalities.length > 0){
-                    let functionalityNames = functionalities.map((f: PlantFunctionalityInterface)=> f.name);
-                    extractionData = {...extractionData, functionalities: functionalityNames}
                 }
 
                 if(plantParts){

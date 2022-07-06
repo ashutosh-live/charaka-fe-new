@@ -117,7 +117,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                 <div className="slider-inner-product slider-inner my-product-screen">
                                     <Link to={`/productDetail/${encrypt(product.id)}`}>
                                         <S3ProductImage image={image} src={Images.DefaultProduct}
-                                                        className="w-100 product-image" alt=""/>
+                                                        className="product-image" alt=""/>
                                     </Link>
                                     <div className={`overlay-text`}>
                                         <p className="text-capitalize">{product.product_name.toLowerCase()}</p>

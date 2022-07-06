@@ -103,7 +103,7 @@ export const ProductDetail = () => {
                     <div className="inner-section">
                         <ProductDetailComponent disabled={state.loading}
                                                 showButtons={true}
-                                                encryptedProductId={params.product_id}
+                                                encryptedProductId={params.product_id ?? ""}
                                                 productId={productId}/>
 
                         <div className="additivesList">

@@ -4,24 +4,27 @@ import {useAppDispatch, useAppSelector} from "../../hooks";
 import {
     AddReplacementLog,
     getProduct,
-    getProductCategories, GetReplacementLog, ProductReplacementLogsFileInterface,
+    getProductCategories,
+    GetReplacementLog,
+    ProductReplacementLogsFileInterface,
     pushAlertMessage,
     startAnimation,
-    stopAnimation, UpdateReplacementLog
+    stopAnimation,
+    UpdateReplacementLog
 } from "../../slices";
 import {ProductDetailComponent} from "../../components/Product";
 import {
     decryptNumber,
     FilterReplacementListData, LoaderButtonIcon,
     MessageAlertDiv,
-    NavigateWithToaster,
-    S3ProductImage,
+    NavigateWithToaster, ReplacementImage,
+    S3PlantImage, S3ReplacementImage,
     TagInput
 } from "../../helper";
 import * as Images from "../../assets/images";
 import {FileUploader} from "react-drag-drop-files";
 import _ from "lodash";
-import TinyMCEEditor from "../../components/Editor";
+import TinyMCEEditor, {ReadOnlyEditor} from "../../components/Editor";
 import ReactHtmlParser from 'html-react-parser'
 
 interface IObjectKeys {
@@ -88,15 +91,15 @@ export const ProductAdditiveReplacementLogs = () => {
 
 
     useEffect(() => {
-       if(state.replacementLogId){
-           dispatch(GetReplacementLog(productId, productReplacementAdditiveId, state.replacementLogId));
-       }
+        if(state.replacementLogId){
+            dispatch(GetReplacementLog(productId, productReplacementAdditiveId, state.replacementLogId));
+        }
     },[state.replacementLogId]);
 
     useEffect(() => {
         if(replacementLogData && state.replacementLogId){
             const { id, comment, productReplacementLogsFiles, productReplacementLogsTags } = replacementLogData;
-            let tags = [];
+            let tags: string[] = [];
             if(productReplacementLogsTags && productReplacementLogsTags.length > 0){
                 tags = productReplacementLogsTags.map((tag)=> tag.tag);
             }
@@ -112,7 +115,7 @@ export const ProductAdditiveReplacementLogs = () => {
         let dataNotFound: boolean = true;
         if(newData.length > 0){
             newData.map((data)=>{
-                if(data.replacement_id === productReplacementAdditiveId){
+                if(data.user_product_additive_replacement_id === productReplacementAdditiveId){
                     dataNotFound = false;
                     setState(prevState => ({...prevState, replacementData: data, replacementLogId: data.replacement_log_id}));
                 }
@@ -186,7 +189,7 @@ export const ProductAdditiveReplacementLogs = () => {
                     setState(prevState => ({...prevState, editForm: false}));
                 }));
             } else {
-                await dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, async ({id}) => {
+                await dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, async ({id}: any) => {
                     await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, id));
                     setState(prevState => ({...prevState, editForm: false}));
                 }));
@@ -234,7 +237,7 @@ export const ProductAdditiveReplacementLogs = () => {
                 <div className="container">
                     <div className="inner-section">
                         <ProductDetailComponent disabled={state.loading}
-                                                encryptedProductId={params.product_id}
+                                                encryptedProductId={params.product_id ?? ""}
                                                 showButtons={false}
                                                 productId={productId}/>
 
@@ -244,15 +247,15 @@ export const ProductAdditiveReplacementLogs = () => {
                                 replacementData &&
                                 <div className="smallBOx">
                                     <div className="prdctImg">
-                                        <S3ProductImage image={replacementData.plantImage}
-                                                        src={Images.DefaultProduct}
-                                                        alt=""/>
+                                        <S3PlantImage image={replacementData.plantImage}
+                                                      src={Images.DefaultProduct}
+                                                      alt=""/>
                                     </div>
                                     <div className="prdcttext">
                                         <h6>{replacementData.plantName}</h6>
                                         <span><strong>Part of Plant:  </strong>{replacementData.plantParts}</span>
                                         <span><strong>Form:  </strong>{replacementData.plantForm}</span>
-                                        <span><strong>Functionalities:  </strong>{replacementData.functionalities.length  ? replacementData.functionalities.join(", ") : "N/A"}</span>
+                                        <span><strong>Functionalities:  </strong>{replacementData.functionalities  ?? "N/A"}</span>
                                     </div>
                                 </div>
                             }
@@ -274,14 +277,14 @@ export const ProductAdditiveReplacementLogs = () => {
                                                                            height: 250,
                                                                            menubar: false,
                                                                            branding: false,
-                                                                           setup: (editor) => {
-                                                                               editor.on("focus", function (e) {
+                                                                           setup: (editor: any) => {
+                                                                               editor.on("focus", function (e: any) {
                                                                                    const element = editor.getContainer();
                                                                                    if (element) {
                                                                                        element.style.borderColor = "#eee";
                                                                                    }
                                                                                });
-                                                                               editor.on("blur", function (e) {
+                                                                               editor.on("blur", function (e: any) {
                                                                                    const element = editor.getContainer();
                                                                                    if (element) {
                                                                                        element.style.borderColor = "red";
@@ -376,11 +379,12 @@ export const ProductAdditiveReplacementLogs = () => {
                                             <div className="analysisHeading">Ingredient Analysis</div>
                                             <div className="commentSec">
                                                 Comment
-                                                <span className="EditICOn" onClick={() => toggleValue("editForm")}>Edit
+                                                <span className="EditICOn cursor-pointer" onClick={() => toggleValue("editForm")}>Edit
                                                     <img src={Images.EditGreenSvg} className="edit-comment" alt=""/>
                                                 </span>
                                             </div>
-                                            {ReactHtmlParser(state.comment)}
+
+                                            <ReadOnlyEditor value={state.comment}/>
 
                                             <h6>Documents/Images</h6>
                                             {
@@ -388,7 +392,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                     <UploadedDocumentView existingDocuments={state.existingDocuments}
                                                                           disabled={true}
                                                                           removeDocument={RemoveDocument}/>
-                                                                          :
+                                                    :
                                                     <div className={"mt-1 mb-2"}>
                                                         No Document Available.
                                                     </div>
@@ -397,19 +401,19 @@ export const ProductAdditiveReplacementLogs = () => {
 
 
                                             <h6>Tags</h6>
-                                                {
-                                                    state.tags && state.tags.length ?
-                                                        <ul className="ulTags">
-                                                            {
-                                                                state.tags.map((ingredient: string, key: number) => (
-                                                                    <li key={key}>{ingredient}</li>))
-                                                            }
-                                                        </ul>
-                                                        :
-                                                        <div className={"mt-1"}>
-                                                            No Tag Available.
-                                                        </div>
-                                                }
+                                            {
+                                                state.tags && state.tags.length ?
+                                                    <ul className="ulTags">
+                                                        {
+                                                            state.tags.map((ingredient: string, key: number) => (
+                                                                <li key={key}>{ingredient}</li>))
+                                                        }
+                                                    </ul>
+                                                    :
+                                                    <div className={"mt-1"}>
+                                                        No Tag Available.
+                                                    </div>
+                                            }
                                         </div>
                                     </>
                             }
@@ -423,11 +427,13 @@ export const ProductAdditiveReplacementLogs = () => {
 }
 
 interface UploadedDocumentViewPropInterface {
-    existingDocuments: File[];
+    existingDocuments: ProductReplacementLogsFileInterface[] | null;
     newDocuments?: any[];
     removeDocument: Function;
     disabled: boolean;
     deletedIds?: number[];
+    type: string;
+    image: ProductReplacementLogsFileInterface | File | null;
 }
 
 const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
@@ -436,12 +442,15 @@ const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
         <>
             <div className="docUpload">
                 {existingDocuments && existingDocuments.length > 0 && existingDocuments.map((file: any, key: number) => {
+                        console.log(file,"file")
                         if(deletedIds && deletedIds.includes(file.id)){
                             return null;
                         }
                         return(
                             <UploadedDocFile onDelete={() => removeDocument(file.id)}
                                              fileName={file.file}
+                                             image={file}
+                                             type={"existing"}
                                              key={key}
                                              disabled={disabled}
                                              fileType={file.file}/>)
@@ -450,6 +459,8 @@ const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
                 {newDocuments && newDocuments.length > 0 && newDocuments.map((file: File, key: number) => (
                     <UploadedDocFile onDelete={() => removeDocument(key, true)}
                                      fileName={file.name}
+                                     type={"new"}
+                                     image={file}
                                      key={key}
                                      disabled={disabled}
                                      fileType={file.type}/>))}
@@ -460,7 +471,7 @@ const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
 
 
 const UploadedDocFile = (props: any) => {
-    let {onDelete, fileName, fileType, disabled} = props;
+    let {onDelete, fileName, fileType, disabled, image, type} = props;
     fileType = fileType.split("/").join(".").split(".");
     fileType = fileType[fileType.length - 1];
     return (
@@ -474,7 +485,14 @@ const UploadedDocFile = (props: any) => {
                 }
                 {
                     ["png", "jpg", "jpeg", "webp"].includes(fileType) ?
-                        <img src={Images.ImageFile}/>
+                        <>
+                            {
+                                type === "existing" ?
+                                    <S3ReplacementImage image={image} src={Images.ImageFile}/>
+                                    :
+                                    <ReplacementImage src={image ? URL.createObjectURL(image) : ""}/>
+                            }
+                        </>
                         :
                         <img src={fileType === "pdf" ? Images.PdfFileSvg : Images.DocFileSvg}/>
                 }

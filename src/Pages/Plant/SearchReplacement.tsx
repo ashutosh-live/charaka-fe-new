@@ -22,6 +22,7 @@ import {
     decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions
 } from "../../helper";
 import { ADD_INGREDIENTS } from "../../components/DialogComponents";
+import _ from "lodash";
 
 type SelectOption = {
     label: string;
@@ -326,26 +327,10 @@ export const SearchReplacement = () => {
                                                     className="form-select"/>
                                 </div>
 
-                                {/*<div className="form-check mb-4 mt-2 CustomCHeckbox">*/}
-                                {/*    <input className="form-check-input" type="checkbox" value=""*/}
-                                {/*           id="flexCheckChecked71"/>*/}
-                                {/*    <label className="form-check-label" htmlFor="flexCheckChecked71">*/}
-                                {/*        O/W emulsion*/}
-                                {/*    </label>*/}
-                                {/*</div>*/}
-
-                                {/*<div className="form-check mb-4 CustomCHeckbox">*/}
-                                {/*    <input className="form-check-input" type="checkbox" value=""*/}
-                                {/*           id="flexCheckChecked73"/>*/}
-                                {/*    <label className="form-check-label" htmlFor="flexCheckChecked73">*/}
-                                {/*        Neutral*/}
-                                {/*    </label>*/}
-                                {/*</div>*/}
-
                                 <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">PH</label>
+                                    <label className="form-label" htmlFor="form2Example1">pH</label>
                                     <MultipleSelect selected={state.ph_value}
-                                                    placeholder={"Select PH"}
+                                                    placeholder={"Select pH"}
                                                     name="ph_value"
                                                     onChange={handleSelect}
                                                     options={state.phOptions}
@@ -358,7 +343,7 @@ export const SearchReplacement = () => {
                                               deleteReplacementToList={deleteReplacementToList}
                                               records={replacementRecords}
                                               search={searchByName}
-                                              productId={params.product_id}
+                                              encryptedProductId={params.product_id}
                                               toggleFilters={() => toggleValue("hideFilters")}/>
 
                     </div>

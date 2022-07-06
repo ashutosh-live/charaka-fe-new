@@ -537,8 +537,15 @@ input.disabled {
 }
 
 .product-image {
-  min-width: 100%;
-  max-width: 100%;
+  object-fit: cover;
+  margin: auto;
+  min-height: 231px;
+  max-height: 231px;
+}
+
+.plant-image {
+  object-fit: cover;
+  margin: auto;
   min-height: 231px;
   max-height: 231px;
 }
@@ -729,6 +736,7 @@ p.par-p0 {
 }
 
 .my-product-screen {
+  text-align: center;
   max-height: 231px !important;
   min-height: 231px !important;
 }
@@ -1327,6 +1335,7 @@ hr {
 
 .addTables .form-check-label {
   margin-left: 10px;
+  flex: 1;
 }
 
 .addTables .form-check-input {
@@ -1812,7 +1821,7 @@ img.shape31 {
   box-shadow: 0px 5px 20px rgb(0 0 0 / 10%);
   border-radius: 20px;
   padding: 15px;
-  cursor: pointer;
+  /*cursor: pointer;*/
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 10px;
@@ -2848,7 +2857,7 @@ span.addList:hover {
 }
 
 .upImg img {
-  width: 100%;
+  /*width: 100%;*/
   object-fit: cover;
   height: 100%;
   border-radius: 8px;
@@ -3170,6 +3179,28 @@ col.ingredient-name {
   text-overflow: ellipsis;
 }
 
+span.ingredient-name-span {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+button.gray-disabled:disabled {
+  border-color: darkgray !important;
+  background-color: darkgray !important;
+  color: black;
+}
+a.set-default-color {
+  color: black;
+}
+
+div.tag-input-handle-overflow {
+  overflow-y: scroll;
+  min-height: inherit;
+  max-height: 150px;
+}
 @media screen and (max-width: 1400px) {
   .tabsInner {
     padding: 20px 5px;
@@ -3345,11 +3376,6 @@ col.ingredient-name {
 }
 
 @media screen and (max-width: 767px) {
-  .product-image {
-    width: 100%;
-    max-width: 100%;
-    min-width: inherit;
-  }
 
   .slider-inner > img {
     min-height: 175px;

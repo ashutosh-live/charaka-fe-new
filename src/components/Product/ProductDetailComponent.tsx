@@ -28,6 +28,7 @@ interface ProductDetailPropsInterface {
     disabled: boolean;
     productId: number;
     showButtons?: boolean;
+    encryptedProductId: string;
 }
 
 interface ProductDetailStateInterface {
@@ -36,7 +37,6 @@ interface ProductDetailStateInterface {
     productDescription: string;
     images: UserProductPhotosInterface[];
     userProductId: number;
-    encryptedProductId: string;
 }
 
 const DefaultProductState: ProductDetailStateInterface = {
@@ -45,7 +45,6 @@ const DefaultProductState: ProductDetailStateInterface = {
     productDescription: "",
     images: [],
     userProductId: -1,
-    encryptedProductId: "",
 }
 
 
@@ -168,7 +167,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                                 <img src={Images.EditSvg} alt=""/>
                             </Link>
                             {
-                                currentUser.id === userProductId &&
+                                (currentUser && currentUser.id === userProductId) &&
                                 <>
                                     <button className="productBtn transparent"
                                             disabled={disabled}

@@ -4,7 +4,7 @@ import * as images from '../../assets/images/index';
 import { CONFIRMATION_BOX } from "../DialogComponents";
 
 interface AlreadySharedProductListProps {
-    productId: string | number;
+    productId: number;
     sharedUserData: UserDetailsInterface[];
     disabled?: boolean | false;
     handleRevokeCancel: () => void;

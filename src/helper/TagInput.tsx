@@ -111,24 +111,26 @@ export const TagInput = (props: Props) => {
     return (
         <>
             <div className="tag-input" onClick={onButtonClick}>
-                {tagData.map((tag, index) => (
-                    <span key={index} className="tag label label-info">
+                <div className="tag-input-handle-overflow">
+                    {tagData.map((tag, index) => (
+                        <span key={index} className="tag label label-info">
                         {tag}
-                        <span data-role="remove" onClick={() => !disabled && removeTagData(index)}/>
+                            <span data-role="remove" onClick={() => !disabled && removeTagData(index)}/>
                     </span>
-                ))}
-                <input type="text"
-                       // style={{display: "block", width: "auto"}}
-                       value={value}
-                       ref={inputRef}
-                       onFocus={()=> {
-                           if(onFocusEvent) onFocusEvent();
-                       } }
-                       maxLength={maxLength}
-                       onBlur={onBlurEvent}
-                       disabled={disabled}
-                       onChange={onChangeEvent}
-                       onKeyUp={onKeyUpEvent} />
+                    ))}
+                    <input type="text"
+                        // style={{display: "block", width: "auto"}}
+                           value={value}
+                           ref={inputRef}
+                           onFocus={()=> {
+                               if(onFocusEvent) onFocusEvent();
+                           } }
+                           maxLength={maxLength}
+                           onBlur={onBlurEvent}
+                           disabled={disabled}
+                           onChange={onChangeEvent}
+                           onKeyUp={onKeyUpEvent} />
+                </div>
             </div>
             <input type="text" value={defaultTags} readOnly={true}
                    maxLength={maxLength} style={{display: 'none'}} disabled={disabled}/>
