@@ -13,6 +13,7 @@ interface Props {
     existingTags?: string[] | null;
     error?: string;
     maxLength?: number;
+    isScrollable?: boolean;
 }
 
 interface TagDataState {
@@ -23,7 +24,7 @@ interface TagDataState {
 }
 
 export const TagInput = (props: Props) => {
-    const { maxLength, defaultTags, onChange, existingTags, onFocusEvent, disabled, error, name } = props;
+    const { maxLength, defaultTags, onChange, existingTags, onFocusEvent, disabled, error, name, isScrollable } = props;
     const [{tagData, value, lastValue,errorMessage }, setState] = useState<TagDataState>({tagData: defaultTags ?? [], value: "", lastValue: "", errorMessage: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
@@ -111,7 +112,7 @@ export const TagInput = (props: Props) => {
     return (
         <>
             <div className="tag-input" onClick={onButtonClick}>
-                <div className="tag-input-handle-overflow">
+                <div className={isScrollable ? "tag-input-handle-overflow" : ""} >
                     {tagData.map((tag, index) => (
                         <span key={index} className="tag label label-info">
                         {tag}

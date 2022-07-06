@@ -7,7 +7,7 @@ import {
     getProductCategories,
     GetReplacementLog,
     ProductReplacementLogsFileInterface,
-    pushAlertMessage,
+    pushAlertMessage, setDefaultReplacementLog,
     startAnimation,
     stopAnimation,
     UpdateReplacementLog
@@ -93,6 +93,8 @@ export const ProductAdditiveReplacementLogs = () => {
     useEffect(() => {
         if(state.replacementLogId){
             dispatch(GetReplacementLog(productId, productReplacementAdditiveId, state.replacementLogId));
+        } else {
+            dispatch(setDefaultReplacementLog());
         }
     },[state.replacementLogId]);
 
@@ -190,8 +192,8 @@ export const ProductAdditiveReplacementLogs = () => {
                 }));
             } else {
                 await dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, async ({id}: any) => {
-                    await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, id));
-                    setState(prevState => ({...prevState, editForm: false}));
+                    // await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, id));
+                    setState(prevState => ({...prevState, editForm: false, replacementLogId: id}));
                 }));
             }
             await setState(prevState => ({...prevState, loading: false}));
@@ -376,9 +378,8 @@ export const ProductAdditiveReplacementLogs = () => {
                                     :
                                     <>
                                         <div className="addTables addLogs">
-                                            <div className="analysisHeading">Ingredient Analysis</div>
                                             <div className="commentSec">
-                                                Comment
+                                                Comments
                                                 <span className="EditICOn cursor-pointer" onClick={() => toggleValue("editForm")}>Edit
                                                     <img src={Images.EditGreenSvg} className="edit-comment" alt=""/>
                                                 </span>
@@ -393,7 +394,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                                           disabled={true}
                                                                           removeDocument={RemoveDocument}/>
                                                     :
-                                                    <div className={"mt-1 mb-2"}>
+                                                    <div className={"mt-2 mb-4"}>
                                                         No Document Available.
                                                     </div>
 
@@ -410,7 +411,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                         }
                                                     </ul>
                                                     :
-                                                    <div className={"mt-1"}>
+                                                    <div className={"mt-2"}>
                                                         No Tag Available.
                                                     </div>
                                             }
@@ -442,7 +443,6 @@ const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
         <>
             <div className="docUpload">
                 {existingDocuments && existingDocuments.length > 0 && existingDocuments.map((file: any, key: number) => {
-                        console.log(file,"file")
                         if(deletedIds && deletedIds.includes(file.id)){
                             return null;
                         }
@@ -488,13 +488,13 @@ const UploadedDocFile = (props: any) => {
                         <>
                             {
                                 type === "existing" ?
-                                    <S3ReplacementImage image={image} src={Images.ImageFile}/>
+                                    <S3ReplacementImage image={image} src={Images.ImageFile} className="document-image"/>
                                     :
-                                    <ReplacementImage src={image ? URL.createObjectURL(image) : ""}/>
+                                    <ReplacementImage src={image ? URL.createObjectURL(image) : ""} className="document-image"/>
                             }
                         </>
                         :
-                        <img src={fileType === "pdf" ? Images.PdfFileSvg : Images.DocFileSvg}/>
+                        <img src={fileType === "pdf" ? Images.PdfFileSvg : Images.DocFileSvg} className="document-image"/>
                 }
             </div>
             <span className="file-name">{fileName}</span>

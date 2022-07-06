@@ -418,4 +418,8 @@ export const GetPlantReplacementDetail = (productId: number, replacementId: numb
     }
 }
 
+export const setDefaultReplacementLog =() => async (dispatch: AppDispatch) => {
+    dispatch(setReplacementLogData(null))
+}
+
 export default searchReplacementSlice.reducer;
