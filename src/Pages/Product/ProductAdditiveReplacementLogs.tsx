@@ -261,7 +261,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                     </div>
                                 </div>
                             }
-                            <h4>Add Logs</h4>
+                            <h4>{(state.replacementLogId && state.replacementData) ? "Edit Logs" : "Add Logs"}</h4>
 
                             {
                                 state.editForm ?
@@ -386,8 +386,9 @@ export const ProductAdditiveReplacementLogs = () => {
                                             </div>
 
                                             <ReadOnlyEditor value={state.comment}/>
-
-                                            <h6>Documents/Images</h6>
+                                            <label>
+                                                Documents/Images
+                                            </label>
                                             {
                                                 state.existingDocuments && state.existingDocuments.length ?
                                                     <UploadedDocumentView existingDocuments={state.existingDocuments}
@@ -400,8 +401,10 @@ export const ProductAdditiveReplacementLogs = () => {
 
                                             }
 
+                                            <label>
+                                                Tags
+                                            </label>
 
-                                            <h6>Tags</h6>
                                             {
                                                 state.tags && state.tags.length ?
                                                     <ul className="ulTags">
