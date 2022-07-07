@@ -1,8 +1,8 @@
-import {Link, useLocation, useNavigate} from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import * as Images from "../../assets/images";
 import Slider from "react-slick";
 import _ from "lodash";
-import {encrypt, GetCategoryName, S3ProductImage} from "../../helper";
+import { Camelize, encrypt, GetCategoryName, S3ProductImage } from "../../helper";
 import { Tooltip } from "@mui/material";
 import {
     closeDialog,
@@ -101,11 +101,11 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         }));
     }
 
-    const openDeleteProductModal = (id: number) => {
+    const openDeleteProductModal = (id: number, productName: string) => {
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to delete this product?",
+                confirmationText: `Are you sure you want to delete product (${productName})?`,
                 submit: ()=> softDeleteProduct(id)
             }
         }));
@@ -171,7 +171,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                                 <>
                                     <button className="productBtn transparent"
                                             disabled={disabled}
-                                            onClick={() => openDeleteProductModal(productId)}>
+                                            onClick={() => openDeleteProductModal(productId,Camelize(productName))}>
                                         Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
                                     </button>
                                     <button className="productBtn transparent"

@@ -3,7 +3,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
+import {Camelize, encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
 
@@ -34,11 +34,11 @@ export const MyProductList = () => {
         }, 500);
     }
 
-    const deleteProductItem = (id: number) => {
+    const deleteProductItem = (id: number, productName: string) => {
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to delete this product?",
+                confirmationText: `Are you sure you want to delete product (${productName})?`,
                 submit: ()=> softDelete(id)
             }
         }));
@@ -106,7 +106,7 @@ export const MyProductList = () => {
 
 interface ProductItemsProps {
     products: ProductInterface[];
-    onDelete: (id :number) => void;
+    onDelete: Function;
     productCategories: ProductCategoryInterface[];
     loading: boolean;
 }
@@ -132,7 +132,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                                         className="product-image" alt=""/>
                                     </Link>
                                     <div className={`overlay-text`}>
-                                        <button className="delete-icon" onClick={() => onDelete(product.id)}>
+                                        <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
                                             <img src={Images.DeleteSvg} alt=""/>
                                         </button>
                                         <p className="text-capitalize">{product.product_name.toLowerCase()}</p>

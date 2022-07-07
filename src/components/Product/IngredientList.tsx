@@ -13,7 +13,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import * as Images from '../../assets/images';
 import { Tooltip } from "@mui/material";
 import { useEffect, useState } from "react";
-import { encrypt } from "../../helper";
+import {Camelize, encrypt} from "../../helper";
 import { useNavigate } from "react-router-dom";
 
 interface IObjectKeys {
@@ -24,7 +24,7 @@ interface IngredientProps extends IngredientInterface {
     toggleCheckBox: (key: number) => void;
     className?: string;
     editIngredient: (id: number, ingredientName: string) => void;
-    deleteIngredient: (id: number) => void;
+    deleteIngredient: (id: number, ingredientName: string) => void;
     selectedIngredient: number[];
 }
 
@@ -78,11 +78,11 @@ export const IngredientList = (props: IngredientListProps) => {
         }));
     }
 
-    const openDeleteIngredientModal = (id: number) => {
+    const openDeleteIngredientModal = (id: number, name: string) => {
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to delete this Ingredient?",
+                confirmationText: `Are you sure you want to delete Ingredient (${name})?`,
                 submit: async () => {
                     closeDialogBox()
                     await dispatch(startAnimation());
@@ -174,10 +174,10 @@ export const IngredientList = (props: IngredientListProps) => {
                                         </label>
                                     </div>
                                 </th>
-                                <th scope="col">E-Number</th>
-                                <th scope="col">Food Category</th>
-                                <th scope="col">Functionality</th>
-                                <th scope="col" className="text-end">
+                                <th scope="col" className="mw-100px">E-Number</th>
+                                <th scope="col" className="mw-120px">Food Category</th>
+                                <th scope="col" className="mw-120px">Functionality</th>
+                                <th scope="col" className="text-end mw-170px">
                                     <Tooltip title="Add More Ingredients">
                                         <a className="addADDItive cursor-pointer" onClick={()=> openAddIngredientModal()}>
                                             <img className="me-2" src={Images.PlusGreenSvg} />
@@ -227,11 +227,22 @@ export const IngredientList = (props: IngredientListProps) => {
                                 <>
                                     {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3 mb-2" onClick={()=> toggleValue('showMore')}>Cancel</button>}
                                     {searchAvailable &&
-                                    <button className="btn-primary ms-3 mb-2 gray-disabled"
-                                            disabled={!(state.selectedIngredient.length > 0)}
-                                            onClick={searchReplacement}>
-                                        Search Plant Replacement
-                                    </button>}
+                                        <>
+                                            {
+                                                !(state.selectedIngredient.length > 0) ?
+                                                    <Tooltip title={"Select atleast one ingredient from list"}>
+                                                        <span className="btn-primary ms-3 mb-2 gray-disabled">
+                                                            Search Plant Replacement
+                                                        </span>
+                                                    </Tooltip>
+                                                    :
+                                                    <button className="btn-primary ms-3 mb-2"
+                                                            onClick={searchReplacement}>
+                                                        Search Plant Replacement
+                                                    </button>
+                                            }
+                                        </>
+}
                                 </>
                         }
                     </>
@@ -272,7 +283,7 @@ const RenderIngredient = (props: IngredientProps) =>{
                 </Tooltip>
                 <Tooltip title="Delete Ingredients">
                     <a className="tableBtn cursor-pointer">
-                        <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id)}/>
+                        <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id, Camelize(additive_name))}/>
                     </a>
                 </Tooltip>
 

@@ -3200,15 +3200,39 @@ button.gray-disabled:disabled {
   background-color: darkgray !important;
   color: black;
 }
+
+span.gray-disabled:hover {
+  color: black;
+}
+
+span.gray-disabled {
+  border-color: darkgray !important;
+  background-color: darkgray !important;
+  color: black;
+}
+
 a.set-default-color {
   color: black;
 }
 
 div.tag-input-handle-overflow {
-  overflow-y: scroll;
+  overflow-y: auto;
   min-height: inherit;
   max-height: 150px;
 }
+
+th.mw-100px {
+  min-width: 100px;
+}
+
+th.mw-120px {
+  min-width: 120px;
+}
+
+th.mw-170px {
+  min-width: 170px;
+}
+
 @media screen and (max-width: 1400px) {
   .tabsInner {
     padding: 20px 5px;

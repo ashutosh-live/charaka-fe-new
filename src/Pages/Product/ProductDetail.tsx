@@ -90,7 +90,7 @@ export const ProductDetail = () => {
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to delete this search replacement?",
+                confirmationText: "Are you sure you want to delete this selected replacement?",
                 submit: async () => await deleteSearchAdditive(plantAdditiveReplacementId)
             }
         }));
