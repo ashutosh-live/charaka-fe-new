@@ -261,7 +261,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                     </div>
                                 </div>
                             }
-                            <h4>Add Logs</h4>
+                            <h4>{(state.replacementLogId && state.replacementData) ? "Edit Logs" : "Add Logs"}</h4>
 
                             {
                                 state.editForm ?

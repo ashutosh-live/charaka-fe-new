@@ -719,6 +719,7 @@ p.par-p0 {
 
 .slider-inner {
   height: 100%;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -729,10 +730,11 @@ p.par-p0 {
 .slider-inner > img {
   /*height: 100%;*/
   object-fit: cover;
-  width: 100%;
+  /*width: 100%;*/
   transition: all ease 0.3s;
   max-height: 266px;
   min-height: 266px;
+  margin: auto;
 }
 
 .my-product-screen {
