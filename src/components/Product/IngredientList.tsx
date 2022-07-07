@@ -174,10 +174,10 @@ export const IngredientList = (props: IngredientListProps) => {
                                         </label>
                                     </div>
                                 </th>
-                                <th scope="col">E-Number</th>
-                                <th scope="col">Food Category</th>
-                                <th scope="col">Functionality</th>
-                                <th scope="col" className="text-end">
+                                <th scope="col" className="mw-100px">E-Number</th>
+                                <th scope="col" className="mw-120px">Food Category</th>
+                                <th scope="col" className="mw-120px">Functionality</th>
+                                <th scope="col" className="text-end mw-170px">
                                     <Tooltip title="Add More Ingredients">
                                         <a className="addADDItive cursor-pointer" onClick={()=> openAddIngredientModal()}>
                                             <img className="me-2" src={Images.PlusGreenSvg} />
