@@ -73,7 +73,7 @@ export const IngredientList = (props: IngredientListProps) => {
                     }
                 },
                 defaultTags: [],
-                existingTags: ingredients.map(obj => obj.additive_name.toLowerCase())
+                existingTags: []
             }
         }));
     }

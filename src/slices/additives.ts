@@ -21,6 +21,7 @@ export interface AdditiveInterface {
     public_id: string;
     remarks: any;
     food_category: FoodCategoryInterface;
+    foodCategory: FoodCategoryInterface | null;
 }
 
 interface FoodCategoryInterface {

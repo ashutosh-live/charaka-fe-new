@@ -25,6 +25,7 @@ export const AdditiveSwiper = (props: Props) => {
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
                                 <p>{(additive.name).toLowerCase()}</p>
+                                <span>{additive.foodCategory?.name}</span>
                             </div>
                         </div>
                     </SwiperSlide>

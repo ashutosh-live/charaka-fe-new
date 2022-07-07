@@ -50,6 +50,7 @@ interface SearchReplacementState extends IObjectKeys {
     hideFilters: boolean;
     search: string;
     searchedIds: number[];
+    ingredientData: IngredientInterface[];
 }
 
 export const SearchReplacement = () => {
@@ -85,6 +86,7 @@ export const SearchReplacement = () => {
         hideFilters: false,
         search: "",
         searchedIds: [],
+        ingredientData: []
     });
 
     const productData = useAppSelector((state) => state.product.product);
@@ -109,15 +111,19 @@ export const SearchReplacement = () => {
     }, [productId]);
 
     useEffect(() => {
+        setState(prevState => ({...prevState, ingredientData: ingredients}))
+    }, [ingredients]);
+
+    useEffect(() => {
         async function GetData() {
             await dispatch(startAnimation());
-            await GetReplacementFromApi();
+            await GetReplacementFromApi(state.selectedIngredients);
             await dispatch(stopAnimation());
         }
         GetData();
-    }, [ingredients]);
+    }, [state.ingredientData || state.selectedIngredients]);
 
-    const GetReplacementFromApi = async (selectedIngredients: number[] = state.selectedIngredients) =>{
+    const GetReplacementFromApi = async (selectedIngredients: number[] = state.selectedIngredients, ingredients: IngredientInterface[] = state.ingredientData) =>{
         let additivesIds: number[] = [];
         ingredients && ingredients.map(({additive_id, id})=>{
             if(selectedIngredients.includes(id) && additive_id){
@@ -211,15 +217,14 @@ export const SearchReplacement = () => {
                     }
                 },
                 defaultTags: [],
-                existingTags: ingredients.map(obj => obj.additive_name.toLowerCase())
+                existingTags: []
             }
         }));
     }
 
     const setNewIngredient = (newIngredients: IngredientInterface[]) =>{
         const ids = newIngredients && newIngredients.map((ingredient: IngredientInterface)=> ingredient.id);
-        setIngredients([...state.selectedIngredients,...ids])
-
+        setIngredients([...state.selectedIngredients,...ids]);
     }
 
     const closeDialogBox = () =>{
