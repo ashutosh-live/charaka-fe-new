@@ -104,6 +104,7 @@ const AdditiveItems = ({ additives, loading }: AdditiveItemsProps) =>{
                                                   className="w-100 product-image" alt=""/>
                                     <div className={`overlay-text`}>
                                         <p>{additive.name.toLowerCase()}</p>
+                                        <span>{additive.foodCategory?.name}</span>
                                     </div>
                                 </div>
                             </div>

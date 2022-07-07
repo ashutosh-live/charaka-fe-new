@@ -104,7 +104,7 @@ export const saveIngredients = (productId: number, bodyParams: FormData, plusAdd
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         const ingredientData = convertToIngredientArray(response.data);
-        dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
+        await dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
         callback && callback(ingredientData);
         return true;
     }
