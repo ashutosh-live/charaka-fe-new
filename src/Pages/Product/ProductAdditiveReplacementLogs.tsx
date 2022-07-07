@@ -386,8 +386,9 @@ export const ProductAdditiveReplacementLogs = () => {
                                             </div>
 
                                             <ReadOnlyEditor value={state.comment}/>
-
-                                            <h6>Documents/Images</h6>
+                                            <label>
+                                                Documents/Images
+                                            </label>
                                             {
                                                 state.existingDocuments && state.existingDocuments.length ?
                                                     <UploadedDocumentView existingDocuments={state.existingDocuments}
@@ -400,8 +401,10 @@ export const ProductAdditiveReplacementLogs = () => {
 
                                             }
 
+                                            <label>
+                                                Tags
+                                            </label>
 
-                                            <h6>Tags</h6>
                                             {
                                                 state.tags && state.tags.length ?
                                                     <ul className="ulTags">
