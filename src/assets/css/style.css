@@ -3200,6 +3200,17 @@ button.gray-disabled:disabled {
   background-color: darkgray !important;
   color: black;
 }
+
+span.gray-disabled:hover {
+  color: black;
+}
+
+span.gray-disabled {
+  border-color: darkgray !important;
+  background-color: darkgray !important;
+  color: black;
+}
+
 a.set-default-color {
   color: black;
 }
