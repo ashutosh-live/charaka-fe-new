@@ -158,7 +158,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                         {productDescription}
                     </p>
                     {
-                        showButtons &&
+                        showButtons && (currentUser && currentUser.id === userProductId) &&
                         <div className="productBtnOuter">
                             <Link to={`/editProduct/${encrypt(productId)}`}
                                   state={{ fromUploadLabelScreen: !!(location.pathname && location.pathname.includes("/uploadLabel")) }}
@@ -166,21 +166,16 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                                 Edit Product
                                 <img src={Images.EditSvg} alt=""/>
                             </Link>
-                            {
-                                (currentUser && currentUser.id === userProductId) &&
-                                <>
-                                    <button className="productBtn transparent"
-                                            disabled={disabled}
-                                            onClick={() => openDeleteProductModal(productId,Camelize(productName))}>
-                                        Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
-                                    </button>
-                                    <button className="productBtn transparent"
-                                            disabled={disabled}
-                                            onClick={() => openSharedProductModal()}>
-                                        Share Product <img src={Images.ShareSvg} alt=""/>
-                                    </button>
-                                </>
-                            }
+                            <button className="productBtn transparent"
+                                    disabled={disabled}
+                                    onClick={() => openDeleteProductModal(productId,Camelize(productName))}>
+                                Delete Product <img src={Images.DeleteBlackSvg} alt=""/>
+                            </button>
+                            <button className="productBtn transparent"
+                                    disabled={disabled}
+                                    onClick={() => openSharedProductModal()}>
+                                Share Product <img src={Images.ShareSvg} alt=""/>
+                            </button>
                         </div>
                     }
                 </div>

@@ -60,6 +60,7 @@ const errors = {
     'product.productReplacementAdditiveId': `Product Replacement does not exist.`,
     'comment.required': 'Comment is required.',
     'Invalid Product Id': 'Product does not exist.',
+    'permission.denied': `You don't have permission.`,
 
 };
 

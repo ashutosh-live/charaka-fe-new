@@ -11,16 +11,26 @@ interface SearchReplacementComponentProps {
 }
 
 export const SearchReplacementComponent = (props: SearchReplacementComponentProps) => {
-    const { deleteSearchAdditive } = props;
+    const { deleteSearchAdditive, productId } = props;
     const params = useParams();
     const [filteredData, setFilteredData] = useState<any>(null);
     const [showAll, toggleShowAll] = useState<boolean>(false);
+    const [currentUserProduct, setCurrentUserProduct] = useState<boolean>(false);
     const data = useAppSelector((state) => state.searchReplacement.searchReplacementList);
+    const currentUser  = useAppSelector((state) => state.auth.userDetails);
+    const productData = useAppSelector((state) => state.product.product);
 
     useEffect(() => {
         const filteredData = FilterReplacementListData(data);
         setFilteredData(filteredData);
     }, [data]);
+
+    useEffect(() => {
+        if (productData && productData.id === productId) {
+            setCurrentUserProduct(!!(currentUser && currentUser.id === productData.user_id));
+        }
+    }, [productData || currentUser]);
+
 
     return (
         <>
@@ -67,10 +77,13 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                                                             className="tableBtnIcon">
                                                             <img src={Images.PlusGraySvg}/>
                                                         </Link>
-                                                        <span className="cursor-pointer tableBtnIcon ms-2"
-                                                              onClick={() => deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
-                                                        <img src={Images.DeleteGraySvg}/>
-                                                    </span>
+                                                        {
+                                                            currentUserProduct &&
+                                                            <span className="cursor-pointer tableBtnIcon ms-2"
+                                                                  onClick={() => deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
+                                                                <img src={Images.DeleteGraySvg}/>
+                                                            </span>
+                                                        }
                                                     </td>
                                                 </tr>)
                                             }

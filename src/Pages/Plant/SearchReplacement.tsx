@@ -14,7 +14,7 @@ import {
     IngredientInterface,
     setDefaultSearchReplacementData,
     AddReplacementToList,
-    DeleteReplacementToList,
+    DeleteReplacementToList, pushAlertMessage,
 } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {Link, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
@@ -57,7 +57,6 @@ export const SearchReplacement = () => {
     const dispatch = useAppDispatch();
     const params = useParams();
     const navigate = useNavigate();
-    const location = useLocation();
     const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
@@ -89,6 +88,7 @@ export const SearchReplacement = () => {
         ingredientData: []
     });
 
+    const currentUser  = useAppSelector((state) => state.auth.userDetails);
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const { ingredients } = useAppSelector((state) => state.ingredients);
@@ -109,6 +109,16 @@ export const SearchReplacement = () => {
             navigateToDashboard();
         }
     }, [productId]);
+
+    useEffect(() => {
+        if (productData && productData.id === productId) {
+            if(currentUser && currentUser.id !== productData.user_id){
+                dispatch(pushAlertMessage({type: "error", message: "permission.denied"}))
+                navigate('/', {replace: true});
+            }
+        }
+    }, [productData]);
+
 
     useEffect(() => {
         setState(prevState => ({...prevState, ingredientData: ingredients}))

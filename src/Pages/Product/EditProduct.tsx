@@ -82,6 +82,7 @@ export const EditProduct = () => {
         loading: false
     });
 
+    const currentUser  = useAppSelector((state) => state.auth.userDetails);
     const productData = useAppSelector((state) => state.product.product);
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const productCategoryOptions = GetCategoryOption(productCategories);
@@ -107,6 +108,10 @@ export const EditProduct = () => {
 
     const setProductData = () => {
         if (productData) {
+            if(currentUser && currentUser.id !== productData.user_id){
+                dispatch(pushAlertMessage({type: "error", message: "You don't have permission to edit this product."}))
+                navigate('/', {replace: true});
+            }
             const productStateData: productDataInterfaceType = getProductStateData(productData);
             setState(prevState => ({...prevState, ...productStateData}));
         }
