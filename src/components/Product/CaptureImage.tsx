@@ -20,7 +20,7 @@ interface CaptureImageStateInterface {
     ingredientImage: File | string | null;
     ingredients: string[];
     loading: boolean;
-    imageChanged: false;
+    imageChanged: boolean;
     errorMessage: string;
     ocrData: string[];
 }
@@ -129,7 +129,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
     }
 
     const setNewImage = (ingredientImage: File | null) => {
-        setState(prevState => ({...prevState, ingredientImage: ingredientImage, imageChanged: true}));
+        setState(prevState => ({...prevState, ingredientImage: ingredientImage, imageChanged: true, ocrData: []}));
     }
 
     const resetScan = () => {
@@ -157,7 +157,7 @@ export const CaptureImage = (props: CaptureImageInterface) => {
                     {
                         state.imageChanged &&
                         <button className="btn-primary" onClick={IdentifyIngredient} disabled={disabledAll}>
-                            {state.ocrData.length > 0 && state.loading ? "Save Ingredients": "Identify Ingredients"}
+                            {state.ocrData.length > 0 ? "Save Ingredients": "Identify Ingredients"}
                             <LoaderButtonIcon loading={state.loading}/>
                         </button>
                     }

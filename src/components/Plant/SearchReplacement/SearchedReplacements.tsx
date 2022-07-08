@@ -1,10 +1,11 @@
 import * as Images from "../../../assets/images";
 import Slider from "react-slick";
-import React, {useState} from "react";
-import {ImageWithUrl, LoaderButtonIcon} from "../../../helper";
-import {PlantInterface} from "../../../slices";
+import React, { useState } from "react";
+import {encrypt, ReplacementRecordInterface, S3PlantImage} from "../../../helper";
 import _ from "lodash";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
+import { PlantImageInterface } from "../../../slices";
+import {Tooltip} from "@mui/material";
 
 const sliderSetting = {
     dots: true,
@@ -20,10 +21,12 @@ interface SearchedReplacementProps {
     hideFilters: boolean;
     records: any[];
     search: (value: string) => void;
-    productId: any;
+    encryptedProductId: any;
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
-    const {toggleFilters, hideFilters, records, search, productId} = props;
+    const { toggleFilters, hideFilters, records, search, encryptedProductId, addReplacementToList,deleteReplacementToList } = props;
 
     const [searchValue, setSearch] = useState<string>("");
     const [timeout, setTimeoutEvent] = useState<any>();
@@ -70,96 +73,125 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                                    name='search'
                                    value={searchValue}
                                    onChange={searchData}
-                                   placeholder="Keayword Search"/>
+                                   placeholder="Keyword Search"/>
                             <button className="background-transparent" onClick={handleSubmit}>
                                 <img src={Images.SearchGreenSvg} className="search"/>
                             </button>
                         </form>
-                        <Link to={`/productDetail/${productId}`} className="btn-primary">
+                        <Link to={`/productDetail/${encryptedProductId}`} className="btn-primary">
                             Continue to Analysis
                         </Link>
                     </div>
                 </div>
-                {records && _.map(records, (record: PlantInterface, key: number) => (
-                    <ReplacementSearchedBox record={record} key={key}/>))}
+                {records && _.map(records, (record: ReplacementRecordInterface, key: number) => (
+                    <ReplacementSearchedBox addReplacementToList={addReplacementToList}
+                                            encryptedProductId={encryptedProductId}
+                                            deleteReplacementToList={deleteReplacementToList}
+                                            {...record} key={key}/>))}
             </div>
         </>
     )
 }
 
-interface ReplacementSearchedBoxProps {
-    record: any;
+interface ReplacementSearchedBoxProps extends ReplacementRecordInterface {
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
+    encryptedProductId: string;
 }
-
 const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     const {
-        record: {
-            plant_id,
-            viscosity,
-            smell,
-            plant_name,
-            plant_part_names,
-            functionalities
-        }
+        plant_id, viscosity, smell, plant_name, plant_form, ph_value, plant_part_names, functionalities,
+        nutritional_score, match_score, hlb_score, shelf_life_score, sustainability_score, additive_names,
+        plant_images, flavour, plant_extraction_id, productAdditiveReplacementData,
+        addReplacementToList, deleteReplacementToList, encryptedProductId,
+        additives_plant_replacement_id
     } = props;
 
     return (
-        <div className="SearchBox">
-            <div className="searchIMg">
-                <Slider {...sliderSetting} className="slider single-item">
-                    <div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/banana.jpg"
-                                      className="wh-160"/>
-                        <div className="sliderOverlay">Fig</div>
-                    </div>
-                    <div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/img1.jpg" className="wh-160"/>
-                        <div className="sliderOverlay">Fig1</div>
-                    </div>
-                    <div>
-                        <div className="sliderOverlay">Fig2</div>
-                        <ImageWithUrl src="http://teamtalentelgia.com/charaka/html/images/img2.jpg" className="wh-160"/>
-                    </div>
-                </Slider>
-            </div>
-            <div className="searchContent">
-                <h6 className="d-flex flex-wrap align-items-start">
-                    <div className="col">{plant_name}</div>
-                    <a href="#" className="addList">
-                        <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
-                        Add to list
-                    </a>
-                </h6>
+            <div className="SearchBox">
+                <div className="searchIMg">
+                    <Slider {...sliderSetting} className="slider single-item">
+                        {
+                            plant_images && plant_images.length > 0 ? _.map(plant_images, (plantImage: PlantImageInterface, key: number) =>(
+                                    <div key={key}>
+                                        <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
+                                         <S3PlantImage image={plantImage} className="wh-160"/>
+                                        </Link>
+                                        {
+                                            plantImage?.file_name &&
+                                            <div className="sliderOverlay">{plantImage?.file_name}</div>
+                                        }
+                                    </div>
+                                ))
+                                :
+                                <div>
+                                    <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
+                                        <S3PlantImage src={Images.DefaultProduct} className="wh-160"/>
+                                    </Link>
+                                </div>
+                        }
+                    </Slider>
+                </div>
+                <div className="searchContent">
+                    <h6 className="d-flex flex-wrap align-items-start">
+                            <div className="col">
+                                <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`}
+                                      className="set-default-color" >
+                                  {checkAvailable(plant_name)}
+                                </Link>
+                            </div>
+                        {
+                            productAdditiveReplacementData && productAdditiveReplacementData.additives_plant_replacement_id === additives_plant_replacement_id ?
+                                <>
+                                    <Tooltip title="Remove from List">
+                                    <span className="addedInList cursor-pointer" onClick={()=> deleteReplacementToList(productAdditiveReplacementData.id)}>
+                                        <img className="me-2 added-in-list" src={Images.AddedOutline}/>
+                                        Added to list
+                                    </span>
+                                    </Tooltip>
+                                </>
+                                :
+                                <>
+                                <span className="addList cursor-pointer" onClick={()=> addReplacementToList(additives_plant_replacement_id)}>
+                                    <img className="me-2" src={Images.PlusCircleOutlineSvg}/>
+                                    Add to list
+                                </span>
+                                </>
 
-                <div className="catagoryText">
-                    <span>Part of Plant:</span> {plant_part_names}
-                </div>
-                <div className="catagoryText">
-                    <span>Food Category:</span> Sweetener, Flavouring
-                </div>
-                <div className="catagoryText">
-                    <span>Functionalities:</span> {functionalities}
-                </div>
+                        }
+                    </h6>
 
-                <div className="tagBOx">
-                    <span>Benzaldehyde Propylene Glycol Acetal</span>
-                    <span>Acetic And Fatty Acid Esters Of Glycerol</span>
-                    <span>Acetylated Oxidized Starch</span>
+                    <div className="catagoryText">
+                        <span>Part of Plant:</span> {checkAvailable(plant_part_names)}
+                    </div>
+                    <div className="catagoryText">
+                        <span>Form:</span> {checkAvailable(plant_form)}
+                    </div>
+                    <div className="catagoryText">
+                        <span>Functionalities:</span> {checkAvailable(functionalities)}
+                    </div>
+
+                    <div className="tagBOx">
+                        {_.map(additive_names, (tag, key) =>(<span key={key} className="text-capitalize">{tag}</span>))}
+                    </div>
+                </div>
+                <div className="contentRight">
+                    <ul>
+                        {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
+                        <li><span>Viscosity</span>{checkAvailable(viscosity)}</li>
+                        {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
+                        <li><span>Smell</span>{checkAvailable(smell)}</li>
+                        <li><span>Flavour</span>{checkAvailable(flavour)}</li>
+                        <li><span>pH</span>{checkAvailable(ph_value)}</li>
+                        {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
+                        {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
+                        {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
+                    </ul>
                 </div>
             </div>
-            <div className="contentRight">
-                <ul>
-                    <li><span>Match Score</span> 20 - 80</li>
-                    <li><span>Viscosity</span>{viscosity}</li>
-                    <li><span>HLB Score</span> 11-25</li>
-                    <li><span>Smell</span>{smell}</li>
-                    <li><span>Flavour</span> Sweet</li>
-                    <li><span>pH</span> 0-14</li>
-                    <li><span>Nutritional Score</span> 10 - 50</li>
-                    <li><span>Shelf Life Score</span> 20 - 60</li>
-                    <li><span>Sustainability Score</span> 30 - 70</li>
-                </ul>
-            </div>
-        </div>
     )
+}
+
+function checkAvailable(value: any){
+    return (value && value.length > 0 ? value : "N/A")
 }

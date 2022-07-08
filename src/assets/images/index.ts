@@ -64,6 +64,11 @@ import DefaultPlant from './DefaultPlant.jpeg';
 import DefaultProduct from './DefaultProduct.jpeg';
 import ZoomIn from './zoom-in.svg';
 import ZoomOut from './zoom-out.svg';
+import DocumentCombo from './combo.svg';
+import DocFileSvg from './docFile.svg';
+import PdfFileSvg from './pdfFile.svg';
+import ImageFile from './imageFile.svg';
+import AddedOutline from './addedOutline.svg';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
@@ -73,5 +78,6 @@ export {
     PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
     CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, DefaultAvatar, CrossGraySvg, CharakaGreenLogo,
     CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg, ShareIconSvg, PlusCircleOutlineSvg, ToggleIconSvg,
-    LeftIconSvg, SearchGreenSvg, GreenCheckSvg, DefaultAdditive, DefaultPlant, DefaultProduct, ZoomIn, ZoomOut
+    LeftIconSvg, SearchGreenSvg, GreenCheckSvg, DefaultAdditive, DefaultPlant, DefaultProduct, ZoomIn, ZoomOut,
+    DocumentCombo, DocFileSvg, PdfFileSvg, ImageFile, AddedOutline
 }

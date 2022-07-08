@@ -65,7 +65,7 @@ export const ingredientsSlice = createSlice({
                 const { ingredientsArray } = action.payload;
                 const existingIngredientsId = state.ingredients.map((obj) => obj.id);
                 const filteredIngredients = ingredientsArray.filter((obj) => !existingIngredientsId.includes(obj.id));
-                state.ingredients = [ ...filteredIngredients, ...state.ingredients];
+                state.ingredients = _.uniq([...state.ingredients, ...filteredIngredients]);
             }
         },
         editIngredient: (state, action: PayloadAction<updateIngredient>) => {
@@ -86,16 +86,16 @@ const {
 
 export const SaveProductIngredientData = (ingredients: IngredientInterface[] | null) =>  async (dispatch: AppDispatch) => {
     if(ingredients){
-        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients, true) }));
+        dispatch(saveIngredientsData({ ingredientsArray: checkData(ingredients) }));
     }
 }
 
 const convertToIngredientArray = (data: any) =>{
-    return [...checkData(data.NotSearchedProductAdditives, false), ...checkData(data.SearchedProductAdditives, true)];
+    return [...checkData(data.NotSearchedProductAdditives), ...checkData(data.SearchedProductAdditives)];
 }
 
-const checkData = (arr: any[], isExistInDB?: boolean) => {
-    return _.map(arr, (data: any) => ({...data, isExistInDB})).filter(data => data.status != 0);
+const checkData = (arr: any[]) => {
+    return _.map(arr, (data: any) => ({...data, isExistInDB: !!data.additive_id})).filter(data => data.status != 0);
 };
 
 export const saveIngredients = (productId: number, bodyParams: FormData, plusAddIngredient?: boolean, callback?: (response: IngredientInterface[]) => void) => async (dispatch: AppDispatch) => {
@@ -104,7 +104,7 @@ export const saveIngredients = (productId: number, bodyParams: FormData, plusAdd
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         const ingredientData = convertToIngredientArray(response.data);
-        dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
+        await dispatch(saveIngredientsData({ ingredientsArray: ingredientData, plusAddIngredient }));
         callback && callback(ingredientData);
         return true;
     }

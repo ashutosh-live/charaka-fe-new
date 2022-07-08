@@ -47,6 +47,7 @@ const AddIngredients = (props: Props) => {
                     <div className="form-group Tag">
                         <TagInput onChange={changeEvent}
                                   maxLength={50}
+                                  isScrollable={true}
                                   name={'ingredient'}
                                   defaultTags={defaultTags}
                                   error={state.errorMessage}

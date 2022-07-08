@@ -357,12 +357,12 @@ input.disabled {
   padding: 31px 20px;
   font-size: 16px;
   position: relative;
-  background-image: linear-gradient(
-    transparent 0%,
-    transparent 96%,
-    rgba(147, 192, 32, 1) 96%,
-    rgba(147, 192, 32, 1) 100%
-  );
+  /*background-image: linear-gradient(*/
+  /*  transparent 0%,*/
+  /*  transparent 96%,*/
+  /*  rgba(147, 192, 32, 1) 96%,*/
+  /*  rgba(147, 192, 32, 1) 100%*/
+  /*);*/
   background-repeat: no-repeat;
   background-size: 0% 100%;
   background-position-x: right;
@@ -537,8 +537,15 @@ input.disabled {
 }
 
 .product-image {
-  min-width: 100%;
-  max-width: 100%;
+  object-fit: cover;
+  margin: auto;
+  min-height: 231px;
+  max-height: 231px;
+}
+
+.plant-image {
+  object-fit: cover;
+  margin: auto;
   min-height: 231px;
   max-height: 231px;
 }
@@ -617,10 +624,16 @@ input.disabled {
   height: 32px;
   border-radius: 100%;
   position: absolute;
+  padding: 0 !important;
   right: 10px;
   top: 10px;
   transform: translateX(5px);
   transition: all ease 0.3s;
+}
+
+p.par-p0 {
+  padding: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .slider-inner:hover .delete-icon {
@@ -706,6 +719,7 @@ input.disabled {
 
 .slider-inner {
   height: 100%;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -716,13 +730,15 @@ input.disabled {
 .slider-inner > img {
   /*height: 100%;*/
   object-fit: cover;
-  width: 100%;
+  /*width: 100%;*/
   transition: all ease 0.3s;
   max-height: 266px;
   min-height: 266px;
+  margin: auto;
 }
 
 .my-product-screen {
+  text-align: center;
   max-height: 231px !important;
   min-height: 231px !important;
 }
@@ -1321,6 +1337,7 @@ hr {
 
 .addTables .form-check-label {
   margin-left: 10px;
+  flex: 1;
 }
 
 .addTables .form-check-input {
@@ -1389,6 +1406,17 @@ hr {
 .addTables .fa-circle-info:hover {
   color: #5e8e22;
 }
+
+.tableBtnIcon {
+  width: 25px;
+  height: 25px;
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+}
+
 
 .tableBtn {
   width: 25px;
@@ -1795,7 +1823,7 @@ img.shape31 {
   box-shadow: 0px 5px 20px rgb(0 0 0 / 10%);
   border-radius: 20px;
   padding: 15px;
-  cursor: pointer;
+  /*cursor: pointer;*/
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 10px;
@@ -1836,20 +1864,32 @@ img.shape31 {
   color: #a3c65d;
 }
 
-a.addList {
+span.addList {
   display: flex;
   font-weight: 400;
   font-size: 14px;
   line-height: 18px;
   text-align: center;
-  color: #000000;
+  color: #000000 !important;
   margin-left: auto;
   align-items: center;
   margin-top: 5px;
 }
 
-.addList:hover {
-  color: rgba(163, 198, 93, 1);
+span.addedInList {
+  display: flex;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 18px;
+  text-align: center;
+  color: #5e8e22 !important;
+  margin-left: auto;
+  align-items: center;
+  margin-top: 5px;
+}
+
+span.addList:hover {
+  color: rgba(163, 198, 93, 1) !important;
 }
 
 .catagoryText {
@@ -1891,12 +1931,17 @@ a.addList {
   padding-left: 24px;
   margin-left: 24px;
   margin-right: 20px;
+  width:235px;
 }
 
 .contentRight ul {
   padding: 0;
   margin: 0;
   list-style-type: none;
+}
+
+.added-in-list {
+  font-weight: 700px;
 }
 
 .contentRight ul li {
@@ -1909,6 +1954,9 @@ a.addList {
   display: flex;
 }
 
+.mw-100px {
+  min-width: 100px;
+}
 .contentRight ul li span {
   color: #000;
   width: 115px;
@@ -2240,7 +2288,7 @@ a.addList {
   padding-left: 22px;
 }
 
-.singlePageSidebar .accordion-body ul li a {
+.singlePageSidebar .accordion-body ul li span {
   font-weight: 400;
   font-size: 18px;
   line-height: 26px;
@@ -2249,7 +2297,7 @@ a.addList {
   position: relative;
 }
 
-.singlePageSidebar .accordion-body ul li.active a {
+.singlePageSidebar .accordion-body ul li.active span {
   color: rgba(94, 142, 34, 1);
   font-weight: 700;
 }
@@ -2264,7 +2312,7 @@ a.addList {
   border-radius: 2px;
 }
 
-.singlePageSidebar .accordion-body ul li:hover a {
+.singlePageSidebar .accordion-body ul li:hover span {
   color: rgba(94, 142, 34, 1);
 }
 
@@ -2459,6 +2507,10 @@ a.addList {
   min-height: 280px;
 }
 
+.multipleUpload.combineDocument {
+  min-height: 150px;
+}
+
 .multipleUpload.error {
   border: 2px dashed red !important;
 }
@@ -2588,6 +2640,10 @@ a.addList {
 
 .uploadImage1 {
   width: 485px;
+}
+
+.uploadDocument {
+  width: 450px;
 }
 
 .multipleUpload .col-sm-4 {
@@ -2737,13 +2793,19 @@ a.addList {
 
 .docImg {
   background: #edf2f4;
-  border-radius: 8px;
+  border-radius: 8px !important;
   width: 115px;
   height: 115px;
   display: flex;
   position: relative;
   align-items: center;
   justify-content: center;
+}
+
+img.document-image {
+  /*border-radius: 8px !important;*/
+  width: 90%;
+  max-height: 115px;
 }
 
 .removeBox img {
@@ -2803,7 +2865,7 @@ a.addList {
 }
 
 .upImg img {
-  width: 100%;
+  /*width: 100%;*/
   object-fit: cover;
   height: 100%;
   border-radius: 8px;
@@ -2871,8 +2933,8 @@ a.addList {
 }
 
 .prdctImg {
-  width: 90px;
-  height: 90px;
+  width: 100px;
+  height: 100px;
   margin-right: 28px;
   border-radius: 8px;
 }
@@ -3038,12 +3100,12 @@ button.show-top {
 
 img.edit-comment {
   margin-left: 10px;
-  padding-bottom: 5px;
+  padding-bottom: 0px;
 }
 
 img.upload-label-image {
-  /*min-width: 371px;*/
-  /*max-width: 371px;*/
+  min-width: 80%;
+  max-width: 100%;
 }
 
 .crop-image-div{
@@ -3118,6 +3180,59 @@ col.ingredient-name {
   max-width: 50%;
 }
 
+.docUploadInner > span.file-name {
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+span.ingredient-name-span {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+button.gray-disabled:disabled {
+  border-color: darkgray !important;
+  background-color: darkgray !important;
+  color: black;
+}
+
+span.gray-disabled:hover {
+  color: black;
+}
+
+span.gray-disabled {
+  border-color: darkgray !important;
+  background-color: darkgray !important;
+  color: black;
+}
+
+a.set-default-color {
+  color: black;
+}
+
+div.tag-input-handle-overflow {
+  overflow-y: auto;
+  min-height: inherit;
+  max-height: 150px;
+}
+
+th.mw-100px {
+  min-width: 100px;
+}
+
+th.mw-120px {
+  min-width: 120px;
+}
+
+th.mw-170px {
+  min-width: 170px;
+}
+
 @media screen and (max-width: 1400px) {
   .tabsInner {
     padding: 20px 5px;
@@ -3162,7 +3277,7 @@ col.ingredient-name {
   }
 
   .dragAndDrop {
-    min-width: 300px;
+    min-width: 100%;
   }
 
   .slider-section h2 a span {
@@ -3173,7 +3288,7 @@ col.ingredient-name {
     width: 33.33%;
   }
 
-  .uploadImage1 {
+  .uploadImage1, .uploadDocument {
     width: 100%;
   }
 
@@ -3293,11 +3408,6 @@ col.ingredient-name {
 }
 
 @media screen and (max-width: 767px) {
-  .product-image {
-    width: 100%;
-    max-width: 100%;
-    min-width: inherit;
-  }
 
   .slider-inner > img {
     min-height: 175px;
@@ -3316,6 +3426,11 @@ col.ingredient-name {
     width: 100px;
     height: 100px;
   }
+
+  img.document-image {
+    max-height: 80px;
+  }
+
 
   .dragAndDrop {
     min-width: inherit;
@@ -3357,7 +3472,7 @@ col.ingredient-name {
     font-size: 18px;
   }
 
-  .singlePageSidebar .accordion-body ul li a {
+  .singlePageSidebar .accordion-body ul li span {
     font-size: 16px;
   }
 

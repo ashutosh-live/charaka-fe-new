@@ -90,7 +90,7 @@ export const getSharedProductData = () => async (dispatch: AppDispatch) => {
     if (!response.status) {
         dispatch(pushAlertMessage({type: 'error', message: response.message}));
     } else {
-        dispatch(saveDashboardSharedProductData({sharedProducts: response.data}));
+        dispatch(saveDashboardSharedProductData({sharedProducts: response.data.rows}));
     }
 }
 

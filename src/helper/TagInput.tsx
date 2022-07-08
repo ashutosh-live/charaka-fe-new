@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../assets/css/tag-input.css';
 import { MessageAlertDiv } from "./Common";
+import _ from "lodash";
 
 interface Props {
     defaultTags: string[];
@@ -12,6 +13,7 @@ interface Props {
     existingTags?: string[] | null;
     error?: string;
     maxLength?: number;
+    isScrollable?: boolean;
 }
 
 interface TagDataState {
@@ -22,7 +24,7 @@ interface TagDataState {
 }
 
 export const TagInput = (props: Props) => {
-    const { maxLength, defaultTags, onChange, existingTags, onFocusEvent, disabled, error, name } = props;
+    const { maxLength, defaultTags, onChange, existingTags, onFocusEvent, disabled, error, name, isScrollable } = props;
     const [{tagData, value, lastValue,errorMessage }, setState] = useState<TagDataState>({tagData: defaultTags ?? [], value: "", lastValue: "", errorMessage: ""});
     const removeTagData = (indexToRemove: number) => {
         const tagsData = [...tagData.filter((_, index) => index !== indexToRemove)];
@@ -110,29 +112,31 @@ export const TagInput = (props: Props) => {
     return (
         <>
             <div className="tag-input" onClick={onButtonClick}>
-                {tagData.map((tag, index) => (
-                    <span key={index} className="tag label label-info">
+                <div className={isScrollable ? "tag-input-handle-overflow" : ""} >
+                    {tagData.map((tag, index) => (
+                        <span key={index} className="tag label label-info">
                         {tag}
-                        <span data-role="remove" onClick={() => !disabled && removeTagData(index)}/>
+                            <span data-role="remove" onClick={() => !disabled && removeTagData(index)}/>
                     </span>
-                ))}
-                <input type="text"
-                       // style={{display: "block", width: "auto"}}
-                       value={value}
-                       ref={inputRef}
-                       onFocus={()=> {
-                           if(onFocusEvent) onFocusEvent();
-                       } }
-                       maxLength={maxLength}
-                       onBlur={onBlurEvent}
-                       disabled={disabled}
-                       onChange={onChangeEvent}
-                       onKeyUp={onKeyUpEvent} />
+                    ))}
+                    <input type="text"
+                        // style={{display: "block", width: "auto"}}
+                           value={value}
+                           ref={inputRef}
+                           onFocus={()=> {
+                               if(onFocusEvent) onFocusEvent();
+                           } }
+                           maxLength={maxLength}
+                           onBlur={onBlurEvent}
+                           disabled={disabled}
+                           onChange={onChangeEvent}
+                           onKeyUp={onKeyUpEvent} />
+                </div>
             </div>
             <input type="text" value={defaultTags} readOnly={true}
                    maxLength={maxLength} style={{display: 'none'}} disabled={disabled}/>
             <MessageAlertDiv message={errorMessage} type={'error'} />
-            <MessageAlertDiv message={`${name}Tag.splitInfo`} type={'success'} />
+            <MessageAlertDiv message={`${name}.splitInfo`} type={'success'} />
         </>
     );
 }

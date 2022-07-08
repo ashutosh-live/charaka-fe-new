@@ -2,6 +2,7 @@ import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
 import {pushAlertMessage} from "./alerts";
 import * as PlantService from '../services/plants';
+import { PlantImageInterface } from './searchReplacement';
 
 export interface PlantInterface {
     id: number;
@@ -18,7 +19,7 @@ export interface PlantInterface {
     remarks: string;
     comment: null,
     source_database: null,
-    plantsImages: []
+    plantsImages: PlantImageInterface[]
 }
 
 

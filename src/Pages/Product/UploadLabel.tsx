@@ -41,7 +41,7 @@ export const UploadLabel = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
-    const productId = decryptNumber(params.id);
+    const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
@@ -140,14 +140,18 @@ export const UploadLabel = () => {
                     <div className="inner-section">
                         <div className="d-flex w-100 mb-5 flex-wrap heading">
                             <h2>
-                                <Link to={`/editProduct/${params.id}`} >
+                                <Link to={`/editProduct/${params.product_id}`}
+                                      state={{fromUploadLabelScreen: true}}>
                                     <img src={Images.ChevronLeftSvg} className="me-3"/>
                                 </Link>
                                 Upload Label
                             </h2>
                         </div>
 
-                        <ProductDetailComponent disabled={state.loading} productId={productId}/>
+                        <ProductDetailComponent disabled={state.loading}
+                                                encryptedProductId={params.product_id ?? ""}
+                                                showButtons={true}
+                                                productId={productId}/>
 
                         <hr className="mt-5"/>
                         <div className="row">

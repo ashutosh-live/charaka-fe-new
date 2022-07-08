@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Select from "../../components/Select";
 import _ from "lodash";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
     addProductImages,
@@ -58,7 +58,8 @@ export const EditProduct = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const params = useParams();
-    const productId = decryptNumber(params.id);
+    const location = useLocation();
+    const productId = decryptNumber(params.product_id);
     if(isNaN(productId)){
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
@@ -215,6 +216,15 @@ export const EditProduct = () => {
 
     const handleUpdateProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
+        await UpdateData("productDetail");
+    }
+
+    const handleEditIngredientProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault();
+        await UpdateData("uploadLabel");
+    }
+
+    const UpdateData = async (redirectTo: string) =>{
         if (!validate() || !productId) return null;
 
         const ImageDataChanged = ValidateImageDataChanged(),
@@ -226,9 +236,9 @@ export const EditProduct = () => {
             if(DefaultImageChanged){
                 startLoading();
                 const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
-                await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response)=>{
+                await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response: any)=>{
                     if(!!response.status && onlyDefaultImageChanged){
-                        navigateToUploadLabel(true);
+                        navigateToProduct(redirectTo,true);
                         stopLoading();
                     }
                 }));
@@ -239,9 +249,9 @@ export const EditProduct = () => {
                 startLoading();
                 const newImageUploaded = image_files && image_files.length > 0;
                 if (existingImagesDeletedIds.length > 0) {
-                    await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response)=>{
+                    await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response: any)=>{
                         if(!!response.status && !newImageUploaded){
-                            navigateToUploadLabel(true);
+                            navigateToProduct(redirectTo,true);
                             stopLoading();
                         }
                     }));
@@ -255,9 +265,9 @@ export const EditProduct = () => {
                             newImagesParams.append(`images${index + 1}`, imageFile);
                         }
                     });
-                    await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response)=>{
+                    await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response: any)=>{
                         if(!!response.status && !ProductDataChanged){
-                            navigateToUploadLabel(true);
+                            navigateToProduct(redirectTo,true);
                             stopLoading();
                         }
                     }));
@@ -278,20 +288,26 @@ export const EditProduct = () => {
                             setState(prevState=> ({...prevState, [`${error.param}_error`]: error.msg}));
                         });
                     } else {
-                        navigateToUploadLabel(true)
+                        navigateToProduct(redirectTo,true)
                     }
                 }));
-                stopLoading();
             }
+            stopLoading();
         } else {
-            navigateToUploadLabel(true)
+            navigateToProduct(redirectTo,true)
         }
     }
 
     const navigateToUploadLabel = (replace?: boolean) =>{
-        const { id: encryptedProductId } = params;
+        const { product_id: encryptedProductId } = params;
         navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
     }
+
+    const navigateToProduct = (url: string,replace?: boolean) =>{
+        const { product_id: encryptedProductId } = params;
+        navigate(`/${url}/${encryptedProductId}`, {replace: !!replace});
+    }
+
 
     const ValidateImageDataChanged = () => {
         const { existingImagesDeletedIds, image_files } = state;
@@ -320,7 +336,6 @@ export const EditProduct = () => {
     }
 
     const validate = () => {
-        return true;
         let error = false;
         setState(prevState => ({
             ...prevState,
@@ -334,7 +349,7 @@ export const EditProduct = () => {
             setState(prevState => ({...prevState, product_category_id_error: 'product_category_id.required'}));
             error = true;
         }
-        if (state.product_description === "") {
+        if (state.product_description.length === 0) {
             setState(prevState => ({
                 ...prevState,
                 product_description_error: 'product_description.required'
@@ -352,7 +367,7 @@ export const EditProduct = () => {
         if(window.history.state && window.history.state.idx > 0){
             navigate(-1);
         } else {
-            navigate(`/uploadLabel/${params.id}`);
+            navigate(`/uploadLabel/${params.product_id}`);
         }
     }
 
@@ -379,7 +394,7 @@ export const EditProduct = () => {
                                     <input className="form-control"
                                            type="file"
                                            value=""
-                                           accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                                           accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                            multiple={true}
                                            id="formFile"
                                            onChange={uploadImage}/>
@@ -567,15 +582,21 @@ export const EditProduct = () => {
 
                                         <div
                                             className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                            <button onClick={handleUpdateProduct}
+                                            <button onClick={!(location.state && location.state.fromUploadLabelScreen) ? handleUpdateProduct : handleEditIngredientProduct}
                                                     className="btn-primary  ms-3 mb-2 "
                                                     disabled={state.loading}>
                                                 Update
                                                 <LoaderButtonIcon loading={state.loading}/>
                                             </button>
-                                            <Link to={`/uploadLabel/${params.id}`} className="btn-outline ms-3 mb-2 ">
-                                                Edit Ingredients
-                                            </Link>
+                                            {
+                                                !(location.state && location.state.fromUploadLabelScreen) &&
+                                                <button onClick={handleEditIngredientProduct}
+                                                        className="btn-outline ms-3 mb-2 "
+                                                        disabled={state.loading}>
+                                                    Edit Ingredients
+                                                    <LoaderButtonIcon loading={state.loading}/>
+                                                </button>
+                                            }
                                         </div>
                                     </div>
                                 </div>

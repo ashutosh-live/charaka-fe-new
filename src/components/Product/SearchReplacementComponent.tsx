@@ -1,52 +1,26 @@
 import * as Images from "../../assets/images";
 import _ from "lodash";
-import {ImageWithUrl} from "../../helper";
+import { encrypt, FilterReplacementListData, S3PlantImage } from "../../helper";
+import { useAppSelector } from "../../hooks";
+import { Link, useParams } from "react-router-dom";
+import React, {useEffect, useState} from "react";
 
+interface SearchReplacementComponentProps {
+    productId: number;
+    deleteSearchAdditive: Function;
+}
 
-const SearchReplacementData: any = [
-    {
-        id: 1,
-        photo_url: "https://swiperjs.com/demos/images/nature-1.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 2,
-        photo_url: "https://swiperjs.com/demos/images/nature-2.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 3,
-        photo_url: "https://swiperjs.com/demos/images/nature-3.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 4,
-        photo_url: "https://swiperjs.com/demos/images/nature-4.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    },
-    {
-        id: 5,
-        photo_url: "https://swiperjs.com/demos/images/nature-5.jpg",
-        plant_name: "Banana",
-        plant_part: "Stem",
-        food_category: "Sweetener, Flavouring",
-        functionalities: "Texturizer, Emulsifier, Anticaking agent, Bulking agent",
-    }
-]
+export const SearchReplacementComponent = (props: SearchReplacementComponentProps) => {
+    const { deleteSearchAdditive } = props;
+    const params = useParams();
+    const [filteredData, setFilteredData] = useState<any>(null);
+    const data = useAppSelector((state) => state.searchReplacement.searchReplacementList);
 
-export const SearchReplacementComponent = () => {
+    useEffect(()=>{
+        const filteredData = FilterReplacementListData(data);
+        setFilteredData(filteredData);
+    },[data]);
+
     return (
         <>
             <h4 className="mt-4">Selected Replacements</h4>
@@ -57,49 +31,50 @@ export const SearchReplacementComponent = () => {
                         <tr>
                             <th scope="col">Plant name</th>
                             <th scope="col">Part of Plant</th>
-                            <th scope="col">Food Category</th>
+                            <th scope="col">Form</th>
                             <th scope="col">Functionalities</th>
-                            <th scope="col" className="text-center">Add Logs</th>
-                            <th scope="col"/>
+                            <th scope="col" colSpan={2} className="text-center mw-100px">Add Logs</th>
                         </tr>
                         </thead>
                         <tbody>
 
                         {
-                            SearchReplacementData && SearchReplacementData.length > 0 ?
+                            filteredData && filteredData.length > 0 ?
                                 <>
                                     {
-                                        _.map(SearchReplacementData, (replacement: any, index: number) =>
-                                        <tr key={index}>
-                                            <td>
-                                                <div className="d-flex align-items-center">
-                                                    <div className="avatarImg">
-                                                        <ImageWithUrl src={replacement.photo_url}/>
+                                        _.map(filteredData, (replacement: any, index: number) =>
+                                            <tr key={index}>
+                                                <td scope="col">
+                                                    <div className="d-flex align-items-center">
+                                                        <div className="avatarImg">
+                                                            <S3PlantImage image={replacement.plantImage}
+                                                                          src={Images.DefaultProduct}
+                                                                          alt=""/>
+                                                        </div>
+                                                        <span>{replacement.plantName}</span>
                                                     </div>
-                                                    <span>Banana</span>
-                                                </div>
-                                            </td>
-                                            <td>Stem</td>
-                                            <td>Sweetener, Flavouring</td>
-                                            <td>Texturizer, Emulsifier, Anticaking agent, Bulking agent</td>
-                                            <td className="text-center">
-                                                <a className="cursor-pointer">
-                                                    <img src={Images.PlusGraySvg}/>
-                                                </a>
-                                            </td>
-                                            <td className="text-center">
-                                                <a className="cursor-pointer">
-                                                    <img src={Images.DeleteGraySvg}/>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    )}
+                                                </td>
+                                                <td scope="col">{replacement.plantParts}</td>
+                                                <td scope="col">{replacement.plantForm}</td>
+                                                <td scope="col">{replacement.functionalities ?? "N/A"}</td>
+                                                <td scope="col" colSpan={2} className="text-center mw-100px">
+                                                    <Link to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.user_product_additive_replacement_id)}`} className="tableBtnIcon">
+                                                        <img src={Images.PlusGraySvg}/>
+                                                    </Link>
+                                                    <span className="cursor-pointer tableBtnIcon ms-2" onClick={()=> deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
+                                                        <img src={Images.DeleteGraySvg}/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        )}
                                 </>
                                 :
                                 <>
                                     <tr>
                                         <td colSpan={6}>
-                                            No Record Present
+                                            <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                                No Record Present
+                                            </div>
                                         </td>
                                     </tr>
                                 </>

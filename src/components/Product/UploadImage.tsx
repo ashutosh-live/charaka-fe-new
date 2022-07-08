@@ -127,7 +127,7 @@ export const UploadImage = (props: UploadImageInterface) => {
     }
 
     const setNewImage = (files: File) =>{
-        setState(prevState => ({...prevState, ingredientImage: files, imageChanged: true}));
+        setState(prevState => ({...prevState, ingredientImage: files, imageChanged: true, ocrData: []}));
     }
 
     const resetImage = () =>{
@@ -169,7 +169,7 @@ export const UploadImage = (props: UploadImageInterface) => {
                         <input type="file"
                                multiple={false}
                                disabled={disabledAll}
-                               accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                               accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                id="formFile"
                                style={{display: 'none'}}
                                onChange={uploadImage}/>
@@ -178,7 +178,8 @@ export const UploadImage = (props: UploadImageInterface) => {
                                 className="d-flex justify-content-center flex-wrap align-items-center mt-5 labelBTn">
                                 <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
                                     <img className="dummy" src={Images.DummySvg} alt=""/>
-                                    <div><span>Upload Label Image </span></div>
+                                    <div><strong className="mt-2 d-inline-block">Click Here to Upload Label Image </strong></div>
+                                    <div><span>Extensions allowed are png, jpeg and webp.</span></div>
                                 </label>
                             </div>
                         </div>

@@ -1,6 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData } from ".";
+import {
+  UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData,
+  SetProductReplacementListData
+} from ".";
 import * as ProductService from '../services/products';
 
 export interface UserProductPhotosInterface {
@@ -215,7 +218,7 @@ const {
 } = productSlice.actions;
 
 export const createProduct = (params: FormData, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
-  const {status, ...response} = await ProductService.createProduct(params);
+  const { status, ...response } = await ProductService.createProduct(params);
   if(!status) {
     dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
   } else {
@@ -245,7 +248,8 @@ export const getProduct = (id: number, callBack?: VoidFunction) => async (dispat
     }
   } else {
     dispatch(setProductData({ product: response.data }));
-    dispatch(SaveProductIngredientData(response.data?.product_additives))
+    dispatch(SaveProductIngredientData(response.data?.product_additives));
+    dispatch(SetProductReplacementListData(response.data?.replacementData));
   }
   return(response.data);
 }
@@ -290,7 +294,7 @@ export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction
   }
 }
 
-export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.deleteProductImage(payload);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -300,7 +304,7 @@ export const deleteProductImage = (payload: DeleteProductImagesPayload, successM
   callback && callback(response);
 }
 
-export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.addProductImages(payload);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -310,7 +314,7 @@ export const addProductImages = (payload: AddProductImagePayload, successMessage
   callback && callback(response);
 }
 
-export const SetProductDefaultImage = (productId: number, params: ProductDefaultImagePayload, successMessage?: boolean, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+export const SetProductDefaultImage = (productId: number, params: ProductDefaultImagePayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.setProductDefaultImage(productId, params);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -320,8 +324,8 @@ export const SetProductDefaultImage = (productId: number, params: ProductDefault
   callback && callback(response);
 }
 
-export const createSharedProducts = (productId: number, emailsArray: string[], callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.addSharedProduct(productId, emailsArray);
+export const createSharedProducts = (productId: number, encryptedProductId: string, emailsArray: string[], callback?: Function) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.addSharedProduct(productId, encryptedProductId, emailsArray);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
@@ -330,11 +334,11 @@ export const createSharedProducts = (productId: number, emailsArray: string[], c
       if (response.status)
         dispatch(pushAlertMessage({ type: 'success', message: response.message }));
     }
+    callback && callback(response);
   }
-  callback && callback(response);
 }
 
-export const getEmailsListProductAlreadyShared = (productId: number, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+export const getEmailsListProductAlreadyShared = (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.getListEmailsProductAlreadySharedWith(productId);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -344,7 +348,7 @@ export const getEmailsListProductAlreadyShared = (productId: number, callback?: 
   callback && callback(response);
 }
 
-export const revokeUserEmailProductAccess = (productId: number, userId: number, callback?: (response: any) => void) => async (dispatch: AppDispatch) => {
+export const revokeUserEmailProductAccess = (productId: number, userId: number, callback?: Function) => async (dispatch: AppDispatch) => {
   const response: any = await ProductService.RevokeEmailProductAlreadySharedWith(productId, userId);
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));

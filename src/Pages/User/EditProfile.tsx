@@ -6,7 +6,7 @@ import { openDialog, pushAlertMessage, updateDetail } from "../../slices";
 import { validatePhone } from "../../utils";
 import { CROP_IMAGE } from "../../components/DialogComponents";
 import _ from 'lodash';
-import PhoneInput,{parsePhoneNumber,isValidPhoneNumber} from 'react-phone-number-input'
+import PhoneInput,{parsePhoneNumber,isValidPhoneNumber} from 'react-phone-number-input';
 import 'react-phone-number-input/style.css'
 import {E164Number} from 'libphonenumber-js/core';
 
@@ -354,9 +354,7 @@ export const EditProfile = () => {
                                         </div>
                                     </div>
 
-
-                                    <div
-                                        className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                    <div className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                         <button className="btn-primary "
                                                 onClick={handleSubmit}
                                                 disabled={state.loading}>

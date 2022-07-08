@@ -1,32 +1,40 @@
 import { useAppDispatch } from "../../hooks";
-import { openDialog, ProductAlreadySharedWithEmails, revokeUserEmailProductAccess } from "../../slices";
+import { openDialog, UserDetailsInterface, revokeUserEmailProductAccess } from "../../slices";
 import * as images from '../../assets/images/index';
 import { CONFIRMATION_BOX } from "../DialogComponents";
 
 interface AlreadySharedProductListProps {
-    productId: string | number;
-    emailsProductAlreadySharedWithData: ProductAlreadySharedWithEmails[];
+    productId: number;
+    sharedUserData: UserDetailsInterface[];
+    disabled?: boolean | false;
     handleRevokeCancel: () => void;
 }
 
-const AlreadySharedProductList = ({ productId, emailsProductAlreadySharedWithData, handleRevokeCancel }: AlreadySharedProductListProps) => {
+const AlreadySharedProductList = (props: AlreadySharedProductListProps) => {
+    const { productId, sharedUserData, handleRevokeCancel, disabled } = props;
+
     const dispatch = useAppDispatch();
-    const handleRevokeUser = (userId: number) => {
+
+    const handleRevokeUser = async (userId: number) => {
         if (productId && userId) {
-            dispatch(revokeUserEmailProductAccess(productId, userId));
+            await dispatch(revokeUserEmailProductAccess(productId, userId));
         }
-        handleRevokeCancel();
+        await handleRevokeCancel();
     }
 
     const openConfirmationDialog = (userId: number) => {
+        if(disabled) return null;
         dispatch(openDialog({
             config: CONFIRMATION_BOX,
             options: {
-                confirmationText: "Are you sure you want to revoke user?",
-                submit: () => handleRevokeUser(userId),
+                confirmationText: "Are you sure you want to revoke this email?",
+                submit: async () => await handleRevokeUser(userId),
                 close: () => handleRevokeCancel()
             }
         }));
+    }
+    if(!(sharedUserData && sharedUserData.length > 0)){
+        return null;
     }
     return (
         <div>
@@ -35,23 +43,30 @@ const AlreadySharedProductList = ({ productId, emailsProductAlreadySharedWithDat
                 <div className="table-responsive sharedTableScroll">
                     <table className="table table-striped">
                         <thead>
-                            <tr>
-                                <th scope="col">Email</th>
-                                <th scope="col" className="text-end">Revoke Access</th>
-                            </tr>
+                        <tr>
+                            <th scope="col">Email</th>
+                            <th scope="col" className="text-end">Revoke Access</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            {
-                                emailsProductAlreadySharedWithData && emailsProductAlreadySharedWithData.map((data: ProductAlreadySharedWithEmails, index: number) => {
-                                    const { user } = data;
-                                    return (
-                                        <tr key={index}>
-                                            <td className="text-start">{user.email}</td>
-                                            <td className="text-end"><div><img className="cursor-pointer" src={images.CloseImageRedIcon} onClick={() => openConfirmationDialog(user.id)} /></div></td>
-                                        </tr>
-                                    )
-                                })
-                            }
+                        {
+                            sharedUserData && sharedUserData.map((user: UserDetailsInterface, index: number) => (
+                                    <tr key={index}>
+                                        <td className="text-start">{user.email}</td>
+                                        <td className="text-end">
+                                            <div>
+                                                {
+                                                    !disabled &&
+                                                    <img className={"cursor-pointer"}
+                                                         src={images.CloseImageRedIcon}
+                                                         onClick={() => openConfirmationDialog(user.id)} />
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )
+                            )
+                        }
                         </tbody>
                     </table>
                 </div>

@@ -1,16 +1,15 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import "./assets/css/bootstrap.min.css";
 import "./assets/css/style.css";
-import AddManuallyIdentity from "./components/AddManuallyIdentity";
 import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
 import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
 import {
-  AddProduct, EditProduct, UploadLabel, MyProductList, ProductDetail, TrendingProducts, MySharedProducts
+  AddProduct, EditProduct, UploadLabel, MyProductList, ProductDetail, TrendingProducts, MySharedProducts, ProductAdditiveReplacementLogs
 } from "./Pages/Product";
 import {
-  SearchReplacement, PlantDetail
+  SearchReplacement, PlantDetail, ReplacementDetail
 } from "./Pages/Plant";
 import {
   ChangePassword, EditProfile
@@ -37,12 +36,13 @@ const App = () => (
       {/* Product Route Start*/}
         <Route path="/products" element={<MyProductList />} />
         <Route path="/sharedProducts" element={<MySharedProducts />} />
-        <Route path="/productDetail/:id" element={<ProductDetail />} />
-        <Route path="/searchReplacement/:id" element={<SearchReplacement />} />
+        <Route path="/productDetail/:product_id" element={<ProductDetail />} />
+        <Route path="/productReplacementLog/:product_id/:product_replacement_additive_id" element={<ProductAdditiveReplacementLogs />} />
+        <Route path="/searchReplacement/:product_id" element={<SearchReplacement />} />
+        <Route path="/searchReplacement/:product_id/detail/:plant_replacement_id" element={<ReplacementDetail />} />
         <Route path="/addProduct" element={<AddProduct />} />
-        <Route path="/editProduct/:id" element={<EditProduct />} />
-        <Route path="/uploadLabel/:id" element={<UploadLabel />} />
-        <Route path="/addManuallyIdentity" element={<AddManuallyIdentity />} />
+        <Route path="/editProduct/:product_id" element={<EditProduct />} />
+        <Route path="/uploadLabel/:product_id" element={<UploadLabel />} />
         <Route path="/trendingProducts" element={<TrendingProducts />} />
       {/* Product Route End*/}
 
@@ -52,7 +52,7 @@ const App = () => (
       {/* User Route End*/}
 
       {/* Plant Route End*/}
-        <Route path="/plantDetail/:id" element={<PlantDetail />} />
+        <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
       {/* Plant Route End*/}
 
       {/* Additive Route Start*/}

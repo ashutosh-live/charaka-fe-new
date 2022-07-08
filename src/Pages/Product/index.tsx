@@ -1,4 +1,5 @@
 export * from './AddProduct';
+export * from './ProductAdditiveReplacementLogs';
 export * from './EditProduct';
 export * from './MyProductList';
 export * from './SharedProducts';
