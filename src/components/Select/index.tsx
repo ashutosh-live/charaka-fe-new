@@ -33,12 +33,12 @@ const Select = (props: Props) => {
                          {...otherProps}>
                 {
                     (value === "") ?
-                        <MenuItem value={value} key={"key"}>{placeholder}</MenuItem>
+                        <MenuItem value={value} key={"key"} className={"menu-item"}>{placeholder}</MenuItem>
                         :
                         null
                 }
                 {options && _.map(options, ({label, value}, key) =>
-                    <MenuItem value={value} key={key}>{label}</MenuItem>)}
+                    <MenuItem value={value} key={key}><span>{label}</span></MenuItem>)}
             </ReactSelect>
         </>
     );
@@ -84,7 +84,7 @@ export const MultipleSelect = (props: MultiSelectProps) => {
                          MenuProps={{PaperProps: {style: {maxHeight: 48 * 4.5 + 8, width: 250}}}}
                          {...otherProps}>
                 {options && _.map(options, (option: any, key: number) =>
-                    <MenuItem value={option} key={key}>{option}</MenuItem>)}
+                    <MenuItem className="menuitem" value={option} key={key}><span>{option}</span></MenuItem>)}
             </ReactSelect>
         </>
     );

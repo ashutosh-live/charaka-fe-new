@@ -227,22 +227,22 @@ export const IngredientList = (props: IngredientListProps) => {
                                 <>
                                     {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3 mb-2" onClick={()=> toggleValue('showMore')}>Cancel</button>}
                                     {searchAvailable &&
-                                        <>
-                                            {
-                                                !(state.selectedIngredient.length > 0) ?
-                                                    <Tooltip title={"Select atleast one ingredient from list"}>
+                                    <>
+                                        {
+                                            !(state.selectedIngredient.length > 0) ?
+                                                <Tooltip title={"Select atleast one ingredient from list"}>
                                                         <span className="btn-primary ms-3 mb-2 gray-disabled">
                                                             Search Plant Replacement
                                                         </span>
-                                                    </Tooltip>
-                                                    :
-                                                    <button className="btn-primary ms-3 mb-2"
-                                                            onClick={searchReplacement}>
-                                                        Search Plant Replacement
-                                                    </button>
-                                            }
-                                        </>
-}
+                                                </Tooltip>
+                                                :
+                                                <button className="btn-primary ms-3 mb-2"
+                                                        onClick={searchReplacement}>
+                                                    Search Plant Replacement
+                                                </button>
+                                        }
+                                    </>
+                                    }
                                 </>
                         }
                     </>

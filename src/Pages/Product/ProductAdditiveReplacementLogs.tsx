@@ -189,10 +189,11 @@ export const ProductAdditiveReplacementLogs = () => {
                 await dispatch(UpdateReplacementLog(productId, productReplacementAdditiveId, replacementLogId, formData, async () => {
                     await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, replacementLogId));
                     setState(prevState => ({...prevState, editForm: false}));
+                    scrollTo(0,0);
                 }));
             } else {
                 await dispatch(AddReplacementLog(productId, productReplacementAdditiveId, formData, async ({id}: any) => {
-                    // await dispatch(GetReplacementLog(productId, productReplacementAdditiveId, id));
+                    scrollTo(0,0);
                     setState(prevState => ({...prevState, editForm: false, replacementLogId: id}));
                 }));
             }
@@ -436,8 +437,6 @@ interface UploadedDocumentViewPropInterface {
     removeDocument: Function;
     disabled: boolean;
     deletedIds?: number[];
-    type: string;
-    image: ProductReplacementLogsFileInterface | File | null;
 }
 
 const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {

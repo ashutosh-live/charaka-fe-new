@@ -14,12 +14,13 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
     const { deleteSearchAdditive } = props;
     const params = useParams();
     const [filteredData, setFilteredData] = useState<any>(null);
+    const [showAll, toggleShowAll] = useState<boolean>(false);
     const data = useAppSelector((state) => state.searchReplacement.searchReplacementList);
 
-    useEffect(()=>{
+    useEffect(() => {
         const filteredData = FilterReplacementListData(data);
         setFilteredData(filteredData);
-    },[data]);
+    }, [data]);
 
     return (
         <>
@@ -42,37 +43,45 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                             filteredData && filteredData.length > 0 ?
                                 <>
                                     {
-                                        _.map(filteredData, (replacement: any, index: number) =>
-                                            <tr key={index}>
-                                                <td scope="col">
-                                                    <div className="d-flex align-items-center">
-                                                        <div className="avatarImg">
-                                                            <S3PlantImage image={replacement.plantImage}
-                                                                          src={Images.DefaultProduct}
-                                                                          alt=""/>
+                                        _.map(filteredData, (replacement: any, index: number) => {
+                                                if(!showAll && index > 9){
+                                                    return null;
+                                                }
+                                                return (<tr key={index}>
+                                                    <td scope="col">
+                                                        <div className="d-flex align-items-center">
+                                                            <div className="avatarImg">
+                                                                <S3PlantImage image={replacement.plantImage}
+                                                                              src={Images.DefaultProduct}
+                                                                              alt=""/>
+                                                            </div>
+                                                            <span>{replacement.plantName}</span>
                                                         </div>
-                                                        <span>{replacement.plantName}</span>
-                                                    </div>
-                                                </td>
-                                                <td scope="col">{replacement.plantParts}</td>
-                                                <td scope="col">{replacement.plantForm}</td>
-                                                <td scope="col">{replacement.functionalities ?? "N/A"}</td>
-                                                <td scope="col" colSpan={2} className="text-center mw-100px">
-                                                    <Link to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.user_product_additive_replacement_id)}`} className="tableBtnIcon">
-                                                        <img src={Images.PlusGraySvg}/>
-                                                    </Link>
-                                                    <span className="cursor-pointer tableBtnIcon ms-2" onClick={()=> deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
+                                                    </td>
+                                                    <td scope="col">{replacement.plantParts}</td>
+                                                    <td scope="col">{replacement.plantForm}</td>
+                                                    <td scope="col">{replacement.functionalities ?? "N/A"}</td>
+                                                    <td scope="col" colSpan={2} className="text-center mw-100px">
+                                                        <Link
+                                                            to={`/productReplacementLog/${params.product_id}/${encrypt(replacement.user_product_additive_replacement_id)}`}
+                                                            className="tableBtnIcon">
+                                                            <img src={Images.PlusGraySvg}/>
+                                                        </Link>
+                                                        <span className="cursor-pointer tableBtnIcon ms-2"
+                                                              onClick={() => deleteSearchAdditive(replacement.user_product_additive_replacement_id)}>
                                                         <img src={Images.DeleteGraySvg}/>
                                                     </span>
-                                                </td>
-                                            </tr>
+                                                    </td>
+                                                </tr>)
+                                            }
                                         )}
                                 </>
                                 :
                                 <>
                                     <tr>
                                         <td colSpan={6}>
-                                            <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
+                                            <div
+                                                className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
                                                 No Record Present
                                             </div>
                                         </td>
@@ -81,6 +90,15 @@ export const SearchReplacementComponent = (props: SearchReplacementComponentProp
                         }
                         </tbody>
                     </table>
+                    {
+                        filteredData && filteredData.length > 9 &&
+                        <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
+                            <button className="btn-primary ms-3 mb-2"
+                                    onClick={() => toggleShowAll(!showAll)}>
+                                {showAll ? "Show Less" : "Show More"}
+                            </button>
+                        </div>
+                    }
                 </div>
             </div>
         </>

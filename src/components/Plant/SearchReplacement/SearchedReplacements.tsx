@@ -172,7 +172,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                     </div>
 
                     <div className="tagBOx">
-                        {_.map(additive_names, (tag, key) =>(<span key={key} className="text-capitalize">{tag}</span>))}
+                        {_.map(additive_names, (tag, key) =>(<span key={key} className="text-capitalize mx-200Ellipsis">{tag}</span>))}
                     </div>
                 </div>
                 <div className="contentRight">
