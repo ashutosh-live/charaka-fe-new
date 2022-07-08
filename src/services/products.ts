@@ -108,3 +108,10 @@ export const RevokeEmailProductAlreadySharedWith = async (productId: number, use
         .then(ReturnSuccess)
         .catch(ReturnError);
 };
+
+export const SaveProductComment = async (productId: number, comment: string) => {
+    return API.post(`/products/${productId}/save-comment`,{comment})
+        .then((response) => response.data)
+        .then(ReturnSuccess)
+        .catch(ReturnError);
+};
