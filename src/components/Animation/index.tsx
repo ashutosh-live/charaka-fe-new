@@ -7,6 +7,7 @@ const Animation = () => {
     return (
         <>
             <Loader loading={loading} className="fixed"/>
+            {text}
         </>
     )
 }

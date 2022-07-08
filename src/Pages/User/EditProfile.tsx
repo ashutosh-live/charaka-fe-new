@@ -35,7 +35,7 @@ export const EditProfile = () => {
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
-        phone: ((user?.country_code ? `+${user.country_code}` : "" ) + user?.phone ?? ""),
+        phone: ((user?.countryCode ? `+${user.countryCode}` : "" ) + user?.phone ?? ""),
         avatar: user?.avatar ?? null,
         firstNameError: "",
         lastNameError: "",
@@ -81,16 +81,16 @@ export const EditProfile = () => {
             setState(prevState => ({...prevState, [name]: value}))
         }
     }
-    const handlePhoneChange = (phone: E164Number)=>{ 
+    const handlePhoneChange = (phone: E164Number)=>{
         if(phone){
             setState(prevState => ({...prevState, phone: phone}))
-            }
+        }
         else{
             setState(prevState => ({...prevState, phone: ""}))
         }
     }
     const validatePhoneNumber = ()=>{
-        if(state.phone.length>0){
+        if(state.phone.length > 0 ){
             if(isValidPhoneNumber(state.phone)){
                 setState(prevState => ({...prevState, phoneError: ""}));
                 return true
@@ -157,6 +157,7 @@ export const EditProfile = () => {
         if(state.address != (user?.address ?? "")){
             return true;
         }
+
         if(state.phone != (user?.phone ?? "")){
             return true;
         }
@@ -178,11 +179,11 @@ export const EditProfile = () => {
 
                 if(phone && phone.length > 0){
                     const phoneNumber = parsePhoneNumber(phone)
-                    params.append('country_code', (phoneNumber && phoneNumber.countryCallingCode) ?? "");
+                    params.append('countryCode', (phoneNumber && phoneNumber.countryCallingCode) ?? "");
                     params.append('phone', (phoneNumber && phoneNumber.nationalNumber) ?? "");
                 } else {
                     params.append('phone', "");
-                    params.append('country_code', "");
+                    params.append('countryCode', "");
                 }
 
                 params.append('address', address.trim());
@@ -307,30 +308,16 @@ export const EditProfile = () => {
                                             <label className="form-label">
                                                 Phone Number
                                             </label>
-                                            {/* <input type="text"
-                                                   className={`form-control ${state.phoneError ? "error" : ""}`}
-                                                   name="phone"
-                                                   placeholder="Enter Phone Number"
-                                                   value={state.phone}
-                                                   pattern={'^[0-9]{0,13}$'}
-                                                   onChange={handleChange}
-                                                   maxLength={13}
-                                                   onFocus={resetErrorMessage}
-                                                   disabled={state.loading}/> */}
-
-                                             <PhoneInput
-                                              international
-                                              name="phone"
-                                              className={`form-control ${state.phoneError ? "error" : ""}`}                                           
-                                              placeholder="Enter Phone Number"
-                                              value={state.phone}                                                                                   
-                                              disabled={state.loading}
-                                              defaultCountry="IN"
-                                              onChange={handlePhoneChange}
-                                              onBlur={validatePhoneNumber}  
-                                              maxLength={18}                                         
-                                              />
-
+                                            <PhoneInput international
+                                                        name="phone"
+                                                        className={`form-control ${state.phoneError ? "error" : ""}`}
+                                                        placeholder="Enter Phone Number"
+                                                        value={state.phone}
+                                                        disabled={state.loading}
+                                                        defaultCountry="IN"
+                                                        onChange={handlePhoneChange}
+                                                        onBlur={validatePhoneNumber}
+                                                        maxLength={18}/>
                                             <MessageAlertDiv message={state.phoneError} type={"error"}/>
                                         </div>
                                     </div>

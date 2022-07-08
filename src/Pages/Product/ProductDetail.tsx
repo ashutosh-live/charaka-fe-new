@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAppDispatch } from "../../hooks";
+import {useAppDispatch, useAppSelector} from "../../hooks";
 import {
     DeleteReplacementToList,
     getProduct,
@@ -8,7 +8,7 @@ import {
     openDialog,
     closeDialog,
     startAnimation,
-    stopAnimation
+    stopAnimation, SaveProductComment
 } from "../../slices";
 import { IngredientList, ProductDetailComponent, SearchReplacementComponent } from "../../components/Product";
 import { decryptNumber, MessageAlertDiv, NavigateWithToaster } from "../../helper";
@@ -44,6 +44,7 @@ export const ProductDetail = () => {
         return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
     const [state, setState] = useState<ProductDetailStateInterface>(DefaultProductDetailState);
+    const productComment = useAppSelector((state) => state.product.productComment);
 
     useEffect(() => {
         async function GetData() {
@@ -55,6 +56,14 @@ export const ProductDetail = () => {
 
         GetData();
     }, []);
+
+    useEffect(()=>{
+        if(productComment && productComment.comment){
+            setState(prevState => ({...prevState, DefaultProductDetailState, comment: productComment.comment}))
+        }  else {
+            setState(prevState => ({...prevState, DefaultProductDetailState}))
+        }
+    },[productComment])
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const {name, value} = e.target;
@@ -70,12 +79,16 @@ export const ProductDetail = () => {
         setState(prevState => ({...prevState, [name]: !state[name]}));
     }
 
-    const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if(state.comment.trim().length === 0){
             setState(prevState => ({...prevState, commentError: "comment.required"}));
         } else {
-            setState(prevState => ({...prevState, commentError: "", commentBoxOpened: false, commentState: "save"}));
+            await dispatch(startAnimation());
+            await dispatch(SaveProductComment(productId, state.comment,()=>{
+                setState(prevState => ({...prevState, commentError: "", commentBoxOpened: false, commentState: "save"}));
+            }));
+            await dispatch(stopAnimation());
         }
     }
 
@@ -136,9 +149,9 @@ export const ProductDetail = () => {
                                                             <img src={Images.EditGreenSvg} className="edit-comment" alt=""/>
                                                         </label>
                                                         <hr className="m-2 mr-0 ml-0"/>
-                                                        <p>
+                                                        <span>
                                                             {state.comment}
-                                                        </p>
+                                                        </span>
 
                                                     </div>
                                                 </>

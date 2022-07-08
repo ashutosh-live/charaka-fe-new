@@ -63,8 +63,17 @@ interface ProductState {
   sharedProducts: SharedProductsDataInterface;
   popularProducts: ProductsDataInterface;
   product: ProductWithAdditivesState | null;
+  productComment: ProductCommentInterface | null;
   emailsProductSharedWith: string[];
   emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
+}
+
+interface ProductCommentInterface {
+  id: number;
+  user_product_id: number;
+  comment: string;
+  created_at: string;
+  updated_at: string
 }
 
 export interface NewProductInterface {
@@ -100,7 +109,8 @@ const initialState: ProductState = {
   popularProducts: defaultProducts,
   product: null,
   emailsProductSharedWith: [],
-  emailsProductAlreadySharedWith: []
+  emailsProductAlreadySharedWith: [],
+  productComment: null
 }
 
 interface ProductsDataInterface {
@@ -150,6 +160,10 @@ interface NewProductPayload {
   product: ProductWithAdditivesState | null;
 }
 
+interface ProductCommentPayloadResponse {
+  product: ProductCommentInterface | null;
+}
+
 interface GetProductsPayload {
   limit?: number;
   page?: number;
@@ -176,6 +190,10 @@ export const productSlice = createSlice({
     setProductData: (state, action: PayloadAction<NewProductPayload>) => {
       const { product } = action.payload;
       state.product = product;
+    },
+    setProductCommentData: (state, action: PayloadAction<ProductCommentPayloadResponse>) => {
+      const { product_comment } = action.payload;
+      state.productComment = product_comment;
     },
     addSharedProducts: (state, action: PayloadAction<any>) => {
       state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload];
@@ -213,6 +231,7 @@ const {
   removeProduct,
   setProductData,
   addSharedProducts,
+  setProductCommentData,
   productAlreadySharedWithEmails,
   revokeEmailProductAlreadyShared
 } = productSlice.actions;
@@ -248,6 +267,7 @@ export const getProduct = (id: number, callBack?: VoidFunction) => async (dispat
     }
   } else {
     dispatch(setProductData({ product: response.data }));
+    dispatch(setProductCommentData({ product_comment: response.data.product_comment }));
     dispatch(SaveProductIngredientData(response.data?.product_additives));
     dispatch(SetProductReplacementListData(response.data?.replacementData));
   }
@@ -354,6 +374,17 @@ export const revokeUserEmailProductAccess = (productId: number, userId: number, 
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     dispatch(revokeEmailProductAlreadyShared(userId));
+    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
+  }
+  callback && callback(response);
+}
+
+export const SaveProductComment = (productId: number, comment: string, callback?: Function) => async (dispatch: AppDispatch) => {
+  const response: any = await ProductService.SaveProductComment(productId, comment);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(setProductCommentData({ product_comment: response.data }));
     dispatch(pushAlertMessage({ type: 'success', message: response.message }));
   }
   callback && callback(response);

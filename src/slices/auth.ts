@@ -22,7 +22,7 @@ export interface UserDetailsInterface {
   updated_by: string | number;
 }
 
-export interface UserDetails {
+export interface UserDetailInterface {
   id: number;
   name: string;
   firstName: string;
@@ -30,7 +30,7 @@ export interface UserDetails {
   email: string;
   token: string;
   address: string;
-  country_code: string;
+  countryCode: string;
   avatar: string;
   phone: string;
 }
@@ -38,12 +38,12 @@ export interface UserDetails {
 // Define a type for the slice state
 interface AuthState {
   status: AUTH_STATUS;
-  userDetails: UserDetails | null;
+  userDetails: UserDetailInterface | null;
   errorMsg: string;
   successMsg: string;
 }
 
-interface UserDetailPayload extends UserDetails {
+interface UserDetailPayload extends UserDetailInterface {
   address: string;
   avatar: string;
   phone: string;
@@ -92,7 +92,7 @@ export const authSlice = createSlice({
       state.userDetails = null;
       state.status = AUTH_STATUS.FAILED;
     },
-    loginSucceeded: (state, action: PayloadAction<UserDetails | null>) => {
+    loginSucceeded: (state, action: PayloadAction<UserDetailInterface | null>) => {
       state.userDetails = action.payload;
       state.status = AUTH_STATUS.SUCCESS;
     },
