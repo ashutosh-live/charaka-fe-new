@@ -367,8 +367,8 @@ export const ProductAdditiveReplacementLogs = () => {
                                             </div>
 
                                             <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
-                                                <button className="btn-primary ms-3"
-                                                        disabled={state.loading}
+                                                <button className="btn-primary ms-3 gray-disabled"
+                                                        disabled={state.loading || !state.comment}
                                                         onClick={handleSubmit}>
                                                     {state.replacementLogId ? "Update" : "Submit"}
                                                     <LoaderButtonIcon loading={state.loading} />

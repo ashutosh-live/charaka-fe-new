@@ -1,8 +1,9 @@
-import React, {useEffect, useRef, useState} from "react";
-import { dataUrlToFile } from "../../helper";
+import React, { useEffect, useRef, useState } from "react";
+import { dataUrlToFile, LoaderButtonIcon } from "../../helper";
 import Cropper, { ReactCropperElement } from "react-cropper";
 import "cropperjs/dist/cropper.css";
 import * as Images from "../../assets/images";
+import { useAppDispatch } from "../../hooks";
 
 interface ImageCropperInterface {
     image: File;
@@ -15,12 +16,13 @@ interface ImageCropperInterface {
 }
 
 const ImageCropper = (props: ImageCropperInterface) => {
+    const dispatch = useAppDispatch()
 
     const { image, title, initialAspectRatio, aspectRatio, enableZoom, submit, close } = props;
 
     const cropperRef = useRef<ReactCropperElement>(null);
     const [state, setState] = useState<any>({
-        minZoom: 0, zoom: 0, isReady: false, src: null
+        minZoom: 0, zoom: 0, isReady: false, src: null, loading: false
     });
 
     useEffect(() => {
@@ -36,15 +38,25 @@ const ImageCropper = (props: ImageCropperInterface) => {
         handleZoom(event.target.value);
     }
 
-    const cropImage = () => {
+    const cropImage = async () => {
+        await setState(prevState => ({...prevState, loading: true}));
+        await timeout(500);
         const imageElement: any = cropperRef?.current;
         const cropper: any = imageElement?.cropper;
-        if (!cropper) return null;
+        if (!cropper) {
+            setState(prevState => ({...prevState, loading: false}));
+            return null
+        }
         let croppedCanvas = cropper.getCroppedCanvas();
         const dataURL = croppedCanvas.toDataURL('image/jpg');
-        const file = dataUrlToFile(dataURL, image?.name ?? "image");
+        const file = await dataUrlToFile(dataURL, image?.name ?? "image");
         submit(file);
+        await setState(prevState => ({...prevState, loading: false}));
         close();
+    }
+
+    function timeout(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     const handleZoom = (zoomValue: number | string) => {
@@ -96,20 +108,20 @@ const ImageCropper = (props: ImageCropperInterface) => {
                     <>
                         {enableZoom &&
                         <div className="d-flex justify-content-center py-3">
-                            <span className={(!state.isReady || state.zoom <= state.minZoom) ? 'disabled' : 'cursor-pointer'}
+                            <span className={(!state.isReady || state.zoom <= state.minZoom || state.loading) ? 'disabled' : 'cursor-pointer'}
                                     onClick={() => handleZoom(--state.zoom)}>
                                 <img src={Images.ZoomOut} />
                             </span>
 
                             <input type="range"
-                                   disabled={!state.isReady}
+                                   disabled={!state.isReady || state.loading}
                                    min={state.minZoom}
                                    max={state.minZoom + 10}
                                    value={state.zoom}
                                    className="mx-3 cursor-pointer background-theme"
                                    onChange={handleRange}/>
 
-                            <span className={(!state.isReady || state.zoom >= state.minZoom + 10) ? 'disabled' : 'cursor-pointer'}
+                            <span className={(!state.isReady || state.zoom >= state.minZoom + 10 || state.loading) ? 'disabled' : 'cursor-pointer'}
                                   onClick={() => handleZoom(++state.zoom)}>
                                 <img src={Images.ZoomIn} />
                             </span>
@@ -125,8 +137,9 @@ const ImageCropper = (props: ImageCropperInterface) => {
                         </button>
                         <button className="btn btn-primary me-3"
                                 onClick={cropImage}
-                                disabled={!state.isReady}>
+                                disabled={!state.isReady || state.loading}>
                             Crop
+                            <LoaderButtonIcon loading={state.loading}/>
                         </button>
                     </div>
                 </div>

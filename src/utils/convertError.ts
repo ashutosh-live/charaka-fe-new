@@ -13,7 +13,7 @@ const errors = {
     'lastName.required': 'Last name is required.',
     'address.validationError': "Address length should be more than 5 characters and less than 250 characters",
     'phone.required': "Phone number is required.",
-    'phone.validationError': "Phone number should be numeric and length should be 5 to 13 digit.",
+    'phone.validationError': "Invalid Phone Number.",
     'otp.expired': 'Otp has been expired.',
     'product.created': 'Product created successfully.',
     'product.updated': 'Product data updated successfully.',
