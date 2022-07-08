@@ -126,7 +126,7 @@ const SearchReplacementCheckBox = (props: any) => {
     const {ingredient, toggleCheckBox, checked} = props;
     return (
         <div className="searchTagBtn" key={ingredient.id}>
-            <span className="cursor-pointer text-capitalize"> {Camelize(ingredient.additive_name ?? "")}
+            <span className="cursor-pointer text-capitalize mx-200Ellipsis"> {Camelize(ingredient.additive_name ?? "")}
                 {/*<img src={Images.ShareIconSvg} className={"p-sm-1"}/>*/}
             </span>
             <input type="checkbox"

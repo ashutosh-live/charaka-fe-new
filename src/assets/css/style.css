@@ -3031,6 +3031,13 @@ img.document-image {
   border: 1px solid #e3e8ea;
 }
 
+span.mx-200Ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
 .padd50 {
   padding: 7px 50px !important;
 }
@@ -3211,6 +3218,13 @@ span.gray-disabled {
   color: black;
 }
 
+.menuitem span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 a.set-default-color {
   color: black;
 }
@@ -3232,6 +3246,7 @@ th.mw-120px {
 th.mw-170px {
   min-width: 170px;
 }
+
 
 @media screen and (max-width: 1400px) {
   .tabsInner {
