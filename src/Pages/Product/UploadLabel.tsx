@@ -8,7 +8,7 @@ import {
     getProduct,
     getProductCategories,
     startAnimation,
-    stopAnimation
+    stopAnimation, pushAlertMessage
 } from "../../slices";
 import {useAppDispatch, useAppSelector} from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
@@ -54,6 +54,7 @@ export const UploadLabel = () => {
         labelImagePath: ""
     });
 
+    const currentUser  = useAppSelector((state) => state.auth.userDetails);
     const productData = useAppSelector((state) => state.product.product);
     const { ingredients } = useAppSelector((state) => state.ingredients);
 
@@ -70,6 +71,15 @@ export const UploadLabel = () => {
     useEffect(() => {
         setProductData();
     }, [productData]);
+
+    useEffect(() => {
+        if (productData && productData.id === productId) {
+            if(currentUser && currentUser.id !== productData.user_id){
+                navigate(`/productDetail/${params.product_id}`, {replace: true});
+            }
+        }
+    }, [productData]);
+
 
     useEffect(() => {
         setIngredientData();
