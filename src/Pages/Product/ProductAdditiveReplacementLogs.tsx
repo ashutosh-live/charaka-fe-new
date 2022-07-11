@@ -1,31 +1,35 @@
-import React, {useEffect, useState} from "react";
-import {useNavigate, useParams} from "react-router-dom";
-import {useAppDispatch, useAppSelector} from "../../hooks";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
     AddReplacementLog,
     getProduct,
     getProductCategories,
-    GetReplacementLog,
+    GetReplacementLog, GetReplacementLogTags,
     ProductReplacementLogsFileInterface,
-    pushAlertMessage, setDefaultReplacementLog,
+    pushAlertMessage,
+    setDefaultReplacementLog,
     startAnimation,
     stopAnimation,
     UpdateReplacementLog
 } from "../../slices";
-import {ProductDetailComponent} from "../../components/Product";
+import { ProductDetailComponent } from "../../components/Product";
 import {
     decryptNumber,
-    FilterReplacementListData, LoaderButtonIcon,
+    FilterReplacementListData,
+    LoaderButtonIcon,
     MessageAlertDiv,
-    NavigateWithToaster, ReplacementImage,
-    S3PlantImage, S3ReplacementImage,
-    TagInput
+    NavigateWithToaster,
+    ReplacementImage,
+    S3PlantImage,
+    S3ReplacementImage,
 } from "../../helper";
 import * as Images from "../../assets/images";
-import {FileUploader} from "react-drag-drop-files";
+import { FileUploader } from "react-drag-drop-files";
 import _ from "lodash";
-import TinyMCEEditor, {ReadOnlyEditor} from "../../components/Editor";
+import TinyMCEEditor, { ReadOnlyEditor } from "../../components/Editor";
 import ReactHtmlParser from 'html-react-parser'
+import {MultipleSelectTag, ReactMultiSelectInterface} from "../../components/Select";
 
 interface IObjectKeys {
     [key: string]: any;
@@ -79,12 +83,14 @@ export const ProductAdditiveReplacementLogs = () => {
     const searchReplacementListData = useAppSelector((state) => state.searchReplacement.searchReplacementList);
     const replacementLogData = useAppSelector((state) => state.searchReplacement.replacementLogData);
     const productData = useAppSelector((state) => state.product.product);
+    const replacementTags = useAppSelector((state) => state.product.replacementTags);
 
     useEffect(() => {
         async function GetData() {
             await dispatch(startAnimation());
             await dispatch(getProductCategories());
             await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
+            await dispatch(GetReplacementLogTags(productId));
             await dispatch(stopAnimation());
         }
         GetData();
@@ -168,8 +174,9 @@ export const ProductAdditiveReplacementLogs = () => {
         setState(prevState => ({...prevState, [name]: !state[name]}));
     }
 
-    const changeEvent = (tags: string[]) =>{
-        setState(prevProps => ({...prevProps, tags: tags}));
+    const changeEvent = (event: ReactMultiSelectInterface) =>{
+        const  { value } = event.target;
+        setState(prevProps => ({...prevProps, tags: value}));
     }
 
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -327,6 +334,10 @@ export const ProductAdditiveReplacementLogs = () => {
                                                 {
                                                     documentUploaded &&
                                                     <div className="col-sm-7">
+                                                        <label>
+                                                            Documents/Images
+                                                        </label>
+
                                                         <UploadedDocumentView existingDocuments={state.existingDocuments}
                                                                               newDocuments={state.newDocuments}
                                                                               disabled={state.loading}
@@ -339,7 +350,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                     !state.loading &&
                                                     <div className={"col-sm-5"}>
                                                         <div className="form-outline mb-4 position-relative">
-                                                            <label>Documents/Images</label>
+                                                            {!documentUploaded && <label>Documents/Images</label>}
                                                             <div className="dragAndDrop w-100">
                                                                 <FileUploader handleChange={handleDocument}
                                                                               name="file"
@@ -375,13 +386,13 @@ export const ProductAdditiveReplacementLogs = () => {
                                                     Tags
                                                 </label>
                                                 <div className="form-group Tag">
-                                                    <TagInput onChange={changeEvent}
-                                                              maxLength={50}
-                                                              name={'tag'}
-                                                              disabled={state.loading}
-                                                              defaultTags={state.tags}
-                                                              error={state.errorMessage}
-                                                              existingTags={state.tags} />
+                                                    <MultipleSelectTag disabled={state.loading}
+                                                                       placeholder={"Add Tags"}
+                                                                       name={'tag'}
+                                                                       className={"multi-select-tag"}
+                                                                       onChange={changeEvent}
+                                                                       value={state.tags}
+                                                                       options={replacementTags ?? []}/>
                                                 </div>
                                             </div>
 

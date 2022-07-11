@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Select, {ReactSelectInterface} from "../../components/Select";
+import Select, {MultipleSelectTag, ReactSelectInterface} from "../../components/Select";
 import _ from "lodash";
 import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
