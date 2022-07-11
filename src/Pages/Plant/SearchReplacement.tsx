@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import * as Images from "../../assets/images";
 import {SearchedReplacements, CheckBoxData} from "../../components/Plant";
-import Select, {MultipleSelect} from "../../components/Select";
+import Select, { MultipleSelect, ReactMultiSelectInterface } from "../../components/Select";
 import {
     getProduct,
     getProductCategories,
@@ -17,17 +17,12 @@ import {
     DeleteReplacementToList, pushAlertMessage,
 } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {Link, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
+import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {
     decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions
 } from "../../helper";
 import { ADD_INGREDIENTS } from "../../components/DialogComponents";
 import _ from "lodash";
-
-type SelectOption = {
-    label: string;
-    value: string | number;
-}
 
 interface IObjectKeys {
     [key: string]: any;
@@ -97,6 +92,7 @@ export const SearchReplacement = () => {
 
     useEffect(() => {
         async function GetData(id: number) {
+            await dispatch(setDefaultSearchReplacementData());
             await dispatch(startAnimation());
             await dispatch(getProduct(id, navigateToDashboard));
             await dispatch(getProductCategories());
@@ -190,7 +186,7 @@ export const SearchReplacement = () => {
         }
     }
 
-    const handleSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const handleSelect = (e: ReactMultiSelectInterface) => {
         const {name, value} = e.target;
         setState({...state, [name]: value});
     }
@@ -251,6 +247,19 @@ export const SearchReplacement = () => {
         phOptions: state.ph_value
     });
 
+    let filterExist = false;
+    if(state.functionalityOptions && state.functionalityOptions.length){
+        filterExist = true
+    } else if(state.smellOptions && state.smellOptions.length){
+        filterExist = true
+    } else if(state.flavourOptions && state.flavourOptions.length){
+        filterExist = true
+    } else if(state.viscosityOptions && state.viscosityOptions.length){
+        filterExist = true
+    } else if(state.phOptions && state.phOptions.length){
+        filterExist = true
+    }
+
     return(
         <>
             <section className="search-banner searchBg">
@@ -288,7 +297,7 @@ export const SearchReplacement = () => {
             <section className="searchResults">
                 <div className="container">
                     <div className="row">
-                        <div className={`col-sm-3 searchLeft ${state.hideFilters ? 'visually-hidden' : ''}`}>
+                        <div className={`col-sm-3 searchLeft ${state.hideFilters ? 'visually-hidden' : ''} ${filterExist ? '' : 'display-none'}`}>
                             <div className="filterHeading">
                                 <span className="filterToggle ToggleIcon cursor-pointer"
                                       onClick={() => toggleValue("hideFilters")}>
@@ -300,57 +309,46 @@ export const SearchReplacement = () => {
                             </div>
 
                             <div className="searchCardBox">
-                                <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">Functionalities</label>
-                                    <MultipleSelect selected={state.functionalities}
-                                                    placeholder={"Select Functionalities"}
-                                                    name="functionalities"
-                                                    onChange={handleSelect}
-                                                    options={state.functionalityOptions}
-                                                    className="form-select"/>
-                                </div>
+                                <MultiSelectOption selected={state.functionalities}
+                                                   title={"Functionalities"}
+                                                   placeholder={"Select Functionalities"}
+                                                   name="functionalities"
+                                                   onChange={handleSelect}
+                                                   options={state.functionalityOptions}
+                                                   className="multi-form-select"/>
 
 
-                                <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">Smell</label>
-                                    <MultipleSelect selected={state.smell}
-                                                    placeholder={"Select Smell"}
-                                                    name="smell"
-                                                    onChange={handleSelect}
-                                                    options={state.smellOptions}
-                                                    className="form-select"/>
-                                </div>
+                                <MultiSelectOption selected={state.smell}
+                                                   title={"Smell"}
+                                                   placeholder={"Select Smell"}
+                                                   name="smell"
+                                                   onChange={handleSelect}
+                                                   options={state.smellOptions}
+                                                   className="multi-form-select"/>
 
+                                <MultiSelectOption selected={state.flavour}
+                                                   title={"Flavour"}
+                                                   placeholder={"Select Flavour"}
+                                                   name="flavour"
+                                                   onChange={handleSelect}
+                                                   options={state.flavourOptions}
+                                                   className="multi-form-select"/>
 
-                                <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">Flavour</label>
-                                    <MultipleSelect selected={state.flavour}
-                                                    placeholder={"Select Flavour"}
-                                                    name="flavour"
-                                                    onChange={handleSelect}
-                                                    options={state.flavourOptions}
-                                                    className="form-select"/>
-                                </div>
+                                <MultiSelectOption selected={state.viscosity}
+                                                   title={"Viscosity"}
+                                                   placeholder={"Select Viscosity"}
+                                                   name="viscosity"
+                                                   onChange={handleSelect}
+                                                   options={state.viscosityOptions}
+                                                   className="multi-form-select"/>
 
-                                <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">Viscosity</label>
-                                    <MultipleSelect selected={state.viscosity}
-                                                    placeholder={"Select Viscosity"}
-                                                    name="viscosity"
-                                                    onChange={handleSelect}
-                                                    options={state.viscosityOptions}
-                                                    className="form-select"/>
-                                </div>
-
-                                <div className="form-outline mb-4 formInput">
-                                    <label className="form-label" htmlFor="form2Example1">pH</label>
-                                    <MultipleSelect selected={state.ph_value}
-                                                    placeholder={"Select pH"}
-                                                    name="ph_value"
-                                                    onChange={handleSelect}
-                                                    options={state.phOptions}
-                                                    className="form-select"/>
-                                </div>
+                                <MultiSelectOption selected={state.ph_value}
+                                                   title={"pH"}
+                                                   placeholder={"Select pH"}
+                                                   name="ph_value"
+                                                   onChange={handleSelect}
+                                                   options={state.phOptions}
+                                                   className="multi-form-select"/>
                             </div>
                         </div>
                         <SearchedReplacements hideFilters={state.hideFilters}
@@ -364,6 +362,32 @@ export const SearchReplacement = () => {
                     </div>
                 </div>
             </section>
+        </>
+    )
+}
+
+interface MultiOptionProps {
+    onChange: Function;
+    value: number[] | string[] | null;
+    options: number[] | string[] | null;
+    title: string;
+    classname?: string;
+}
+
+const MultiSelectOption = (props: MultiOptionProps) =>{
+
+    const {title, options, ...otherProps} = props;
+    if(!(options && options.length > 0)){
+        return null;
+    }
+
+
+    return(
+        <>
+            <div className="form-outline mb-4 formInput">
+                <label className="form-label">{title}</label>
+                <MultipleSelect {...otherProps} options={options}/>
+            </div>
         </>
     )
 }

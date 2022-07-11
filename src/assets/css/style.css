@@ -1614,6 +1614,9 @@ img.shape31 {
   transition: all 0.3s ease-in-out 0s;
 }
 
+.backBtn.color-black {
+  color: black;
+}
 .backBtn:hover svg {
   margin-left: -5px;
 }
@@ -3245,6 +3248,50 @@ th.mw-120px {
 
 th.mw-170px {
   min-width: 170px;
+}
+
+.multi-form-select .css-g1d714-ValueContainer {
+  padding: 0 !important;
+}
+
+.single-form-select .css-14el2xx-placeholder, .multi-form-select .css-14el2xx-placeholder {
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 22px;
+  color: #4f4f4f;
+  font-family: 'PT Sans';
+}
+
+.single-form-select .css-1s2u09g-control, .single-form-select .css-1pahdxg-control,
+.multi-form-select .css-1s2u09g-control, .multi-form-select .css-1pahdxg-control {
+  border-radius: 50px !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  line-height: 22px !important;
+  border: 2px solid #bdbdbd !important;
+  box-sizing: border-box;
+  background: transparent;
+  min-height: 50px !important;
+  box-shadow: none !important;
+  padding: 0 0 0 5px;
+}
+
+.single-form-select.error .css-1s2u09g-control, .single-form-select.error .css-1pahdxg-control,
+.multi-form-select.error .css-1s2u09g-control,  .multi-form-select.error .css-1pahdxg-control {
+  border: 2px solid red !important;
+}
+
+.multi-form-select .css-1rhbuit-multiValue{
+  border-radius: 25px !important;
+  padding-left: 2px;
+}
+
+.multi-form-select .css-xb97g8 {
+  border-radius: 25px !important;
+}
+
+.multi-form-select .css-1gtu0rj-indicatorContainer, .multi-form-select .css-tlfecz-indicatorContainer {
+  padding: 0 !important;
 }
 
 

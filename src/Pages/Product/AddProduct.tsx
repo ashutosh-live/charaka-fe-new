@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Select from "../../components/Select";
+import Select, { ReactSelectInterface } from "../../components/Select";
 import _ from "lodash";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { createProduct, getProductCategories, pushAlertMessage } from "../../slices";
@@ -79,7 +79,12 @@ export const AddProduct = () => {
         setState(prevState => ({...prevState, image_files: image_files}));
     }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
+    }
+
+    const handleSelect = (e: ReactSelectInterface ) => {
         const { name, value } = e.target;
         setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
     }
@@ -94,6 +99,16 @@ export const AddProduct = () => {
     const resetErrorMessage = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const {name} = e.target;
         setState(prevState => ({...prevState, [`${name}_error`]: ""}))
+    }
+
+    const resetSelectError = (name: string) => {
+        setState(prevState => ({...prevState, [`${name}_error`]: ``}));
+    }
+
+    const checkSelectValidation = (name: string) => {
+        if (!state[name] || state[name] === "") {
+            setState(prevState => ({...prevState, [`${name}_error`]: `${name}.required`}));
+        }
     }
 
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -275,11 +290,13 @@ export const AddProduct = () => {
                                                 <Select value={state.product_category_id}
                                                         placeholder={"Select Product Category"}
                                                         name="product_category_id"
-                                                        onChange={handleChange}
+                                                        onChange={handleSelect}
                                                         required={true}
                                                         disabled={state.loading}
                                                         options={productCategoryOptions}
-                                                        className={`form-select ${state.product_category_id_error ? "error" : ""}`}/>
+                                                        onFocus={()=> resetSelectError("product_category_id")}
+                                                        onBlur={()=> checkSelectValidation("product_category_id")}
+                                                        className={`single-form-select ${state.product_category_id_error ? "error" : ""}`}/>
                                                 <MessageAlertDiv message={state.product_category_id_error} type={"error"}/>
                                             </div>
                                         </div>

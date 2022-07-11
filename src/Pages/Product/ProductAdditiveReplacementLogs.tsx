@@ -66,6 +66,7 @@ export const ProductAdditiveReplacementLogs = () => {
     const navigate = useNavigate();
     const params = useParams();
     const productId = decryptNumber(params.product_id);
+    const windowHistory = window.history;
     if (isNaN(productId)) {
         return (<NavigateWithToaster message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
     }
@@ -230,6 +231,15 @@ export const ProductAdditiveReplacementLogs = () => {
         }
     };
 
+    const navigateBack = () => {
+        if (windowHistory.state && windowHistory.state.idx > 0) {
+            navigate(-1, {replace: true});
+        } else {
+            navigate(`/productDetail/${params.product_id}`, {replace: true});
+        }
+    }
+
+
 
     const documentUploaded = (state.existingDocuments.length + state.newDocuments.length) > 0;
     const { replacementData } = state;
@@ -238,6 +248,11 @@ export const ProductAdditiveReplacementLogs = () => {
         <>
             <section className="main-section">
                 <div className="container">
+                    <div className="d-flex mb-4">
+                        <a href="#" className="backBtn color-black" onClick={()=> navigateBack()}><i className="fa-solid fa-angle-left me-2"/>
+                            Back
+                        </a>
+                    </div>
                     <div className="inner-section">
                         <ProductDetailComponent disabled={state.loading}
                                                 encryptedProductId={params.product_id ?? ""}
@@ -338,9 +353,14 @@ export const ProductAdditiveReplacementLogs = () => {
                                                                              src={Images.DocumentCombo}
                                                                              alt=""/>
                                                                         <div>
-                                                                        <span className="mt-2">
-                                                                            Drag and drop documents or images
-                                                                        </span>
+                                                                            <div className="mt-2">
+                                                                                Drag and drop documents or images
+                                                                            </div>
+                                                                            <div>
+                                                                                <span className="">
+                                                                                Extensions allowed are doc, docx, odt, pdf, rtf, txt, xls, xlsx, jpg, jpeg, png and webp.
+                                                                                </span>
+                                                                            </div>
                                                                         </div>
                                                                     </label>
                                                                 </FileUploader>
@@ -348,7 +368,6 @@ export const ProductAdditiveReplacementLogs = () => {
                                                         </div>
                                                     </div>
                                                 }
-
                                             </div>
 
                                             <div className="form-outline mb-4 formInput">
@@ -367,7 +386,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                             </div>
 
                                             <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
-                                                <button className="btn-primary ms-3 gray-disabled"
+                                                <button className="btn-primary ms-3"
                                                         disabled={state.loading || !state.comment}
                                                         onClick={handleSubmit}>
                                                     {state.replacementLogId ? "Update" : "Submit"}
@@ -416,7 +435,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                     </ul>
                                                     :
                                                     <div className={"mt-2"}>
-                                                        No Tag Available.
+                                                        No Tags Available.
                                                     </div>
                                             }
                                         </div>

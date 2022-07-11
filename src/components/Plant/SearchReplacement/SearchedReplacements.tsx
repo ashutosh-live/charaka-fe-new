@@ -114,7 +114,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                         {
                             plant_images && plant_images.length > 0 ? _.map(plant_images, (plantImage: PlantImageInterface, key: number) =>(
                                     <div key={key}>
-                                        <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
+                                        <Link target="_blank" to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
                                          <S3PlantImage image={plantImage} className="wh-160"/>
                                         </Link>
                                         {
@@ -125,7 +125,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                                 ))
                                 :
                                 <div>
-                                    <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
+                                    <Link target="_blank" to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
                                         <S3PlantImage src={Images.DefaultProduct} className="wh-160"/>
                                     </Link>
                                 </div>
@@ -135,7 +135,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                 <div className="searchContent">
                     <h6 className="d-flex flex-wrap align-items-start">
                             <div className="col">
-                                <Link to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`}
+                                <Link target="_blank" to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`}
                                       className="set-default-color" >
                                   {checkAvailable(plant_name)}
                                 </Link>

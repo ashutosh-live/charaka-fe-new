@@ -93,11 +93,6 @@ export const ReplacementDetail = () => {
         <>
             <section className="search-banner single-page searchBg">
                 <div className="container">
-                    <div className="d-flex mb-2 mt-1">
-                        <a href="#" className="backBtn" onClick={()=> navigateBack()}><i className="fa-solid fa-angle-left me-2"/>
-                            Back
-                        </a>
-                    </div>
                     <div className="searchHeading d-flex flex-wrap mb-2">
                         <div className="searchText black"><strong>Plant Details:</strong>
                             {` ${replacement?.plant?.plant_name ?? "N/A"}`}
