@@ -1,12 +1,13 @@
-import React, {useState} from "react";
-import _ from "lodash";
-import ReactSelect from "@mui/material/Select";
-import Chip from "@mui/material/Chip";
-import MenuItem from "@mui/material/MenuItem";
+import React from "react";
+import ReactSelect from "react-select";
 
 type OptionType = {
     label: string;
     value: string | number;
+}
+
+export interface ReactSelectInterface {
+    target: { name: string | null; value: number | string | null };
 }
 
 type Props = {
@@ -17,31 +18,43 @@ type Props = {
     placeholder?: string;
     required?: boolean;
     disabled?: boolean;
-    onChange: (e: any) => void;
+    onChange: (event: any) => void;
 }
 
 const Select = (props: Props) => {
-    const {options, value, placeholder, ...otherProps} = props;
+    const { options, value, name, onChange, ...otherProps} = props;
+
+    const onChangeFunction = (event: any) =>{
+        let { value } = event;
+        onChange({target: {name: name, value: value ?? ""}});
+    }
+
+    let selected = null;
+    if(options){
+        options && options.map((pair)=>{
+            if(pair.value === value){
+                selected = pair;
+            }
+        })
+    }
+
     return (
         <>
-            <ReactSelect variant="standard"
-                         displayEmpty
-                         defaultValue={placeholder}
-                         value={value}
-                         disableUnderline={true}
-                         MenuProps={{PaperProps: {style: {maxHeight: 48 * 4.5 + 8, width: 250}}}}
-                         {...otherProps}>
-                {
-                    (value === "") ?
-                        <MenuItem value={value} key={"key"} className={"menu-item"}>{placeholder}</MenuItem>
-                        :
-                        null
-                }
-                {options && _.map(options, ({label, value}, key) =>
-                    <MenuItem value={value} key={key}><span>{label}</span></MenuItem>)}
-            </ReactSelect>
+            <ReactSelect {...otherProps}
+                         isMulti={false}
+                         name={name}
+                         options={options}
+                         value={selected}
+                         onChange={onChangeFunction}/>
         </>
     );
+}
+
+export interface ReactMultiSelectInterface {
+    target: {
+        name: string | null;
+        value: number[] | string[];
+    }
 }
 
 type MultiSelectProps = {
@@ -49,43 +62,27 @@ type MultiSelectProps = {
     selected: string[];
     options: string[];
     placeholder?: string;
-    className: string;
+    className?: string;
     required?: boolean;
     disabled?: boolean;
-    onChange: (e: any) => void;
+    onChange: (event: ReactMultiSelectInterface) => void;
 }
 
-
 export const MultipleSelect = (props: MultiSelectProps) => {
-    const {options, selected, placeholder, ...otherProps} = props;
+    const { options, name, selected, onChange, ...otherProps } = props;
 
-    const [focused, setValue] = useState<boolean>(true)
+    const onChangeFunction = (event: any) =>{
+        let value = (event && event.map((option)=> option.value)) ?? [];
+        onChange({target: {name: name, value: value}});
+    }
 
     return (
         <>
-            <ReactSelect multiple
-                         variant="standard"
-                         disableUnderline={true}
-                         displayEmpty={focused}
-                         value={selected}
-                         onOpen={()=> setValue(false)}
-                         onClose={()=> setValue(true)}
-                         // input={<input placeholder={placeholder}/>}
-                         renderValue={(selected) => (
-                             <div>
-                                 {
-                                     selected.length > 0  ?
-                                     _.map(selected, (option) => <Chip key={option} label={option}/>)
-                                     :
-                                     placeholder
-                                 }
-                             </div>
-                         )}
-                         MenuProps={{PaperProps: {style: {maxHeight: 48 * 4.5 + 8, width: 250}}}}
-                         {...otherProps}>
-                {options && _.map(options, (option: any, key: number) =>
-                    <MenuItem className="menuitem" value={option} key={key}><span>{option}</span></MenuItem>)}
-            </ReactSelect>
+            <ReactSelect {...otherProps}
+                         isMulti={true}
+                         value={selected && selected.map(option=> ({label: option, value: option}))}
+                         options={options && options.map(option=> ({label: option, value: option}))}
+                         onChange={onChangeFunction}/>
         </>
     );
 }

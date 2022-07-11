@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Select from "../../components/Select";
+import Select, {ReactSelectInterface} from "../../components/Select";
 import _ from "lodash";
 import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
@@ -194,10 +194,16 @@ export const EditProduct = () => {
         }));
     }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
         setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
     }
+
+    const handleSelect = (e: ReactSelectInterface ) => {
+        const { name, value } = e.target;
+        setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
+    }
+
 
     const checkValidation = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
@@ -554,11 +560,13 @@ export const EditProduct = () => {
                                                 </label>
                                                 <Select value={state.product_category_id}
                                                         name="product_category_id"
-                                                        onChange={handleChange}
+                                                        onChange={handleSelect}
+                                                        onBlur={checkValidation}
+                                                        onFocus={resetErrorMessage}
                                                         required={true}
                                                         disabled={state.loading}
                                                         options={productCategoryOptions}
-                                                        className={`form-select ${state.product_category_id_error ? "error" : ""}`}/>
+                                                        className={`single-form-select ${state.product_category_id_error ? "error" : ""}`}/>
                                                 <MessageAlertDiv message={state.product_category_id_error} type={"error"}/>
                                             </div>
                                         </div>

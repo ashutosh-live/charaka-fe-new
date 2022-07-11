@@ -145,10 +145,10 @@ export const PrivateLayout = () => {
                                       to={'#'}>
                                     {
                                         (user && user.avatar) ?
-                                            <S3UserImage user={user} alt="mdo" width="32" height="32"
+                                            <S3UserImage user={user} alt="" width="32" height="32"
                                                          className="rounded-circle me-2 avatar-logo"/>
                                             :
-                                            <img src={Images.DefaultAvatar} alt="mdo" width="32" height="32"
+                                            <img src={Images.DefaultAvatar} alt="" width="32" height="32"
                                                  className="rounded-circle me-2 avatar-logo"/>
                                     } <span className="user-fullname">{userFullName}</span>
                                 </Link>
