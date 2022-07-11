@@ -83,11 +83,21 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                         </Link>
                     </div>
                 </div>
-                {records && _.map(records, (record: ReplacementRecordInterface, key: number) => (
-                    <ReplacementSearchedBox addReplacementToList={addReplacementToList}
-                                            encryptedProductId={encryptedProductId}
-                                            deleteReplacementToList={deleteReplacementToList}
-                                            {...record} key={key}/>))}
+                {records && records.length > 0 ?
+                    _.map(records, (record: ReplacementRecordInterface, key: number) => (
+                        <ReplacementSearchedBox addReplacementToList={addReplacementToList}
+                                                encryptedProductId={encryptedProductId}
+                                                deleteReplacementToList={deleteReplacementToList}
+                                                {...record} key={key}/>))
+                    :
+                    <>
+                        <div className="d-flex mt-5 d-flex justify-content-center align-items-center flex-wrap">
+                            <h2 className="">
+                                No results found
+                            </h2>
+                        </div>
+                    </>
+                }
             </div>
         </>
     )
