@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout } from '../../slices';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
-import {S3UserImage} from "../../helper";
+import {Base64Image, S3UserImage} from "../../helper";
 
 export const BaseLayout = () => {
     const authStatus = useAppSelector((state) => state.auth.status);
@@ -144,7 +144,7 @@ export const PrivateLayout = () => {
                                       aria-expanded="false"
                                       to={'#'}>
                                     {
-                                        (user && user.avatar) ?
+                                        (user && user.profileImage) ?
                                             <S3UserImage user={user} alt="" width="32" height="32"
                                                          className="rounded-circle me-2 avatar-logo"/>
                                             :

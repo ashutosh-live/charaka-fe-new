@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import { createProduct, getProductCategories, pushAlertMessage } from "../../slices";
 import { useLocation, useNavigate} from "react-router-dom";
 import * as Images from '../../assets/images';
-import { encrypt, GetCategoryOption, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
+import {Base64Image, encrypt, GetCategoryOption, LoaderButtonIcon, MessageAlertDiv} from "../../helper";
 import { Tooltip } from "@mui/material";
 
 interface productStateType {
@@ -209,8 +209,7 @@ export const AddProduct = () => {
                                                         image_files && _.map(image_files, (image, key) =>
                                                             <div className="col-sm-4" key={key}>
                                                                 <div className="multiImg">
-                                                                    <img className="fullImg"
-                                                                         src={image ? URL.createObjectURL(image) : ""}/>
+                                                                    <Base64Image className="fullImg" src={image} />
                                                                     {
                                                                         !state.loading &&
                                                                         <>

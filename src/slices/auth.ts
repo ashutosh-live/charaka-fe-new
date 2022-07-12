@@ -31,7 +31,7 @@ export interface UserDetailInterface {
   token: string;
   address: string;
   countryCode: string;
-  avatar: string;
+  profileImage: string;
   phone: string;
 }
 
@@ -45,7 +45,7 @@ interface AuthState {
 
 interface UserDetailPayload extends UserDetailInterface {
   address: string;
-  avatar: string;
+  profileImage: string;
   phone: string;
 }
 

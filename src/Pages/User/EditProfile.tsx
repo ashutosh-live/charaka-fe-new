@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { LoaderButtonIcon, MessageAlertDiv, S3UserImage } from "../../helper";
+import {Base64Image, LoaderButtonIcon, MessageAlertDiv, S3UserImage} from "../../helper";
 import * as Images from '../../assets/images';
 import { openDialog, pushAlertMessage, updateDetail } from "../../slices";
 import { validatePhone } from "../../utils";
@@ -22,7 +22,7 @@ interface EditProfileStateInterface {
     addressError: string;
     imageChanged: boolean;
     loading: boolean;
-    avatar: null | File | string;
+    profileImage: null | File | string;
 }
 
 export const EditProfile = () => {
@@ -30,14 +30,13 @@ export const EditProfile = () => {
 
     const user = useAppSelector((state) => state.auth.userDetails);
 
-    const [avtarImage, setAvtarImage] = useState<any>(null);
     const [state, setState] = useState<EditProfileStateInterface>({
         firstName: (user?.firstName ?? ""),
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
         phone: ((user?.countryCode ? `+${user.countryCode}` : "" ) + user?.phone ?? ""),
-        avatar: user?.avatar ?? null,
+        profileImage: user?.profileImage ?? null,
         firstNameError: "",
         lastNameError: "",
         addressError: "",
@@ -45,14 +44,6 @@ export const EditProfile = () => {
         loading: false,
         imageChanged: false,
     });
-
-    useEffect(()=>{
-        if(state.avatar && !(typeof (state.avatar) === "string")){
-            setAvtarImage(URL.createObjectURL(state.avatar));
-        } else {
-            setAvtarImage(null);
-        }
-    },[state.avatar])
 
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = event.target;
@@ -80,7 +71,7 @@ export const EditProfile = () => {
     }
 
     const setAvatarImage = (file: File) =>{
-        setState(prevState => ({...prevState, avatar: file, imageChanged: true}));
+        setState(prevState => ({...prevState, profileImage: file, imageChanged: true}));
     }
 
 
@@ -179,9 +170,9 @@ export const EditProfile = () => {
         if (validate()) {
             if (checkRecordChange() || imageChanged) {
                 let params = new FormData();
-                const {firstName, lastName, address, phone, imageChanged, avatar} = state;
-                if (imageChanged && avatar != null) {
-                    params.append('avatar', avatar)
+                const {firstName, lastName, address, phone, imageChanged, profileImage} = state;
+                if (imageChanged && profileImage != null) {
+                    params.append('profileImage', profileImage)
                 }
                 params.append('firstName', firstName.trim());
                 params.append('lastName', lastName.trim());
@@ -226,17 +217,16 @@ export const EditProfile = () => {
                                 <div className="uploadImageInner">
                                     <img src={Images.UserAvatarSvg}/>
                                     {
-                                        state.avatar ?
+                                        state.profileImage ?
                                             <>
                                                 {
-                                                    (typeof (state.avatar) === "string") ?
+                                                    (typeof (state.profileImage) === "string") ?
                                                         <>
                                                             <S3UserImage user={user} className="img-fluid"/>
                                                         </>
                                                         :
                                                         <>
-                                                            <img src={avtarImage}
-                                                                 className="img-fluid"/>
+                                                            <Base64Image className="img-fluid" src={state.profileImage} />
                                                         </>
                                                 }
                                             </>
@@ -253,7 +243,7 @@ export const EditProfile = () => {
                                        onChange={uploadImage}
                                        disabled={state.loading}
                                        id="formFile"/>
-                                <MessageAlertDiv message={'profilePhoto.requirement'} type={"success"} className={"text-break"}/>
+                                <MessageAlertDiv message={'profileImage.requirement'} type={"success"} className={"text-break"}/>
                                 <label className={`uploadBtn uploadPhotoBtn ${state.loading ? 'disabled' : ''}`} htmlFor="formFile">
                                     Upload Profile Photo
                                     <img src={Images.UploadLightSvg}/>
