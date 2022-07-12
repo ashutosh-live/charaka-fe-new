@@ -81,11 +81,13 @@ export const EmailTagInput = (props: Props) => {
     }
 
     const onChangeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const { target: { value: inputValue } } = event;
-        setState(prevState => ({ ...prevState,
-            errorMessage: "",
-            lastValue: prevState.value,
-            value: inputValue.split(",").join("") }));
+        const { target: {value: inputValue}, nativeEvent: { data: key } } = event;
+        let value = inputValue.split(",").join("");
+        setState(prevState => ({ ...prevState, errorMessage: "", lastValue: prevState.value, value: value }));
+        if(value && value.length > 0 && key && key.length > 0 && key === "," || key[key.length - 1] === ","){
+            addTagData(false);
+        }
+        return event;
     }
 
     const onBlurEvent = () => {
@@ -95,7 +97,7 @@ export const EmailTagInput = (props: Props) => {
     const onKeyUpEvent = (event: React.KeyboardEvent<HTMLInputElement>) => {
         const { key } = event;
         event.preventDefault();
-        if (key === 'Enter' || key === ',') {
+        if (key === 'Enter') {
             addTagData(false);
         } else if(key === 'Backspace' && lastValue.split(",").join("") === ""  && value.split(",").join("") === ""){
             if(tagData.length > 0){
@@ -118,7 +120,7 @@ export const EmailTagInput = (props: Props) => {
     const onTagKeyUpEvent = (event: React.KeyboardEvent<HTMLInputElement>) =>{
         const { key } = event;
         event.preventDefault();
-        if(key === 'Enter' || key === ','){
+        if(key === 'Enter'){
             updateTagData(false);
         }
     }
@@ -157,9 +159,13 @@ export const EmailTagInput = (props: Props) => {
     };
 
     const onTagChangeEvent = (event: React.ChangeEvent<HTMLInputElement>) =>{
-        const {target: {value: inputValue} } = event;
-        setTagValue(inputValue.split(",").join(""));
+        const { target: {value: inputValue}, nativeEvent: { data: key } } = event;
+        let value = inputValue.split(",").join("");
+        setTagValue(value);
         setState(prevProps => ({...prevProps, errorMessage: ""}));
+        if (value && value.length > 0 && key && key.length > 0 && key === "," || key[key.length - 1] === ",") {
+            updateTagData(false);
+        }
     }
 
     const onTagBlurEvent = () =>{
