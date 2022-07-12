@@ -2915,9 +2915,8 @@ img.document-image {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 30px;
-  width: 40%;
-  height: 150px;
+  padding: 10px;
+  max-height: 400px;
 }
 
 .dragAndDrop span {
@@ -3263,6 +3262,7 @@ th.mw-170px {
 }
 
 .single-form-select .css-1s2u09g-control, .single-form-select .css-1pahdxg-control,
+.multi-select-tag .css-1s2u09g-control, .multi-select-tag .css-1pahdxg-control,
 .multi-form-select .css-1s2u09g-control, .multi-form-select .css-1pahdxg-control {
   border-radius: 50px !important;
   font-weight: 400 !important;
@@ -3276,24 +3276,56 @@ th.mw-170px {
   padding: 0 0 0 5px;
 }
 
+.multi-form-select .css-1s2u09g-control, .multi-form-select .css-1pahdxg-control {
+  border-radius: 25px !important;
+  padding: 0 0 0 5px;
+}
+
+
 .single-form-select.error .css-1s2u09g-control, .single-form-select.error .css-1pahdxg-control,
 .multi-form-select.error .css-1s2u09g-control,  .multi-form-select.error .css-1pahdxg-control {
   border: 2px solid red !important;
 }
 
-.multi-form-select .css-1rhbuit-multiValue{
+.multi-form-select .css-1rhbuit-multiValue, .multi-select-tag .css-1rhbuit-multiValue{
   border-radius: 25px !important;
   padding-left: 2px;
 }
 
-.multi-form-select .css-xb97g8 {
+.multi-form-select .css-xb97g8, .multi-select-tag .css-xb97g8 {
   border-radius: 25px !important;
 }
 
-.multi-form-select .css-1gtu0rj-indicatorContainer, .multi-form-select .css-tlfecz-indicatorContainer {
+.multi-form-select .css-1gtu0rj-indicatorContainer, .multi-form-select .css-tlfecz-indicatorContainer,
+.multi-select-tag .css-1gtu0rj-indicatorContainer, .multi-select-tag .css-tlfecz-indicatorContainer {
   padding: 0 !important;
 }
 
+.multi-select-tag .css-1hb7zxy-IndicatorsContainer {
+  display: none;
+}
+
+.single-form-select .css-4ljt47-MenuList > div.css-1n7v3ny-option {
+  background: #93c020 !important;
+  color: #FFFFFF;
+}
+
+.multi-form-select .css-4ljt47-MenuList > div.css-1n7v3ny-option,
+.multi-select-tag .css-4ljt47-MenuList > div.css-1n7v3ny-option {
+  background: #5e8e22 !important;
+  color: #FFFFFF;
+}
+
+.single-form-select .css-4ljt47-MenuList > div.css-9gakcf-option,
+.multi-form-select .css-4ljt47-MenuList > div.css-9gakcf-option,
+.multi-select-tag .css-4ljt47-MenuList > div.css-9gakcf-option {
+  background: #5e8e22 !important;
+  color: #FFFFFF;
+}
+
+.css-4ljt47-MenuList {
+  max-height: 200px !important;
+}
 
 @media screen and (max-width: 1400px) {
   .tabsInner {

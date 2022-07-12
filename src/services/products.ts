@@ -115,3 +115,10 @@ export const SaveProductComment = async (productId: number, comment: string) => 
         .then(ReturnSuccess)
         .catch(ReturnError);
 };
+
+export const GetReplacementLogTags = async (productId: number) => {
+    return API.get(`/products/${productId}/replacement-log-tags`)
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+};

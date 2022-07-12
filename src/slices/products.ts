@@ -66,6 +66,7 @@ interface ProductState {
   productComment: ProductCommentInterface | null;
   emailsProductSharedWith: string[];
   emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
+  replacementTags: string[];
 }
 
 interface ProductCommentInterface {
@@ -110,7 +111,8 @@ const initialState: ProductState = {
   product: null,
   emailsProductSharedWith: [],
   emailsProductAlreadySharedWith: [],
-  productComment: null
+  productComment: null,
+  replacementTags: []
 }
 
 interface ProductsDataInterface {
@@ -204,6 +206,9 @@ export const productSlice = createSlice({
     },
     revokeEmailProductAlreadyShared: (state, action: PayloadAction<any>) => {
       state.emailsProductAlreadySharedWith = state.emailsProductAlreadySharedWith.filter(obj => (action.payload !== obj.user.id));
+    },
+    SaveReplacementLogTags: (state, action: PayloadAction<string[]>) => {
+      state.replacementTags = action.payload;
     }
   },
 });
@@ -233,7 +238,8 @@ const {
   addSharedProducts,
   setProductCommentData,
   productAlreadySharedWithEmails,
-  revokeEmailProductAlreadyShared
+  revokeEmailProductAlreadyShared,
+  SaveReplacementLogTags
 } = productSlice.actions;
 
 export const createProduct = (params: FormData, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
@@ -252,7 +258,7 @@ export const updateProduct = (id: number, params: UpdateProductInterface, callBa
   if(!status) {
     dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
   } else {
-    dispatch(setProductData({ product: response.data }));
+    // dispatch(setProductData({ product: response.data }));
     dispatch(pushAlertMessage({ message: "product.updated", type: "success" }));
   }
   callBack(status, response);
@@ -389,5 +395,18 @@ export const SaveProductComment = (productId: number, comment: string, callback?
   }
   callback && callback(response);
 }
+
+export const GetReplacementLogTags = (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+  dispatch(SaveReplacementLogTags([]));
+  const response: any = await ProductService.GetReplacementLogTags(productId);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(SaveReplacementLogTags(response.data));
+  }
+  callback && callback(response);
+}
+
+
 
 export default productSlice.reducer;
