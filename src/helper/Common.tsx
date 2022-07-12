@@ -1,13 +1,12 @@
 import _ from "lodash";
-import React from "react";
+import React, {useEffect, useState} from "react";
 import * as Images from "../assets/images";
 import {convertError} from "../utils";
 import {
-    PlantFunctionalityInterface,
     PlantImageInterface,
     SearchReplacementListInterface,
-    UserProductPhotosInterface
 } from "../slices";
+import imageCompression from 'browser-image-compression';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
 type ErrorDivType = {
@@ -82,7 +81,7 @@ export const S3ReplacementImage = (props: any) =>{
 export const S3UserImage = (props: any) =>{
     let { user, src, ...propsData} = props;
     if(user){
-        src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.avatar}`;
+        src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.profileImage}`;
     }
     return(<UserImage {...propsData} src={src} component={"avatar"}/>);
 }
@@ -136,13 +135,39 @@ const UserImage = (props: any) => {
     return(<img {...props} onError={addDefaultSrc}/>);
 }
 
-
 export const ImageWithUrl = (props: any) => {
     function addDefaultSrc(event: any){
         event.target.src = Images.NotFoundImage;
     }
     return(<img {...props} onError={addDefaultSrc}/>);
 }
+
+export const Base64Image = (props: any) => {
+    const [imageSrc, setImageSrc] = useState<any>(null);
+    useEffect(()=>{
+        async function convertImage(){
+            const options = {
+                maxSizeMB: 1,
+                maxWidthOrHeight: 1920,
+                useWebWorker: true
+            }
+            try {
+                const compressedFile = await imageCompression(props.src, options);
+                setImageSrc(URL.createObjectURL(compressedFile))
+            } catch (error) {
+                setImageSrc(URL.createObjectURL(props.src))
+            }
+        }
+
+        if(props.src){
+            convertImage();
+        } else {
+            setImageSrc("")
+        }
+    },[props.src]);
+    return(<img {...props} src={imageSrc} />);
+}
+
 
 interface LoaderProps {
     loading: boolean;

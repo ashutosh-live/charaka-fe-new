@@ -19,6 +19,7 @@ import {
 } from "../../slices";
 import * as Images from "../../assets/images";
 import {
+    Base64Image,
     decryptNumber,
     GetCategoryOption,
     LoaderButtonIcon,
@@ -472,9 +473,7 @@ export const EditProduct = () => {
                                                                 return (
                                                                     <div className="col-sm-4" key={key}>
                                                                         <div className="multiImg">
-                                                                            <img className="fullImg"
-                                                                                 alt=""
-                                                                                 src={image ? URL.createObjectURL(image) : ""}/>
+                                                                            <Base64Image className="fullImg" src={image} />
                                                                             {
                                                                                 !state.loading &&
                                                                                 <>
