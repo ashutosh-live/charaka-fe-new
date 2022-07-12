@@ -1621,6 +1621,14 @@ img.shape31 {
   margin-left: -5px;
 }
 
+a.backBtn.hover-effect {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+a.backBtn.hover-effect:hover {
+  color: #000;
+}
+
 .searchBox {
   position: relative;
 }

@@ -256,7 +256,7 @@ export const ProductAdditiveReplacementLogs = () => {
             <section className="main-section">
                 <div className="container">
                     <div className="d-flex mb-4">
-                        <a href="#" className="backBtn color-black" onClick={()=> navigateBack()}><i className="fa-solid fa-angle-left me-2"/>
+                        <a href="#" className="backBtn hover-effect" onClick={()=> navigateBack()}><i className="fa-solid fa-angle-left me-2"/>
                             Back
                         </a>
                     </div>
@@ -398,7 +398,7 @@ export const ProductAdditiveReplacementLogs = () => {
 
                                             <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
                                                 <button className="btn-primary ms-3"
-                                                        disabled={state.loading || !state.comment}
+                                                        disabled={state.loading}
                                                         onClick={handleSubmit}>
                                                     {state.replacementLogId ? "Update" : "Submit"}
                                                     <LoaderButtonIcon loading={state.loading} />
