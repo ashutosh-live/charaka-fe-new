@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { LoaderButtonIcon, MessageAlertDiv, S3UserImage } from "../../helper";
 import * as Images from '../../assets/images';
@@ -30,6 +30,7 @@ export const EditProfile = () => {
 
     const user = useAppSelector((state) => state.auth.userDetails);
 
+    const [avtarImage, setAvtarImage] = useState<any>(null);
     const [state, setState] = useState<EditProfileStateInterface>({
         firstName: (user?.firstName ?? ""),
         lastName: (user?.lastName ?? ""),
@@ -43,7 +44,15 @@ export const EditProfile = () => {
         phoneError: "",
         loading: false,
         imageChanged: false,
-    })
+    });
+
+    useEffect(()=>{
+        if(state.avatar && !(typeof (state.avatar) === "string")){
+            setAvtarImage(URL.createObjectURL(state.avatar));
+        } else {
+            setAvtarImage(null);
+        }
+    },[state.avatar])
 
     const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         const {files} = event.target;
@@ -226,7 +235,7 @@ export const EditProfile = () => {
                                                         </>
                                                         :
                                                         <>
-                                                            <img src={URL.createObjectURL(state.avatar)}
+                                                            <img src={avtarImage}
                                                                  className="img-fluid"/>
                                                         </>
                                                 }
