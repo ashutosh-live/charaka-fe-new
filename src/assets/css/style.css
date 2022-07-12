@@ -3335,6 +3335,32 @@ th.mw-170px {
   max-height: 200px !important;
 }
 
+.form-control.phone-input {
+  border: 2px solid #bdbdbd;
+  box-sizing: border-box;
+  border-radius: 250px;
+  background: transparent;
+  height: 50px;
+  box-shadow: none !important;
+  padding: 0 20px;
+}
+
+.phone-input.disabled .PhoneInputCountrySelectArrow {
+  display: none !important;
+}
+.phone-input .PhoneInputInput, .phone-input .PhoneInputInput:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+}
+
+.phone-input.disabled .PhoneInputCountrySelect, .phone-input.disabled .PhoneInputInput {
+  pointer-events: none;
+}
+
+label.disabled {
+  pointer-events: none;
+}
+
 @media screen and (max-width: 1400px) {
   .tabsInner {
     padding: 20px 5px;

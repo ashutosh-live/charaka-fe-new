@@ -37,6 +37,7 @@ const errors = {
     'imageUpload.exceedSizeLimit20mb': 'Image must not exceed size limit of more than 20MB',
     'documentUpload.exceedSizeLimit10mb': 'Document must not exceed size limit of more than 10MB',
     'uploadFile.limit.files10.size20mb': 'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file. Extensions allowed are .png, .jpeg and .webp.',
+    'profilePhoto.requirement': 'The maximum upload size is 20MB. Extensions allowed are .png, .jpeg and .webp.',
     'ingredient.splitInfo': `You can add ingredients by pressing ' , ' or 'ENTER' key`,
     'ingredient.required': `Ingredient is required`,
     'ingredient.alreadyExist': `Ingredient already Exist`,

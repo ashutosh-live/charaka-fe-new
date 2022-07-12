@@ -251,8 +251,11 @@ export const EditProfile = () => {
                                        value=""
                                        accept={"image/png, image/jpg, image/jpeg, image/tif"}
                                        onChange={uploadImage}
+                                       disabled={state.loading}
                                        id="formFile"/>
-                                <label className="uploadBtn uploadPhotoBtn" htmlFor="formFile">Upload Profile Photo
+                                <MessageAlertDiv message={'profilePhoto.requirement'} type={"success"} className={"text-break"}/>
+                                <label className={`uploadBtn uploadPhotoBtn ${state.loading ? 'disabled' : ''}`} htmlFor="formFile">
+                                    Upload Profile Photo
                                     <img src={Images.UploadLightSvg}/>
                                 </label>
                             </div>
@@ -319,11 +322,9 @@ export const EditProfile = () => {
                                             </label>
                                             <PhoneInput international
                                                         name="phone"
-                                                        className={`form-control ${state.phoneError ? "error" : ""}`}
+                                                        className={`form-control phone-input ${state.phoneError ? "error" : ""}${state.loading ? " disabled" : ""}`}
                                                         placeholder="Enter Phone Number"
                                                         value={state.phone}
-                                                        disabled={state.loading}
-                                                        defaultCountry="IN"
                                                         onChange={handlePhoneChange}
                                                         onBlur={validatePhoneNumber}
                                                         maxLength={18}/>
