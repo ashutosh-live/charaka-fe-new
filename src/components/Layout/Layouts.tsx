@@ -84,7 +84,7 @@ export const PrivateLayout = () => {
 
     let userFullName = "";
     if(user){
-        userFullName = `${user.firstName.toString()} ${user.lastName.toString()}`;
+        userFullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`;
     }
 
     const handleButtonEvent = () =>{

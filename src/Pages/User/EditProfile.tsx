@@ -35,7 +35,7 @@ export const EditProfile = () => {
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
-        phone: ((user?.countryCode ? `+${user.countryCode}` : "" ) + user?.phone ?? ""),
+        phone: ((`${user.countryCode?.length ? ("+"+user.countryCode) : ""}`)+(user?.phone ?? "")),
         profileImage: user?.profileImage ?? null,
         firstNameError: "",
         lastNameError: "",
@@ -314,6 +314,7 @@ export const EditProfile = () => {
                                                         name="phone"
                                                         className={`form-control phone-input ${state.phoneError ? "error" : ""}${state.loading ? " disabled" : ""}`}
                                                         placeholder="Enter Phone Number"
+                                                        defaultCountry={"IN"}
                                                         value={state.phone}
                                                         onChange={handlePhoneChange}
                                                         onBlur={validatePhoneNumber}
