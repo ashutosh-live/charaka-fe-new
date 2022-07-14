@@ -94,8 +94,8 @@ export const SearchReplacement = () => {
         async function GetData(id: number) {
             await dispatch(setDefaultSearchReplacementData());
             await dispatch(startAnimation());
-            await dispatch(getProduct(id, navigateToDashboard));
             await dispatch(getProductCategories());
+            await dispatch(getProduct(id, navigateToDashboard));
             await dispatch(stopAnimation());
         }
 
@@ -303,7 +303,7 @@ export const SearchReplacement = () => {
                                       onClick={() => toggleValue("hideFilters")}>
                                     <img src={Images.LeftIconSvg} className="me-2"/> Filters
                                 </span>
-                                <span className="ToggleIcon cursor-pointer" onClick={() => toggleValue("hideFilters")}>
+                                <span>
                                     <img src={Images.ToggleIconSvg} className="ms-2"/>
                                 </span>
                             </div>
@@ -351,7 +351,7 @@ export const SearchReplacement = () => {
                                                    className="multi-form-select"/>
                             </div>
                         </div>
-                        <SearchedReplacements hideFilters={state.hideFilters}
+                        <SearchedReplacements hideFilters={state.hideFilters && filterExist}
                                               addReplacementToList={addReplacementToList}
                                               deleteReplacementToList={deleteReplacementToList}
                                               records={replacementRecords}

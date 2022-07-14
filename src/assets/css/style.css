@@ -3309,8 +3309,10 @@ th.mw-170px {
   padding: 0 !important;
 }
 
-.multi-select-tag .css-1hb7zxy-IndicatorsContainer {
-  display: none;
+.multi-select-tag.hide-options .css-26l3qy-menu,
+.multi-select-tag .css-1hb7zxy-IndicatorsContainer,
+.multi-select-tag .css-1wy0on6 {
+  display: none !important;
 }
 
 .single-form-select .css-4ljt47-MenuList > div.css-1n7v3ny-option {
