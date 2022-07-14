@@ -127,11 +127,11 @@ export const EditProfile = () => {
         let { firstName, lastName, address, phone} = state;
 
         if (firstName.length === 0) {
-            setState(prevState => ({...prevState, firstNameError: `firstName.invalid`}))
+            setState(prevState => ({...prevState, firstNameError: `firstName.required`}))
             error = true;
         }
         if (lastName.length === 0) {
-            setState(prevState => ({...prevState, lastNameError: `lastName.invalid`}))
+            setState(prevState => ({...prevState, lastNameError: `lastName.required`}))
             error = true;
         }
         if(!(address.length >= 5 && address.length <= 250)){

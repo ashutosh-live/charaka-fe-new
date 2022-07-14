@@ -92,6 +92,9 @@ export const TagInput = (props: Props) => {
         const { target: {value: inputValue}, nativeEvent: { data: key } } = event;
         let value = inputValue.split(",").join("");
         setState(prevProps => ({...prevProps, errorMessage: "", lastValue: prevProps.value, value: value}));
+        if(!(value && key)){
+            return event;
+        }
         if(value && value.length > 0 && key && key.length > 0 && key === "," || key[key.length - 1] === ","){
             addTagData(false);
         }
@@ -162,6 +165,9 @@ export const TagInput = (props: Props) => {
         let value = inputValue.split(",").join("");
         setTagValue(value);
         setState(prevProps => ({...prevProps, errorMessage: ""}));
+        if(!(value && key)){
+            return event;
+        }
         if(value && value.length > 0 && key && key.length > 0 && key === "," || key[key.length - 1] === ","){
             updateTagData(false);
         }
