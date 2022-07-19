@@ -35,7 +35,7 @@ export const EditProfile = () => {
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
-        phone: ((`${user.countryCode?.length ? ("+"+user.countryCode) : ""}`)+(user?.phone ?? "")),
+        phone: ((`${user.countryCode ? ("+"+user.countryCode) : ""}`)+(user?.phone ?? "")),
         profileImage: user?.profileImage ?? null,
         firstNameError: "",
         lastNameError: "",
@@ -239,7 +239,7 @@ export const EditProfile = () => {
                                 <input className="form-control"
                                        type="file"
                                        value=""
-                                       accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                                       accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                        onChange={uploadImage}
                                        disabled={state.loading}
                                        id="formFile"/>
