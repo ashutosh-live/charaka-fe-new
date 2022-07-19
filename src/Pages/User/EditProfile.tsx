@@ -35,7 +35,7 @@ export const EditProfile = () => {
         lastName: (user?.lastName ?? ""),
         email: (user?.email ?? ""),
         address: (user?.address ?? ""),
-        phone: ((`${user.countryCode?.length ? ("+"+user.countryCode) : ""}`)+(user?.phone ?? "")),
+        phone: ((`${user.countryCode ? ("+"+user.countryCode) : ""}`)+(user?.phone ?? "")),
         profileImage: user?.profileImage ?? null,
         firstNameError: "",
         lastNameError: "",
