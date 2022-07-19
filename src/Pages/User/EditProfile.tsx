@@ -239,7 +239,7 @@ export const EditProfile = () => {
                                 <input className="form-control"
                                        type="file"
                                        value=""
-                                       accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                                       accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                        onChange={uploadImage}
                                        disabled={state.loading}
                                        id="formFile"/>

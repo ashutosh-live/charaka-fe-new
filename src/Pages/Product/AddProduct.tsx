@@ -186,7 +186,7 @@ export const AddProduct = () => {
                                     <input className="form-control"
                                            type="file"
                                            value=""
-                                           accept={"image/png, image/jpg, image/jpeg, image/tif"}
+                                           accept={"image/png, image/jpg, image/jpeg, image/webp"}
                                            multiple={true}
                                            disabled={state.loading}
                                            id="formFile"
