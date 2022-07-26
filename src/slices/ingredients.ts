@@ -60,12 +60,13 @@ export const ingredientsSlice = createSlice({
     reducers: {
         saveIngredientsData: (state, action: PayloadAction<getIngredientsPayload>) => {
             if (!action.payload.plusAddIngredient) {
-                state.ingredients = action.payload.ingredientsArray;
+                const { ingredientsArray } = action.payload;
+                state.ingredients = _.uniqBy(ingredientsArray ?? [], "id");
             } else {
                 const { ingredientsArray } = action.payload;
                 const existingIngredientsId = state.ingredients.map((obj) => obj.id);
                 const filteredIngredients = ingredientsArray.filter((obj) => !existingIngredientsId.includes(obj.id));
-                state.ingredients = _.uniq([...state.ingredients, ...filteredIngredients]);
+                state.ingredients = _.uniqBy([...state.ingredients, ...filteredIngredients], "id");
             }
         },
         editIngredient: (state, action: PayloadAction<updateIngredient>) => {
