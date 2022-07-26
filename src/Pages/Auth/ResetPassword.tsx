@@ -57,7 +57,7 @@ export const ResetPassword = () => {
     const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
         const {name, value} = e.target;
         if (value.length === 0) {
-            setState(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.invalid`)}))
+            setState(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.required`)}))
         } else if (name === "newPassword" && !validatePassword(value)) {
             setState(prevState => ({...prevState, [`${name}Error`]: convertError('newPassword.validation_failed')}))
         } else if (name === "confirmPassword" && confirmPassword !== newPassword) {
