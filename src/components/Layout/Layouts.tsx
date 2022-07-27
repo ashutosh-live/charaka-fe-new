@@ -57,12 +57,12 @@ export const BaseLayout = () => {
             </section>
         </>
     )
-
 }
 
 export const PrivateLayout = () => {
-    const [buttonClick,toggleButton] = useState<boolean>(false);
-    let buttonRef = useRef<HTMLButtonElement>(null);
+    const [buttonClick, toggleButton] = useState<boolean>(false);
+    const [userFullName, setUserFullName] = useState<string>("");
+    let buttonRef = useRef<HTMLButtonElement>();
     const authStatus = useAppSelector((state) => state.auth.status);
     const user = useAppSelector((state) => state.auth.userDetails);
     const location = useLocation();
@@ -82,10 +82,13 @@ export const PrivateLayout = () => {
         dispatch(logout());
     }
 
-    let userFullName = "";
-    if(user){
-        userFullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`;
-    }
+    useEffect(()=>{
+        if(user){
+            setUserFullName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
+        } else {
+            setUserFullName(``);
+        }
+    },[user])
 
     const handleButtonEvent = () =>{
         toggleButton(!buttonClick);
