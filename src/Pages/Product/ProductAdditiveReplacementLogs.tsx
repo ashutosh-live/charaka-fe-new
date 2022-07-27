@@ -28,7 +28,6 @@ import * as Images from "../../assets/images";
 import { FileUploader } from "react-drag-drop-files";
 import _ from "lodash";
 import TinyMCEEditor, { ReadOnlyEditor } from "../../components/Editor";
-import ReactHtmlParser from 'html-react-parser'
 import {MultipleSelectTag, ReactMultiSelectInterface} from "../../components/Select";
 
 interface IObjectKeys {
@@ -323,7 +322,7 @@ export const ProductAdditiveReplacementLogs = () => {
                                                                        onEditorChange={handleCommentChange}/>
                                                         :
                                                         <>
-                                                            {ReactHtmlParser(state.comment)}
+                                                            <ReadOnlyEditor value={state.comment}/>
                                                         </>
                                                 }
 

@@ -69,6 +69,14 @@ export const PrivateLayout = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
+    useEffect(()=>{
+        if(user){
+            setUserFullName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
+        } else {
+            setUserFullName(``);
+        }
+    },[user])
+
     if (authStatus === AUTH_STATUS.FAILED) {
         // Redirect them to the /login page, but save the current location they were
         // trying to go to when they were redirected. This allows us to send them
@@ -81,14 +89,6 @@ export const PrivateLayout = () => {
         event.preventDefault();
         dispatch(logout());
     }
-
-    useEffect(()=>{
-        if(user){
-            setUserFullName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
-        } else {
-            setUserFullName(``);
-        }
-    },[user])
 
     const handleButtonEvent = () =>{
         toggleButton(!buttonClick);
