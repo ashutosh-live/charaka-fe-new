@@ -56,7 +56,7 @@ export const Plants = () => {
                             </h2>
                             <form className="search-form ms-auto position-relative">
                                 <input type="text"
-                                       placeholder="Search an  plant"
+                                       placeholder="Search a plant"
                                        name="search"
                                        disabled={!(totalPlants > 0 || search)}
                                        onChange={handleChange} />

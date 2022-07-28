@@ -75,7 +75,7 @@ export const MyProductList = () => {
                             </h2>
                             <form className="search-form ms-auto position-relative">
                                 <input type="text"
-                                       placeholder="Search an  product"
+                                       placeholder="Search a product"
                                        name="search"
                                        disabled={!(totalProducts > 0 || search)}
                                        onChange={handleChange} />

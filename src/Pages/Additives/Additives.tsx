@@ -56,7 +56,7 @@ export const Additives = () => {
                             </h2>
                             <form className="search-form ms-auto position-relative">
                                 <input type="text"
-                                       placeholder="Search an  additive"
+                                       placeholder="Search an additive"
                                        name="search"
                                        disabled={!(totalAdditives > 0 || search)}
                                        onChange={handleChange} />
