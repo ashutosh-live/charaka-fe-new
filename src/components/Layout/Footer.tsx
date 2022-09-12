@@ -8,7 +8,7 @@ export const Footer = () =>{
                 <Copyright />
                 <div className="col-sm-6 text-end">
                     <Link to={"#"}>Terms & Conditions</Link> | <Link to={"#"}>Privacy Policy</Link>
-                </div>
+                </div>                
             </div>
         </div>
     )

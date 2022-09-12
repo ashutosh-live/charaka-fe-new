@@ -178,6 +178,379 @@ export const PrivateLayout = () => {
                         <div className="col-sm-6 text-end">
                             <a href="#">Terms & Conditions</a> | <a href="#">Privacy Policy</a>
                         </div>
+                        <div className="chat-icon" data-bs-toggle="modal" data-bs-target="#exampleModal">                                   
+                          <img src={Images.CharakaGreenLogo} alt="logo" className="charaka-logo" />
+                        </div>
+                    </div>
+                </div>                
+                <div className="modal fade chatBlock-container" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div className="modal-dialog ">
+                        <div className="modal-content">
+                            <div className="modal-body">
+                                <div className="chat-Listing-block">                            
+                                    <div className="modal-header">      
+                                        <div className="chat-header">
+                                            <h3>WEHELP</h3>
+                                            <ul className="chatRight">          
+                                                <li>
+                                                    <a href="javascript:void"><img src="assets/images/add-icon.png" /></a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript:void"><img src="assets/images/dot.png" /></a>
+                                                </li>
+                                            </ul>        
+                                        </div>
+                                    </div>
+                                    <div className="modal-body">      
+                                        <div className="chat-search">
+                                            <button>
+                                                <img src="assets/images/search-icon-new.png" alt="" title="" />
+                                            </button>
+                                            <input type="text" placeholder="Search" />                                    
+                                        </div>
+                                        <ul className="nav nav-tabs" id="myTab" role="tablist">
+                                            <li className="nav-item" role="presentation">
+                                                <button className="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">
+                                                  <img src="assets/images/clock-icon.png" />
+                                                </button>          
+                                            </li>
+                                            <li className="nav-item" role="presentation">
+                                                <button className="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">
+                                                  <img src="assets/images/clock-icon.png" />
+                                                </button>                      
+                                            </li>
+                                            <li className="nav-item" role="presentation">
+                                                <button className="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
+                                                   <img src="assets/images/clock-icon.png" />
+                                                </button>                      
+                                            </li>
+                                            <li className="nav-item" role="presentation">
+                                                <button className="nav-link" id="spilt-tab" data-bs-toggle="tab" data-bs-target="#spilt-tab" type="button" role="tab" aria-controls="spilt-tab" aria-selected="false">
+                                                   <img src="assets/images/clock-icon.png" />
+                                                </button>                      
+                                            </li>
+                                        </ul>      
+                                        <div className="tab-content" id="myTabContent">              
+                                            <div className="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">        
+                                                <ul className="chat-listing-section">
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Michael Harris</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>           
+                                                        </div>                              
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/user-1.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Steve Jobas</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>           
+                                                        </div>                              
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/user-2.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Margaret</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>           
+                                                        </div>                              
+                                                    </li>
+                                                    <li className="active">
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/user-3.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Williams</span>
+                                                                <div className="animate-user-message text-truncate mb-0">
+                                                                    typing
+                                                                    <strong className="animate-typing">
+                                                                    <strong className="dot ms-1"></strong>
+                                                                    <strong className="dot ms-1"></strong>
+                                                                    <strong className="dot ms-1"></strong>
+                                                                    </strong>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/user-4.jpg" alt=""/>                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>O'Connor</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/user-8.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Tremblay</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Anderson</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Roy</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div className="chatUser-info">
+                                                            <div className="status-badge active">
+                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                            </div>
+                                                            <div className="status-content">
+                                                                <span>Smith</span>
+                                                                <p>how are you</p>
+                                                                <i>7/4/22 1:35 PM</i>                  
+                                                            </div>
+                                                            <div className="notification-count">7</div>
+                                                        </div>
+                                                    </li>            
+                                                </ul>
+                                            </div>  
+                                            <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">...</div>
+                                            <div className="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">...</div>
+                                            <div className="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="spilt-tab">...</div>
+                                        </div>
+                                    </div>                        
+                                </div>  
+                                <div className="chat-detail-container">
+                                    <a href="#" className="closeChat" data-bs-dismiss="modal" aria-label="Close">
+                                        <img src="assets/images/close-card.png" />
+                                    </a>      
+                                    <div className="chating-header">
+                                        <h3>Williams</h3>
+                                        <ul className="chatRight">
+                                            <li>
+                                                <a href="javascript:void">
+                                                <span>
+                                                    <img className="imgFirst" src="assets/images/call-icon.png"/>
+                                                    <img className="imgHover" src="assets/images/call-icon-hover.png"/>
+                                                </span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:void">
+                                                <span>
+                                                    <img className="imgFirst" src="assets/images/video-call.png"/>
+                                                    <img className="imgHover" src="assets/images/video-call-hover.png" />
+                                                </span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div className="converstion-container">
+                                        <ul className="converstion-listing">
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li className="rightMeassage">
+                                                <div className="status-badge rightSet">
+                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>print, and publishing industries for previewing layouts and visual mockups.</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li className="rightMeassage">
+                                                <div className="status-badge rightSet">
+                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>origins, as well as a random</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>Giving information on its origins, as well as a random</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li className="rightMeassage">
+                                                <div className="status-badge rightSet">
+                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>You signed out of your account It's a good idea to close all browser windows.</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="chat-day-title"><span className="title">Today</span></div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>Reference site about Lorem Ipsum, giving information on its origins, as well as a random</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li className="rightMeassage">
+                                                <div className="status-badge rightSet">
+                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>print, and publishing industries for previewing layouts and visual mockups.</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li className="rightMeassage">
+                                                <div className="status-badge rightSet">
+                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>print, and publishing industries for previewing layouts and visual mockups.</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div className="status-badge">
+                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                </div>
+                                                <div className="status-content">
+                                                    <div className="received_withd_msg">
+                                                        <p>Ut enim ad minim veniam</p>
+                                                        <span className="time_date"> 4:16 PM | August 10</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div className="type_msg">
+                                        <textarea type="text" className="write_msg" placeholder="Type a message"></textarea>
+                                        <div className="input_msg_write">
+                                            <ul className="action-Icon">
+                                                <li><img src="assets/images/smile-icon.png" /></li>
+                                                <li><img src="assets/images/attach-icon.png" /></li>
+                                                <li><img src="assets/images/send-icon.png" /></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>     
+                        </div>
                     </div>
                 </div>
             </footer>
