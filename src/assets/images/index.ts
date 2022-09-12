@@ -70,6 +70,19 @@ import PdfFileSvg from './pdfFile.svg';
 import ImageFile from './imageFile.svg';
 import AddedOutline from './addedOutline.svg';
 import ChatIcon from './chat-icon.png';
+import AddIcon from './add-icon.png';
+import DotIcon from './dot.png';
+import SearchIcon from './search-icon-new.png';
+import ClockIcon from './clock-icon.png';
+import UserImage from './user-4.jpg';
+import CloseChat from './close-card.png';
+import CallIcon from './call-icon.png';
+import CallIconHover from './call-icon-hover.png';
+import VideoIcon from './video-call.png';
+import VideoIconHover from './video-call-hover.png';
+import SmileIcon from './smile-icon.png';
+import AttachIcon from './attach-icon.png';
+import SendIcon from './send-icon.png';
 
 export {
     ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
@@ -80,5 +93,5 @@ export {
     CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, DefaultAvatar, CrossGraySvg, CharakaGreenLogo,
     CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg, ShareIconSvg, PlusCircleOutlineSvg, ToggleIconSvg,
     LeftIconSvg, SearchGreenSvg, GreenCheckSvg, DefaultAdditive, DefaultPlant, DefaultProduct, ZoomIn, ZoomOut,
-    DocumentCombo, DocFileSvg, PdfFileSvg, ImageFile, AddedOutline, ChatIcon
+    DocumentCombo, DocFileSvg, PdfFileSvg, ImageFile, AddedOutline, ChatIcon, AddIcon, DotIcon, SearchIcon, ClockIcon, UserImage, CloseChat, CallIcon, CallIconHover, VideoIcon, VideoIconHover, SmileIcon, AttachIcon, SendIcon
 }

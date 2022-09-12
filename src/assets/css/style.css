@@ -4098,16 +4098,19 @@ label.disabled {
   position: fixed;
   right: 60px;
   bottom: 75px;
-  width: 50px;
-  height: 50px;
+  width: 55px;
+  height: 55px;
   cursor: pointer;
-  z-index: 9999;
+  z-index: 999;
+  padding: 0;
+  transition: all ease 0.3s;
 }
 .chat-icon img {
     width: 100%;
 }
 .chat-icon img:hover {
-    opacity: 0.7;
+  transform:scale(1.2); 
+  transition: all ease 0.3s;
 }
 .chatBlock-container {
     float: left;
@@ -4310,7 +4313,7 @@ label.disabled {
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section {
     float: left;
     width: 100%;
-    padding: 0 20px 0 20px;
+    padding:0px;
 }
 
 .animate-user-message {

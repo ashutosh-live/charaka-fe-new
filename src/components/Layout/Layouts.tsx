@@ -179,7 +179,7 @@ export const PrivateLayout = () => {
                             <a href="#">Terms & Conditions</a> | <a href="#">Privacy Policy</a>
                         </div>
                         <div className="chat-icon" data-bs-toggle="modal" data-bs-target="#exampleModal">                                   
-                          <img src={Images.CharakaGreenLogo} alt="logo" className="charaka-logo" />
+                          <img src={Images.ChatIcon} alt="" className="" />
                         </div>
                     </div>
                 </div>                
@@ -193,10 +193,14 @@ export const PrivateLayout = () => {
                                             <h3>WEHELP</h3>
                                             <ul className="chatRight">          
                                                 <li>
-                                                    <a href="javascript:void"><img src="assets/images/add-icon.png" /></a>
+                                                    <Link to="javascript:void(0);">
+                                                        <img src={Images.AddIcon} alt="" className="" />
+                                                    </Link>
                                                 </li>
                                                 <li>
-                                                    <a href="javascript:void"><img src="assets/images/dot.png" /></a>
+                                                    <Link to="javascript:void(0);">
+                                                        <img src={Images.DotIcon} alt="" className="" />
+                                                    </Link>
                                                 </li>
                                             </ul>        
                                         </div>
@@ -204,29 +208,29 @@ export const PrivateLayout = () => {
                                     <div className="modal-body">      
                                         <div className="chat-search">
                                             <button>
-                                                <img src="assets/images/search-icon-new.png" alt="" title="" />
+                                                <img src={Images.SearchIcon} alt="" className="" />
                                             </button>
                                             <input type="text" placeholder="Search" />                                    
                                         </div>
                                         <ul className="nav nav-tabs" id="myTab" role="tablist">
                                             <li className="nav-item" role="presentation">
                                                 <button className="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">
-                                                  <img src="assets/images/clock-icon.png" />
+                                                  <img src={Images.ClockIcon} alt="" className="" />
                                                 </button>          
                                             </li>
                                             <li className="nav-item" role="presentation">
                                                 <button className="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">
-                                                  <img src="assets/images/clock-icon.png" />
+                                                  <img src={Images.ClockIcon} alt="" className="" />
                                                 </button>                      
                                             </li>
                                             <li className="nav-item" role="presentation">
                                                 <button className="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
-                                                   <img src="assets/images/clock-icon.png" />
+                                                   <img src={Images.ClockIcon} alt="" className="" />
                                                 </button>                      
                                             </li>
                                             <li className="nav-item" role="presentation">
                                                 <button className="nav-link" id="spilt-tab" data-bs-toggle="tab" data-bs-target="#spilt-tab" type="button" role="tab" aria-controls="spilt-tab" aria-selected="false">
-                                                   <img src="assets/images/clock-icon.png" />
+                                                   <img src={Images.ClockIcon} alt="" className="" />
                                                 </button>                      
                                             </li>
                                         </ul>      
@@ -236,7 +240,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Michael Harris</span>
@@ -249,7 +253,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/user-1.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />                
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Steve Jobas</span>
@@ -262,7 +266,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/user-2.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />                
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Margaret</span>
@@ -275,7 +279,7 @@ export const PrivateLayout = () => {
                                                     <li className="active">
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/user-3.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />               
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Williams</span>
@@ -293,7 +297,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/user-4.jpg" alt=""/>                  
+                                                                <img src={Images.UserImage} alt="" className="" />                
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>O'Connor</span>
@@ -306,7 +310,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/user-8.jpg" alt="" />                  
+                                                               <img src={Images.UserImage} alt="" className="" />                
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Tremblay</span>
@@ -319,7 +323,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                               <img src={Images.UserImage} alt="" className="" />                 
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Anderson</span>
@@ -332,7 +336,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />                
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Roy</span>
@@ -345,7 +349,7 @@ export const PrivateLayout = () => {
                                                     <li>
                                                         <div className="chatUser-info">
                                                             <div className="status-badge active">
-                                                                <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />                  
+                                                                <img src={Images.UserImage} alt="" className="" />               
                                                             </div>
                                                             <div className="status-content">
                                                                 <span>Smith</span>
@@ -364,27 +368,27 @@ export const PrivateLayout = () => {
                                     </div>                        
                                 </div>  
                                 <div className="chat-detail-container">
-                                    <a href="#" className="closeChat" data-bs-dismiss="modal" aria-label="Close">
-                                        <img src="assets/images/close-card.png" />
-                                    </a>      
+                                    <Link to="#" className="closeChat" data-bs-dismiss="modal" aria-label="Close">
+                                        <img src={Images.CloseChat} alt="" className="" /> 
+                                    </Link>      
                                     <div className="chating-header">
                                         <h3>Williams</h3>
                                         <ul className="chatRight">
                                             <li>
-                                                <a href="javascript:void">
+                                                <Link to="javascript:void(0);">
                                                 <span>
-                                                    <img className="imgFirst" src="assets/images/call-icon.png"/>
-                                                    <img className="imgHover" src="assets/images/call-icon-hover.png"/>
+                                                    <img src={Images.CallIcon} alt="" className="imgFirst" /> 
+                                                    <img src={Images.CallIconHover} alt="" className="imgHover" /> 
                                                 </span>
-                                                </a>
+                                                </Link>
                                             </li>
                                             <li>
-                                                <a href="javascript:void">
+                                                <Link to="javascript:void(0);">
                                                 <span>
-                                                    <img className="imgFirst" src="assets/images/video-call.png"/>
-                                                    <img className="imgHover" src="assets/images/video-call-hover.png" />
+                                                    <img src={Images.VideoIcon} alt="" className="imgFirst" /> 
+                                                    <img src={Images.VideoIconHover} alt="" className="imgHover" /> 
                                                 </span>
-                                                </a>
+                                                </Link>
                                             </li>
                                         </ul>
                                     </div>
@@ -392,7 +396,7 @@ export const PrivateLayout = () => {
                                         <ul className="converstion-listing">
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" /> 
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -403,7 +407,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li className="rightMeassage">
                                                 <div className="status-badge rightSet">
-                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" /> 
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -414,7 +418,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -425,7 +429,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li className="rightMeassage">
                                                 <div className="status-badge rightSet">
-                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />	
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -436,7 +440,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -447,7 +451,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li className="rightMeassage">
                                                 <div className="status-badge rightSet">
-                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />	
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -461,7 +465,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -472,7 +476,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -483,7 +487,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li className="rightMeassage">
                                                 <div className="status-badge rightSet">
-                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />	
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -494,7 +498,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -505,7 +509,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -516,7 +520,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li className="rightMeassage">
                                                 <div className="status-badge rightSet">
-                                                    <img className="img-circle" src="assets/images/user-1.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />	
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -527,7 +531,7 @@ export const PrivateLayout = () => {
                                             </li>
                                             <li>
                                                 <div className="status-badge">
-                                                    <img className="img-circle" src="assets/images/profile-big.jpg" alt="" />
+                                                    <img src={Images.UserImage} alt="" className="" />
                                                 </div>
                                                 <div className="status-content">
                                                     <div className="received_withd_msg">
@@ -542,9 +546,15 @@ export const PrivateLayout = () => {
                                         <textarea type="text" className="write_msg" placeholder="Type a message"></textarea>
                                         <div className="input_msg_write">
                                             <ul className="action-Icon">
-                                                <li><img src="assets/images/smile-icon.png" /></li>
-                                                <li><img src="assets/images/attach-icon.png" /></li>
-                                                <li><img src="assets/images/send-icon.png" /></li>
+                                                <li>
+                                                    <img src={Images.SmileIcon} alt="" className="" />
+                                                </li>
+                                                <li>
+                                                    <img src={Images.AttachIcon} alt="" className="" />
+                                                </li>
+                                                <li>
+                                                    <img src={Images.SendIcon} alt="" className="" />
+                                                </li>
                                             </ul>
                                         </div>
                                     </div>
