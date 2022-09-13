@@ -1,276 +1,325 @@
-import _ from "lodash";
-import React, {useEffect, useState} from "react";
-import * as Images from "../assets/images";
-import {convertError} from "../utils";
-import {
-    PlantImageInterface,
-    SearchReplacementListInterface,
-} from "../slices";
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import * as Images from '../assets/images';
+import { convertError } from '../utils';
+import { PlantImageInterface, SearchReplacementListInterface } from '../slices';
 import imageCompression from 'browser-image-compression';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
 type ErrorDivType = {
-    message: string;
-    className?: string;
-    type: MessageType;
-}
+  message: string;
+  className?: string;
+  type: MessageType;
+};
 
-export const MessageAlertDiv = ({message, type, className}: ErrorDivType) => {
-    if(!message) return(<></>);
-    let typeConvert;
-    switch(type){
-        case "error": {
-            typeConvert = 'danger';
-            break;
-        }
-        default: {
-            typeConvert = type;
-            break;
-        }
+export const MessageAlertDiv = ({ message, type, className }: ErrorDivType) => {
+  if (!message) return <></>;
+  let typeConvert;
+  switch (type) {
+    case 'error': {
+      typeConvert = 'danger';
+      break;
     }
+    default: {
+      typeConvert = type;
+      break;
+    }
+  }
 
-    return (
-        <p className={`mt-1 ms-3 text-${typeConvert} ${className ?? ""}`}>
-            {convertError(message)}
-        </p>
-    )
-}
+  return (
+    <p className={`mt-1 ms-3 text-${typeConvert} ${className ?? ''}`}>
+      {convertError(message)}
+    </p>
+  );
+};
 
 type LoadingButtonType = {
-    loading: boolean;
-    type?: "opacity0" | "invisible";
-}
+  loading: boolean;
+  type?: 'opacity0' | 'invisible';
+};
 
-export const LoaderButtonIcon = ({loading, type}: LoadingButtonType) => {
-    if(type && type === "opacity0"){
-        return (<i className={`fa fa-refresh fa-spin ms-2 ${loading ? '' : 'opacity-0'}`}/>)
+export const LoaderButtonIcon = ({ loading, type }: LoadingButtonType) => {
+  if (type && type === 'opacity0') {
+    return (
+      <i
+        className={`fa fa-refresh fa-spin ms-2 ${loading ? '' : 'opacity-0'}`}
+      />
+    );
+  } else {
+    if (!loading) return <></>;
+    return <i className={`fa fa-refresh fa-spin ms-2`} />;
+  }
+};
+
+export const S3ProductImage = (props: any) => {
+  let { image, productId, src, ...propsData } = props;
+  if (image && image.photo_path) {
+    if (
+      image.photo_path.includes('https://') ||
+      image.photo_path.includes('http://')
+    ) {
+      src = image.photo_path;
     } else {
-        if(!loading) return(<></>);
-        return (<i className={`fa fa-refresh fa-spin ms-2`}/>)
+      src = `${process.env.S3_BASE_URL}/products/images/${image.user_product_id}/${image.photo_path}`;
     }
-}
+  } else if (productId) {
+    src = `${process.env.S3_BASE_URL}/products/images/${productId}/${src}`;
+  }
+  return <ProductImage {...propsData} src={src} component={'product'} />;
+};
 
-export const S3ProductImage = (props: any) =>{
-    let { image, productId, src, ...propsData} = props;
-    if(image && image.photo_path){
-        if(image.photo_path.includes("https://") || image.photo_path.includes("http://")){
-            src = image.photo_path;
-        } else {
-            src = `${process.env.S3_BASE_URL}/products/images/${image.user_product_id}/${image.photo_path}`;
-        }
-    } else if(productId){
-        src = `${process.env.S3_BASE_URL}/products/images/${productId}/${src}`;
+export const S3ReplacementImage = (props: any) => {
+  let { image, replacementId, src, ...propsData } = props;
+  if (image && image.file) {
+    if (image.file.includes('https://') || image.file.includes('http://')) {
+      src = image.file;
+    } else {
+      src = `${process.env.S3_BASE_URL}/productReplacementLog/files/${image.user_product_replacement_log_id}/${image.file}`;
     }
-    return(<ProductImage {...propsData} src={src} component={"product"}/>);
-}
+  } else if (replacementId) {
+    src = `${process.env.S3_BASE_URL}/products/images/${replacementId}/${src}`;
+  }
+  return (
+    <ReplacementImage
+      {...propsData}
+      src={src}
+      component={'replacement_image'}
+    />
+  );
+};
 
-export const S3ReplacementImage = (props: any) =>{
-    let { image, replacementId, src, ...propsData} = props;
-    if(image && image.file){
-        if(image.file.includes("https://") || image.file.includes("http://")){
-            src = image.file;
-        } else {
-            src = `${process.env.S3_BASE_URL}/productReplacementLog/files/${image.user_product_replacement_log_id}/${image.file}`;
-        }
-    } else if(replacementId){
-        src = `${process.env.S3_BASE_URL}/products/images/${replacementId}/${src}`;
-    }
-    return(<ReplacementImage {...propsData} src={src} component={"replacement_image"}/>);
-}
+export const S3UserImage = (props: any) => {
+  let { user, src, ...propsData } = props;
+  if (user) {
+    src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.profileImage}`;
+  }
+  return <UserImage {...propsData} src={src} component={'avatar'} />;
+};
 
-export const S3UserImage = (props: any) =>{
-    let { user, src, ...propsData} = props;
-    if(user){
-        src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.profileImage}`;
+export const S3PlantImage = (props: any) => {
+  let { image, plant_id, src, ...propsData } = props;
+  if (image && image.file_path) {
+    if (
+      image.file_path.includes('https://') ||
+      image.file_path.includes('http://')
+    ) {
+      src = image.file_path;
+    } else {
+      src = `${process.env.S3_BASE_URL}/plants/images/${image.plant_id}/${image.file_path}`;
     }
-    return(<UserImage {...propsData} src={src} component={"avatar"}/>);
-}
-
-export const S3PlantImage = (props: any) =>{
-    let { image, plant_id, src, ...propsData} = props;
-    if(image && image.file_path){
-        if(image.file_path.includes("https://") || image.file_path.includes("http://")){
-            src = image.file_path;
-        } else {
-            src = `${process.env.S3_BASE_URL}/plants/images/${image.plant_id}/${image.file_path}`;
-        }
-    } else if(plant_id){
-        src = `${process.env.S3_BASE_URL}/plants/images/${plant_id}/${src}`;
-    }
-    return(<PlantImage {...propsData} src={src} component={"plants"}/>);
-}
+  } else if (plant_id) {
+    src = `${process.env.S3_BASE_URL}/plants/images/${plant_id}/${src}`;
+  }
+  return <PlantImage {...propsData} src={src} component={'plants'} />;
+};
 
 const ProductImage = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.DefaultProduct;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.DefaultProduct;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 export const ReplacementImage = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.ImageFile;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.ImageFile;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 export const PlantImage = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.DefaultPlant;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.DefaultPlant;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 export const AdditiveImage = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.DefaultAdditive;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.DefaultAdditive;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 const UserImage = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.DefaultAvatar;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.DefaultAvatar;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 export const ImageWithUrl = (props: any) => {
-    function addDefaultSrc(event: any){
-        event.target.src = Images.NotFoundImage;
-    }
-    return(<img {...props} onError={addDefaultSrc}/>);
-}
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.NotFoundImage;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 
 export const Base64Image = (props: any) => {
-    const [imageSrc, setImageSrc] = useState<any>(null);
-    useEffect(()=>{
-        async function convertImage(){
-            const options = {
-                maxSizeMB: 1,
-                maxWidthOrHeight: 1920,
-                useWebWorker: true
-            }
-            try {
-                const compressedFile = await imageCompression(props.src, options);
-                setImageSrc(URL.createObjectURL(compressedFile))
-            } catch (error) {
-                setImageSrc(URL.createObjectURL(props.src))
-            }
-        }
+  const [imageSrc, setImageSrc] = useState<any>(null);
+  useEffect(() => {
+    async function convertImage() {
+      const options = {
+        maxSizeMB: 1,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+      };
+      try {
+        const compressedFile = await imageCompression(props.src, options);
+        setImageSrc(URL.createObjectURL(compressedFile));
+      } catch (error) {
+        setImageSrc(URL.createObjectURL(props.src));
+      }
+    }
 
-        if(props.src){
-            convertImage();
-        } else {
-            setImageSrc("")
-        }
-    },[props.src]);
-    return(<img {...props} src={imageSrc} />);
-}
-
+    if (props.src) {
+      convertImage();
+    } else {
+      setImageSrc('');
+    }
+  }, [props.src]);
+  return <img {...props} src={imageSrc} />;
+};
 
 interface LoaderProps {
-    loading: boolean;
-    className?: string;
+  loading: boolean;
+  className?: string;
 }
 
-export const Loader = ({loading, className}: LoaderProps) =>{
-    if (loading){
-        return(
-            <div className={`loading-overlay ${className ?? ""}`}>
-                <img src={Images.SpinSvg} />
-            </div>
-        )
-    }
-    return null;
+export const Loader = ({ loading, className }: LoaderProps) => {
+  if (loading) {
+    return (
+      <div className={`loading-overlay ${className ?? ''}`}>
+        <img src={Images.SpinSvg} />
+      </div>
+    );
+  }
+  return null;
+};
+
+export function Camelize(name: string) {
+  if (typeof name === 'string') {
+    const names = name.split(' ');
+    return _.map(names, (nameValue) => {
+      return (' ' + nameValue)
+        .toLowerCase()
+        .replace(/[^a-zA-Z0-9]+(.)/g, function (match, chr) {
+          return chr.toUpperCase();
+        });
+    }).join(' ');
+  }
+  return '';
 }
 
+export function dataUrlToFile(dataUrl: any, filename: string) {
+  var arr = dataUrl.split(','),
+    mime = arr[0].match(/:(.*?);/)[1],
+    bstr = atob(arr[1]),
+    n = bstr.length,
+    u8arr = new Uint8Array(n);
 
-export function Camelize(name: string){
-    if(typeof(name) === "string"){
-        const names = name.split(" ");
-        return(_.map(names,(nameValue)=>{
-            return(" " + nameValue).toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, function(match, chr)
-            {
-                return chr.toUpperCase();
-            });
-        }).join(" "));
-    }
-    return "";
-}
-
-export function dataUrlToFile(dataUrl: any, filename: string){
-    var arr = dataUrl.split(','),
-        mime = arr[0].match(/:(.*?);/)[1],
-        bstr = atob(arr[1]),
-        n = bstr.length,
-        u8arr = new Uint8Array(n);
-
-    while(n--){
-        u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new File([u8arr], filename, {type:mime});
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
 }
 
 interface ReplacementDataInterface {
-    plantImage: any;
-    plantName: string;
-    plantForm: string;
-    functionalities: string;
-    extractionId: number
-    plantParts: string;
-    user_product_additive_replacement_id: number;
-    replacement_log_id: null | number;
+  plantImage: any;
+  plantName: string;
+  plantForm: string;
+  functionalities: string;
+  extractionId: number;
+  plantParts: string;
+  user_product_additive_replacement_id: number;
+  replacement_log_id: null | number;
 }
 
-export const FilterReplacementListData = (replacementData: SearchReplacementListInterface[]) =>{
-    let data: ReplacementDataInterface[] = [];
-    if(replacementData && replacementData.length > 0){
-        _.map(replacementData, (searchReplacementData: SearchReplacementListInterface, index: number) =>{
-            const {
-                additives_plant_replacement,
-                user_product_additive_replacement_id,
-                productReplacementLog
-            } = searchReplacementData;
+export const FilterReplacementListData = (
+  replacementData: SearchReplacementListInterface[]
+) => {
+  let data: ReplacementDataInterface[] = [];
+  if (replacementData && replacementData.length > 0) {
+    _.map(
+      replacementData,
+      (
+        searchReplacementData: SearchReplacementListInterface,
+        index: number
+      ) => {
+        const {
+          additives_plant_replacement,
+          user_product_additive_replacement_id,
+          productReplacementLog,
+        } = searchReplacementData;
 
-            let plantExtractions: any = additives_plant_replacement && additives_plant_replacement.plantExtractions;
-            let plantFunctionality: any = additives_plant_replacement && additives_plant_replacement.plantFunctionality;
+        let plantExtractions: any =
+          additives_plant_replacement &&
+          additives_plant_replacement.plantExtractions;
+        let plantFunctionality: any =
+          additives_plant_replacement &&
+          additives_plant_replacement.plantFunctionality;
 
-            let extractionData: ReplacementDataInterface = {
-                plantImage: null, plantName: "N/A", plantForm: "N/A", functionalities: "N/A", extractionId: 0,
-                plantParts: "N/A", user_product_additive_replacement_id: user_product_additive_replacement_id, replacement_log_id: null
+        let extractionData: ReplacementDataInterface = {
+          plantImage: null,
+          plantName: 'N/A',
+          plantForm: 'N/A',
+          functionalities: 'N/A',
+          extractionId: 0,
+          plantParts: 'N/A',
+          user_product_additive_replacement_id:
+            user_product_additive_replacement_id,
+          replacement_log_id: null,
+        };
+        if (productReplacementLog && productReplacementLog.id) {
+          extractionData = {
+            ...extractionData,
+            replacement_log_id: productReplacementLog.id,
+          };
+        }
+
+        if (plantFunctionality) {
+          const { functionality } = plantFunctionality;
+          if (functionality && functionality.functionality_name) {
+            extractionData = {
+              ...extractionData,
+              functionalities: functionality.functionality_name,
             };
-            if(productReplacementLog && productReplacementLog.id){
-                extractionData = {...extractionData, replacement_log_id: productReplacementLog.id}
-            }
+          }
+        }
 
-            if(plantFunctionality){
-                const { functionality } = plantFunctionality;
-                if(functionality && functionality.functionality_name){
-                    extractionData = {...extractionData, functionalities: functionality.functionality_name};
-                }
-            }
+        if (plantExtractions) {
+          const { plant, plantForms, plantParts } = plantExtractions;
 
-            if(plantExtractions){
-                const { plant, plantForms, plantParts } = plantExtractions;
+          if (plant) {
+            let plantImages = plant?.plantImages;
+            let image =
+              plantImages &&
+              (plantImages.find(
+                (image: PlantImageInterface) => image.default
+              ) ??
+                plantImages[0]);
+            extractionData = {
+              ...extractionData,
+              plantName: plant.plant_name,
+              plantImage: image,
+            };
+          }
+          if (plantForms) {
+            extractionData = { ...extractionData, plantForm: plantForms.name };
+          }
 
-                if(plant){
-                    let plantImages = plant?.plantImages;
-                    let image = plantImages && (plantImages.find((image: PlantImageInterface) => image.default) ?? plantImages[0]);
-                    extractionData = {...extractionData, plantName: plant.plant_name, plantImage: image}
-                }
-                if(plantForms){
-                    extractionData = {...extractionData, plantForm: plantForms.name}
-                }
+          if (plantParts) {
+            extractionData = {
+              ...extractionData,
+              plantParts: plantParts.plants_part_name,
+            };
+          }
 
-                if(plantParts){
-                    extractionData = {...extractionData, plantParts: plantParts.plants_part_name}
-                }
+          data.push(extractionData);
+        }
+      }
+    );
+  }
 
-                data.push(extractionData);
-            }
-        });
-    }
-
-    return(data);
-}
+  return data;
+};

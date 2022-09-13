@@ -1,9 +1,12 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
 import {
-  UserDetailsInterface, pushAlertMessage, IngredientInterface, SaveProductIngredientData,
-  SetProductReplacementListData
-} from ".";
+  UserDetailsInterface,
+  pushAlertMessage,
+  IngredientInterface,
+  SaveProductIngredientData,
+  SetProductReplacementListData,
+} from '.';
 import * as ProductService from '../services/products';
 
 export interface UserProductPhotosInterface {
@@ -74,7 +77,7 @@ interface ProductCommentInterface {
   user_product_id: number;
   comment: string;
   created_at: string;
-  updated_at: string
+  updated_at: string;
 }
 
 export interface NewProductInterface {
@@ -93,15 +96,14 @@ export interface UpdateProductInterface {
 const defaultProducts: ProductsDataInterface = {
   rows: [],
   count: 0,
-  currentPage: 0
-}
-
+  currentPage: 0,
+};
 
 const defaultSharedProducts: SharedProductsDataInterface = {
   rows: [],
   count: 0,
-  currentPage: 0
-}
+  currentPage: 0,
+};
 
 // Define the initial state using that type
 const initialState: ProductState = {
@@ -112,8 +114,8 @@ const initialState: ProductState = {
   emailsProductSharedWith: [],
   emailsProductAlreadySharedWith: [],
   productComment: null,
-  replacementTags: []
-}
+  replacementTags: [],
+};
 
 interface ProductsDataInterface {
   rows: ProductInterface[];
@@ -150,11 +152,11 @@ export interface DeleteProductImagesPayload {
   image_ids: number[];
 }
 
-export interface AddProductImagePayload extends ProductIdPayload  {
-  imageParams: FormData
+export interface AddProductImagePayload extends ProductIdPayload {
+  imageParams: FormData;
 }
 
-export interface ProductDefaultImagePayload  {
+export interface ProductDefaultImagePayload {
   image_id: number | undefined | string;
 }
 
@@ -180,11 +182,23 @@ export const productSlice = createSlice({
     ListProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
       state.products = AddNewProducts(state.products, action.payload);
     },
-    ListSharedProductsData: (state, action: PayloadAction<ListSharedProductsPayload>) => {
-      state.sharedProducts = AddNewProducts(state.sharedProducts, action.payload);
+    ListSharedProductsData: (
+      state,
+      action: PayloadAction<ListSharedProductsPayload>
+    ) => {
+      state.sharedProducts = AddNewProducts(
+        state.sharedProducts,
+        action.payload
+      );
     },
-    ListPopularProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
-      state.popularProducts = AddNewProducts(state.popularProducts, action.payload);
+    ListPopularProductsData: (
+      state,
+      action: PayloadAction<ListProductsPayload>
+    ) => {
+      state.popularProducts = AddNewProducts(
+        state.popularProducts,
+        action.payload
+      );
     },
     removeProduct: (state, action: PayloadAction<ProductIdPayload>) => {
       state.products = RemoveProduct(state.products, action.payload);
@@ -193,41 +207,62 @@ export const productSlice = createSlice({
       const { product } = action.payload;
       state.product = product;
     },
-    setProductCommentData: (state, action: PayloadAction<ProductCommentPayloadResponse>) => {
+    setProductCommentData: (
+      state,
+      action: PayloadAction<ProductCommentPayloadResponse>
+    ) => {
       const { product_comment } = action.payload;
       state.productComment = product_comment;
     },
     addSharedProducts: (state, action: PayloadAction<any>) => {
-      state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload];
+      state.emailsProductSharedWith = [
+        ...state.emailsProductSharedWith,
+        ...action.payload,
+      ];
     },
     productAlreadySharedWithEmails: (state, action: PayloadAction<any>) => {
       state.emailsProductAlreadySharedWith = [...action.payload];
-      state.emailsProductSharedWith = [...state.emailsProductSharedWith, ...action.payload.map((obj: any) => obj.user.email)];
+      state.emailsProductSharedWith = [
+        ...state.emailsProductSharedWith,
+        ...action.payload.map((obj: any) => obj.user.email),
+      ];
     },
     revokeEmailProductAlreadyShared: (state, action: PayloadAction<any>) => {
-      state.emailsProductAlreadySharedWith = state.emailsProductAlreadySharedWith.filter(obj => (action.payload !== obj.user.id));
+      state.emailsProductAlreadySharedWith =
+        state.emailsProductAlreadySharedWith.filter(
+          (obj) => action.payload !== obj.user.id
+        );
     },
     SaveReplacementLogTags: (state, action: PayloadAction<string[]>) => {
       state.replacementTags = action.payload;
-    }
+    },
   },
 });
 
 const RemoveProduct = (products: any, payload: any) => {
-  let newProducts = products.rows.filter((obj: any) => (payload.id !== obj.id));
+  let newProducts = products.rows.filter((obj: any) => payload.id !== obj.id);
   let count = products.count - 1;
-  return({ ...products, count: count, rows: newProducts});
-}
+  return { ...products, count: count, rows: newProducts };
+};
 
 const AddNewProducts = (products: any, payload: any) => {
-  let newProducts = products.rows, count = payload.count ?? 0, currentPage = payload.currentPage ?? 0;
+  let newProducts = products.rows,
+    count = payload.count ?? 0,
+    currentPage = payload.currentPage ?? 0;
   if (payload.hasSearched) {
     newProducts = payload.rows || [];
   } else {
-    newProducts = !(payload.rows.length < count) ? payload.rows : [...newProducts, ...payload.rows];
+    newProducts = !(payload.rows.length < count)
+      ? payload.rows
+      : [...newProducts, ...payload.rows];
   }
-  return({ ...products, count: count ?? 0, rows: newProducts, currentPage: currentPage});
-}
+  return {
+    ...products,
+    count: count ?? 0,
+    rows: newProducts,
+    currentPage: currentPage,
+  };
+};
 
 const {
   ListProductsData,
@@ -239,174 +274,291 @@ const {
   setProductCommentData,
   productAlreadySharedWithEmails,
   revokeEmailProductAlreadyShared,
-  SaveReplacementLogTags
+  SaveReplacementLogTags,
 } = productSlice.actions;
 
-export const createProduct = (params: FormData, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
-  const { status, ...response } = await ProductService.createProduct(params);
-  if(!status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
-  } else {
-    dispatch(setProductData({ product: response.data }));
-    dispatch(pushAlertMessage({ message: "product.created", type: "success" }));
-  }
-  callBack(status, response);
-}
-
-export const updateProduct = (id: number, params: UpdateProductInterface, callBack: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
-  const {status, ...response} = await ProductService.updateProduct(id, params);
-  if(!status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
-  } else {
-    // dispatch(setProductData({ product: response.data }));
-    dispatch(pushAlertMessage({ message: "product.updated", type: "success" }));
-  }
-  callBack(status, response);
-}
-
-export const getProduct = (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProduct(id);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-    if(callBack){
-      callBack();
+export const createProduct =
+  (params: FormData, callBack: (status: boolean, response: any) => void) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await ProductService.createProduct(params);
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      dispatch(setProductData({ product: response.data }));
+      dispatch(
+        pushAlertMessage({ message: 'product.created', type: 'success' })
+      );
     }
-  } else {
-    dispatch(setProductData({ product: response.data }));
-    dispatch(setProductCommentData({ product_comment: response.data.product_comment }));
-    dispatch(SaveProductIngredientData(response.data?.product_additives));
-    dispatch(SetProductReplacementListData(response.data?.replacementData));
-  }
-  return(response.data);
-}
+    callBack(status, response);
+  };
 
-export const getProducts = (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProducts(query);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(ListProductsData({ rows: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
-  }
-}
-
-export const getSharedProducts = (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getSharedProducts(query);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(ListSharedProductsData({ rows: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
-  }
-}
-
-export const getPopularProducts = (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getPopularProducts(query);
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
-  } else {
-    dispatch(ListPopularProductsData({ rows: response.data.rows, count: response.data.count, currentPage: query.page, hasSearched: query.hasSearched }));
-  }
-}
-
-export const deleteProduct = (payload: ProductIdPayload, callback?: VoidFunction) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.deleteProduct(payload);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(removeProduct(payload));
-    if(callback){
-      callback();
+export const updateProduct =
+  (
+    id: number,
+    params: UpdateProductInterface,
+    callBack: (status: boolean, response: any) => void
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await ProductService.updateProduct(
+      id,
+      params
+    );
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      // dispatch(setProductData({ product: response.data }));
+      dispatch(
+        pushAlertMessage({ message: 'product.updated', type: 'success' })
+      );
     }
-    dispatch(pushAlertMessage({ message: "product.deleted", type: "success" }));
-  }
-}
+    callBack(status, response);
+  };
 
-export const deleteProductImage = (payload: DeleteProductImagesPayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.deleteProductImage(payload);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
-  }
-  callback && callback(response);
-}
+export const getProduct =
+  (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getProduct(id);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      if (callBack) {
+        callBack();
+      }
+    } else {
+      dispatch(setProductData({ product: response.data }));
+      dispatch(
+        setProductCommentData({
+          product_comment: response.data.product_comment,
+        })
+      );
+      dispatch(SaveProductIngredientData(response.data?.product_additives));
+      dispatch(SetProductReplacementListData(response.data?.replacementData));
+    }
+    return response.data;
+  };
 
-export const addProductImages = (payload: AddProductImagePayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.addProductImages(payload);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
-  }
-  callback && callback(response);
-}
+export const getProducts =
+  (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getProducts(query);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        ListProductsData({
+          rows: response.data.rows,
+          count: response.data.count,
+          currentPage: query.page,
+          hasSearched: query.hasSearched,
+        })
+      );
+    }
+  };
 
-export const SetProductDefaultImage = (productId: number, params: ProductDefaultImagePayload, successMessage?: boolean, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.setProductDefaultImage(productId, params);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else if(successMessage){
-    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
-  }
-  callback && callback(response);
-}
+export const getSharedProducts =
+  (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getSharedProducts(query);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        ListSharedProductsData({
+          rows: response.data.rows,
+          count: response.data.count,
+          currentPage: query.page,
+          hasSearched: query.hasSearched,
+        })
+      );
+    }
+  };
 
-export const createSharedProducts = (productId: number, encryptedProductId: string, emailsArray: string[], callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.addSharedProduct(productId, encryptedProductId, emailsArray);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    if (response.data.EmailSharedWith.length > 0) {
-      dispatch(addSharedProducts(response.data.EmailSharedWith));
-      if (response.status)
-        dispatch(pushAlertMessage({ type: 'success', message: response.message }));
+export const getPopularProducts =
+  (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getPopularProducts(query);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        ListPopularProductsData({
+          rows: response.data.rows,
+          count: response.data.count,
+          currentPage: query.page,
+          hasSearched: query.hasSearched,
+        })
+      );
+    }
+  };
+
+export const deleteProduct =
+  (payload: ProductIdPayload, callback?: VoidFunction) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.deleteProduct(payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(removeProduct(payload));
+      if (callback) {
+        callback();
+      }
+      dispatch(
+        pushAlertMessage({ message: 'product.deleted', type: 'success' })
+      );
+    }
+  };
+
+export const deleteProductImage =
+  (
+    payload: DeleteProductImagesPayload,
+    successMessage?: boolean,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.deleteProductImage(payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else if (successMessage) {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
     }
     callback && callback(response);
-  }
-}
+  };
 
-export const getEmailsListProductAlreadyShared = (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.getListEmailsProductAlreadySharedWith(productId);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(productAlreadySharedWithEmails(response.data));
-  }
-  callback && callback(response);
-}
+export const addProductImages =
+  (
+    payload: AddProductImagePayload,
+    successMessage?: boolean,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.addProductImages(payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else if (successMessage) {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 
-export const revokeUserEmailProductAccess = (productId: number, userId: number, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.RevokeEmailProductAlreadySharedWith(productId, userId);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(revokeEmailProductAlreadyShared(userId));
-    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
-  }
-  callback && callback(response);
-}
+export const SetProductDefaultImage =
+  (
+    productId: number,
+    params: ProductDefaultImagePayload,
+    successMessage?: boolean,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.setProductDefaultImage(
+      productId,
+      params
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else if (successMessage) {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 
-export const SaveProductComment = (productId: number, comment: string, callback?: Function) => async (dispatch: AppDispatch) => {
-  const response: any = await ProductService.SaveProductComment(productId, comment);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(setProductCommentData({ product_comment: response.data }));
-    dispatch(pushAlertMessage({ type: 'success', message: response.message }));
-  }
-  callback && callback(response);
-}
+export const createSharedProducts =
+  (
+    productId: number,
+    encryptedProductId: string,
+    emailsArray: string[],
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.addSharedProduct(
+      productId,
+      encryptedProductId,
+      emailsArray
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      if (response.data.EmailSharedWith.length > 0) {
+        dispatch(addSharedProducts(response.data.EmailSharedWith));
+        if (response.status)
+          dispatch(
+            pushAlertMessage({ type: 'success', message: response.message })
+          );
+      }
+      callback && callback(response);
+    }
+  };
 
-export const GetReplacementLogTags = (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
-  dispatch(SaveReplacementLogTags([]));
-  const response: any = await ProductService.GetReplacementLogTags(productId);
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(SaveReplacementLogTags(response.data));
-  }
-  callback && callback(response);
-}
+export const getEmailsListProductAlreadyShared =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any =
+      await ProductService.getListEmailsProductAlreadySharedWith(productId);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(productAlreadySharedWithEmails(response.data));
+    }
+    callback && callback(response);
+  };
 
+export const revokeUserEmailProductAccess =
+  (productId: number, userId: number, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await ProductService.RevokeEmailProductAlreadySharedWith(
+        productId,
+        userId
+      );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(revokeEmailProductAlreadyShared(userId));
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 
+export const SaveProductComment =
+  (productId: number, comment: string, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.SaveProductComment(
+      productId,
+      comment
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(setProductCommentData({ product_comment: response.data }));
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
+
+export const GetReplacementLogTags =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    dispatch(SaveReplacementLogTags([]));
+    const response: any = await ProductService.GetReplacementLogTags(productId);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(SaveReplacementLogTags(response.data));
+    }
+    callback && callback(response);
+  };
 
 export default productSlice.reducer;

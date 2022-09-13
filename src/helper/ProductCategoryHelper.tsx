@@ -1,22 +1,29 @@
-import { ProductCategoryInterface } from "../slices";
-import _ from "lodash";
-import { Camelize } from "./Common";
+import { ProductCategoryInterface } from '../slices';
+import _ from 'lodash';
+import { Camelize } from './Common';
 
-export function GetCategoryName(categoryId: number, productCategories: ProductCategoryInterface[]){
-    let name = "";
-    for(let i = 0; i< productCategories.length; i++){
-        if(productCategories[i].id === categoryId){
-            name = productCategories[i].name;
-            break;
-        }
+export function GetCategoryName(
+  categoryId: number,
+  productCategories: ProductCategoryInterface[]
+) {
+  let name = '';
+  for (let i = 0; i < productCategories.length; i++) {
+    if (productCategories[i].id === categoryId) {
+      name = productCategories[i].name;
+      break;
     }
-    return Camelize(name);
+  }
+  return Camelize(name);
 }
 
-export const GetCategoryOption = (productCategories: ProductCategoryInterface[]) =>{
-    if(productCategories){
-        return _.map(productCategories, (category)=>({label: Camelize(category.name), value: category.id}));
-
-    }
-    return[];
-}
+export const GetCategoryOption = (
+  productCategories: ProductCategoryInterface[]
+) => {
+  if (productCategories) {
+    return _.map(productCategories, (category) => ({
+      label: Camelize(category.name),
+      value: category.id,
+    }));
+  }
+  return [];
+};

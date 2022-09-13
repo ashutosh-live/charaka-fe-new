@@ -1,25 +1,28 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import "./assets/css/bootstrap.min.css";
-import "./assets/css/style.css";
+import './assets/css/bootstrap.min.css';
+import './assets/css/style.css';
 import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
-import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from "./Pages/Auth";
+import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from './Pages/Auth';
 import {
-  AddProduct, EditProduct, UploadLabel, MyProductList, ProductDetail, TrendingProducts, MySharedProducts, ProductAdditiveReplacementLogs
-} from "./Pages/Product";
+  AddProduct,
+  EditProduct,
+  UploadLabel,
+  MyProductList,
+  ProductDetail,
+  TrendingProducts,
+  MySharedProducts,
+  ProductAdditiveReplacementLogs,
+} from './Pages/Product';
 import {
-  SearchReplacement, PlantDetail, ReplacementDetail
-} from "./Pages/Plant";
-import {
-  ChangePassword, EditProfile
-} from "./Pages/User";
-import {
-  Additives
-} from "./Pages/Additives";
-import {
-  Plants
-} from "./Pages/Plant";
+  SearchReplacement,
+  PlantDetail,
+  ReplacementDetail,
+  Plants,
+} from './Pages/Plant';
+import { ChangePassword, EditProfile } from './Pages/User';
+import { Additives } from './Pages/Additives';
 
 const App = () => (
   <Routes>
@@ -34,25 +37,34 @@ const App = () => (
       <Route path="/dashboard" element={<Dashboard />} />
 
       {/* Product Route Start*/}
-        <Route path="/products" element={<MyProductList />} />
-        <Route path="/sharedProducts" element={<MySharedProducts />} />
-        <Route path="/productDetail/:product_id" element={<ProductDetail />} />
-        <Route path="/productReplacementLog/:product_id/:product_replacement_additive_id" element={<ProductAdditiveReplacementLogs />} />
-        <Route path="/searchReplacement/:product_id" element={<SearchReplacement />} />
-        <Route path="/searchReplacement/:product_id/detail/:plant_replacement_id" element={<ReplacementDetail />} />
-        <Route path="/addProduct" element={<AddProduct />} />
-        <Route path="/editProduct/:product_id" element={<EditProduct />} />
-        <Route path="/uploadLabel/:product_id" element={<UploadLabel />} />
-        <Route path="/trendingProducts" element={<TrendingProducts />} />
+      <Route path="/products" element={<MyProductList />} />
+      <Route path="/sharedProducts" element={<MySharedProducts />} />
+      <Route path="/productDetail/:product_id" element={<ProductDetail />} />
+      <Route
+        path="/productReplacementLog/:product_id/:product_replacement_additive_id"
+        element={<ProductAdditiveReplacementLogs />}
+      />
+      <Route
+        path="/searchReplacement/:product_id"
+        element={<SearchReplacement />}
+      />
+      <Route
+        path="/searchReplacement/:product_id/detail/:plant_replacement_id"
+        element={<ReplacementDetail />}
+      />
+      <Route path="/addProduct" element={<AddProduct />} />
+      <Route path="/editProduct/:product_id" element={<EditProduct />} />
+      <Route path="/uploadLabel/:product_id" element={<UploadLabel />} />
+      <Route path="/trendingProducts" element={<TrendingProducts />} />
       {/* Product Route End*/}
 
       {/* User Route End*/}
-        <Route path="/changePassword" element={<ChangePassword />} />
-        <Route path="/editProfile" element={<EditProfile />} />
+      <Route path="/changePassword" element={<ChangePassword />} />
+      <Route path="/editProfile" element={<EditProfile />} />
       {/* User Route End*/}
 
       {/* Plant Route End*/}
-        <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
+      <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
       {/* Plant Route End*/}
 
       {/* Additive Route Start*/}

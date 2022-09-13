@@ -16,7 +16,7 @@ interface AlertState {
 
 // Define the initial state using that type
 const initialState: AlertState = {
-  alerts: []
+  alerts: [],
 };
 
 export const alertSlice = createSlice({
@@ -25,7 +25,7 @@ export const alertSlice = createSlice({
   initialState,
   reducers: {
     clearAll: (state) => {
-      state.alerts = []
+      state.alerts = [];
     },
     addAlert: (state, action: PayloadAction<Alert>) => {
       state.alerts = [...state.alerts, action.payload];
@@ -34,21 +34,22 @@ export const alertSlice = createSlice({
       state.alerts = [...state.alerts.slice(1, state.alerts.length)];
     },
     deleteAlertByIndex: (state, action: PayloadAction<number>) => {
-      state.alerts = [...state.alerts.slice(0, action.payload).concat(...state.alerts.slice(action.payload + 1))];
+      state.alerts = [
+        ...state.alerts
+          .slice(0, action.payload)
+          .concat(...state.alerts.slice(action.payload + 1)),
+      ];
     },
   },
 });
 
-export const {
-  clearAll,
-  addAlert,
-  deleteAlert,
-  deleteAlertByIndex
-} = alertSlice.actions;
+export const { clearAll, addAlert, deleteAlert, deleteAlertByIndex } =
+  alertSlice.actions;
 
-export const pushAlertMessage = (payload: Alert, time?: number | null) => async (dispatch: AppDispatch) => {
-  dispatch(addAlert(payload));
-  setTimeout(()=>dispatch(deleteAlert()), time ?? 5000);
-}
+export const pushAlertMessage =
+  (payload: Alert, time?: number | null) => async (dispatch: AppDispatch) => {
+    dispatch(addAlert(payload));
+    setTimeout(() => dispatch(deleteAlert()), time ?? 5000);
+  };
 
 export default alertSlice.reducer;

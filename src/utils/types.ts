@@ -1,0 +1,7 @@
+// FE MAPPING
+export enum SERVICE_STATUS {
+  IDLE,
+  SUCCESS,
+  FAILED,
+  INPROGRESS,
+}
