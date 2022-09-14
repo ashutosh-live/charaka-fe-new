@@ -2108,6 +2108,7 @@ span.addList:hover {
   max-width: 720px !important;
 }
 
+
 .max100 .modal-dialog {
   max-width: 100% !important;
 }
@@ -4092,6 +4093,9 @@ label.disabled {
     max-height: 320px;
   }
 
+}
+.max1100 .modal-dialog {
+  max-width: 1100px !important;
 }
 
 .chat-icon {

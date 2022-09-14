@@ -20,6 +20,9 @@ interface Chat {
   chatRoomList: [];
   isChatBoxOpen: boolean;
   data: any;
+  chatRoomName: string;
+  selectedUserId: [number];
+  chatRoomDescription: string;
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -34,13 +37,26 @@ const initialState: Chat = {
   chatRoomList: [],
   isChatBoxOpen: false,
   data: '',
+  chatRoomName: '',
+  selectedUserId: [0],
+  chatRoomDescription: '',
 };
 export const chatSlice = createSlice({
   name: 'chat',
   initialState,
   reducers: {
-    clearError: (state) => {
+    clearState: (state) => {
       state.errorMsg = '';
+      state.successMsg = '';
+      state.socket = null;
+      state.error = false;
+      state.msg = '';
+      state.isOpen = false;
+      state.userList = [];
+      state.chatMessages = [];
+      state.chatRoomList = [];
+      state.isChatBoxOpen = false;
+      state.data = '';
     },
     clearChatMessages: (state) => {
       state.chatMessages = [];
@@ -60,8 +76,11 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.userList = action.payload;
     },
-    createChatRoomSuccessful: (state, action: PayloadAction<object>) => {
+    createChatRoomSuccessful: (state, action) => {
       state.status = SERVICE_STATUS.SUCCESS;
+      state.chatRoomName = action.payload.chatRoomName;
+      state.chatRoomDescription = action.payload.chatRoomDescription;
+      state.selectedUserId = [action.payload.chatUserId];
       state.socket.emit('createChatRoom', {
         body: action.payload,
       });
@@ -103,7 +122,7 @@ export const chatSlice = createSlice({
   },
 });
 export const {
-  clearError,
+  clearState,
   inProgress,
   socketConnectionSuccessful,
   getMessageData,
@@ -120,7 +139,7 @@ export const {
   setChatRoomInfoSuccessful,
 } = chatSlice.actions;
 
-export const connect = () => async (dispatch: AppDispatch) => {
+export const connectSocket = () => async (dispatch: AppDispatch) => {
   //console.log("socket token", authLib.getToken());
   const socket = io(`process.env.API_URL`);
   dispatch(socketConnectionSuccessful({ socket }));
@@ -135,7 +154,7 @@ export const createChatRoom =
   (
     chatRoomDescription: string,
     chatRoomName: string,
-    selectedUserId: number,
+    selectedUserId: [number],
     chatRoomType: number
   ) =>
   async (dispatch: AppDispatch) => {

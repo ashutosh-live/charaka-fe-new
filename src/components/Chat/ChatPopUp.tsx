@@ -1,16 +1,130 @@
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
+import {
+  connectSocket,
+  getUserList,
+  getChatRoomInfo,
+  openChatBox,
+  clearState,
+  createChatRoom,
+} from '../../slices/chat';
 
 interface ChatPopUp {
   handleClose: VoidFunction;
 }
 
 const ChatPopUp = ({ handleClose }: ChatPopUp) => {
+  const chatState = useAppSelector((state) => state.chat);
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    // Update the document title using the browser API
+    dispatch(connectSocket());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  chatState.socket.emit('getChatRooms', {
+    body: {
+      chatRoomType: 1,
+    },
+  });
+  chatState.socket.emit('getUsers', {
+    body: {
+      includeLoggedInUser: false,
+    },
+  });
+  // chatState.socket.on('getChatRooms', (chatRoomList: any) => {
+  //   dispatch(getChatRoomList(chatRoomList));
+  // });
+  chatState.socket.on('getUsers', (userList: any) => {
+    dispatch(getUserList(userList));
+  });
+  chatState.socket.on('createChatRoom', (res: any) => handleChatRoom(res));
+  chatState.socket.on('updatedUserStatus', () => updatedUserStatus());
+
+  const handleChatRoom = (res: any) => {
+    //this.props.common.removeNotification();
+    if (res && res.error != true) {
+      dispatch(getChatRoomInfo(res));
+      if (
+        res &&
+        res.data &&
+        res.data.chatRoomTypeId &&
+        res.data.chatRoomTypeId == 2
+      ) {
+        if (res.data.newChatRoom) {
+          // this.props.common.notify(
+          //   'A new chat room named "' +
+          //     res.data.chatRoomName +
+          //     '" has been created',
+          //   'success'
+          // );
+          dispatch(openChatBox());
+          chatState.socket.emit('updateReadStatusByChatRoomId', {
+            body: { chatRoomId: res.data.chatRoomId },
+          });
+          dispatch(clearState());
+        } else {
+          // this.props.common.notify(
+          //   'A chat room named "' +
+          //     res.data.chatRoomName +
+          //     '" already exists with same set of users',
+          //   'error'
+          // );
+        }
+      } else {
+        dispatch(openChatBox());
+        chatState.socket.emit('updateReadStatusByChatRoomId', {
+          body: { chatRoomId: res.data.chatRoomId },
+        });
+        dispatch(clearState());
+      }
+    } else {
+      //this.props.common.notify(res.msg, 'error');
+    }
+  };
+  const updatedUserStatus = () => {
+    chatState.socket.emit('getUsers', {
+      body: { bohTeam: 0, myTeam: 1, includeLoggedInUser: false },
+    });
+  };
+
+  const handleOpenChatBox = (userId: number, chatRoomType: number) => {
+    const chatRoomDescription = 'CR Decription ' + userId;
+    const chatRoomName = 'CR Name ' + userId;
+    dispatch(
+      createChatRoom(chatRoomDescription, chatRoomName, [userId], chatRoomType)
+    );
+  };
+
+  const handleCreateChatRoom = (chatRoomType: number) => {
+    //this.props.common.removeNotification();
+    const chatRoomName = chatState.chatRoomName;
+    if (chatRoomName && chatRoomName.trim() != '') {
+      dispatch(
+        createChatRoom(
+          chatState.chatRoomDescription,
+          chatState.chatRoomName,
+          chatState.selectedUserId,
+          chatRoomType
+        )
+      );
+      this.props.chatAction.createChatRoom(
+        this.state.chatRoomDescription,
+        this.state.chatRoomName,
+        this.state.selectedUserId,
+        chatRoomType,
+        auctionId
+      );
+    } else {
+      this.props.common.notify('Please fill the required fields', 'error');
+    }
+  };
   return (
     <div
       className="modal fade chatBlock-container"
       id="exampleModal"
-      tabIndex="-1"
+      tabIndex={-1}
       aria-labelledby="exampleModalLabel"
       aria-hidden="true"
     >

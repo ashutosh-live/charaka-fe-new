@@ -1,10 +1,10 @@
 import { combineReducers } from 'redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { persistReducer } from 'redux-persist'
+import { persistReducer } from 'redux-persist';
 import type { AnyAction } from 'redux';
 import authReducer from './slices/auth';
 import alertReducer from './slices/alerts';
-import dashboardReducer from "./slices/dashboard";
+import dashboardReducer from './slices/dashboard';
 import dialogReducer from './slices/dialog';
 import productReducer from './slices/products';
 import productCategoryReducer from './slices/productCategory';
@@ -13,12 +13,13 @@ import animationReducer from './slices/animation';
 import searchReplacementReducer from './slices/searchReplacement';
 import additivesReducer from './slices/additives';
 import plantsReducer from './slices/plants';
-import localStorage from "redux-persist/es/storage";
+import localStorage from 'redux-persist/es/storage';
+import chatReducer from './slices/chat';
 
 const persistConfig = {
   key: 'root',
   storage: localStorage,
-  whitelist: ["auth"],
+  whitelist: ['auth'],
 };
 
 const appReducer = combineReducers({
@@ -33,7 +34,8 @@ const appReducer = combineReducers({
   searchReplacement: searchReplacementReducer,
   additives: additivesReducer,
   plants: plantsReducer,
-})
+  chat: chatReducer,
+});
 
 const rootReducer = (state: any, action: AnyAction) => {
   if (action.type === 'auth/logout') {
@@ -45,7 +47,6 @@ const rootReducer = (state: any, action: AnyAction) => {
 
   return appReducer(state, action);
 };
-
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

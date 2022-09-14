@@ -7,11 +7,11 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { AUTH_STATUS, logout } from '../../slices';
+import { AUTH_STATUS, logout, openDialog } from '../../slices';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
 import { Base64Image, S3UserImage } from '../../helper';
-import ChatPopUp from '../Chat/ChatPopUp';
+import { CHAT_POP_UP } from '../DialogComponents';
 
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -122,6 +122,16 @@ export const PrivateLayout = () => {
         toggleButton(!buttonClick);
       } catch (e) {}
     }
+  };
+  const openChatDialog = () => {
+    dispatch(
+      openDialog({
+        config: CHAT_POP_UP,
+        options: {
+          close: () => setShowChatPopUp(true),
+        },
+      })
+    );
   };
   return (
     <>
@@ -248,30 +258,34 @@ export const PrivateLayout = () => {
               <Link to="#">Terms & Conditions</Link> |{' '}
               <Link to="#">Privacy Policy</Link>
             </div>
-            <div
-              className="chat-icon"
-              //   data-bs-toggle="modal"
-              //   data-bs-target="#exampleModal"
-            >
+            <div className="chat-icon">
               <img
                 src={Images.ChatIcon}
                 alt=""
                 className=""
                 aria-hidden="true"
-                data-bs-toggle="modal"
-                data-bs-target="#exampleModal"
-                onClick={() => setShowChatPopUp(true)}
+                onClick={() => openChatDialog()}
               />
             </div>
           </div>
         </div>
       </footer>
-      {showChatPopUp && (
+      {/* {showChatPopUp && (
+            dispatch(
+              openDialog({
+                config: CONFIRMATION_BOX,
+                options: {
+                  confirmationText: 'Are you sure you want to revoke this email?',
+                  submit: () => {},
+                  close: () => setShowChatPopUp(false),
+                },
+              })
+            );
         <ChatPopUp
           showChatPopUp={showChatPopUp}
           handleClose={() => setShowChatPopUp(false)}
         />
-      )}
+      )} */}
     </>
   );
 };
