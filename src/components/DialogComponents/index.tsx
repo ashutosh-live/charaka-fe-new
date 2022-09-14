@@ -47,5 +47,5 @@ export const CROP_IMAGE = {
 export const CHAT_POP_UP = {
   title: 'Chat',
   component: ChatPopUp,
-  className: 'max1100',
+  className: 'chatBlock-container',
 };

@@ -4134,7 +4134,15 @@ label.disabled {
     border-radius: 0px;
     height: 100%;
 }
-
+.chatBlock-container .modal-dialog .modal-content .btn-close{
+  right: 10px;
+  top: 5px;
+}
+.chatBlock-container .modal-dialog .modal-content .btn-close:focus{
+  box-shadow:none;
+  -webkit-box-shadow:none; 
+  -moz-box-shadow:none; 
+}
 .chatBlock-container .modal-dialog .modal-body {
     display: flex;
     padding: 0;
@@ -4195,6 +4203,7 @@ label.disabled {
 
 .chatBlock-container .chat-Listing-block .modal-header .chat-header .chatRight {
     padding: 0px;
+    margin-right: -12px;
 }
 
 .chatBlock-container .chat-Listing-block .modal-header .chat-header .chatRight li {
@@ -4312,6 +4321,7 @@ label.disabled {
     margin-top: 0px;
     height: 76vh;
     overflow: auto;
+    padding: 0 15px;
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section {
@@ -4401,6 +4411,7 @@ label.disabled {
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-badge {
     position: relative;
     border-radius: 100%;
+    flex: 0 0 36px;
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-badge img {
@@ -4422,7 +4433,7 @@ label.disabled {
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-content {
-    padding: 0 0 0 0px;
+    padding:0 30px 0 0px
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-content span {
@@ -4430,31 +4441,23 @@ label.disabled {
     font-size: 16px;
     margin: 0;
     font-weight: 600;
-    line-height: 18px;
-    float: left;
-    display: block;
+    line-height: 18px;    
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-content p {
-    color: #495057;
-    display: block;
+    color: #495057;    
     font-size: 14px;
     margin: 0px;
-    font-weight: 400;
-    float: left;
-    width: 100%;
+    font-weight: 400;    
     margin-bottom: 0px;
 }
 
 .chatBlock-container .chat-Listing-block .modal-body .tab-content .chat-listing-section li .chatUser-info .status-content i {
-    color: #495057;
-    display: block;
+    color: #495057;    
     font-size: 11px;
     margin: 0px 0 0;
     font-style: inherit;
-    font-weight: 400;
-    float: left;
-    width: 100%;
+    font-weight: 400;    
     line-height: 16px;
 }
 

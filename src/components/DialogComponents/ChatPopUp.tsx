@@ -122,17 +122,13 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
   // };
   return (
     // <div
-    //   className="modal fade chatBlock-container"
+    //   className="modal fade"
     //   id="exampleModal"
     //   tabIndex={-1}
     //   aria-labelledby="exampleModalLabel"
     //   aria-hidden="true"
     // >
-    //   <div className="modal-dialog">
-    //     <div className="modal-content">
-
-    //     </div>
-    //   </div>
+    //   
     // </div>
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -232,7 +228,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
                       <img src={Images.UserImage} alt="" className="" />
                     </div>
                     <div className="status-content">
-                      <span>Michael Harris</span>
+                      <span>Michael Harris Michael</span>
                       <p>how are you</p>
                       <i>7/4/22 1:35 PM</i>
                     </div>
@@ -377,21 +373,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
           </div>
         </div>
       </div>
-      <div className="chat-detail-container">
-        <Link
-          to="#"
-          className="closeChat"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        >
-          <img
-            src={Images.CloseChat}
-            alt=""
-            className=""
-            aria-hidden="true"
-            onClick={handleClose}
-          />
-        </Link>
+      <div className="chat-detail-container">        
         <div className="chating-header">
           <h3>Williams</h3>
           <ul className="chatRight">
