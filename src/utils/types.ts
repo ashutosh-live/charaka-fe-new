@@ -5,3 +5,15 @@ export enum SERVICE_STATUS {
   FAILED,
   INPROGRESS,
 }
+
+export type ChatUserList = {
+  userId: number;
+  firstName: string;
+  lastName: string;
+  isUserOnline: number;
+  profilePic: string;
+  chatRoomId: number;
+  latestMessage: string;
+  lastUsedDate: string;
+  unreadCount: number;
+};

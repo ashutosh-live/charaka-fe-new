@@ -1,135 +1,47 @@
-import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import io from 'socket.io-client';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
-import {
-  connectSocket,
-  getUserList,
-  getChatRoomInfo,
-  openChatBox,
-  clearState,
-  createChatRoom,
-} from '../../slices/chat';
+import { getChatRoomList } from '../../slices/chat';
 
-interface ChatPopUp {
-  handleClose: VoidFunction;
-}
+const ChatPopUp = () => {
+  const socketObj = useAppSelector((state) => state.chat.socket);
+  const { chatRoomList } = useAppSelector((state) => state.chat);
+  const token = useAppSelector((state) => state.auth.userDetails?.token);
+  const dispatch = useAppDispatch();
 
-const ChatPopUp = ({ handleClose }: ChatPopUp) => {
-  // const chatState = useAppSelector((state) => state.chat);
-  // const dispatch = useAppDispatch();
-  // useEffect(() => {
-  //   // Update the document title using the browser API
-  //   dispatch(connectSocket());
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-  // chatState.socket.emit('getChatRooms', {
-  //   body: {
-  //     chatRoomType: 1,
-  //   },
-  // });
-  // chatState.socket.emit('getUsers', {
-  //   body: {
-  //     includeLoggedInUser: false,
-  //   },
-  // });
-  // // chatState.socket.on('getChatRooms', (chatRoomList: any) => {
-  // //   dispatch(getChatRoomList(chatRoomList));
-  // // });
-  // chatState.socket.on('getUsers', (userList: any) => {
-  //   dispatch(getUserList(userList));
-  // });
-  // chatState.socket.on('createChatRoom', (res: any) => handleChatRoom(res));
-  // chatState.socket.on('updatedUserStatus', () => updatedUserStatus());
+  const [socket, setSocket] = useState<any>(null);
+  const location = useLocation();
 
-  // const handleChatRoom = (res: any) => {
-  //   //this.props.common.removeNotification();
-  //   if (res && res.error != true) {
-  //     dispatch(getChatRoomInfo(res));
-  //     if (
-  //       res &&
-  //       res.data &&
-  //       res.data.chatRoomTypeId &&
-  //       res.data.chatRoomTypeId == 2
-  //     ) {
-  //       if (res.data.newChatRoom) {
-  //         // this.props.common.notify(
-  //         //   'A new chat room named "' +
-  //         //     res.data.chatRoomName +
-  //         //     '" has been created',
-  //         //   'success'
-  //         // );
-  //         dispatch(openChatBox());
-  //         chatState.socket.emit('updateReadStatusByChatRoomId', {
-  //           body: { chatRoomId: res.data.chatRoomId },
-  //         });
-  //         dispatch(clearState());
-  //       } else {
-  //         // this.props.common.notify(
-  //         //   'A chat room named "' +
-  //         //     res.data.chatRoomName +
-  //         //     '" already exists with same set of users',
-  //         //   'error'
-  //         // );
-  //       }
-  //     } else {
-  //       dispatch(openChatBox());
-  //       chatState.socket.emit('updateReadStatusByChatRoomId', {
-  //         body: { chatRoomId: res.data.chatRoomId },
-  //       });
-  //       dispatch(clearState());
-  //     }
-  //   } else {
-  //     //this.props.common.notify(res.msg, 'error');
-  //   }
-  // };
-  // const updatedUserStatus = () => {
-  //   chatState.socket.emit('getUsers', {
-  //     body: { bohTeam: 0, myTeam: 1, includeLoggedInUser: false },
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const socketConnection = io(`http://localhost:4000`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
+    setSocket(socketConnection);
+    return () => {
+      socketConnection.close();
+      setSocket(socketConnection);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setSocket]);
+
+  useEffect(() => {
+    console.log(socket);
+    socket &&
+      socket.on('getChatRoomList', (response: any) => {
+        if (!response.error) {
+          dispatch(getChatRoomList(response.data));
+        }
+      });
+  });
+  // socketObj &&
+  //   socketObj.socket.on('errorHandler', (response: any) => {
+  //     console.log(response);
   //   });
-  // };
-
-  // const handleOpenChatBox = (userId: number, chatRoomType: number) => {
-  //   const chatRoomDescription = 'CR Decription ' + userId;
-  //   const chatRoomName = 'CR Name ' + userId;
-  //   dispatch(
-  //     createChatRoom(chatRoomDescription, chatRoomName, [userId], chatRoomType)
-  //   );
-  // };
-
-  // const handleCreateChatRoom = (chatRoomType: number) => {
-  //   //this.props.common.removeNotification();
-  //   const chatRoomName = chatState.chatRoomName;
-  //   if (chatRoomName && chatRoomName.trim() != '') {
-  //     dispatch(
-  //       createChatRoom(
-  //         chatState.chatRoomDescription,
-  //         chatState.chatRoomName,
-  //         chatState.selectedUserId,
-  //         chatRoomType
-  //       )
-  //     );
-  //     this.props.chatAction.createChatRoom(
-  //       this.state.chatRoomDescription,
-  //       this.state.chatRoomName,
-  //       this.state.selectedUserId,
-  //       chatRoomType,
-  //       auctionId
-  //     );
-  //   } else {
-  //     this.props.common.notify('Please fill the required fields', 'error');
-  //   }
-  // };
   return (
-    // <div
-    //   className="modal fade"
-    //   id="exampleModal"
-    //   tabIndex={-1}
-    //   aria-labelledby="exampleModalLabel"
-    //   aria-hidden="true"
-    // >
-    //   
-    // </div>
     <div className="modal-body">
       <div className="chat-Listing-block">
         <div className="modal-header">
@@ -156,7 +68,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
             </button>
             <input type="text" placeholder="Search" />
           </div>
-          <ul className="nav nav-tabs" id="myTab" role="tablist">
+          {/* <ul className="nav nav-tabs" id="myTab" role="tablist">
             <li className="nav-item" role="presentation">
               <button
                 className="nav-link active"
@@ -171,6 +83,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
                 <img src={Images.ClockIcon} alt="" className="" />
               </button>
             </li>
+
             <li className="nav-item" role="presentation">
               <button
                 className="nav-link"
@@ -213,7 +126,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
                 <img src={Images.ClockIcon} alt="" className="" />
               </button>
             </li>
-          </ul>
+          </ul> */}
           <div className="tab-content" id="myTabContent">
             <div
               className="tab-pane fade show active"
@@ -222,19 +135,47 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
               aria-labelledby="home-tab"
             >
               <ul className="chat-listing-section">
-                <li>
-                  <div className="chatUser-info">
-                    <div className="status-badge active">
-                      <img src={Images.UserImage} alt="" className="" />
-                    </div>
-                    <div className="status-content">
-                      <span>Michael Harris Michael</span>
-                      <p>how are you</p>
-                      <i>7/4/22 1:35 PM</i>
-                    </div>
-                    <div className="notification-count">7</div>
-                  </div>
-                </li>
+                {chatRoomList &&
+                  chatRoomList.length > 0 &&
+                  chatRoomList.map((obj, key) => {
+                    return (
+                      <li key={key}>
+                        <div className="chatUser-info">
+                          <div
+                            className={
+                              obj.isUserOnline && obj.unreadCount === 1
+                                ? 'status-badge active'
+                                : 'status-badge'
+                            }
+                          >
+                            <img
+                              src={
+                                obj.profilePic
+                                  ? Images.UserImage
+                                  : Images.UserImage
+                              }
+                              alt=""
+                              className=""
+                            />
+                          </div>
+                          <div className="status-content">
+                            <span>
+                              {obj.firstName && obj.firstName}{' '}
+                              {obj.lastName && obj.lastName}
+                            </span>
+                            <p>{obj.latestMessage && obj.latestMessage}</p>
+                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                          </div>
+                          {obj.unreadCount && obj.unreadCount > 0 && (
+                            <div className="notification-count">
+                              {obj.unreadCount}
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+
                 <li>
                   <div className="chatUser-info">
                     <div className="status-badge active">
@@ -373,7 +314,7 @@ const ChatPopUp = ({ handleClose }: ChatPopUp) => {
           </div>
         </div>
       </div>
-      <div className="chat-detail-container">        
+      <div className="chat-detail-container">
         <div className="chating-header">
           <h3>Williams</h3>
           <ul className="chatRight">
