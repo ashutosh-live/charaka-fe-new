@@ -1,18 +1,19 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
+import format from 'date-fns/format';
+
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
 import { getChatRoomList } from '../../slices/chat';
+import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
 
 const ChatPopUp = () => {
-  const socketObj = useAppSelector((state) => state.chat.socket);
   const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const dispatch = useAppDispatch();
 
   const [socket, setSocket] = useState<any>(null);
-  const location = useLocation();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -164,7 +165,10 @@ const ChatPopUp = () => {
                               {obj.lastName && obj.lastName}
                             </span>
                             <p>{obj.latestMessage && obj.latestMessage}</p>
-                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                            <i>
+                              {obj.lastUsedDate &&
+                                format(+obj.lastUsedDate, DEFAULT_DATE_FORMAT)}
+                            </i>
                           </div>
                           {obj.unreadCount && obj.unreadCount > 0 && (
                             <div className="notification-count">
