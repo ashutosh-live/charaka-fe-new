@@ -4825,3 +4825,110 @@ label.disabled {
         right: 12%;
     }
 }
+
+.chat-front-view{
+    width: 100%;
+    float: left;
+    height: 100%;
+    padding: 0px 0px;
+    transition: all 0.6s ease 0s;
+    position: relative; 
+}
+.frontUser-Screen{
+    width: auto;
+    float: left;
+    position: absolute;
+    left: 50%;
+    top: 85px;
+    transform: translate(-50%, 0%);
+}
+
+.frontUser-Screen .chatUser-info {
+    display: flex;
+    gap: 15px;
+    position: relative;
+    width: 100%;
+    min-width:800px; 
+    align-items: end;    
+}
+
+.frontUser-Screen .chatUser-info .status-badge {
+    position: relative;
+    border-radius: 100%;
+    border: 3px solid #999;
+    flex: 0 0 128px;
+}
+
+.frontUser-Screen .chatUser-info .status-badge img {
+    border-radius: 100%;    
+}
+
+.frontUser-Screen .chatUser-info .status-badge.active:before {
+    width:14px;
+    height:14px;
+    border-radius: 100%;
+    background-color: #76e51a;
+    position: absolute;
+    right:10px;
+    content: "";
+    bottom:10px;
+    z-index: 99999;
+}
+
+.frontUser-Screen .chatUser-info .status-content {
+    padding: 0 0 0 0px;
+}
+
+.frontUser-Screen .chatUser-info .status-content span{
+    color: #495057;
+    font-size:44px;
+    margin:0px 0 0 0;
+    font-weight:400;
+    line-height:36px;
+    float: left;
+    width:100%;  
+    display: block;
+}
+
+.frontUser-Screen .chatUser-info .status-content h3{
+    color: #495057;
+    display: block;
+    font-size: 50px;
+    margin: 0px;
+    font-weight: 600;
+    float: left;
+    width: 100%;
+    line-height: 46px;
+    margin-top: 15px;
+}
+
+.frontUser-Screen .chatUser-info .showProfile{
+    padding:0px; 
+}
+.frontUser-Screen .chatUser-info .showProfile a{
+    color: #7FB541;
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: 24px;
+    text-align: center;
+    display: inline-block;
+    padding: 4px 10px;
+    height: 35px;
+    border-radius: 35px;
+    background-color: #fff;
+    min-width: 120px;
+    border: 1px solid #7FB541;
+}
+.frontUser-Screen .chatUser-info .showProfile a:hover{
+    color: #fff;
+    background-color: #7FB541;
+}
+.main-Logo-view{
+    float:left;
+    width:100%;  
+    text-align: center;
+    margin-top: 80px;
+}
+.main-Logo-view img{
+    width:150px; 
+}

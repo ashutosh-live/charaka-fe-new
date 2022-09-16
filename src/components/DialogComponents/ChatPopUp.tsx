@@ -252,9 +252,27 @@ const ChatPopUp = () => {
         </div>
       </div>
       {!showChatBox && (
-        <div className="chat-detail-container">
-          <p>Welcome User </p>
-        </div>
+        <div className="chat-front-view">
+          <div className="frontUser-Screen">
+            <div className="chatUser-info">
+              <div className="status-badge active">
+                <img src={Images.UserImage} alt="" className="" />       
+              </div>
+              <div className="status-content">
+                <span>Welcome !</span>
+                <h3>Michael Harris</h3>                                 
+              </div>
+              <div className="showProfile">
+                <a href="#">Show Profile</a>
+              </div>           
+            </div>
+            <div className="main-Logo-view">
+              <a href="Javascript:void(0);" title="">
+                <img src="img/logo.png" />
+              </a>
+            </div>                              
+          </div>
+        </div> 
       )}
       {showChatBox && (
         <div className="chat-detail-container">
