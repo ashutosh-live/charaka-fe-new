@@ -5,7 +5,7 @@ import { useCookies } from 'react-cookie';
 // eslint-disable-next-line import/no-named-as-default
 import io from 'socket.io-client';
 
-import { ChatUserList, SERVICE_STATUS } from '../utils/types';
+import { ChatUser, SERVICE_STATUS } from '../utils/types';
 
 interface Chat {
   status: SERVICE_STATUS;
@@ -15,9 +15,9 @@ interface Chat {
   error: boolean;
   msg: string;
   isOpen: boolean;
-  userList: ChatUserList[];
+  userList: ChatUser[];
   chatMessages: [];
-  chatRoomList: ChatUserList[];
+  chatRoomList: ChatUser[];
   isChatBoxOpen: boolean;
   data: any;
   chatRoomName: string;
@@ -72,7 +72,7 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatMessages = action.payload;
     },
-    setUserList: (state, action: PayloadAction<ChatUserList[]>) => {
+    setUserList: (state, action: PayloadAction<ChatUser[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.userList = action.payload;
     },
@@ -85,7 +85,7 @@ export const chatSlice = createSlice({
         body: action.payload,
       });
     },
-    setChatRoomList: (state, action: PayloadAction<ChatUserList[]>) => {
+    setChatRoomList: (state, action: PayloadAction<ChatUser[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomList = action.payload;
     },
@@ -115,9 +115,9 @@ export const chatSlice = createSlice({
       state.data = action.payload;
     },
     getChatRoomInfoSuccessful: (state, action: PayloadAction<any>) => {
-      state.socket.emit('getChatRoomInfo', {
-        chatRoomId: action.payload.chatRoomId,
-      });
+      // state.socket.emit('getChatRoomInfo', {
+      //   chatRoomId: action.payload.chatRoomId,
+      // });
     },
   },
 });
@@ -174,13 +174,13 @@ export const createChatRoom =
   };
 
 export const getUserList =
-  (userList: ChatUserList[]) => async (dispatch: AppDispatch) => {
+  (userList: ChatUser[]) => async (dispatch: AppDispatch) => {
     dispatch(setUserList(userList));
   };
 
 export const getChatRoomList =
-  (chatRoomList: ChatUserList[]) => async (dispatch: AppDispatch) => {
-    console.log('getChatRoomList action', chatRoomList);
+  (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
+    console.log('getChatRoomList action');
     dispatch(setChatRoomList(chatRoomList));
   };
 export const sendMessage =

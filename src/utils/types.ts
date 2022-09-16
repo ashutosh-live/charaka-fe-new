@@ -6,7 +6,7 @@ export enum SERVICE_STATUS {
   INPROGRESS,
 }
 
-export type ChatUserList = {
+export type ChatUser = {
   userId: number;
   firstName: string;
   lastName: string;
