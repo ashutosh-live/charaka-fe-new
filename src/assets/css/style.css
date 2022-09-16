@@ -4522,8 +4522,7 @@ label.disabled {
     position: relative;
     padding-left: 15px;
 }
-
-.chatBlock-container .chat-detail-container .chating-header h3:after {
+.chatBlock-container .chat-detail-container .chating-header h3.active:after {
     width: 10px;
     height: 10px;
     border-radius: 100%;
@@ -4534,6 +4533,18 @@ label.disabled {
     top: 10px;
     z-index: 99999;
 }
+.chatBlock-container .chat-detail-container .chating-header h3.inActive:after {
+    width: 10px;
+    height: 10px;
+    border-radius: 100%;
+    background-color: #ccc;
+    position: absolute;
+    left: -3px;
+    content: "";
+    top: 10px;
+    z-index: 99999;
+}
+
 
 .chatBlock-container .chat-detail-container .chating-header .chatRight {
     padding: 0px;
