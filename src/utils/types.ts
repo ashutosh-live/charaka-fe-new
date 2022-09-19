@@ -17,3 +17,9 @@ export type ChatUser = {
   lastUsedDate: string;
   unreadCount: number;
 };
+
+export type SendMessage = {
+  chatRoomId: number;
+  recieverId: number;
+  message: string;
+};

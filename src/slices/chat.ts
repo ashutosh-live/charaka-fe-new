@@ -1,11 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { AppDispatch } from '../store';
-import { useCookies } from 'react-cookie';
 // eslint-disable-next-line import/no-named-as-default
-import io from 'socket.io-client';
 
-import { ChatUser, SERVICE_STATUS } from '../utils/types';
+import { ChatUser, SendMessage, SERVICE_STATUS } from '../utils/types';
 
 interface Chat {
   status: SERVICE_STATUS;
@@ -72,10 +70,6 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatMessages = action.payload;
     },
-    setUserList: (state, action: PayloadAction<ChatUser[]>) => {
-      state.status = SERVICE_STATUS.SUCCESS;
-      state.userList = action.payload;
-    },
     createChatRoomSuccessful: (state, action) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomName = action.payload.chatRoomName;
@@ -89,10 +83,14 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomList = action.payload;
     },
-    sendMessageSuccessful: (state, action: PayloadAction<object>) => {
-      state.socket.emit('sendMessageToChatRoom', {
-        body: action.payload,
-      });
+    sendMessageSuccessful: (stat) => {
+      // state.socket.emit('sendMessageToChatRoom', action.payload);
+      // console.log('*************');
+      //state.socket.emit('getMessageByChatRoomId', { charRoomId: 1 });
+
+      // state.socket.emit('sendMessage', {
+      //   body: action.payload,
+      // });
     },
     closeChatSuccessful: (state) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -114,10 +112,21 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.data = action.payload;
     },
-    getChatRoomInfoSuccessful: (state, action: PayloadAction<any>) => {
-      // state.socket.emit('getChatRoomInfo', {
-      //   chatRoomId: action.payload.chatRoomId,
-      // });
+    getChatRoomInfoSuccessful: (state, action: PayloadAction<number>) => {
+      state.socket.emit(
+        'getMessageByChatRoomId',
+        action.payload,
+        (response: any) => {
+          console.log('test', response);
+        }
+      );
+      state.socket.on('errorHandler', (error:any, response: any) => {
+        console.log(error);
+        console.log(response);
+      });
+      state.socket.on('getMessageByChatRoomId', (response: any) => {
+        console.log(response);
+      });
     },
   },
 });
@@ -127,7 +136,6 @@ export const {
   socketConnectionSuccessful,
   getMessageData,
   clearChatMessages,
-  setUserList,
   createChatRoomSuccessful,
   setChatRoomList,
   sendMessageSuccessful,
@@ -140,14 +148,14 @@ export const {
 } = chatSlice.actions;
 
 export const connectSocket =
-  (token: string) => async (dispatch: AppDispatch) => {
+  (connectSocket: any) => async (dispatch: AppDispatch) => {
     //console.log(token);
-    const socket = io(`http://localhost:4000`, {
-      transports: ['websocket'],
-      query: { token: token },
-    });
+    // const socket = io(`http://localhost:4000`, {
+    //   transports: ['websocket'],
+    //   query: { token: token },
+    // });
     //console.log(socket);
-    dispatch(socketConnectionSuccessful({ socket }));
+    dispatch(socketConnectionSuccessful(connectSocket));
   };
 
 export const clearChatMsgsData = () => async (dispatch: AppDispatch) => {
@@ -173,30 +181,15 @@ export const createChatRoom =
     );
   };
 
-export const getUserList =
-  (userList: ChatUser[]) => async (dispatch: AppDispatch) => {
-    dispatch(setUserList(userList));
-  };
-
 export const getChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
     console.log('getChatRoomList action');
     dispatch(setChatRoomList(chatRoomList));
   };
 export const sendMessage =
-  (chatMsg: string, profilePic: string, chatRoomId: number) =>
-  async (dispatch: AppDispatch) => {
-    console.log(
-      'sendMessage action',
-      chatMsg + ' ' + profilePic + ' ' + chatRoomId
-    );
-    dispatch(
-      sendMessageSuccessful({
-        message: chatMsg,
-        chatRoomId: chatRoomId,
-        profilePic: profilePic,
-      })
-    );
+  (sendMessage: SendMessage) => async (dispatch: AppDispatch) => {
+    console.log('sendMessage action', sendMessage);
+    dispatch(sendMessageSuccessful(sendMessage));
   };
 export const closeChat = () => async (dispatch: AppDispatch) => {
   dispatch(closeChatSuccessful());
@@ -213,12 +206,8 @@ export const openChatBox = () => async (dispatch: AppDispatch) => {
 };
 
 export const getChatRoomInfo =
-  (response: any) => async (dispatch: AppDispatch) => {
-    console.log('getChatRoomInfo action', response);
-    const chatRoomId: number =
-      response && response.data && response.data.chatRoomId
-        ? response.data.chatRoomId
-        : response;
+  (chatRoomId: number) => async (dispatch: AppDispatch) => {
+    console.log('getChatRoomInfo action', chatRoomId);
     dispatch(getChatRoomInfoSuccessful({ chatRoomId: chatRoomId }));
   };
 export const setChatRoomInfo =

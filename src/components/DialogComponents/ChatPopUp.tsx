@@ -2,12 +2,11 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
-
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
-import { getChatRoomInfo, getChatRoomList } from '../../slices/chat';
-import { ChatUser } from '../../utils/types';
 
+import { connectSocket, getChatRoomList } from '../../slices/chat';
+import { ChatUser, SendMessage } from '../../utils/types';
 const ChatPopUp = () => {
   const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -17,35 +16,43 @@ const ChatPopUp = () => {
   const [socket, setSocket] = useState<any>(null);
   const [showChatBox, setShowChatBox] = useState(false);
   const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
+  const [chatRoomDetails, setChatRoomDetails] = useState([]);
+  const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
+    // const socketConnection = io(`https://dev.api.charaka.tech`, {
+    //   transports: ['websocket'],
+    //   query: { token: token },
+    // });
     const socketConnection = io(`http://localhost:4000`, {
       transports: ['websocket'],
       query: { token: token },
     });
-    console.log(socketConnection);
+
+    // socket.on('connect_error', (err: any) => {
+    //   console.log(`connect_error due to ${err.message}`);
+    // });
     setSocket(socketConnection);
+
+    dispatch(connectSocket(socketConnection));
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         if (!response.error) {
-          console.log('****');
           dispatch(getChatRoomList(response.data));
         }
       });
-    return () => {
-      socketConnection.close();
-      setSocket(socketConnection);
-    };
+    // return () => {
+    //   socketConnection.close();
+    //   setSocket(socketConnection);
+    // };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setSocket]);
+  }, [setSocket, chatRoomDetails]);
 
   useEffect(() => {
-    console.log('I in useeffect 2 ');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         if (!response.error) {
-          console.log('****');
           dispatch(getChatRoomList(response.data));
         }
       });
@@ -54,13 +61,61 @@ const ChatPopUp = () => {
   //   socketObj.socket.on('errorHandler', (response: any) => {
   //     console.log(response);
   //   });
+
   const handleChatClick = (userObj: ChatUser) => {
+    console.log(userObj);
     setShowChatBox(true);
     setChatRoomUser(userObj);
+    // console.log(chatRoomUser, '1');
+    // setChatRoomUser({
+    //   ...userObj,
+    //   ['chatRoomInfo']: [],
+    // });
+    setChatRoomDetails([]);
     if (userObj.chatRoomId > 0) {
-      dispatch(getChatRoomInfo(userObj.chatRoomId));
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomId']: userObj.chatRoomId,
+        ['recieverId']: userObj.userId,
+      });
+      socket.emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId });
+      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+        setChatRoomDetails(response.data);
+      });
     }
   };
+
+  const handleSendMessage = () => {
+    (async () => {
+      console.log(sendMessageData);
+      socket.emit('sendMessageToChatRoom', sendMessageData);
+      socket.on('sendMessageToChatRoomSuccess', (response: any) => {
+        console.log(response.error);
+        if (!response.error) {
+          console.log('test');
+          setSendMessageData({ ...sendMessageData, ['message']: '' });
+
+          socket.emit('getMessageByChatRoomId', {
+            chatRoomId: chatRoomUser.chatRoomId,
+          });
+          socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+            setChatRoomDetails(response.data);
+          });
+        }
+      });
+      socket.on('errorHandler', (response: any) => {
+        console.log(response, 'I am in ');
+      });
+    })();
+  };
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setSendMessageData({
+      ...sendMessageData,
+      [event.currentTarget.name]: event.currentTarget.value,
+    });
+  };
+  //console.log(chatRoomDetails);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -115,6 +170,7 @@ const ChatPopUp = () => {
                 {chatRoomList &&
                   chatRoomList.length > 0 &&
                   chatRoomList.map((obj, key) => {
+                    //console.log(obj, 'I am 1st');
                     return (
                       <li
                         className=""
@@ -146,11 +202,7 @@ const ChatPopUp = () => {
                               {obj.lastName && obj.lastName}
                             </span>
                             <p>{obj.latestMessage && obj.latestMessage}</p>
-                            <i>
-                              {/* {obj.lastUsedDate &&
-                                format(+obj.lastUsedDate, DEFAULT_DATE_FORMAT)} */}
-                              {obj.lastUsedDate && obj.lastUsedDate}
-                            </i>
+                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
                           </div>
                           {obj.unreadCount && obj.unreadCount > 0 && (
                             <div className="notification-count">
@@ -291,187 +343,58 @@ const ChatPopUp = () => {
           </div>
           <div className="converstion-container">
             <ul className="converstion-listing">
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      tempor incididunt ut labore et dolore magna aliqua. Ut
-                      enim ad minim veniam
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li className="rightMeassage">
-                <div className="status-badge rightSet">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      print, and publishing industries for previewing layouts
-                      and visual mockups.
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>Ut enim ad minim veniam</p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li className="rightMeassage">
-                <div className="status-badge rightSet">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>origins, as well as a random</p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      Giving information on its origins, as well as a random
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li className="rightMeassage">
-                <div className="status-badge rightSet">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      You signed out of your account It's a good idea to close
-                      all browser windows.
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="chat-day-title">
-                  <span className="title">Today</span>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      Reference site about Lorem Ipsum, giving information on
-                      its origins, as well as a random
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      tempor incididunt ut labore et dolore magna aliqua. Ut
-                      enim ad minim veniam
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li className="rightMeassage">
-                <div className="status-badge rightSet">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      print, and publishing industries for previewing layouts
-                      and visual mockups.
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>Ut enim ad minim veniam</p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      tempor incididunt ut labore et dolore magna aliqua. Ut
-                      enim ad minim veniam
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li className="rightMeassage">
-                <div className="status-badge rightSet">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>
-                      print, and publishing industries for previewing layouts
-                      and visual mockups.
-                    </p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />
-                </div>
-                <div className="status-content">
-                  <div className="received_withd_msg">
-                    <p>Ut enim ad minim veniam</p>
-                    <span className="time_date"> 4:16 PM | August 10</span>
-                  </div>
-                </div>
-              </li>
+              {chatRoomDetails &&
+                chatRoomDetails.map((obj: any, key) => {
+                  return (
+                    <>
+                      {/* <li>
+                        <div className="chat-day-title">
+                          <span className="title">Today</span>
+                        </div>
+                      </li> */}
+                      <li
+                        key={key}
+                        className={
+                          obj.userId == authUser?.id ? 'rightMeassage' : ''
+                        }
+                      >
+                        <div className="status-badge rightSet">
+                          {/* <img src={Images.UserImage} alt="" className="" /> */}
+                          {typeof authUser?.profileImage === 'string' ? (
+                            <>
+                              <S3UserImage
+                                user={authUser}
+                                className="img-fluid"
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <Base64Image
+                                className="img-fluid"
+                                src={authUser?.profileImage}
+                              />
+                            </>
+                          )}
+                        </div>
+                        <div className="status-content">
+                          <div className="received_withd_msg">
+                            <p>{obj.message}</p>
+                            <span className="time_date"> {obj.createdBy}</span>
+                          </div>
+                        </div>
+                      </li>
+                    </>
+                  );
+                })}
             </ul>
           </div>
           <div className="type_msg">
             <textarea
-              type="text"
+              name="message"
               className="write_msg"
               placeholder="Type a message"
+              onChange={(e) => handleInputChange(e)}
+              value={sendMessageData.message || ''}
             ></textarea>
             <div className="input_msg_write">
               <ul className="action-Icon">
@@ -486,9 +409,8 @@ const ChatPopUp = () => {
                     src={Images.SendIcon}
                     alt=""
                     className=""
-                    onClick={(e) => {
-                      handleSendMessage(e);
-                    }}
+                    onClick={handleSendMessage}
+                    aria-hidden="true"
                   />
                 </li>
               </ul>
