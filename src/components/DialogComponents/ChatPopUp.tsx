@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
-import format from 'date-fns/format';
+import { Base64Image, S3UserImage } from '../../helper';
 
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
 import { getChatRoomInfo, getChatRoomList } from '../../slices/chat';
-import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
 import { ChatUser } from '../../utils/types';
 
 const ChatPopUp = () => {
   const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
+  const authUser = useAppSelector((state) => state.auth.userDetails);
   const dispatch = useAppDispatch();
 
   const [socket, setSocket] = useState<any>(null);
@@ -88,51 +88,8 @@ const ChatPopUp = () => {
             </button>
             <input type="text" placeholder="Search" />
           </div>
-          {/* <ul className="nav nav-tabs" id="myTab" role="tablist">
-            <li className="nav-item" role="presentation">
-              <button
-                className="nav-link active"
-                id="home-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#home"
-                type="button"
-                role="tab"
-                aria-controls="home"
-                aria-selected="true"
-              >
-                <img src={Images.ClockIcon} alt="" className="" />
-              </button>
-            </li>
-
-            <li className="nav-item" role="presentation">
-              <button
-                className="nav-link"
-                id="profile-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#profile"
-                type="button"
-                role="tab"
-                aria-controls="profile"
-                aria-selected="false"
-              >
-                <img src={Images.ClockIcon} alt="" className="" />
-              </button>
-            </li>
-            <li className="nav-item" role="presentation">
-              <button
-                className="nav-link"
-                id="contact-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#contact"
-                type="button"
-                role="tab"
-                aria-controls="contact"
-                aria-selected="false"
-              >
-                <img src={Images.ClockIcon} alt="" className="" />
-              </button>
-            </li>
-            <li className="nav-item" role="presentation">
+          <ul className="nav nav-tabs" id="myTab" role="tablist">
+            {/* <li className="nav-item" role="presentation">
               <button
                 className="nav-link"
                 id="spilt-tab"
@@ -145,8 +102,8 @@ const ChatPopUp = () => {
               >
                 <img src={Images.ClockIcon} alt="" className="" />
               </button>
-            </li>
-          </ul> */}
+            </li> */}
+          </ul>
           <div className="tab-content" id="myTabContent">
             <div
               className="tab-pane fade show active"
@@ -160,6 +117,7 @@ const ChatPopUp = () => {
                   chatRoomList.map((obj, key) => {
                     return (
                       <li
+                        className=""
                         key={key}
                         onClick={() => handleChatClick(obj)}
                         aria-hidden="true"
@@ -256,28 +214,51 @@ const ChatPopUp = () => {
           <div className="frontUser-Screen">
             <div className="chatUser-info">
               <div className="status-badge active">
-                <img src={Images.UserImage} alt="" className="" />       
+                {typeof authUser?.profileImage === 'string' ? (
+                  <>
+                    <S3UserImage user={authUser} className="img-fluid" />
+                  </>
+                ) : (
+                  <>
+                    <Base64Image
+                      className="img-fluid"
+                      src={authUser?.profileImage}
+                    />
+                  </>
+                )}
               </div>
               <div className="status-content">
                 <span>Welcome !</span>
-                <h3>Michael Harris</h3>                                 
+                <h3>
+                  {authUser?.firstName} {authUser?.lastName}
+                </h3>
               </div>
               <div className="showProfile">
-                <a href="#">Show Profile</a>
-              </div>           
+                <Link to="/editProfile">Show Profile</Link>
+              </div>
             </div>
-            <div className="main-Logo-view">
-              <a href="Javascript:void(0);" title="">
-                <img src="img/logo.png" />
-              </a>
-            </div>                              
+            {/* <div className="main-Logo-view">
+              <Link to="Javascript:void(0);" title="">
+                <img
+                  src={Images.CharakaGreenLogo}
+                  alt="logo"
+                  className="charaka-logo"
+                />
+              </Link>
+            </div> */}
           </div>
-        </div> 
+        </div>
       )}
       {showChatBox && (
         <div className="chat-detail-container">
           <div className="chating-header">
-            <h3>
+            <h3
+              className={
+                chatRoomUser.isUserOnline && chatRoomUser.isUserOnline === 0
+                  ? 'inActive'
+                  : 'active'
+              }
+            >
               {chatRoomUser.firstName && chatRoomUser.firstName}{' '}
               {chatRoomUser.lastName && chatRoomUser.lastName}
             </h3>
@@ -501,7 +482,14 @@ const ChatPopUp = () => {
                   <img src={Images.AttachIcon} alt="" className="" />
                 </li>
                 <li>
-                  <img src={Images.SendIcon} alt="" className="" />
+                  <img
+                    src={Images.SendIcon}
+                    alt=""
+                    className=""
+                    onClick={(e) => {
+                      handleSendMessage(e);
+                    }}
+                  />
                 </li>
               </ul>
             </div>
