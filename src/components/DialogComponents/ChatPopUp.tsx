@@ -7,6 +7,7 @@ import * as Images from '../../assets/images';
 
 import { connectSocket, getChatRoomList } from '../../slices/chat';
 import { ChatUser, SendMessage } from '../../utils/types';
+import TinyMCEEditor from '../Editor';
 const ChatPopUp = () => {
   const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -21,14 +22,15 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    const socketConnection = io(`https://dev.api.charaka.tech`, {
-      transports: ['websocket'],
-      query: { token: token },
-    });
-    // const socketConnection = io(`http://localhost:4000`, {
+    // const socketConnection = io(`https://dev.api.charaka.tech`, {
     //   transports: ['websocket'],
     //   query: { token: token },
     // });
+    const socketUrl = process.env.SOCKET_URL;
+    const socketConnection = io(`${socketUrl}`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
 
     // socket.on('connect_error', (err: any) => {
     //   console.log(`connect_error due to ${err.message}`);
@@ -57,57 +59,36 @@ const ChatPopUp = () => {
         }
       });
   });
-  // socketObj &&
-  //   socketObj.socket.on('errorHandler', (response: any) => {
-  //     console.log(response);
-  //   });
 
   const handleChatClick = (userObj: ChatUser) => {
-    console.log(userObj);
     setShowChatBox(true);
     setChatRoomUser(userObj);
-    // console.log(chatRoomUser, '1');
-    // setChatRoomUser({
-    //   ...userObj,
-    //   ['chatRoomInfo']: [],
-    // });
     setChatRoomDetails([]);
+
+    setSendMessageData({
+      ...sendMessageData,
+      ['chatRoomId']: userObj.chatRoomId,
+      ['recieverId']: userObj.userId,
+    });
+
     if (userObj.chatRoomId > 0) {
-      setSendMessageData({
-        ...sendMessageData,
-        ['chatRoomId']: userObj.chatRoomId,
-        ['recieverId']: userObj.userId,
-      });
       socket.emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId });
       socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+        console.log(response);
         setChatRoomDetails(response.data);
       });
     }
   };
 
   const handleSendMessage = () => {
-    (async () => {
-      console.log(sendMessageData);
-      socket.emit('sendMessageToChatRoom', sendMessageData);
-      socket.on('sendMessageToChatRoomSuccess', (response: any) => {
-        console.log(response.error);
-        if (!response.error) {
-          console.log('test');
-          setSendMessageData({ ...sendMessageData, ['message']: '' });
-
-          socket.emit('getMessageByChatRoomId', {
-            chatRoomId: chatRoomUser.chatRoomId,
-          });
-          socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
-            console.log(response, 'I am getMessageByChatRoomIdSuccess');
-            setChatRoomDetails(response.data);
-          });
-        }
-      });
-      socket.on('errorHandler', (response: any) => {
-        console.log(response, 'I am in ');
-      });
-    })();
+    socket.emit('sendMessageToChatRoom', sendMessageData);
+    socket.on('sendMessageToChatRoomSuccess', async (response: any) => {
+      if (!response.error) {
+        setSendMessageData({ ...sendMessageData, ['message']: '' });
+        console.log(response.data);
+        setChatRoomDetails(response.data);
+      }
+    });
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -390,6 +371,28 @@ const ChatPopUp = () => {
             </ul>
           </div>
           <div className="type_msg">
+            {/* <TinyMCEEditor
+              value={sendMessageData.message || ''}
+              init={{
+                height: 250,
+                menubar: false,
+                branding: false,
+                setup: (editor: any) => {
+                  editor.on('focus', function (e: any) {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = '#eee';
+                    }
+                  });
+                  editor.on('blur', function (e: any) {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = 'red';
+                    }
+                  });
+                },
+              }}
+            /> */}
             <textarea
               name="message"
               className="write_msg"
