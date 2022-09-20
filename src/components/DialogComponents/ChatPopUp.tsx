@@ -38,6 +38,15 @@ const ChatPopUp = () => {
           dispatch(getChatRoomList(response.data));
         }
       });
+
+    // socket &&
+    //   socket.on('chat-list-response', (response: any) => {
+    //     console.log(response);
+    //   });
+
+    // return () => {
+    //   window.removeEventListener('beforeunload', handleSocketClose);
+    // };
     // return () => {
     //   console.log('test');
     //   socket && socket.on('disconnect');
@@ -71,7 +80,6 @@ const ChatPopUp = () => {
     if (userObj.chatRoomId > 0) {
       socket.emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId });
       socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
-        console.log(response);
         setChatRoomDetails(response.data);
       });
     }
@@ -114,7 +122,11 @@ const ChatPopUp = () => {
       <div className="chat-Listing-block">
         <div className="modal-header">
           <div className="chat-header">
-            <h3>WEHELP</h3>
+            <h3>
+              <Link to="Javascript:void(0);" title="">
+                <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
+              </Link>
+            </h3>
             <ul className="chatRight">
               <li>
                 <Link to="javascript:void(0);">
@@ -174,7 +186,7 @@ const ChatPopUp = () => {
                         <div className="chatUser-info">
                           <div
                             className={
-                              obj.isUserOnline && obj.isUserOnline === 1
+                              obj.isUserOnline && obj.isUserOnline == 1
                                 ? 'status-badge active'
                                 : 'status-badge'
                             }
@@ -192,7 +204,6 @@ const ChatPopUp = () => {
                           <div className="status-content">
                             <span>
                               {obj.firstName && obj.firstName}{' '}
-                              {obj.isUserOnline}
                               {obj.lastName && obj.lastName}
                             </span>
                             <p>{obj.latestMessage && obj.latestMessage}</p>
@@ -300,9 +311,9 @@ const ChatPopUp = () => {
           <div className="chating-header">
             <h3
               className={
-                chatRoomUser.isUserOnline && chatRoomUser.isUserOnline === 0
-                  ? 'inActive'
-                  : 'active'
+                chatRoomUser.isUserOnline && chatRoomUser.isUserOnline == 1
+                  ? 'active'
+                  : 'inActive'
               }
             >
               {chatRoomUser.firstName && chatRoomUser.firstName}{' '}
@@ -411,6 +422,11 @@ const ChatPopUp = () => {
               placeholder="Type a message"
               onChange={(e) => handleInputChange(e)}
               value={sendMessageData.message || ''}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handleSendMessage;
+                }
+              }}
             ></textarea>
             <div className="input_msg_write">
               <ul className="action-Icon">
