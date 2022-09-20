@@ -8,6 +8,8 @@ import * as Images from '../../assets/images';
 import { connectSocket, getChatRoomList } from '../../slices/chat';
 import { ChatUser, SendMessage } from '../../utils/types';
 import TinyMCEEditor from '../Editor';
+import auth from '../../slices/auth';
+
 const ChatPopUp = () => {
   const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -37,6 +39,8 @@ const ChatPopUp = () => {
         }
       });
     // return () => {
+    //   console.log('test');
+    //   socket && socket.on('disconnect');
     //   socketConnection.close();
     //   setSocket(socketConnection);
     // };
@@ -170,7 +174,7 @@ const ChatPopUp = () => {
                         <div className="chatUser-info">
                           <div
                             className={
-                              obj.isUserOnline && obj.unreadCount === 1
+                              obj.isUserOnline && obj.isUserOnline === 1
                                 ? 'status-badge active'
                                 : 'status-badge'
                             }
@@ -188,6 +192,7 @@ const ChatPopUp = () => {
                           <div className="status-content">
                             <span>
                               {obj.firstName && obj.firstName}{' '}
+                              {obj.isUserOnline}
                               {obj.lastName && obj.lastName}
                             </span>
                             <p>{obj.latestMessage && obj.latestMessage}</p>
