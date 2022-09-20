@@ -99,6 +99,7 @@ const ChatPopUp = () => {
             chatRoomId: chatRoomUser.chatRoomId,
           });
           socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+            console.log(response, 'I am getMessageByChatRoomIdSuccess');
             setChatRoomDetails(response.data);
           });
         }
