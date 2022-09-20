@@ -21,23 +21,15 @@ const ChatPopUp = () => {
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    // const socketConnection = io(`https://dev.api.charaka.tech`, {
-    //   transports: ['websocket'],
-    //   query: { token: token },
-    // });
     const socketUrl = process.env.SOCKET_URL;
     const socketConnection = io(`${socketUrl}`, {
       transports: ['websocket'],
       query: { token: token },
     });
-
-    // socket.on('connect_error', (err: any) => {
-    //   console.log(`connect_error due to ${err.message}`);
-    // });
     setSocket(socketConnection);
 
     dispatch(connectSocket(socketConnection));
+
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         if (!response.error) {
@@ -58,6 +50,7 @@ const ChatPopUp = () => {
           dispatch(getChatRoomList(response.data));
         }
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   });
 
   const handleChatClick = (userObj: ChatUser) => {
@@ -82,11 +75,25 @@ const ChatPopUp = () => {
 
   const handleSendMessage = () => {
     socket.emit('sendMessageToChatRoom', sendMessageData);
-    socket.on('sendMessageToChatRoomSuccess', async (response: any) => {
+    socket.once('sendMessageToChatRoomSuccess', async (response: any) => {
       if (!response.error) {
         setSendMessageData({ ...sendMessageData, ['message']: '' });
-        console.log(response.data);
-        setChatRoomDetails(response.data);
+        chatRoomDetails.splice(0, 0, response.data);
+        setChatRoomDetails(chatRoomDetails);
+        setChatRoomUser({
+          ...chatRoomUser,
+          ['latestMessage']: response.data.message,
+          ['lastUsedDate']: response.data.createdAt,
+        });
+
+        setTimeout(function () {
+          socket.emit('getMessageByChatRoomId', {
+            chatRoomId: chatRoomUser.chatRoomId,
+          });
+          socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+            setChatRoomDetails(response.data);
+          });
+        }, 1000);
       }
     });
   };
