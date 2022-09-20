@@ -21,14 +21,14 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    // const socketConnection = io(`https://dev.api.charaka.tech`, {
-    //   transports: ['websocket'],
-    //   query: { token: token },
-    // });
-    const socketConnection = io(`http://localhost:4000`, {
+    const socketConnection = io(`https://dev.api.charaka.tech`, {
       transports: ['websocket'],
       query: { token: token },
     });
+    // const socketConnection = io(`http://localhost:4000`, {
+    //   transports: ['websocket'],
+    //   query: { token: token },
+    // });
 
     // socket.on('connect_error', (err: any) => {
     //   console.log(`connect_error due to ${err.message}`);
