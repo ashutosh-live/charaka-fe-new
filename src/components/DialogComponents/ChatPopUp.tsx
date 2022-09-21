@@ -1,17 +1,11 @@
 import { Link } from 'react-router-dom';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
-import Picker from 'emoji-picker-react';
-import AsyncSelect from 'react-select/async';
 
-import { connectSocket, getChatRoomList } from '../../slices/chat';
 import { ChatUser, SendMessage } from '../../utils/types';
-import TinyMCEEditor from '../Editor';
-import auth from '../../slices/auth';
-import { debounce } from 'lodash';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -24,6 +18,7 @@ const ChatPopUp = () => {
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
+  const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
   const socketUrl = process.env.SOCKET_URL;
 
   useEffect(() => {
@@ -31,7 +26,7 @@ const ChatPopUp = () => {
       transports: ['websocket'],
       query: { token: token },
     });
-    // console.log(socketConnection);
+
     setSocket(socketConnection);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -42,6 +37,7 @@ const ChatPopUp = () => {
         .emit('getChatRoomList')
         .once('getChatRoomList', (response: any) => {
           setChatRoomList(response.data);
+          setOnlineUsers(response.onlineUsers);
         });
 
     if (chatRoomUser.chatRoomId) {
@@ -108,6 +104,7 @@ const ChatPopUp = () => {
     setSearchVal(event.currentTarget.value);
   };
 
+  console.log(onlineUsers);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -192,7 +189,7 @@ const ChatPopUp = () => {
                         <div className="chatUser-info">
                           <div
                             className={
-                              obj.isUserOnline && obj.isUserOnline == 1
+                              onlineUsers.includes(obj.userId)
                                 ? 'status-badge active'
                                 : 'status-badge'
                             }
@@ -317,7 +314,7 @@ const ChatPopUp = () => {
           <div className="chating-header">
             <h3
               className={
-                chatRoomUser.isUserOnline && chatRoomUser.isUserOnline == 1
+                onlineUsers.includes(chatRoomUser.userId)
                   ? 'active'
                   : 'inActive'
               }
