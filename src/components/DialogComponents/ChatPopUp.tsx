@@ -22,9 +22,9 @@ const ChatPopUp = () => {
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
   const [activeTabPropId, setActiveTabPropId] = useState(0);
-
+  const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
-
+  let previousDate = 0;
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
       transports: ['websocket'],
@@ -107,8 +107,21 @@ const ChatPopUp = () => {
   ) => {
     setSearchVal(event.currentTarget.value);
   };
+  const renderDate = (chat: any, dateNum: any) => {
+    const timestampDate = format(chat.createdAt, 'EEEE, dd/MM/yyyy');
 
-  console.log(onlineUsers);
+    // Add to Set so it does not render again
+    dates.add(dateNum);
+    return (
+      <li>
+        <div className="chat-day-title">
+          <span className="title">{timestampDate}</span>
+        </div>
+      </li>
+    );
+  };
+
+  console.log(chatRoomDetails);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -345,13 +358,10 @@ const ChatPopUp = () => {
             <ul className="converstion-listing">
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
+                  const dateNum = format(obj.createdAt, 'ddMMyyyy');
                   return (
                     <>
-                      {/* <li>
-                        <div className="chat-day-title">
-                          <span className="title">Today</span>
-                        </div>
-                      </li> */}
+                      {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
                       <li
                         key={key}
                         className={
@@ -359,7 +369,6 @@ const ChatPopUp = () => {
                         }
                       >
                         <div className="status-badge rightSet">
-                          {/* <img src={Images.UserImage} alt="" className="" /> */}
                           {typeof authUser?.profileImage === 'string' ? (
                             <>
                               <S3UserImage
@@ -388,6 +397,7 @@ const ChatPopUp = () => {
                       </li>
                     </>
                   );
+                  previousDate = obj.createdAt;
                 })}
             </ul>
           </div>

@@ -4608,7 +4608,7 @@ label.disabled {
     overflow: auto;
     height: 79vh;
     display: flex;
-    flex-flow: column-reverse;
+    flex-flow: column;
 }
 
 .chatBlock-container .chat-detail-container .converstion-container .converstion-listing li {
