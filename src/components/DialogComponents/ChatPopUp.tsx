@@ -8,6 +8,9 @@ import * as Images from '../../assets/images';
 
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
+import { now } from 'lodash';
+import { isFriday, isThursday, isToday, isTuesday, isWednesday, isYesterday } from 'date-fns';
+import { isMonday } from 'date-fns/esm';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -109,19 +112,32 @@ const ChatPopUp = () => {
   };
   const renderDate = (chat: any, dateNum: any) => {
     const timestampDate = format(chat.createdAt, 'EEEE, dd/MM/yyyy');
-
     // Add to Set so it does not render again
     dates.add(dateNum);
     return (
       <li>
         <div className="chat-day-title">
-          <span className="title">{timestampDate}</span>
+          <span className="title">
+            {isToday(chat.createdAt)
+              ? 'Today'
+              : isYesterday(chat.createdAt)
+              ? 'Yesterday'
+              : isMonday(chat.createdAt)
+              ? 'Monday'
+              : isTuesday(chat.createdAt)
+              ? 'Tuesday'
+              : isWednesday(chat.createdAt)
+              ? 'Wednesday'
+              : isThursday(chat.createdAt)
+              ? 'Thursday'
+              : isFriday(chat.createdAt)
+              ? 'Firday'
+              : timestampDate}{' '}
+          </span>
         </div>
       </li>
     );
   };
-
-  console.log(chatRoomDetails);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
