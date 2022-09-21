@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
+import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 
 import { ChatUser, SendMessage } from '../../utils/types';
+import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -19,6 +21,8 @@ const ChatPopUp = () => {
   const [searchVal, setSearchVal] = useState('');
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
+  const [activeTabPropId, setActiveTabPropId] = useState(0);
+
   const socketUrl = process.env.SOCKET_URL;
 
   useEffect(() => {
@@ -53,11 +57,11 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomList, socket, sendMessageData]);
 
-  const handleChatClick = (userObj: ChatUser) => {
+  const handleChatClick = (key, userObj: ChatUser) => {
     setShowChatBox(true);
     setChatRoomUser(userObj);
     setChatRoomDetails([]);
-
+    setActiveTabPropId(key);
     setSendMessageData({
       ...sendMessageData,
       ['chatRoomId']: userObj.chatRoomId,
@@ -181,9 +185,9 @@ const ChatPopUp = () => {
                   ).map((obj, key) => {
                     return (
                       <li
-                        className=""
+                        className={activeTabPropId === key ? 'active' : ''}
                         key={key}
-                        onClick={() => handleChatClick(obj)}
+                        onClick={() => handleChatClick(key, obj)}
                         aria-hidden="true"
                       >
                         <div className="chatUser-info">
@@ -293,19 +297,7 @@ const ChatPopUp = () => {
                   {authUser?.firstName} {authUser?.lastName}
                 </h3>
               </div>
-              <div className="showProfile">
-                <Link to="/editProfile">Show Profile</Link>
-              </div>
             </div>
-            {/* <div className="main-Logo-view">
-              <Link to="Javascript:void(0);" title="">
-                <img
-                  src={Images.CharakaGreenLogo}
-                  alt="logo"
-                  className="charaka-logo"
-                />
-              </Link>
-            </div> */}
           </div>
         </div>
       )}
