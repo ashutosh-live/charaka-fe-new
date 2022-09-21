@@ -58,7 +58,7 @@ const ChatPopUp = () => {
     //   setSocket(socketConnection);
     // };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setSocket, chatRoomDetails]);
+  }, [setSocket, chatRoomDetails, sendMessageData]);
 
   useEffect(() => {
     socket &&
@@ -70,13 +70,6 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
 
-  // const showEmojis = () => {
-  //   console.log('test');
-  //   return <Picker onEmojiClick={onEmojiClick} />;
-  // };
-  // const onEmojiClick = (event: any, emojiObject: any) => {
-  //   setChosenEmoji(emojiObject);
-  // };
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
     setChatRoomUser(userObj);
@@ -136,14 +129,6 @@ const ChatPopUp = () => {
   ) => {
     setSearchVal(event.currentTarget.value);
   };
-  // const loadOptions = useCallback(
-  //   debounce((inputValue: string, callback: any) => {
-  //     socket
-  //       .emit('searchUserToChat', { search: inputValue })
-  //       .once('searchUserToChat', (options: any) => callback(options.data));
-  //   }, 500),
-  //   []
-  // );
 
   return (
     <div className="modal-body">
