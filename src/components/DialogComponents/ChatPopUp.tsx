@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
+import Picker from 'emoji-picker-react';
+import AsyncSelect from 'react-select/async';
 
 import { connectSocket, getChatRoomList } from '../../slices/chat';
 import { ChatUser, SendMessage } from '../../utils/types';
 import TinyMCEEditor from '../Editor';
 import auth from '../../slices/auth';
+import { debounce } from 'lodash';
 
 const ChatPopUp = () => {
   const { chatRoomList } = useAppSelector((state) => state.chat);
@@ -21,6 +24,7 @@ const ChatPopUp = () => {
   const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
   const [chatRoomDetails, setChatRoomDetails] = useState([]);
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
+  const [searchVal, setSearchVal] = useState('');
 
   useEffect(() => {
     const socketUrl = process.env.SOCKET_URL;
@@ -66,6 +70,13 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
 
+  // const showEmojis = () => {
+  //   console.log('test');
+  //   return <Picker onEmojiClick={onEmojiClick} />;
+  // };
+  // const onEmojiClick = (event: any, emojiObject: any) => {
+  //   setChosenEmoji(emojiObject);
+  // };
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
     setChatRoomUser(userObj);
@@ -78,36 +89,39 @@ const ChatPopUp = () => {
     });
 
     if (userObj.chatRoomId > 0) {
-      socket.emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId });
-      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
-        setChatRoomDetails(response.data);
-      });
+      socket
+        .emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId })
+        .once('getMessageByChatRoomIdSuccess', (response: any) => {
+          setChatRoomDetails(response.data);
+        });
     }
   };
 
   const handleSendMessage = () => {
-    socket.emit('sendMessageToChatRoom', sendMessageData);
-    socket.once('sendMessageToChatRoomSuccess', async (response: any) => {
-      if (!response.error) {
-        setSendMessageData({ ...sendMessageData, ['message']: '' });
-        chatRoomDetails.splice(0, 0, response.data);
-        setChatRoomDetails(chatRoomDetails);
-        setChatRoomUser({
-          ...chatRoomUser,
-          ['latestMessage']: response.data.message,
-          ['lastUsedDate']: response.data.createdAt,
-        });
+    socket
+      .emit('sendMessageToChatRoom', sendMessageData)
+      .once('sendMessageToChatRoomSuccess', async (response: any) => {
+        if (!response.error) {
+          setSendMessageData({ ...sendMessageData, ['message']: '' });
+          // chatRoomDetails.splice(0, 0, response.data);
+          // setChatRoomDetails(chatRoomDetails);
+          // setChatRoomUser({
+          //   ...chatRoomUser,
+          //   ['latestMessage']: response.data.message,
+          //   ['lastUsedDate']: response.data.createdAt,
+          // });
 
-        setTimeout(function () {
-          socket.emit('getMessageByChatRoomId', {
-            chatRoomId: chatRoomUser.chatRoomId,
-          });
-          socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
-            setChatRoomDetails(response.data);
-          });
-        }, 1000);
-      }
-    });
+          //setTimeout(function () {
+          socket
+            .emit('getMessageByChatRoomId', {
+              chatRoomId: chatRoomUser.chatRoomId,
+            })
+            .once('getMessageByChatRoomIdSuccess', (response: any) => {
+              setChatRoomDetails(response.data);
+            });
+          // }, 1000);
+        }
+      });
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -116,7 +130,21 @@ const ChatPopUp = () => {
       [event.currentTarget.name]: event.currentTarget.value,
     });
   };
-  //console.log(chatRoomDetails);
+
+  const handleSearchUser = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setSearchVal(event.currentTarget.value);
+  };
+  // const loadOptions = useCallback(
+  //   debounce((inputValue: string, callback: any) => {
+  //     socket
+  //       .emit('searchUserToChat', { search: inputValue })
+  //       .once('searchUserToChat', (options: any) => callback(options.data));
+  //   }, 500),
+  //   []
+  // );
+
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -146,7 +174,11 @@ const ChatPopUp = () => {
             <button>
               <img src={Images.SearchIcon} alt="" className="" />
             </button>
-            <input type="text" placeholder="Search" />
+            <input
+              type="text"
+              placeholder="Search"
+              onChange={(e) => handleSearchUser(e)}
+            />
           </div>
           <ul className="nav nav-tabs" id="myTab" role="tablist">
             {/* <li className="nav-item" role="presentation">
@@ -172,10 +204,21 @@ const ChatPopUp = () => {
               aria-labelledby="home-tab"
             >
               <ul className="chat-listing-section">
+                {searchVal}
                 {chatRoomList &&
                   chatRoomList.length > 0 &&
-                  chatRoomList.map((obj, key) => {
-                    //console.log(obj, 'I am 1st');
+                  (searchVal === ''
+                    ? chatRoomList
+                    : chatRoomList.filter(({ firstName, lastName }) =>
+                        `${(firstName || '').trim().toLowerCase()} ${(
+                          lastName || ''
+                        )
+                          .trim()
+                          .toLowerCase()}`.includes(
+                          searchVal.trim().toLowerCase()
+                        )
+                      )
+                  ).map((obj, key) => {
                     return (
                       <li
                         className=""
@@ -431,7 +474,13 @@ const ChatPopUp = () => {
             <div className="input_msg_write">
               <ul className="action-Icon">
                 <li>
-                  <img src={Images.SmileIcon} alt="" className="" />
+                  <img
+                    src={Images.SmileIcon}
+                    alt=""
+                    className=""
+                    // onClick={showEmojis}
+                    aria-hidden="true"
+                  />
                 </li>
                 <li>
                   <img src={Images.AttachIcon} alt="" className="" />
