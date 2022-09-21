@@ -379,7 +379,10 @@ const ChatPopUp = () => {
                         <div className="status-content">
                           <div className="received_withd_msg">
                             <p>{obj.message}</p>
-                            <span className="time_date"> {obj.createdBy}</span>
+                            <span className="time_date">
+                              {' '}
+                              {format(+obj.createdAt, DEFAULT_DATE_FORMAT)}
+                            </span>
                           </div>
                         </div>
                       </li>
