@@ -8,9 +8,15 @@ import * as Images from '../../assets/images';
 
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
-import { now } from 'lodash';
-import { isFriday, isThursday, isToday, isTuesday, isWednesday, isYesterday } from 'date-fns';
-import { isMonday } from 'date-fns/esm';
+import {
+  isFriday,
+  isThursday,
+  isToday,
+  isTuesday,
+  isWednesday,
+  isYesterday,
+  isMonday,
+} from 'date-fns';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -148,7 +154,7 @@ const ChatPopUp = () => {
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
-            <ul className="chatRight">
+            {/* <ul className="chatRight">
               <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.AddIcon} alt="" className="" />
@@ -159,7 +165,7 @@ const ChatPopUp = () => {
                   <img src={Images.DotIcon} alt="" className="" />
                 </Link>
               </li>
-            </ul>
+            </ul> */}
           </div>
         </div>
         <div className="modal-body">
