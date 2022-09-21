@@ -14,10 +14,8 @@ import auth from '../../slices/auth';
 import { debounce } from 'lodash';
 
 const ChatPopUp = () => {
-  const { chatRoomList } = useAppSelector((state) => state.chat);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
-  const dispatch = useAppDispatch();
 
   const [socket, setSocket] = useState<any>(null);
   const [showChatBox, setShowChatBox] = useState(false);
@@ -25,50 +23,39 @@ const ChatPopUp = () => {
   const [chatRoomDetails, setChatRoomDetails] = useState([]);
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
+  const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
+  const socketUrl = process.env.SOCKET_URL;
 
   useEffect(() => {
-    const socketUrl = process.env.SOCKET_URL;
     const socketConnection = io(`${socketUrl}`, {
       transports: ['websocket'],
       query: { token: token },
     });
+    // console.log(socketConnection);
     setSocket(socketConnection);
-
-    dispatch(connectSocket(socketConnection));
-
-    socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        if (!response.error) {
-          dispatch(getChatRoomList(response.data));
-        }
-      });
-
-    // socket &&
-    //   socket.on('chat-list-response', (response: any) => {
-    //     console.log(response);
-    //   });
-
-    // return () => {
-    //   window.removeEventListener('beforeunload', handleSocketClose);
-    // };
-    // return () => {
-    //   console.log('test');
-    //   socket && socket.on('disconnect');
-    //   socketConnection.close();
-    //   setSocket(socketConnection);
-    // };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setSocket, chatRoomDetails, sendMessageData]);
+  }, []);
 
   useEffect(() => {
     socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        if (!response.error) {
-          dispatch(getChatRoomList(response.data));
-        }
-      });
+      socket
+        .emit('getChatRoomList')
+        .once('getChatRoomList', (response: any) => {
+          setChatRoomList(response.data);
+        });
+
+    if (chatRoomUser.chatRoomId) {
+      socket &&
+        socket
+          .emit('getMessageByChatRoomId', {
+            chatRoomId: chatRoomUser.chatRoomId,
+          })
+          .once('getMessageByChatRoomIdSuccess', (response: any) => {
+            setChatRoomDetails(response.data);
+          });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  });
+  }, [chatRoomList, socket, sendMessageData]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
@@ -96,23 +83,13 @@ const ChatPopUp = () => {
       .once('sendMessageToChatRoomSuccess', async (response: any) => {
         if (!response.error) {
           setSendMessageData({ ...sendMessageData, ['message']: '' });
-          // chatRoomDetails.splice(0, 0, response.data);
-          // setChatRoomDetails(chatRoomDetails);
-          // setChatRoomUser({
-          //   ...chatRoomUser,
-          //   ['latestMessage']: response.data.message,
-          //   ['lastUsedDate']: response.data.createdAt,
-          // });
-
-          //setTimeout(function () {
-          socket
-            .emit('getMessageByChatRoomId', {
-              chatRoomId: chatRoomUser.chatRoomId,
-            })
-            .once('getMessageByChatRoomIdSuccess', (response: any) => {
-              setChatRoomDetails(response.data);
-            });
-          // }, 1000);
+          // socket
+          //   .emit('getMessageByChatRoomId', {
+          //     chatRoomId: chatRoomUser.chatRoomId,
+          //   })
+          //   .once('getMessageByChatRoomIdSuccess', (response: any) => {
+          //     setChatRoomDetails(response.data);
+          //   });
         }
       });
   };
