@@ -33,7 +33,7 @@ const ChatPopUp = () => {
   const [activeTabPropId, setActiveTabPropId] = useState(0);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
-  let previousDate = 0;
+
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
       transports: ['websocket'],
@@ -88,20 +88,19 @@ const ChatPopUp = () => {
   };
 
   const handleSendMessage = () => {
-    socket
-      .emit('sendMessageToChatRoom', sendMessageData)
-      .once('sendMessageToChatRoomSuccess', async (response: any) => {
-        if (!response.error) {
-          setSendMessageData({ ...sendMessageData, ['message']: '' });
-          // socket
-          //   .emit('getMessageByChatRoomId', {
-          //     chatRoomId: chatRoomUser.chatRoomId,
-          //   })
-          //   .once('getMessageByChatRoomIdSuccess', (response: any) => {
-          //     setChatRoomDetails(response.data);
-          //   });
-        }
-      });
+    if (
+      sendMessageData.message &&
+      sendMessageData.message.trim().length > 0 &&
+      sendMessageData.recieverId > 0
+    ) {
+      socket
+        .emit('sendMessageToChatRoom', sendMessageData)
+        .once('sendMessageToChatRoomSuccess', async (response: any) => {
+          if (!response.error) {
+            setSendMessageData({ ...sendMessageData, ['message']: '' });
+          }
+        });
+    }
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -419,7 +418,6 @@ const ChatPopUp = () => {
                       </li>
                     </>
                   );
-                  previousDate = obj.createdAt;
                 })}
             </ul>
           </div>
@@ -454,7 +452,7 @@ const ChatPopUp = () => {
               value={sendMessageData.message || ''}
               onKeyPress={(e) => {
                 if (e.key === 'Enter') {
-                  handleSendMessage;
+                  handleSendMessage();
                 }
               }}
             ></textarea>
