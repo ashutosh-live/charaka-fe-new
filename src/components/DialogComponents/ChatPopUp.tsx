@@ -70,6 +70,7 @@ const ChatPopUp = () => {
 
     if (userObj.chatRoomId > 0) {
       socket
+        .emit('joinRoom', { chatRoomId: userObj.chatRoomId })
         .emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId })
         .once('getMessageByChatRoomIdSuccess', (response: any) => {
           setChatRoomDetails(response.data);
