@@ -66,11 +66,11 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomList, socket, sendMessageData]);
 
-  const handleChatClick = (key, userObj: ChatUser) => {
+  const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
-    setChatRoomUser(userObj);
     setChatRoomDetails([]);
-    setActiveTabPropId(key);
+    setChatRoomUser(userObj);
+    setActiveTabPropId(userObj.userId);
     setSendMessageData({
       ...sendMessageData,
       ['chatRoomId']: userObj.chatRoomId,
@@ -219,9 +219,11 @@ const ChatPopUp = () => {
                   ).map((obj, key) => {
                     return (
                       <li
-                        className={activeTabPropId === key ? 'active' : ''}
+                        className={
+                          activeTabPropId === obj.userId ? 'active' : ''
+                        }
                         key={key}
-                        onClick={() => handleChatClick(key, obj)}
+                        onClick={() => handleChatClick(obj)}
                         aria-hidden="true"
                       >
                         <div className="chatUser-info">
