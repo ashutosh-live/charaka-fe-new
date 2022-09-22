@@ -411,7 +411,11 @@ const ChatPopUp = () => {
                             <>
                               <Base64Image
                                 className="img-fluid"
-                                src={authUser?.profileImage}
+                                src={
+                                  obj.userId == authUser?.id
+                                    ? authUser?.profileImage
+                                    : obj.profileImage
+                                }
                               />
                             </>
                           )}
