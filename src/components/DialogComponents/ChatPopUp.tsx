@@ -97,7 +97,15 @@ const ChatPopUp = () => {
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
           if (!response.error) {
-            setSendMessageData({ ...sendMessageData, ['message']: '' });
+            setSendMessageData({
+              ...sendMessageData,
+              ['message']: '',
+              ['chatRoomId']: response.data.chatRoomId,
+            });
+            setChatRoomUser({
+              ...chatRoomUser,
+              ['chatRoomId']: response.data.chatRoomId,
+            });
           }
         });
     }
