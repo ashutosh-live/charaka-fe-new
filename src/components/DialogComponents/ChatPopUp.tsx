@@ -64,28 +64,23 @@ const ChatPopUp = () => {
           .once('getMessageByChatRoomIdSuccess', (response: any) => {
             setChatRoomDetails(response.data);
           });
+      functionalityRef.current?.scrollIntoView({
+        block: 'end',
+      });
     }
-    functionalityRef.current?.scrollIntoView({
-      block: 'end',
-    });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomList, socket, sendMessageData]);
 
   const handleChatClick = (key: any, userObj: ChatUser) => {
     setShowChatBox(true);
+    setChatRoomDetails([]);
+
     chatRoomUser.chatRoomId &&
       chatRoomUser.chatRoomId != userObj.chatRoomId &&
       socket.emit('leaveChatRoom', { chatRoomId: chatRoomUser.chatRoomId });
-
-    setChatRoomUser(userObj);
-    setChatRoomDetails([]);
     setActiveTabPropId(key);
-    setSendMessageData({
-      ...sendMessageData,
-      ['chatRoomId']: userObj.chatRoomId,
-      ['recieverId']: userObj.userId,
-    });
+    setChatRoomUser(userObj);
 
     if (userObj.chatRoomId > 0) {
       socket
@@ -95,10 +90,11 @@ const ChatPopUp = () => {
           setChatRoomDetails(response.data);
         });
     }
-    // if (functionalityRef.current) {
-    //   functionalityRef.current.scrollTop =
-    //     functionalityRef.current.scrollHeight;
-    // }
+    setSendMessageData({
+      ...sendMessageData,
+      ['chatRoomId']: userObj.chatRoomId,
+      ['recieverId']: userObj.userId,
+    });
   };
 
   const handleSendMessage = () => {
@@ -112,6 +108,7 @@ const ChatPopUp = () => {
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
           if (!response.error) {
             setSendMessageData({ ...sendMessageData, ['message']: '' });
+            setActiveTabPropId(chatRoomUser.userId);
           }
         });
     }
@@ -233,9 +230,11 @@ const ChatPopUp = () => {
                   ).map((obj, key) => {
                     return (
                       <li
-                        className={activeTabPropId === key ? 'active' : ''}
-                        key={key}
-                        onClick={() => handleChatClick(key, obj)}
+                        className={
+                          activeTabPropId === obj.userId ? 'active' : ''
+                        }
+                        key={obj.userId}
+                        onClick={() => handleChatClick(obj.userId, obj)}
                         aria-hidden="true"
                       >
                         <div className="chatUser-info">
