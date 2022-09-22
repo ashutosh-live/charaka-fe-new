@@ -211,7 +211,6 @@ const ChatPopUp = () => {
               aria-labelledby="home-tab"
             >
               <ul className="chat-listing-section">
-                {searchVal}
                 {chatRoomList &&
                   chatRoomList.length > 0 &&
                   (searchVal === ''
