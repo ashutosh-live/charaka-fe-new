@@ -250,7 +250,7 @@ const ChatPopUp = () => {
                             <p>{obj.latestMessage && obj.latestMessage}</p>
                             <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
                           </div>
-                          {obj.unreadCount && obj.unreadCount > 0 && (
+                          {+obj.unreadCount > 0 && (
                             <div className="notification-count">
                               {obj.unreadCount}
                             </div>
