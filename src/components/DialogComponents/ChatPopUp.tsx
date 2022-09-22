@@ -62,13 +62,14 @@ const ChatPopUp = () => {
           .once('getMessageByChatRoomIdSuccess', (response: any) => {
             setChatRoomDetails(response.data);
           });
+    } else {
+      setChatRoomDetails([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatRoomList, socket, sendMessageData]);
+  }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
-    setChatRoomDetails([]);
     setChatRoomUser(userObj);
     setActiveTabPropId(userObj.userId);
     setSendMessageData({
@@ -78,12 +79,12 @@ const ChatPopUp = () => {
     });
 
     if (userObj.chatRoomId > 0) {
-      socket
-        .emit('joinRoom', { chatRoomId: userObj.chatRoomId })
-        .emit('getMessageByChatRoomId', { chatRoomId: userObj.chatRoomId })
-        .once('getMessageByChatRoomIdSuccess', (response: any) => {
-          setChatRoomDetails(response.data);
-        });
+      socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
+      // .emit('getMessageByChatRoomId', { chatRoomId: chatRoomId })
+      // .once('getMessageByChatRoomIdSuccess', (response: any) => {
+      //   setChatRoomDetails(response.data);
+      //   console.log(response.data);
+      // });
     }
   };
 
