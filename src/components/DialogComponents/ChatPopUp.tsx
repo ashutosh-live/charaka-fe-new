@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
@@ -17,6 +17,7 @@ import {
   isYesterday,
   isMonday,
 } from 'date-fns';
+import TinyMCEEditor from '../Editor';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -33,6 +34,7 @@ const ChatPopUp = () => {
   const [activeTabPropId, setActiveTabPropId] = useState(0);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const functionalityRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -63,11 +65,19 @@ const ChatPopUp = () => {
             setChatRoomDetails(response.data);
           });
     }
+    functionalityRef.current?.scrollIntoView({
+      block: 'end',
+    });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomList, socket, sendMessageData]);
 
-  const handleChatClick = (key, userObj: ChatUser) => {
+  const handleChatClick = (key: any, userObj: ChatUser) => {
     setShowChatBox(true);
+    chatRoomUser.chatRoomId &&
+      chatRoomUser.chatRoomId != userObj.chatRoomId &&
+      socket.emit('leaveChatRoom', { chatRoomId: chatRoomUser.chatRoomId });
+
     setChatRoomUser(userObj);
     setChatRoomDetails([]);
     setActiveTabPropId(key);
@@ -85,6 +95,10 @@ const ChatPopUp = () => {
           setChatRoomDetails(response.data);
         });
     }
+    // if (functionalityRef.current) {
+    //   functionalityRef.current.scrollTop =
+    //     functionalityRef.current.scrollHeight;
+    // }
   };
 
   const handleSendMessage = () => {
@@ -419,13 +433,14 @@ const ChatPopUp = () => {
                     </>
                   );
                 })}
+              <div ref={functionalityRef} />
             </ul>
           </div>
           <div className="type_msg">
             {/* <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
-                height: 250,
+                height: 100,
                 menubar: false,
                 branding: false,
                 setup: (editor: any) => {
