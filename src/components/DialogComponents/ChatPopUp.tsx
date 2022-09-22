@@ -7,7 +7,7 @@ import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 
 import { ChatUser, SendMessage } from '../../utils/types';
-import { DEFAULT_DATE_FORMAT } from '../../utils/constant';
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
 import {
   isFriday,
   isThursday,
@@ -379,7 +379,7 @@ const ChatPopUp = () => {
             <ul className="converstion-listing">
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
-                  const dateNum = format(obj.createdAt, 'ddMMyyyy');
+                  const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -411,7 +411,7 @@ const ChatPopUp = () => {
                             <p>{obj.message}</p>
                             <span className="time_date">
                               {' '}
-                              {format(+obj.createdAt, DEFAULT_DATE_FORMAT)}
+                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
                             </span>
                           </div>
                         </div>
