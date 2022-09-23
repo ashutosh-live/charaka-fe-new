@@ -91,11 +91,12 @@ const ChatPopUp = () => {
     }
   };
 
-  const handleSendMessage = (text: any) => {
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: text,
-    });
+  const handleSendMessage = () => {
+    // setSendMessageData({
+    //   ...sendMessageData,
+    //   ['message']: text,
+    // });
+    console.log(sendMessageData);
     if (
       sendMessageData.message &&
       sendMessageData.message.trim().length > 0 &&
@@ -127,6 +128,7 @@ const ChatPopUp = () => {
   //   });
   // };
   const handleInputChange = (text: string) => {
+    console.log(text);
     setSendMessageData({
       ...sendMessageData,
       ['message']: text,
@@ -300,7 +302,11 @@ const ChatPopUp = () => {
                               {obj.firstName && obj.firstName}{' '}
                               {obj.lastName && obj.lastName}
                             </span>
-                            <p>{obj.latestMessage && obj.latestMessage}</p>
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: obj.latestMessage,
+                              }}
+                            ></p>
                             <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
                           </div>
                           {+obj.unreadCount > 0 && (
@@ -464,8 +470,11 @@ const ChatPopUp = () => {
                           )}
                         </div>
                         <div className="status-content">
-                          <div className="received_withd_msg">
-                            <p>{obj.message}</p>
+                          <div
+                            className="received_withd_msg"
+                            dangerouslySetInnerHTML={{ __html: obj.message }}
+                          ></div>
+                          <div>
                             <span className="time_date">
                               {' '}
                               {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
@@ -479,7 +488,7 @@ const ChatPopUp = () => {
             </ul>
           </div>
           <div className="type_msg">
-            {/* <TinyMCEEditor
+            <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
                 height: 250,
@@ -491,17 +500,31 @@ const ChatPopUp = () => {
                   'bold italic backcolor | alignleft aligncenter ' +
                   'alignright alignjustify | bullist numlist outdent indent | ' +
                   'removeformat | emoticons | help',
+                setup: (editor: any) => {
+                  editor.on('focus', function (e: any) {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = '#eee';
+                    }
+                  });
+                  editor.on('blur', function (e: any) {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = 'red';
+                    }
+                  });
+                },
               }}
-              onEditorChange={(content: any) => handleInputChange(content)}
+              onEditorChange={handleInputChange}
               textareaName="content"
-            /> */}
-            <InputEmoji
+            />
+            {/* <InputEmoji
               onChange={handleInputChange}
               value={sendMessageData.message || ''}
               onEnter={handleSendMessage}
               cleanOnEnter
               placeholder="Type a message"
-            />
+            /> */}
             {/* <textarea
               name="message"
               className="write_msg"
@@ -538,7 +561,7 @@ const ChatPopUp = () => {
                     />
                   </label>
                 </li>
-                {/* <li>
+                <li>
                   <img
                     src={Images.SendIcon}
                     alt=""
@@ -546,7 +569,7 @@ const ChatPopUp = () => {
                     onClick={handleSendMessage}
                     aria-hidden="true"
                   />
-                </li> */}
+                </li>
               </ul>
             </div>
           </div>
