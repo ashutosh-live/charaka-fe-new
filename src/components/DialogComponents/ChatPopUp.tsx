@@ -5,8 +5,6 @@ import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
-import InputEmoji from 'react-input-emoji';
-
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
 import {
@@ -83,25 +81,16 @@ const ChatPopUp = () => {
 
     if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
-      // .emit('getMessageByChatRoomId', { chatRoomId: chatRoomId })
-      // .once('getMessageByChatRoomIdSuccess', (response: any) => {
-      //   setChatRoomDetails(response.data);
-      //   console.log(response.data);
-      // });
     }
   };
 
   const handleSendMessage = () => {
-    // setSendMessageData({
-    //   ...sendMessageData,
-    //   ['message']: text,
-    // });
-    console.log(sendMessageData);
     if (
       sendMessageData.message &&
       sendMessageData.message.trim().length > 0 &&
       sendMessageData.recieverId > 0
     ) {
+      console.log(sendMessageData);
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
@@ -128,7 +117,6 @@ const ChatPopUp = () => {
   //   });
   // };
   const handleInputChange = (text: string) => {
-    console.log(text);
     setSendMessageData({
       ...sendMessageData,
       ['message']: text,
@@ -232,7 +220,7 @@ const ChatPopUp = () => {
               onChange={(e) => handleSearchUser(e)}
             />
           </div>
-           {/*<ul className="nav nav-tabs" id="myTab" role="tablist">
+          {/*<ul className="nav nav-tabs" id="myTab" role="tablist">
             <li className="nav-item" role="presentation">
               <button
                 className="nav-link"
@@ -491,13 +479,13 @@ const ChatPopUp = () => {
             <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
-                height:150,
+                height: 150,
                 menubar: false,
                 branding: false,
                 plugins: ['emoticons'],
                 toolbar:
                   'formatselect | ' +
-                  'bold italic  | ' +                  
+                  'bold italic  | ' +
                   'removeformat | emoticons ',
                 setup: (editor: any) => {
                   editor.on('focus', function (e: any) {
