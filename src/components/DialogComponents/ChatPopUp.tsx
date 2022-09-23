@@ -5,6 +5,7 @@ import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
+import InputEmoji from 'react-input-emoji';
 
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
@@ -33,7 +34,6 @@ const ChatPopUp = () => {
   const [activeTabPropId, setActiveTabPropId] = useState(0);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
-  const [chatRoomFiles, setChatRoomFiles] = useState<any>([]);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -90,7 +90,11 @@ const ChatPopUp = () => {
     }
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = (text: any) => {
+    setSendMessageData({
+      ...sendMessageData,
+      ['message']: text,
+    });
     if (
       sendMessageData.message &&
       sendMessageData.message.trim().length > 0 &&
@@ -115,10 +119,16 @@ const ChatPopUp = () => {
     }
   };
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  // const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  //   setSendMessageData({
+  //     ...sendMessageData,
+  //     [event.currentTarget.name]: event.currentTarget.value,
+  //   });
+  // };
+  const handleInputChange = (text: string) => {
     setSendMessageData({
       ...sendMessageData,
-      [event.currentTarget.name]: event.currentTarget.value,
+      ['message']: text,
     });
   };
 
@@ -490,7 +500,14 @@ const ChatPopUp = () => {
                 },
               }}
             /> */}
-            <textarea
+            <InputEmoji
+              onChange={handleInputChange}
+              value={sendMessageData.message || ''}
+              onEnter={handleSendMessage}
+              cleanOnEnter
+              placeholder="Type a message"
+            />
+            {/* <textarea
               name="message"
               className="write_msg"
               placeholder="Type a message"
@@ -501,9 +518,9 @@ const ChatPopUp = () => {
                   handleSendMessage();
                 }
               }}
-            ></textarea>
+            ></textarea> */}
             <div className="input_msg_write">
-              <ul className="action-Icon">
+              {/* <ul className="action-Icon">
                 <li>
                   <img
                     src={Images.SmileIcon}
@@ -535,7 +552,7 @@ const ChatPopUp = () => {
                     aria-hidden="true"
                   />
                 </li>
-              </ul>
+              </ul> */}
             </div>
           </div>
         </div>
