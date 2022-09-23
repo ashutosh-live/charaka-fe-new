@@ -207,18 +207,18 @@ const ChatPopUp = () => {
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
-            <ul className="chatRight">
-              {/* <li>
+            {/*<ul className="chatRight">
+              <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.AddIcon} alt="" className="" />
                 </Link>
-              </li> */}
+              </li>
               <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.DotIcon} alt="" className="" />
                 </Link>
               </li>
-            </ul>
+            </ul>*/}
           </div>
         </div>
         <div className="modal-body">
@@ -232,8 +232,8 @@ const ChatPopUp = () => {
               onChange={(e) => handleSearchUser(e)}
             />
           </div>
-          <ul className="nav nav-tabs" id="myTab" role="tablist">
-            {/* <li className="nav-item" role="presentation">
+           {/*<ul className="nav nav-tabs" id="myTab" role="tablist">
+            <li className="nav-item" role="presentation">
               <button
                 className="nav-link"
                 id="spilt-tab"
@@ -246,8 +246,8 @@ const ChatPopUp = () => {
               >
                 <img src={Images.ClockIcon} alt="" className="" />
               </button>
-            </li> */}
-          </ul>
+            </li>
+          </ul> */}
           <div className="tab-content" id="myTabContent">
             <div
               className="tab-pane fade show active"
@@ -491,15 +491,14 @@ const ChatPopUp = () => {
             <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
-                height: 250,
+                height:150,
                 menubar: false,
                 branding: false,
                 plugins: ['emoticons'],
                 toolbar:
-                  'undo redo | formatselect | ' +
-                  'bold italic backcolor | alignleft aligncenter ' +
-                  'alignright alignjustify | bullist numlist outdent indent | ' +
-                  'removeformat | emoticons | help',
+                  'formatselect | ' +
+                  'bold italic  | ' +                  
+                  'removeformat | emoticons ',
                 setup: (editor: any) => {
                   editor.on('focus', function (e: any) {
                     const element = editor.getContainer();
@@ -510,7 +509,7 @@ const ChatPopUp = () => {
                   editor.on('blur', function (e: any) {
                     const element = editor.getContainer();
                     if (element) {
-                      element.style.borderColor = 'red';
+                      element.style.borderColor = '#707070';
                     }
                   });
                 },
