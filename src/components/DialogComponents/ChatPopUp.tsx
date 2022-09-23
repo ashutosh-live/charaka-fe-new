@@ -158,18 +158,24 @@ const ChatPopUp = () => {
 
   //Function to upload files
   const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const chatRoolFiles = [...event.currentTarget.files].map((file) => ({
+    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
       name: file.name,
       type: file.type,
       size: file.size,
-      chatRoomId: chatRoomUser.chatRoomId,
     }));
-    console.log(chatRoolFiles);
-    chatRoolFiles.length > 0 &&
-      socket &&
+
+    setSendMessageData({
+      ...sendMessageData,
+      ['message']: '',
+      ['chatRoomFiles']: chatRoomFiles,
+      ['chatRoomId']: chatRoomUser.chatRoomId,
+    });
+    console.log(sendMessageData);
+
+    socket &&
       socket
-        .emit('upload', chatRoolFiles)
+        .emit('upload', sendMessageData)
         .once('sendFilesInChatRoomSuccess', async (response: any) => {
           console.log(response);
           if (!response.error) {
