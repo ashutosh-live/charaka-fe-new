@@ -33,6 +33,7 @@ const ChatPopUp = () => {
   const [activeTabPropId, setActiveTabPropId] = useState(0);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const [chatRoomFiles, setChatRoomFiles] = useState<any>([]);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -66,7 +67,8 @@ const ChatPopUp = () => {
       setChatRoomDetails([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
+  }, [socket]);
+  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
@@ -97,6 +99,7 @@ const ChatPopUp = () => {
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
+          console.log(response);
           if (!response.error) {
             setSendMessageData({
               ...sendMessageData,
@@ -152,6 +155,29 @@ const ChatPopUp = () => {
       </li>
     );
   };
+
+  //Function to upload files
+  const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chatRoolFiles = [...event.currentTarget.files].map((file) => ({
+      file,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      chatRoomId: chatRoomUser.chatRoomId,
+    }));
+    console.log(chatRoolFiles);
+    chatRoolFiles.length > 0 &&
+      socket &&
+      socket
+        .emit('upload', chatRoolFiles)
+        .once('sendFilesInChatRoomSuccess', async (response: any) => {
+          console.log(response);
+          if (!response.error) {
+            console.log(response);
+          }
+        });
+  };
+
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -482,7 +508,17 @@ const ChatPopUp = () => {
                   />
                 </li>
                 <li>
-                  <img src={Images.AttachIcon} alt="" className="" />
+                  <label htmlFor="formFile">
+                    <img src={Images.AttachIcon} alt="" className="" />
+                    <input
+                      type="file"
+                      multiple={true}
+                      id="formFile"
+                      style={{ display: 'none' }}
+                      onChange={uploadFiles}
+                      accept="/*"
+                    />
+                  </label>
                 </li>
                 <li>
                   <img
