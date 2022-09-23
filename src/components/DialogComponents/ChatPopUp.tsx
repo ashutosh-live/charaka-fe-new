@@ -205,18 +205,18 @@ const ChatPopUp = () => {
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
-            {/* <ul className="chatRight">
-              <li>
+            <ul className="chatRight">
+              {/* <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.AddIcon} alt="" className="" />
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.DotIcon} alt="" className="" />
                 </Link>
               </li>
-            </ul> */}
+            </ul>
           </div>
         </div>
         <div className="modal-body">
