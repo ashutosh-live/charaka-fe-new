@@ -18,6 +18,7 @@ import {
   isYesterday,
   isMonday,
 } from 'date-fns';
+import TinyMCEEditor from '../Editor';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -484,21 +485,15 @@ const ChatPopUp = () => {
                 height: 250,
                 menubar: false,
                 branding: false,
-                setup: (editor: any) => {
-                  editor.on('focus', function (e: any) {
-                    const element = editor.getContainer();
-                    if (element) {
-                      element.style.borderColor = '#eee';
-                    }
-                  });
-                  editor.on('blur', function (e: any) {
-                    const element = editor.getContainer();
-                    if (element) {
-                      element.style.borderColor = 'red';
-                    }
-                  });
-                },
+                plugins: ['emoticons'],
+                toolbar:
+                  'undo redo | formatselect | ' +
+                  'bold italic backcolor | alignleft aligncenter ' +
+                  'alignright alignjustify | bullist numlist outdent indent | ' +
+                  'removeformat | emoticons | help',
               }}
+              onEditorChange={(content: any) => handleInputChange(content)}
+              textareaName="content"
             /> */}
             <InputEmoji
               onChange={handleInputChange}
@@ -520,8 +515,8 @@ const ChatPopUp = () => {
               }}
             ></textarea> */}
             <div className="input_msg_write">
-              {/* <ul className="action-Icon">
-                <li>
+              <ul className="action-Icon">
+                {/* <li>
                   <img
                     src={Images.SmileIcon}
                     alt=""
@@ -529,7 +524,7 @@ const ChatPopUp = () => {
                     // onClick={showEmojis}
                     aria-hidden="true"
                   />
-                </li>
+                </li> */}
                 <li>
                   <label htmlFor="formFile">
                     <img src={Images.AttachIcon} alt="" className="" />
@@ -543,7 +538,7 @@ const ChatPopUp = () => {
                     />
                   </label>
                 </li>
-                <li>
+                {/* <li>
                   <img
                     src={Images.SendIcon}
                     alt=""
@@ -551,8 +546,8 @@ const ChatPopUp = () => {
                     onClick={handleSendMessage}
                     aria-hidden="true"
                   />
-                </li>
-              </ul> */}
+                </li> */}
+              </ul>
             </div>
           </div>
         </div>
