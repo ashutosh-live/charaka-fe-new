@@ -22,4 +22,5 @@ export type SendMessage = {
   chatRoomId: number;
   recieverId: number;
   message: string;
+  chatRoomFiles: object[];
 };

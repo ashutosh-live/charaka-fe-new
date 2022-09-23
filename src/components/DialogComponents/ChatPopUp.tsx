@@ -5,7 +5,6 @@ import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
-
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
 import {
@@ -17,6 +16,7 @@ import {
   isYesterday,
   isMonday,
 } from 'date-fns';
+import TinyMCEEditor from '../Editor';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -66,6 +66,7 @@ const ChatPopUp = () => {
       setChatRoomDetails([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    //}, [socket]);
   }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
@@ -78,13 +79,8 @@ const ChatPopUp = () => {
       ['recieverId']: userObj.userId,
     });
 
-    if (userObj.chatRoomId > 0) {
+    if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
-      // .emit('getMessageByChatRoomId', { chatRoomId: chatRoomId })
-      // .once('getMessageByChatRoomIdSuccess', (response: any) => {
-      //   setChatRoomDetails(response.data);
-      //   console.log(response.data);
-      // });
     }
   };
 
@@ -94,9 +90,11 @@ const ChatPopUp = () => {
       sendMessageData.message.trim().length > 0 &&
       sendMessageData.recieverId > 0
     ) {
+      console.log(sendMessageData);
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
+          console.log(response);
           if (!response.error) {
             setSendMessageData({
               ...sendMessageData,
@@ -112,10 +110,16 @@ const ChatPopUp = () => {
     }
   };
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  // const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  //   setSendMessageData({
+  //     ...sendMessageData,
+  //     [event.currentTarget.name]: event.currentTarget.value,
+  //   });
+  // };
+  const handleInputChange = (text: string) => {
     setSendMessageData({
       ...sendMessageData,
-      [event.currentTarget.name]: event.currentTarget.value,
+      ['message']: text,
     });
   };
 
@@ -152,6 +156,35 @@ const ChatPopUp = () => {
       </li>
     );
   };
+
+  //Function to upload files
+  const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
+      file,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    }));
+
+    setSendMessageData({
+      ...sendMessageData,
+      ['message']: '',
+      ['chatRoomFiles']: chatRoomFiles,
+      ['chatRoomId']: chatRoomUser.chatRoomId,
+    });
+    console.log(sendMessageData);
+
+    socket &&
+      socket
+        .emit('upload', sendMessageData)
+        .once('sendFilesInChatRoomSuccess', async (response: any) => {
+          console.log(response);
+          if (!response.error) {
+            console.log(response);
+          }
+        });
+  };
+
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -162,7 +195,7 @@ const ChatPopUp = () => {
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
-            {/* <ul className="chatRight">
+            {/*<ul className="chatRight">
               <li>
                 <Link to="javascript:void(0);">
                   <img src={Images.AddIcon} alt="" className="" />
@@ -173,7 +206,7 @@ const ChatPopUp = () => {
                   <img src={Images.DotIcon} alt="" className="" />
                 </Link>
               </li>
-            </ul> */}
+            </ul>*/}
           </div>
         </div>
         <div className="modal-body">
@@ -187,8 +220,8 @@ const ChatPopUp = () => {
               onChange={(e) => handleSearchUser(e)}
             />
           </div>
-          <ul className="nav nav-tabs" id="myTab" role="tablist">
-            {/* <li className="nav-item" role="presentation">
+          {/*<ul className="nav nav-tabs" id="myTab" role="tablist">
+            <li className="nav-item" role="presentation">
               <button
                 className="nav-link"
                 id="spilt-tab"
@@ -201,8 +234,8 @@ const ChatPopUp = () => {
               >
                 <img src={Images.ClockIcon} alt="" className="" />
               </button>
-            </li> */}
-          </ul>
+            </li>
+          </ul> */}
           <div className="tab-content" id="myTabContent">
             <div
               className="tab-pane fade show active"
@@ -257,7 +290,11 @@ const ChatPopUp = () => {
                               {obj.firstName && obj.firstName}{' '}
                               {obj.lastName && obj.lastName}
                             </span>
-                            <p>{obj.latestMessage && obj.latestMessage}</p>
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: obj.latestMessage,
+                              }}
+                            ></p>
                             <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
                           </div>
                           {+obj.unreadCount > 0 && (
@@ -421,8 +458,11 @@ const ChatPopUp = () => {
                           )}
                         </div>
                         <div className="status-content">
-                          <div className="received_withd_msg">
-                            <p>{obj.message}</p>
+                          <div
+                            className="received_withd_msg"
+                            dangerouslySetInnerHTML={{ __html: obj.message }}
+                          ></div>
+                          <div>
                             <span className="time_date">
                               {' '}
                               {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
@@ -436,12 +476,17 @@ const ChatPopUp = () => {
             </ul>
           </div>
           <div className="type_msg">
-            {/* <TinyMCEEditor
+            <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
-                height: 250,
+                height: 150,
                 menubar: false,
                 branding: false,
+                plugins: ['emoticons'],
+                toolbar:
+                  'formatselect | ' +
+                  'bold italic  | ' +
+                  'removeformat | emoticons ',
                 setup: (editor: any) => {
                   editor.on('focus', function (e: any) {
                     const element = editor.getContainer();
@@ -452,13 +497,22 @@ const ChatPopUp = () => {
                   editor.on('blur', function (e: any) {
                     const element = editor.getContainer();
                     if (element) {
-                      element.style.borderColor = 'red';
+                      element.style.borderColor = '#707070';
                     }
                   });
                 },
               }}
+              onEditorChange={handleInputChange}
+              textareaName="content"
+            />
+            {/* <InputEmoji
+              onChange={handleInputChange}
+              value={sendMessageData.message || ''}
+              onEnter={handleSendMessage}
+              cleanOnEnter
+              placeholder="Type a message"
             /> */}
-            <textarea
+            {/* <textarea
               name="message"
               className="write_msg"
               placeholder="Type a message"
@@ -469,10 +523,10 @@ const ChatPopUp = () => {
                   handleSendMessage();
                 }
               }}
-            ></textarea>
+            ></textarea> */}
             <div className="input_msg_write">
               <ul className="action-Icon">
-                <li>
+                {/* <li>
                   <img
                     src={Images.SmileIcon}
                     alt=""
@@ -480,9 +534,19 @@ const ChatPopUp = () => {
                     // onClick={showEmojis}
                     aria-hidden="true"
                   />
-                </li>
+                </li> */}
                 <li>
-                  <img src={Images.AttachIcon} alt="" className="" />
+                  <label htmlFor="formFile">
+                    <img src={Images.AttachIcon} alt="" className="" />
+                    <input
+                      type="file"
+                      multiple={true}
+                      id="formFile"
+                      style={{ display: 'none' }}
+                      onChange={uploadFiles}
+                      accept="/*"
+                    />
+                  </label>
                 </li>
                 <li>
                   <img
