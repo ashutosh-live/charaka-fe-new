@@ -67,8 +67,8 @@ const ChatPopUp = () => {
       setChatRoomDetails([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket]);
-  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
+    //}, [socket]);
+  }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
@@ -80,7 +80,7 @@ const ChatPopUp = () => {
       ['recieverId']: userObj.userId,
     });
 
-    if (userObj.chatRoomId > 0) {
+    if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
       // .emit('getMessageByChatRoomId', { chatRoomId: chatRoomId })
       // .once('getMessageByChatRoomIdSuccess', (response: any) => {
