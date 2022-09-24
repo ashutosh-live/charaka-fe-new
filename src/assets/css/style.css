@@ -4631,11 +4631,9 @@ label.disabled {
     margin: 0px;
     padding: 0px;
     width: 100%;
-    overflow: auto;
     height:350px;
     display: flex;
     flex-flow: column;
-    position: absolute;
     right: 0;
     padding: 0 15px;
 }

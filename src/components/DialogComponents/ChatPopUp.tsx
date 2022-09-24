@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
@@ -7,6 +7,8 @@ import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
+import 'react-perfect-scrollbar/dist/css/styles.css';
+import PerfectScrollbar from 'react-perfect-scrollbar';
 import {
   isFriday,
   isThursday,
@@ -33,6 +35,8 @@ const ChatPopUp = () => {
   const [activeTabPropId, setActiveTabPropId] = useState(0);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const chatScroll = useRef<HTMLDivElement>(null);
+  const [chatMessage, setChatMessage] = useState('');
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -41,10 +45,20 @@ const ChatPopUp = () => {
     });
 
     setSocket(socketConnection);
+    socketConnection &&
+      socketConnection
+        .emit('getChatRoomList')
+        .once('getChatRoomList', (response: any) => {
+          setChatRoomList(response.data);
+          setOnlineUsers(response.onlineUsers);
+        });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
+    console.log('test');
+
     socket &&
       socket
         .emit('getChatRoomList')
@@ -52,7 +66,6 @@ const ChatPopUp = () => {
           setChatRoomList(response.data);
           setOnlineUsers(response.onlineUsers);
         });
-
     if (chatRoomUser.chatRoomId) {
       socket &&
         socket
@@ -60,7 +73,12 @@ const ChatPopUp = () => {
             chatRoomId: chatRoomUser.chatRoomId,
           })
           .once('getMessageByChatRoomIdSuccess', (response: any) => {
-            setChatRoomDetails(response.data);
+            if (chatRoomDetails.length === response.data.length) {
+              console.log('hi');
+              //JSON.stringify(chatRoomDetails) !== JSON.stringify(response.data)
+              setChatRoomDetails(response.data);
+              scrollToBottomWithSmoothScroll();
+            }
           });
     } else {
       setChatRoomDetails([]);
@@ -84,27 +102,42 @@ const ChatPopUp = () => {
     }
   };
 
+  // const scrollToBottom = () => {
+  //   if (chatScroll.current !== null) {
+  //     chatScroll?.current?.scrollTop = chatScroll?.current.scrollHeight;
+  //   }
+  // };
+
+  //with smooth-scroll
+  const scrollToBottomWithSmoothScroll = () => {
+    chatScroll.current && chatScroll.current.scrollIntoView({});
+  };
+
   const handleSendMessage = () => {
     if (
-      sendMessageData.message &&
-      sendMessageData.message.trim().length > 0 &&
+      chatMessage &&
+      chatMessage.trim().length > 0 &&
       sendMessageData.recieverId > 0
     ) {
-      console.log(sendMessageData);
+      setSendMessageData({
+        ...sendMessageData,
+        ['message']: chatMessage,
+      });
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToChatRoomSuccess', async (response: any) => {
-          console.log(response);
           if (!response.error) {
-            setSendMessageData({
-              ...sendMessageData,
-              ['message']: '',
-              ['chatRoomId']: response.data.chatRoomId,
-            });
-            setChatRoomUser({
-              ...chatRoomUser,
-              ['chatRoomId']: response.data.chatRoomId,
-            });
+            if (!chatRoomUser.chatRoomId) {
+              setSendMessageData({
+                ...sendMessageData,
+                ['message']: '',
+                ['chatRoomId']: response.data.chatRoomId,
+              });
+              setChatRoomUser({
+                ...chatRoomUser,
+                ['chatRoomId']: response.data.chatRoomId,
+              });
+            }
           }
         });
     }
@@ -117,10 +150,7 @@ const ChatPopUp = () => {
   //   });
   // };
   const handleInputChange = (text: string) => {
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: text,
-    });
+    setChatMessage(text);
   };
 
   const handleSearchUser = (
@@ -237,77 +267,78 @@ const ChatPopUp = () => {
             </li>
           </ul> */}
           <div className="tab-content" id="myTabContent">
-            <div
-              className="tab-pane fade show active"
-              id="home"
-              role="tabpanel"
-              aria-labelledby="home-tab"
-            >
-              <ul className="chat-listing-section">
-                {chatRoomList &&
-                  chatRoomList.length > 0 &&
-                  (searchVal === ''
-                    ? chatRoomList
-                    : chatRoomList.filter(({ firstName, lastName }) =>
-                        `${(firstName || '').trim().toLowerCase()} ${(
-                          lastName || ''
+            <PerfectScrollbar>
+              <div
+                className="tab-pane fade show active"
+                id="home"
+                role="tabpanel"
+                aria-labelledby="home-tab"
+              >
+                <ul className="chat-listing-section">
+                  {chatRoomList &&
+                    chatRoomList.length > 0 &&
+                    (searchVal === ''
+                      ? chatRoomList
+                      : chatRoomList.filter(({ firstName, lastName }) =>
+                          `${(firstName || '').trim().toLowerCase()} ${(
+                            lastName || ''
+                          )
+                            .trim()
+                            .toLowerCase()}`.includes(
+                            searchVal.trim().toLowerCase()
+                          )
                         )
-                          .trim()
-                          .toLowerCase()}`.includes(
-                          searchVal.trim().toLowerCase()
-                        )
-                      )
-                  ).map((obj, key) => {
-                    return (
-                      <li
-                        className={
-                          activeTabPropId === obj.userId ? 'active' : ''
-                        }
-                        key={key}
-                        onClick={() => handleChatClick(obj)}
-                        aria-hidden="true"
-                      >
-                        <div className="chatUser-info">
-                          <div
-                            className={
-                              onlineUsers.includes(obj.userId)
-                                ? 'status-badge active'
-                                : 'status-badge'
-                            }
-                          >
-                            <img
-                              src={
-                                obj.profilePic
-                                  ? Images.UserImage
-                                  : Images.UserImage
+                    ).map((obj, key) => {
+                      return (
+                        <li
+                          className={
+                            activeTabPropId === obj.userId ? 'active' : ''
+                          }
+                          key={key}
+                          onClick={() => handleChatClick(obj)}
+                          aria-hidden="true"
+                        >
+                          <div className="chatUser-info">
+                            <div
+                              className={
+                                onlineUsers.includes(obj.userId)
+                                  ? 'status-badge active'
+                                  : 'status-badge'
                               }
-                              alt=""
-                              className=""
-                            />
-                          </div>
-                          <div className="status-content">
-                            <span>
-                              {obj.firstName && obj.firstName}{' '}
-                              {obj.lastName && obj.lastName}
-                            </span>
-                            <p
-                              dangerouslySetInnerHTML={{
-                                __html: obj.latestMessage,
-                              }}
-                            ></p>
-                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
-                          </div>
-                          {+obj.unreadCount > 0 && (
-                            <div className="notification-count">
-                              {obj.unreadCount}
+                            >
+                              <img
+                                src={
+                                  obj.profilePic
+                                    ? Images.UserImage
+                                    : Images.UserImage
+                                }
+                                alt=""
+                                className=""
+                              />
                             </div>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
+                            <div className="status-content">
+                              <span>
+                                {obj.firstName && obj.firstName}{' '}
+                                {obj.lastName && obj.lastName}
+                              </span>
+                              <p
+                                dangerouslySetInnerHTML={{
+                                  __html: obj.latestMessage,
+                                }}
+                              ></p>
+                              <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                            </div>
+                            {+obj.unreadCount > 0 && (
+                              <div className="notification-count">
+                                {obj.unreadCount}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
 
-                {/* <li className="active">
+                  {/* <li className="active">
                   <div className="chatUser-info">
                     <div className="status-badge active">
                       <img src={Images.UserImage} alt="" className="" />
@@ -325,8 +356,9 @@ const ChatPopUp = () => {
                     </div>
                   </div>
                 </li> */}
-              </ul>
-            </div>
+                </ul>
+              </div>
+            </PerfectScrollbar>
             <div
               className="tab-pane fade"
               id="profile"
@@ -423,61 +455,64 @@ const ChatPopUp = () => {
             </ul>
           </div>
           <div className="converstion-container">
-            <ul className="converstion-listing">
-              {chatRoomDetails &&
-                chatRoomDetails.map((obj: any, key) => {
-                  const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
-                  return (
-                    <>
-                      {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
-                      <li
-                        key={key}
-                        className={
-                          obj.userId == authUser?.id ? 'rightMeassage' : ''
-                        }
-                      >
-                        <div className="status-badge rightSet">
-                          {typeof authUser?.profileImage === 'string' ? (
-                            <>
-                              <S3UserImage
-                                user={authUser}
-                                className="img-fluid"
-                              />
-                            </>
-                          ) : (
-                            <>
-                              <Base64Image
-                                className="img-fluid"
-                                src={
-                                  obj.userId == authUser?.id
-                                    ? authUser?.profileImage
-                                    : obj.profileImage
-                                }
-                              />
-                            </>
-                          )}
-                        </div>
-                        <div className="status-content">
-                          <div
-                            className="received_withd_msg"
-                            dangerouslySetInnerHTML={{ __html: obj.message }}
-                          ></div>
-                          <div>
-                            <span className="time_date">
-                              {' '}
-                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
-                            </span>
+            <PerfectScrollbar>
+              <ul className="converstion-listing">
+                {chatRoomDetails &&
+                  chatRoomDetails.map((obj: any, key) => {
+                    const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
+                    return (
+                      <>
+                        {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
+                        <li
+                          key={key}
+                          className={
+                            obj.userId == authUser?.id ? 'rightMeassage' : ''
+                          }
+                        >
+                          <div className="status-badge rightSet">
+                            {typeof authUser?.profileImage === 'string' ? (
+                              <>
+                                <S3UserImage
+                                  user={authUser}
+                                  className="img-fluid"
+                                />
+                              </>
+                            ) : (
+                              <>
+                                <Base64Image
+                                  className="img-fluid"
+                                  src={
+                                    obj.userId == authUser?.id
+                                      ? authUser?.profileImage
+                                      : obj.profileImage
+                                  }
+                                />
+                              </>
+                            )}
                           </div>
-                        </div>
-                      </li>
-                    </>
-                  );
-                })}
-            </ul>
+                          <div className="status-content">
+                            <div
+                              className="received_withd_msg"
+                              dangerouslySetInnerHTML={{ __html: obj.message }}
+                            ></div>
+                            <div>
+                              <span className="time_date">
+                                {' '}
+                                {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      </>
+                    );
+                  })}
+                <li ref={chatScroll}>dummy</li>
+              </ul>
+            </PerfectScrollbar>
           </div>
           <div className="type_msg">
             <TinyMCEEditor
-              value={sendMessageData.message || ''}
+              value={chatMessage || ''}
               init={{
                 height: 150,
                 menubar: false,
