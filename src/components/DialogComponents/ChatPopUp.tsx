@@ -628,44 +628,14 @@ const ChatPopUp = () => {
                                 src={Images.CloseChat}
                                 alt={''}
                               />{' '}
-                            </span>
+                            </span> 
                           </li>
                         );
                       })}
                     <li>
                       <img className="addMore" alt={''} src={Images.PlusAct} />
                     </li>
-                  </ul>
-                  {/* <InputEmoji cleanOnEnter placeholder="Type a message" /> */}
-                  <TinyMCEEditor
-                    value={sendMessageData.message || ''}
-                    init={{
-                      height: 150,
-                      menubar: false,
-                      branding: false,
-                      plugins: ['emoticons'],
-                      toolbar:
-                        'formatselect | ' +
-                        'bold italic  | ' +
-                        'removeformat | emoticons ',
-                      setup: (editor: any) => {
-                        editor.on('focus', function (e: any) {
-                          const element = editor.getContainer();
-                          if (element) {
-                            element.style.borderColor = '#eee';
-                          }
-                        });
-                        editor.on('blur', function (e: any) {
-                          const element = editor.getContainer();
-                          if (element) {
-                            element.style.borderColor = '#707070';
-                          }
-                        });
-                      },
-                    }}
-                    onEditorChange={handleInputChange}
-                    textareaName="content"
-                  />
+                  </ul>                 
                 </div>
               </div>
             </div>

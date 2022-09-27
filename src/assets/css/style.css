@@ -4800,9 +4800,8 @@ label.disabled {
     bottom:0px;
     margin-top: 0;
     float: left;
-    width:94%;
-    left:3%;
-    right:3%;
+    width:100%;    
+    z-index:99999;  
 }
 
 /*.chatBlock-container .chat-detail-container .type_msg textarea {
@@ -5130,11 +5129,10 @@ label.disabled {
     flex-direction: column;
     -webkit-box-align: center;
     align-items: center;
-    width: 100%;    
+    width: 100%;
     height: 100%;
     cursor: auto;
-    -webkit-box-pack: center;
-    justify-content: center;
+    justify-content: start;    
 }
 .sliderFull-View {
     float: left;
@@ -5142,41 +5140,51 @@ label.disabled {
     position: relative;
 }
 .slideClose {
-    position: fixed;
-    right: 20px;
+    position: absolute;
+    right: 15px;
     left: auto;
     z-index: 999;
-    top: 20px;
+    top: 10px;
+    width: 15px;
 }
 .sliderMiddle {
     width: 100%;
     float: left;
     margin: 0 auto;
     text-align: center;
+    padding-top: 80px;
 }
 .scrollImageSection{
-    max-width:650px;
+    width:300px;
+    height:200px; 
+    position:relative; 
     margin: 0 auto;
     display: inline-block;
     box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
 }
 .scrollImageSection img{
-    width:100%;  
-}
-.galleryAction {
-    float: left;
     width: 100%;
-    text-align:center; 
-    margin: 50px 0 0;
-    display: flex;
-    justify-content: center;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    left: 0;
+}
+.galleryAction{
+    float: left;
+    width: 90%;
+    text-align: center;
+    margin: 40px 5% 0;    
+    padding: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    overflow-y: hidden;
 }
 .galleryAction li {
     position:relative; 
     display:inline-block;
-    width: 60px;
+    width:60px;
     height:60px; 
-    border: 3px solid #707070;
+    border:1px solid #707070;
     margin-right: 5px;
     border-radius: 5px;
     background:#fff;  
@@ -5184,7 +5192,11 @@ label.disabled {
     cursor:pointer; 
 }
 .galleryAction li img{
-    width:100%;  
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    left: 0;
 }
 .galleryAction li img.addMore{
     width: 24px;
@@ -5200,11 +5212,29 @@ label.disabled {
     opacity:0; 
 }
 .galleryAction li .closeDiv img{
-    width:12px;     
+    width: 12px;
+    position: static;
+    left: auto;
+    object-fit: none;
+    height: auto;   
+}
+.galleryAction li:after{
+  content:"";
+  position: absolute;
+  left:0px;
+  top:0px;
+  bottom:0px;
+  right:0px;
+  opacity:0; 
+  background:rgba(0,0,0,0.5);      
 }
 .galleryAction li:hover .closeDiv{
     opacity:1; 
 }
+.galleryAction li:hover:after{
+  opacity: 0.3; 
+}
+
 @media (max-width:1440px) {
   .chatBlock-container{
     width: 600px;
@@ -5331,7 +5361,11 @@ label.disabled {
     height:48vh; 
   }
 }
-
+.tox-tinymce{
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+}
 @media (max-width:480px){
   .chatBlock-container {
     width: 100%;
