@@ -470,10 +470,118 @@ const ChatPopUp = () => {
                           </div>
                         </div>
                       </li>
+                      <li>
+                        <div className="status-badge">
+                          <img className="img-circle" src="img/profile-big.jpg" alt="" />
+                        </div>
+                        <div className="status-content">
+                           <div className="user-chat-content">                      
+                              <div className="element-wrap">
+                                <div className="file-first-col">
+                                 <div className="fileIcon"><img src="img/files-icon.png" alt="" /></div>
+                                 <div className="fileName">
+                                    <span>admin_v1.0.zip</span>
+                                    <strong>12.5 MB</strong>
+                                 </div>
+                                </div> 
+                                <div className="fileDownload"><img src="img/downlaod-icon.png" alt="" /></div>                         
+                              </div>                      
+                           </div> 
+                           <span className="time_date-full"> 4:16 PM | August 10</span>                  
+                        </div>
+                      </li>
+                      <li>
+                        <div className="status-badge">
+                          <img className="img-circle" src="img/profile-big.jpg" alt="" />
+                        </div>
+                        <div className="status-content">
+                           <div className="user-chat-content imageUplaodSec-New">                       
+                              <div className="element-wrap">
+                                <div className="file-first-col">
+                                  <ul className="imagefiles">
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>                         
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                    <li>
+                                      <div className="pictureFile">
+                                        <img src="img/ava2.png" alt="" />
+                                      </div>
+                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
+                                    </li>
+                                  </ul>                         
+                                </div>                         
+                              </div>    
+                              <div className="allDownload"><span>Download All</span><img src="img/downlaod-icon.png" alt="" /></div>                                               
+                           </div> 
+                           <span className="time_date-full"> 4:16 PM | August 10</span>                  
+                        </div>
+                      </li>
                     </>
                   );
-                })}
+                })}                                
             </ul>
+          </div>
+          <div className="uploadContainer" >
+            <div className="fullLeft-view">
+              <div className="sliderFull-View">
+                <a href="javascript:void(0);" className="slideClose">
+                  <img className="imgFirst" src="img/close-circle-icon.png" />
+                </a>
+                <div className="sliderMiddle">
+                  <div className="scrollImageSection">
+                    <img src="img/slider-1.jpg" className="img-fluid" alt="" title="" />                
+                  </div>              
+                </div>            
+                <ul className="galleryAction">
+                  <li>                       
+                      <img className="imgFirst" src="img/ava5.png" />    
+                      <span className="closeDiv"><img className="imgFirst" src="img/close-card.png" />  </span>                    
+                  </li> 
+                  <li>                              
+                      <img className="imgFirst" src="img/ava5.png" />                    
+                  </li> 
+                  <li>                              
+                      <img className="imgFirst" src="img/ava5.png" />                    
+                  </li>
+                  <li>          
+                    <img className="addMore" src="img/plus-act.png" />
+                  </li>                                                      
+                </ul>       
+              </div>        
+            </div>
           </div>
           <div className="type_msg">
             <TinyMCEEditor
