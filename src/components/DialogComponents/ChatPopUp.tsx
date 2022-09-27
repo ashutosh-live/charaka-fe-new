@@ -7,6 +7,7 @@ import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
+import InputEmoji from 'react-input-emoji';
 import {
   isFriday,
   isThursday,
@@ -31,6 +32,8 @@ const ChatPopUp = () => {
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
   const [activeTabPropId, setActiveTabPropId] = useState(0);
+  const [showUploadContainer, setShowUploadContainer] = useState(false);
+  const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
 
@@ -66,11 +69,12 @@ const ChatPopUp = () => {
       setChatRoomDetails([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    //}, [socket]);
-  }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
+  }, [socket]);
+  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
+    setShowUploadContainer(false);
     setChatRoomUser(userObj);
     setActiveTabPropId(userObj.userId);
     setSendMessageData({
@@ -159,32 +163,33 @@ const ChatPopUp = () => {
 
   //Function to upload files
   const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setShowUploadContainer(true);
     const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
       name: file.name,
       type: file.type,
       size: file.size,
     }));
+    setSendAttachments(chatRoomFiles);
+    // setSendMessageData({
+    //   ...sendMessageData,
+    //   ['message']: '',
+    //   ['chatRoomFiles']: chatRoomFiles,
+    //   ['chatRoomId']: chatRoomUser.chatRoomId,
+    // });
+    // console.log(sendMessageData);
 
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: '',
-      ['chatRoomFiles']: chatRoomFiles,
-      ['chatRoomId']: chatRoomUser.chatRoomId,
-    });
-    console.log(sendMessageData);
-
-    socket &&
-      socket
-        .emit('upload', sendMessageData)
-        .once('sendFilesInChatRoomSuccess', async (response: any) => {
-          console.log(response);
-          if (!response.error) {
-            console.log(response);
-          }
-        });
+    // socket &&
+    //   socket
+    //     .emit('upload', sendMessageData)
+    //     .once('sendFilesInChatRoomSuccess', async (response: any) => {
+    //       console.log(response);
+    //       if (!response.error) {
+    //         console.log(response);
+    //       }
+    //     });
   };
-
+  console.log(showUploadContainer);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -472,117 +477,199 @@ const ChatPopUp = () => {
                       </li>
                       <li>
                         <div className="status-badge">
-                          <img className="img-circle" src="img/profile-big.jpg" alt="" />
+                          <img
+                            className="img-circle"
+                            src="img/profile-big.jpg"
+                            alt=""
+                          />
                         </div>
                         <div className="status-content">
-                           <div className="user-chat-content">                      
-                              <div className="element-wrap">
-                                <div className="file-first-col">
-                                 <div className="fileIcon"><img src="img/files-icon.png" alt="" /></div>
-                                 <div className="fileName">
-                                    <span>admin_v1.0.zip</span>
-                                    <strong>12.5 MB</strong>
-                                 </div>
-                                </div> 
-                                <div className="fileDownload"><img src="img/downlaod-icon.png" alt="" /></div>                         
-                              </div>                      
-                           </div> 
-                           <span className="time_date-full"> 4:16 PM | August 10</span>                  
+                          <div className="user-chat-content">
+                            <div className="element-wrap">
+                              <div className="file-first-col">
+                                <div className="fileIcon">
+                                  <img src="img/files-icon.png" alt="" />
+                                </div>
+                                <div className="fileName">
+                                  <span>admin_v1.0.zip</span>
+                                  <strong>12.5 MB</strong>
+                                </div>
+                              </div>
+                              <div className="fileDownload">
+                                <img src="img/downlaod-icon.png" alt="" />
+                              </div>
+                            </div>
+                          </div>
+                          <span className="time_date-full">
+                            {' '}
+                            4:16 PM | August 10
+                          </span>
                         </div>
                       </li>
                       <li>
                         <div className="status-badge">
-                          <img className="img-circle" src="img/profile-big.jpg" alt="" />
+                          <img
+                            className="img-circle"
+                            src="img/profile-big.jpg"
+                            alt=""
+                          />
                         </div>
                         <div className="status-content">
-                           <div className="user-chat-content imageUplaodSec-New">                       
-                              <div className="element-wrap">
-                                <div className="file-first-col">
-                                  <ul className="imagefiles">
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>                         
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                    <li>
-                                      <div className="pictureFile">
-                                        <img src="img/ava2.png" alt="" />
-                                      </div>
-                                      <div className="imgDownload"><img src="img/downlaod-icon.png" alt="" /></div>   
-                                    </li>
-                                  </ul>                         
-                                </div>                         
-                              </div>    
-                              <div className="allDownload"><span>Download All</span><img src="img/downlaod-icon.png" alt="" /></div>                                               
-                           </div> 
-                           <span className="time_date-full"> 4:16 PM | August 10</span>                  
+                          <div className="user-chat-content imageUplaodSec-New">
+                            <div className="element-wrap">
+                              <div className="file-first-col">
+                                <ul className="imagefiles">
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            </div>
+                            <div className="allDownload">
+                              <span>Download All</span>
+                              <img src="img/downlaod-icon.png" alt="" />
+                            </div>
+                          </div>
+                          <span className="time_date-full">
+                            {' '}
+                            4:16 PM | August 10
+                          </span>
                         </div>
                       </li>
                     </>
                   );
-                })}                                
+                })}
             </ul>
           </div>
-          <div className="uploadContainer" >
-            <div className="fullLeft-view">
-              <div className="sliderFull-View">
-                <a href="javascript:void(0);" className="slideClose">
-                  <img className="imgFirst" src="img/close-circle-icon.png" />
-                </a>
-                <div className="sliderMiddle">
-                  <div className="scrollImageSection">
-                    <img src="img/slider-1.jpg" className="img-fluid" alt="" title="" />                
-                  </div>              
-                </div>            
-                <ul className="galleryAction">
-                  <li>                       
-                      <img className="imgFirst" src="img/ava5.png" />    
-                      <span className="closeDiv"><img className="imgFirst" src="img/close-card.png" />  </span>                    
-                  </li> 
-                  <li>                              
-                      <img className="imgFirst" src="img/ava5.png" />                    
-                  </li> 
-                  <li>                              
-                      <img className="imgFirst" src="img/ava5.png" />                    
-                  </li>
-                  <li>          
-                    <img className="addMore" src="img/plus-act.png" />
-                  </li>                                                      
-                </ul>       
-              </div>        
+          {showUploadContainer && (
+            <div className="uploadContainer">
+              <div className="fullLeft-view">
+                <div className="sliderFull-View">
+                  <Link to="javascript:void(0);" className="slideClose">
+                    <img src={Images.CloseChat} alt={''} />
+                  </Link>
+                  <div className="sliderMiddle">
+                    <div className="scrollImageSection">
+                      {sendAttachments &&
+                        sendAttachments.map((file: any, KEY) => {
+                          return (
+                            <Base64Image
+                              key={KEY}
+                              className="fullImg"
+                              src={file.file}
+                            />
+                          );
+                        })}
+                    </div>
+                  </div>
+                  <ul className="galleryAction">
+                    {sendAttachments &&
+                      sendAttachments.map((file: any, KEY) => {
+                        console.log(file.name);
+                        return (
+                          <li key={KEY}>
+                            <Base64Image className="fullImg" src={file.file} />
+                            <span className="closeDiv">
+                              <img
+                                className="imgFirst"
+                                src={Images.CloseChat}
+                                alt={''}
+                              />{' '}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    <li>
+                      <img className="addMore" alt={''} src={Images.PlusAct} />
+                    </li>
+                  </ul>
+                  {/* <InputEmoji cleanOnEnter placeholder="Type a message" /> */}
+                  <TinyMCEEditor
+                    value={sendMessageData.message || ''}
+                    init={{
+                      height: 150,
+                      menubar: false,
+                      branding: false,
+                      plugins: ['emoticons'],
+                      toolbar:
+                        'formatselect | ' +
+                        'bold italic  | ' +
+                        'removeformat | emoticons ',
+                      setup: (editor: any) => {
+                        editor.on('focus', function (e: any) {
+                          const element = editor.getContainer();
+                          if (element) {
+                            element.style.borderColor = '#eee';
+                          }
+                        });
+                        editor.on('blur', function (e: any) {
+                          const element = editor.getContainer();
+                          if (element) {
+                            element.style.borderColor = '#707070';
+                          }
+                        });
+                      },
+                    }}
+                    onEditorChange={handleInputChange}
+                    textareaName="content"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          )}
           <div className="type_msg">
             <TinyMCEEditor
               value={sendMessageData.message || ''}
@@ -613,13 +700,6 @@ const ChatPopUp = () => {
               onEditorChange={handleInputChange}
               textareaName="content"
             />
-            {/* <InputEmoji
-              onChange={handleInputChange}
-              value={sendMessageData.message || ''}
-              onEnter={handleSendMessage}
-              cleanOnEnter
-              placeholder="Type a message"
-            /> */}
             {/* <textarea
               name="message"
               className="write_msg"
