@@ -45,29 +45,29 @@ const ChatPopUp = () => {
   }, []);
 
   useEffect(() => {
-    socket &&
-      socket
-        .emit('getChatRoomList')
-        .once('getChatRoomList', (response: any) => {
-          setChatRoomList(response.data);
-          setOnlineUsers(response.onlineUsers);
-        });
+    // socket &&
+    //   socket
+    //     .emit('getChatRoomList')
+    //     .once('getChatRoomList', (response: any) => {
+    //       setChatRoomList(response.data);
+    //       setOnlineUsers(response.onlineUsers);
+    //     });
 
-    if (chatRoomUser.chatRoomId) {
-      socket &&
-        socket
-          .emit('getMessageByChatRoomId', {
-            chatRoomId: chatRoomUser.chatRoomId,
-          })
-          .once('getMessageByChatRoomIdSuccess', (response: any) => {
-            setChatRoomDetails(response.data);
-          });
-    } else {
-      setChatRoomDetails([]);
-    }
+    // if (chatRoomUser.chatRoomId) {
+    //   socket &&
+    //     socket
+    //       .emit('getMessageByChatRoomId', {
+    //         chatRoomId: chatRoomUser.chatRoomId,
+    //       })
+    //       .once('getMessageByChatRoomIdSuccess', (response: any) => {
+    //         setChatRoomDetails(response.data);
+    //       });
+    // } else {
+    //   setChatRoomDetails([]);
+    // }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    //}, [socket]);
-  }, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
+  }, [socket]);
+  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     setShowChatBox(true);
