@@ -26,7 +26,7 @@ const ChatPopUp = () => {
   const [socket, setSocket] = useState<any>(null);
   const [showChatBox, setShowChatBox] = useState(false);
   const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
-  const [chatRoomDetails, setChatRoomDetails] = useState([]);
+  const [chatRoomDetails, setChatRoomDetails] = useState<object[]>([]);
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
@@ -44,35 +44,52 @@ const ChatPopUp = () => {
     });
 
     setSocket(socketConnection);
+    socketConnection && socketConnection.emit('getChatRoomList');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     socket &&
-      socket
-        .emit('getChatRoomList')
-        .once('getChatRoomList', (response: any) => {
-          setChatRoomList(response.data);
-          setOnlineUsers(response.onlineUsers);
-        });
+      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+        console.log(response.data);
+        setChatRoomDetails(response.data);
+      });
 
-    if (chatRoomUser.chatRoomId) {
-      socket &&
-        socket
-          .emit('getMessageByChatRoomId', {
-            chatRoomId: chatRoomUser.chatRoomId,
-          })
-          .once('getMessageByChatRoomIdSuccess', (response: any) => {
-            setChatRoomDetails(response.data);
-          });
-    } else {
-      setChatRoomDetails([]);
-    }
+    socket.on('sendMessageToChatRoomSuccess', async (response: any) => {
+      console.log(response.data);
+      if (!response.error) {
+        setChatRoomDetails((chatRoomDetails) => [
+          ...chatRoomDetails,
+          response.data,
+        ]);
+        setSendMessageData({
+          ...sendMessageData,
+          ['message']: '',
+          ['chatRoomFiles']: [],
+          ['chatRoomId']: response.data.chatRoomId,
+        });
+        setChatRoomUser({
+          ...chatRoomUser,
+          ['chatRoomId']: response.data.chatRoomId,
+        });
+      }
+    });
+    socket &&
+      socket.on('getChatRoomList', (response: any) => {
+        console.log(response.data);
+        setChatRoomList(response.data);
+        setOnlineUsers(response.onlineUsers);
+      });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
   //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
+    socket &&
+      socket.emit('getMessageByChatRoomId', {
+        chatRoomId: chatRoomUser.chatRoomId,
+      });
     setShowChatBox(true);
     setShowUploadContainer(false);
     setChatRoomUser(userObj);
@@ -90,27 +107,26 @@ const ChatPopUp = () => {
 
   const handleSendMessage = () => {
     if (
-      sendMessageData.message &&
-      sendMessageData.message.trim().length > 0 &&
+      ((sendMessageData.message && sendMessageData.message.trim().length > 0) ||
+        sendMessageData.chatRoomFiles.length > 0) &&
       sendMessageData.recieverId > 0
     ) {
-      console.log(sendMessageData);
-      socket
-        .emit('sendMessageToChatRoom', sendMessageData)
-        .once('sendMessageToChatRoomSuccess', async (response: any) => {
-          console.log(response);
-          if (!response.error) {
-            setSendMessageData({
-              ...sendMessageData,
-              ['message']: '',
-              ['chatRoomId']: response.data.chatRoomId,
-            });
-            setChatRoomUser({
-              ...chatRoomUser,
-              ['chatRoomId']: response.data.chatRoomId,
-            });
-          }
-        });
+      socket.emit('sendMessageToChatRoom', sendMessageData);
+      socket.emit('getChatRoomList');
+      // .once('sendMessageToChatRoomSuccess', async (response: any) => {
+      //   if (!response.error) {
+      //     setSendMessageData({
+      //       ...sendMessageData,
+      //       ['message']: '',
+      //       ['chatRoomFiles']: [],
+      //       ['chatRoomId']: response.data.chatRoomId,
+      //     });
+      //     setChatRoomUser({
+      //       ...chatRoomUser,
+      //       ['chatRoomId']: response.data.chatRoomId,
+      //     });
+      //   }
+      // });
     }
   };
 
@@ -170,13 +186,16 @@ const ChatPopUp = () => {
       type: file.type,
       size: file.size,
     }));
-    setSendAttachments(chatRoomFiles);
-    // setSendMessageData({
-    //   ...sendMessageData,
-    //   ['message']: '',
-    //   ['chatRoomFiles']: chatRoomFiles,
-    //   ['chatRoomId']: chatRoomUser.chatRoomId,
-    // });
+    // setSendAttachments((sendAttachments) => [
+    //   ...sendAttachments,
+    //   chatRoomFiles,
+    // ]);
+    const mergesFiles = [...sendAttachments, ...chatRoomFiles];
+    setSendAttachments(mergesFiles);
+    setSendMessageData({
+      ...sendMessageData,
+      ['chatRoomFiles']: mergesFiles,
+    });
     // console.log(sendMessageData);
 
     // socket &&
@@ -189,7 +208,7 @@ const ChatPopUp = () => {
     //       }
     //     });
   };
-  console.log(showUploadContainer);
+  //console.log(sendAttachments);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -628,14 +647,29 @@ const ChatPopUp = () => {
                                 src={Images.CloseChat}
                                 alt={''}
                               />{' '}
-                            </span> 
+                            </span>
                           </li>
                         );
                       })}
                     <li>
-                      <img className="addMore" alt={''} src={Images.PlusAct} />
+                      <label htmlFor="formFile">
+                        <img
+                          className="addMore"
+                          alt={''}
+                          src={Images.PlusAct}
+                        />
+                        <input
+                          className=""
+                          type="file"
+                          multiple={true}
+                          id="formFile"
+                          style={{ display: 'none' }}
+                          onChange={uploadFiles}
+                          accept="/*"
+                        />
+                      </label>
                     </li>
-                  </ul>                 
+                  </ul>
                 </div>
               </div>
             </div>
