@@ -112,7 +112,6 @@ const ChatPopUp = () => {
       sendMessageData.recieverId > 0
     ) {
       socket.emit('sendMessageToChatRoom', sendMessageData);
-      socket.emit('getChatRoomList');
       // .once('sendMessageToChatRoomSuccess', async (response: any) => {
       //   if (!response.error) {
       //     setSendMessageData({
