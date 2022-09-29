@@ -17,6 +17,7 @@ import {
   isMonday,
 } from 'date-fns';
 import TinyMCEEditor from '../Editor';
+import { saveAs } from 'file-saver';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -48,15 +49,19 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // useEffect(() => {
-  //   socket && socket.emit('getChatRoomList');
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
+  useEffect(() => {
+    socket &&
+      socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
+        setChatRoomList(response.data);
+        setOnlineUsers(response.onlineUsers);
+      });
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomDetails]);
 
   useEffect(() => {
     socket &&
       socket.on('getChatRoomList', (response: any) => {
-        console.log('getChatRoomList');
         setChatRoomList(response.data);
         setOnlineUsers(response.onlineUsers);
       });
@@ -91,7 +96,6 @@ const ChatPopUp = () => {
           // );
         }
       });
-    console.log('*****', chatRoomUser);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
@@ -174,29 +178,37 @@ const ChatPopUp = () => {
       type: file.type,
       size: file.size,
     }));
-    // setSendAttachments((sendAttachments) => [
-    //   ...sendAttachments,
-    //   chatRoomFiles,
-    // ]);
+    setSendAttachments(chatRoomFiles);
+    setSendMessageData({
+      ...sendMessageData,
+      ['chatRoomFiles']: chatRoomFiles,
+    });
+  };
+  //to add more files
+  const addUploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
+      file,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    }));
     const mergesFiles = [...sendAttachments, ...chatRoomFiles];
     setSendAttachments(mergesFiles);
     setSendMessageData({
       ...sendMessageData,
       ['chatRoomFiles']: mergesFiles,
     });
-    // console.log(sendMessageData);
-
-    // socket &&
-    //   socket
-    //     .emit('upload', sendMessageData)
-    //     .once('sendFilesInChatRoomSuccess', async (response: any) => {
-    //       console.log(response);
-    //       if (!response.error) {
-    //         console.log(response);
-    //       }
-    //     });
   };
-  //console.log(chatRoomList);
+  //delete file from the attachment
+  const deleteFile = (index: number) => {
+    sendAttachments.splice(index, 1);
+    setSendAttachments([...sendAttachments]);
+  };
+
+  const downloadImage = (image: any) => {
+    saveAs(process.env.S3_BASE_URL + image.fileName.trim(), image.originalName); // Put your image url here.
+  };
+
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -443,293 +455,125 @@ const ChatPopUp = () => {
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
-                      <li
-                        key={key}
-                        className={
-                          obj.userId == authUser?.id ? 'rightMeassage' : ''
-                        }
-                      >
-                        <div className="status-badge rightSet">
-                          {typeof authUser?.profileImage === 'string' ? (
-                            <>
-                              <S3UserImage
-                                user={authUser}
-                                className="img-fluid"
-                              />
-                            </>
-                          ) : (
-                            <>
-                              <Base64Image
-                                className="img-fluid"
-                                src={
-                                  obj.userId == authUser?.id
-                                    ? authUser?.profileImage
-                                    : obj.profileImage
-                                }
-                              />
-                            </>
-                          )}
-                        </div>
-                        <div className="status-content">
-                          <div
-                            className="received_withd_msg"
-                            dangerouslySetInnerHTML={{ __html: obj.message }}
-                          ></div>
-                          {filesArray &&
-                            filesArray.map((file: any, index: number) => {
-                              if (file.fileType == 'image' && file.fileName) {
-                                return (
-                                  <div
-                                    key={index}
-                                    className="user-chat-content imageUplaodSec-New"
-                                  >
-                                    <div className="element-wrap">
-                                      <div className="file-first-col">
-                                        <ul className="imagefiles">
-                                          <li>
-                                            <div className="pictureFile">
-                                              <img
-                                                src={`${process.env.S3_BASE_URL}${file.fileName}`}
-                                                alt={file.fileName}
-                                              />
-                                            </div>
-                                            <div className="imgDownload">
-                                              <img
-                                                src="img/downlaod-icon.png"
-                                                alt=""
-                                              />
-                                            </div>
-                                          </li>
-                                        </ul>
-                                      </div>
-                                    </div>
-                                    <div className="allDownload">
-                                      <span>Download All</span>
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </div>
-                                );
-                              } else {
-                                return (
-                                  <div
-                                    key={index}
-                                    className="user-chat-content"
-                                  >
-                                    <div className="element-wrap">
-                                      <div className="file-first-col">
-                                        <div className="fileIcon">
+                      {filesArray && filesArray.images && (
+                        <li
+                          className={
+                            obj.userId == authUser?.id
+                              ? 'user-chat-content imageUplaodSec-New rightMeassage'
+                              : 'user-chat-content imageUplaodSec-New'
+                          }
+                        >
+                          <div className="element-wrap">
+                            <div className="file-first-col">
+                              <ul className="imagefiles">
+                                {filesArray.images.map(
+                                  (image: any, index: number) => {
+                                    return (
+                                      <li key={index}>
+                                        <div className="pictureFile">
                                           <img
-                                            src="img/files-icon.png"
-                                            alt=""
+                                            src={`${
+                                              process.env.S3_BASE_URL
+                                            }${image.fileName.trim()}`}
+                                            alt={image.fileName}
                                           />
+                                          <div className="imgDownload">
+                                            <img
+                                              src={Images.ChatDownlaod}
+                                              alt=""
+                                              onClick={() =>
+                                                downloadImage(image)
+                                              }
+                                              aria-hidden={true}
+                                            />
+                                          </div>
                                         </div>
-                                        <div className="fileName">
-                                          <span>{file.originalName}</span>
-                                          {/* <strong>12.5 MB</strong> */}
-                                        </div>
-                                      </div>
-                                      <div className="fileDownload">
-                                        <img
-                                          src="img/downlaod-icon.png"
-                                          alt=""
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
+                                      </li>
+                                    );
+                                  }
+                                )}
+                              </ul>
+                            </div>
+                          </div>
+                          {/* {filesArray.images.length > 0 && (
+                            <div className="allDownload">
+                              <span>Download All</span>
+                              <img src={Images.ChatDownlaod} alt="" />
+                            </div>
+                          )} */}
+                        </li>
+                      )}
+                      {filesArray &&
+                        filesArray.files &&
+                        filesArray.files.map((file: any, index: number) => {
+                          return (
+                            <li
+                              key={index}
+                              className={
+                                obj.userId == authUser?.id
+                                  ? 'user-chat-content rightMeassage'
+                                  : 'user-chat-content'
                               }
-                            })}
-
-                          <div>
-                            <span className="time_date">
-                              {' '}
-                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                      {/* <li>
-                        <div className="status-badge">
-                          <img
-                            className="img-circle"
-                            src="img/profile-big.jpg"
-                            alt=""
-                          />
-                        </div>
-                        <div className="status-content">
-                          <div className="user-chat-content">
-                            <div className="element-wrap">
-                              <div className="file-first-col">
-                                <div className="fileIcon">
-                                  <img src="img/files-icon.png" alt="" />
+                            >
+                              <div className="element-wrap">
+                                <div className="file-first-col">
+                                  <div className="fileIcon">
+                                    <img src={Images.ChatFilesIcon} alt="" />
+                                  </div>
+                                  <div className="fileName">
+                                    <span>{file.originalName}</span>
+                                    {/* <strong>12.5 MB</strong> */}
+                                  </div>
                                 </div>
-                                <div className="fileName">
-                                  <span>admin_v1.0.zip</span>
-                                  <strong>12.5 MB</strong>
+                                <div className="fileDownload">
+                                  <img src={Images.ChatDownlaod} alt="" />
                                 </div>
                               </div>
-                              <div className="fileDownload">
-                                <img src="img/downlaod-icon.png" alt="" />
-                              </div>
+                            </li>
+                          );
+                        })}
+                      {obj.message != '' && (
+                        <li
+                          key={key}
+                          className={
+                            obj.userId == authUser?.id ? 'rightMeassage' : ''
+                          }
+                        >
+                          <div className="status-badge rightSet">
+                            {typeof authUser?.profileImage === 'string' ? (
+                              <>
+                                <S3UserImage
+                                  user={authUser}
+                                  className="img-fluid"
+                                />
+                              </>
+                            ) : (
+                              <>
+                                <Base64Image
+                                  className="img-fluid"
+                                  src={
+                                    obj.userId == authUser?.id
+                                      ? authUser?.profileImage
+                                      : obj.profileImage
+                                  }
+                                />
+                              </>
+                            )}
+                          </div>
+                          <div className="status-content">
+                            <div
+                              className="received_withd_msg"
+                              dangerouslySetInnerHTML={{ __html: obj.message }}
+                            ></div>
+                            <div>
+                              <span className="time_date">
+                                {' '}
+                                {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
+                              </span>
                             </div>
                           </div>
-                          <div className="user-chat-content imageUplaodSec-New">
-                            <div className="element-wrap">
-                              <div className="file-first-col">
-                                <ul className="imagefiles">
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="allDownload">
-                              <span>Download All</span>
-                              <img src="img/downlaod-icon.png" alt="" />
-                            </div>
-                          </div>
-                          <span className="time_date-full">
-                            {' '}
-                            4:16 PM | August 10
-                          </span>
-                        </div>
-                      </li> */}
-                      {/* <li>
-                        <div className="status-badge">
-                          <img
-                            className="img-circle"
-                            src="img/profile-big.jpg"
-                            alt=""
-                          />
-                        </div>
-                        <div className="status-content">
-                          <div className="user-chat-content imageUplaodSec-New">
-                            <div className="element-wrap">
-                              <div className="file-first-col">
-                                <ul className="imagefiles">
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                  <li>
-                                    <div className="pictureFile">
-                                      <img src="img/ava2.png" alt="" />
-                                    </div>
-                                    <div className="imgDownload">
-                                      <img src="img/downlaod-icon.png" alt="" />
-                                    </div>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="allDownload">
-                              <span>Download All</span>
-                              <img src="img/downlaod-icon.png" alt="" />
-                            </div>
-                          </div>
-                          <span className="time_date-full">
-                            {' '}
-                            4:16 PM | August 10
-                          </span>
-                        </div>
-                      </li> */}
+                        </li>
+                      )}
                     </>
                   );
                 })}
@@ -740,34 +584,54 @@ const ChatPopUp = () => {
               <div className="fullLeft-view">
                 <div className="sliderFull-View">
                   <Link to="javascript:void(0);" className="slideClose">
-                    <img src={Images.CloseChat} alt={''} />
+                    <img
+                      src={Images.CloseChat}
+                      alt={''}
+                      onClick={() => setShowUploadContainer(false)}
+                      aria-hidden={true}
+                    />
                   </Link>
                   <div className="sliderMiddle">
                     <div className="scrollImageSection">
                       {sendAttachments &&
                         sendAttachments.map((file: any, KEY) => {
-                          return (
-                            <Base64Image
-                              key={KEY}
-                              className="fullImg"
-                              src={file.file}
-                            />
-                          );
+                          if (file.type.includes('image')) {
+                            return (
+                              <Base64Image
+                                key={KEY}
+                                className="fullImg"
+                                src={file.file}
+                              />
+                            );
+                          } else {
+                            return <img src={Images.DocImage} alt="" />;
+                          }
                         })}
                     </div>
                   </div>
                   <ul className="galleryAction">
                     {sendAttachments &&
-                      sendAttachments.map((file: any, KEY) => {
-                        console.log(file.name);
+                      sendAttachments.map((file: any, index) => {
+                        console.log(index);
                         return (
-                          <li key={KEY}>
-                            <Base64Image className="fullImg" src={file.file} />
+                          <li key={index}>
+                            {file.type.includes('image') && (
+                              <Base64Image
+                                className="fullImg"
+                                src={file.file}
+                              />
+                            )}
+                            {!file.type.includes('image') && (
+                              <img src={Images.DocSmallThumbnail} alt="" />
+                            )}
+
                             <span className="closeDiv">
                               <img
                                 className="imgFirst"
                                 src={Images.CloseChat}
-                                alt={''}
+                                alt={'' + index}
+                                onClick={() => deleteFile(index)}
+                                aria-hidden={true}
                               />{' '}
                             </span>
                           </li>
@@ -786,7 +650,7 @@ const ChatPopUp = () => {
                           multiple={true}
                           id="formFile"
                           style={{ display: 'none' }}
-                          onChange={uploadFiles}
+                          onChange={addUploadFiles}
                           accept="/*"
                         />
                       </label>
@@ -849,32 +713,22 @@ const ChatPopUp = () => {
                     aria-hidden="true"
                   />
                 </li> */}
-                <li>
-                  <label htmlFor="formFileImage">
-                    <img src={Images.AttachIcon} alt="" className="" />
-                    <input
-                      type="file"
-                      multiple={true}
-                      id="formFileImage"
-                      style={{ display: 'none' }}
-                      onChange={uploadFiles}
-                      accept="image/*"
-                    />
-                  </label>
-                </li>
-                <li>
-                  <label htmlFor="formFile">
-                    <img src={Images.AttachIcon} alt="" className="" />
-                    <input
-                      type="file"
-                      multiple={true}
-                      id="formFile"
-                      style={{ display: 'none' }}
-                      onChange={uploadFiles}
-                      accept=".doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document/"
-                    />
-                  </label>
-                </li>
+                {!showUploadContainer && (
+                  <li>
+                    <label htmlFor="formFile">
+                      <img src={Images.AttachIcon} alt="" className="" />
+                      <input
+                        type="file"
+                        multiple={true}
+                        id="formFile"
+                        style={{ display: 'none' }}
+                        onChange={uploadFiles}
+                        accept="/*"
+                      />
+                    </label>
+                  </li>
+                )}
+
                 <li>
                   <img
                     src={Images.SendIcon}

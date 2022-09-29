@@ -84,6 +84,10 @@ import SmileIcon from './smile-icon.png';
 import AttachIcon from './attach-icon.png';
 import SendIcon from './send-icon.png';
 import PlusAct from './plus-act.png';
+import DocImage from './doc-image.jpg';
+import DocSmallThumbnail from './doc-small-thumbnail.jpg';
+import ChatDownlaod from './downlaod-icon.png';
+import ChatFilesIcon from './files-icon.png';
 
 export {
   ArrowDownSvg,
@@ -172,4 +176,8 @@ export {
   AttachIcon,
   SendIcon,
   PlusAct,
+  DocImage,
+  DocSmallThumbnail,
+  ChatDownlaod,
+  ChatFilesIcon,
 };
