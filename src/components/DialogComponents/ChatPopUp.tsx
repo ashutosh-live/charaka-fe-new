@@ -7,7 +7,6 @@ import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
-import InputEmoji from 'react-input-emoji';
 import {
   isFriday,
   isThursday,
@@ -45,45 +44,56 @@ const ChatPopUp = () => {
 
     setSocket(socketConnection);
     socketConnection && socketConnection.emit('getChatRoomList');
+    console.log('1');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // useEffect(() => {
+  //   socket && socket.emit('getChatRoomList');
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
+
   useEffect(() => {
     socket &&
-      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
-        console.log(response.data);
-        setChatRoomDetails(response.data);
-      });
-
-    socket.on('sendMessageToChatRoomSuccess', async (response: any) => {
-      console.log(response.data);
-      if (!response.error) {
-        setChatRoomDetails((chatRoomDetails) => [
-          ...chatRoomDetails,
-          response.data,
-        ]);
-        setSendMessageData({
-          ...sendMessageData,
-          ['message']: '',
-          ['chatRoomFiles']: [],
-          ['chatRoomId']: response.data.chatRoomId,
-        });
-        setChatRoomUser({
-          ...chatRoomUser,
-          ['chatRoomId']: response.data.chatRoomId,
-        });
-      }
-    });
-    socket &&
       socket.on('getChatRoomList', (response: any) => {
-        console.log(response.data);
+        console.log('getChatRoomList');
         setChatRoomList(response.data);
         setOnlineUsers(response.onlineUsers);
       });
-
+    socket &&
+      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+        console.log('getMessageByChatRoomIdSuccess', response.data);
+        setChatRoomDetails(response.data);
+      });
+    socket &&
+      socket.on('sendMessageToChatRoomSuccess', async (response: any) => {
+        console.log('sendMessageToChatRoomSuccess', response.data);
+        if (!response.error) {
+          setChatRoomDetails((chatRoomDetails) => [
+            ...chatRoomDetails,
+            response.data,
+          ]);
+          setSendMessageData({
+            ...sendMessageData,
+            ['message']: '',
+            ['chatRoomFiles']: [],
+            ['chatRoomId']: response.data.chatRoomId,
+            ['recieverId']: response.data.recieverId,
+          });
+          setChatRoomUser({
+            ...chatRoomUser,
+            ['chatRoomId']: response.data.chatRoomId,
+            ['latestMessage']: response.data.message,
+          });
+          setShowUploadContainer(false);
+          // const index: number = chatRoomList.findIndex(
+          //   (x) => x.userId === response.data.recieverId
+          // );
+        }
+      });
+    console.log('*****', chatRoomUser);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
-  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
 
   const handleChatClick = (userObj: ChatUser) => {
     socket &&
@@ -112,29 +122,9 @@ const ChatPopUp = () => {
       sendMessageData.recieverId > 0
     ) {
       socket.emit('sendMessageToChatRoom', sendMessageData);
-      // .once('sendMessageToChatRoomSuccess', async (response: any) => {
-      //   if (!response.error) {
-      //     setSendMessageData({
-      //       ...sendMessageData,
-      //       ['message']: '',
-      //       ['chatRoomFiles']: [],
-      //       ['chatRoomId']: response.data.chatRoomId,
-      //     });
-      //     setChatRoomUser({
-      //       ...chatRoomUser,
-      //       ['chatRoomId']: response.data.chatRoomId,
-      //     });
-      //   }
-      // });
     }
   };
 
-  // const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-  //   setSendMessageData({
-  //     ...sendMessageData,
-  //     [event.currentTarget.name]: event.currentTarget.value,
-  //   });
-  // };
   const handleInputChange = (text: string) => {
     setSendMessageData({
       ...sendMessageData,
@@ -175,7 +165,6 @@ const ChatPopUp = () => {
       </li>
     );
   };
-
   //Function to upload files
   const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
     setShowUploadContainer(true);
@@ -207,7 +196,7 @@ const ChatPopUp = () => {
     //       }
     //     });
   };
-  //console.log(sendAttachments);
+  //console.log(chatRoomList);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -450,6 +439,7 @@ const ChatPopUp = () => {
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
+                  const filesArray = obj.file && JSON.parse(obj.file);
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -485,6 +475,71 @@ const ChatPopUp = () => {
                             className="received_withd_msg"
                             dangerouslySetInnerHTML={{ __html: obj.message }}
                           ></div>
+                          {filesArray &&
+                            filesArray.map((file: any, index: number) => {
+                              if (file.fileType == 'image' && file.fileName) {
+                                return (
+                                  <div
+                                    key={index}
+                                    className="user-chat-content imageUplaodSec-New"
+                                  >
+                                    <div className="element-wrap">
+                                      <div className="file-first-col">
+                                        <ul className="imagefiles">
+                                          <li>
+                                            <div className="pictureFile">
+                                              <img
+                                                src={`${process.env.S3_BASE_URL}${file.fileName}`}
+                                                alt={file.fileName}
+                                              />
+                                            </div>
+                                            <div className="imgDownload">
+                                              <img
+                                                src="img/downlaod-icon.png"
+                                                alt=""
+                                              />
+                                            </div>
+                                          </li>
+                                        </ul>
+                                      </div>
+                                    </div>
+                                    <div className="allDownload">
+                                      <span>Download All</span>
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </div>
+                                );
+                              } else {
+                                return (
+                                  <div
+                                    key={index}
+                                    className="user-chat-content"
+                                  >
+                                    <div className="element-wrap">
+                                      <div className="file-first-col">
+                                        <div className="fileIcon">
+                                          <img
+                                            src="img/files-icon.png"
+                                            alt=""
+                                          />
+                                        </div>
+                                        <div className="fileName">
+                                          <span>{file.originalName}</span>
+                                          {/* <strong>12.5 MB</strong> */}
+                                        </div>
+                                      </div>
+                                      <div className="fileDownload">
+                                        <img
+                                          src="img/downlaod-icon.png"
+                                          alt=""
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              }
+                            })}
+
                           <div>
                             <span className="time_date">
                               {' '}
@@ -493,7 +548,7 @@ const ChatPopUp = () => {
                           </div>
                         </div>
                       </li>
-                      <li>
+                      {/* <li>
                         <div className="status-badge">
                           <img
                             className="img-circle"
@@ -518,13 +573,81 @@ const ChatPopUp = () => {
                               </div>
                             </div>
                           </div>
+                          <div className="user-chat-content imageUplaodSec-New">
+                            <div className="element-wrap">
+                              <div className="file-first-col">
+                                <ul className="imagefiles">
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                  <li>
+                                    <div className="pictureFile">
+                                      <img src="img/ava2.png" alt="" />
+                                    </div>
+                                    <div className="imgDownload">
+                                      <img src="img/downlaod-icon.png" alt="" />
+                                    </div>
+                                  </li>
+                                </ul>
+                              </div>
+                            </div>
+                            <div className="allDownload">
+                              <span>Download All</span>
+                              <img src="img/downlaod-icon.png" alt="" />
+                            </div>
+                          </div>
                           <span className="time_date-full">
                             {' '}
                             4:16 PM | August 10
                           </span>
                         </div>
-                      </li>
-                      <li>
+                      </li> */}
+                      {/* <li>
                         <div className="status-badge">
                           <img
                             className="img-circle"
@@ -606,7 +729,7 @@ const ChatPopUp = () => {
                             4:16 PM | August 10
                           </span>
                         </div>
-                      </li>
+                      </li> */}
                     </>
                   );
                 })}
@@ -727,6 +850,19 @@ const ChatPopUp = () => {
                   />
                 </li> */}
                 <li>
+                  <label htmlFor="formFileImage">
+                    <img src={Images.AttachIcon} alt="" className="" />
+                    <input
+                      type="file"
+                      multiple={true}
+                      id="formFileImage"
+                      style={{ display: 'none' }}
+                      onChange={uploadFiles}
+                      accept="image/*"
+                    />
+                  </label>
+                </li>
+                <li>
                   <label htmlFor="formFile">
                     <img src={Images.AttachIcon} alt="" className="" />
                     <input
@@ -735,7 +871,7 @@ const ChatPopUp = () => {
                       id="formFile"
                       style={{ display: 'none' }}
                       onChange={uploadFiles}
-                      accept="/*"
+                      accept=".doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document/"
                     />
                   </label>
                 </li>
