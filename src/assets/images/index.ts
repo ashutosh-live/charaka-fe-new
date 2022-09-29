@@ -2,19 +2,19 @@ import AlertSvg from './alert.svg';
 import ArrowDownSvg from './arrowDown.svg';
 import ArrowGreenSvg from './arrowGreen.svg';
 import ArrowRightSvg from './arrowRight.svg';
-import DefaultAvatar from './avatar.png'
+import DefaultAvatar from './avatar.png';
 import BackSvg from './back.svg';
-import CameraSvg from './camera.svg'
-import ChevronLeftSvg from './Chevron_LEft.svg'
-import ChevronRightSvg from './Chevron_Right.svg'
-import CrossGraySvg from './crossGray.svg'
+import CameraSvg from './camera.svg';
+import ChevronLeftSvg from './Chevron_LEft.svg';
+import ChevronRightSvg from './Chevron_Right.svg';
+import CrossGraySvg from './crossGray.svg';
 import CloseImageIcon from './close.svg';
 import CloseImageRoundIcon from './close1.svg';
 import CloseImageRedIcon from './close-red.svg';
 import DeleteSvg from './delete.svg';
 import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
-import DummySvg from './dummy.svg'
+import DummySvg from './dummy.svg';
 import EyeSvg from './eye.svg';
 import EyeOverlaySvg from './eye-overlay.svg';
 import EditSvg from './edit.svg';
@@ -83,15 +83,101 @@ import VideoIconHover from './video-call-hover.png';
 import SmileIcon from './smile-icon.png';
 import AttachIcon from './attach-icon.png';
 import SendIcon from './send-icon.png';
+import PlusAct from './plus-act.png';
+import DocImage from './doc-image.jpg';
+import DocSmallThumbnail from './doc-small-thumbnail.jpg';
+import ChatDownlaod from './downlaod-icon.png';
+import ChatFilesIcon from './files-icon.png';
 
 export {
-    ArrowDownSvg, ArrowGreenSvg, ArrowRightSvg, BackSvg, ChevronLeftSvg, ChevronRightSvg, CloseImageIcon, CloseImageRedIcon,
-    CameraSvg, DeleteSvg, DeleteBlackSvg, DownloadBlackSvg, DummySvg, EyeSvg, EyeOverlaySvg, EditSvg, HomeJpg, InfoIconSvg,
-    LeafPng, LeafSvg, LineSvg, LogoSvg, ManualSvg, ManualLightSvg, PlusSvg, ScanSvg, ScanBlackSvg, ScanLightSvg,
-    SearchSvg, ShareSvg, ShapesSvg, UploadSvg, UploadLabelGreenSvg, UploadLabelLightSvg, WhiteLogoSvg, WhiteBgSvg,
-    PlusGreenSvg, NotFoundImage, AlertSvg, PlusCircleSvg, UsersSvg, EditIconSvg, StarGreenSvg, StarOutlineSvg,
-    CloseImageRoundIcon, PlusGraySvg, DeleteGraySvg, EditGreenSvg, DefaultAvatar, CrossGraySvg, CharakaGreenLogo,
-    CharakaWhiteLogo, SpinSvg, UploadLightSvg, UserAvatarSvg, ShareIconSvg, PlusCircleOutlineSvg, ToggleIconSvg,
-    LeftIconSvg, SearchGreenSvg, GreenCheckSvg, DefaultAdditive, DefaultPlant, DefaultProduct, ZoomIn, ZoomOut,
-    DocumentCombo, DocFileSvg, PdfFileSvg, ImageFile, AddedOutline, ChatIcon, AddIcon, DotIcon, SearchIcon, ClockIcon, UserImage, CloseChat, CallIcon, CallIconHover, VideoIcon, VideoIconHover, SmileIcon, AttachIcon, SendIcon
-}
+  ArrowDownSvg,
+  ArrowGreenSvg,
+  ArrowRightSvg,
+  BackSvg,
+  ChevronLeftSvg,
+  ChevronRightSvg,
+  CloseImageIcon,
+  CloseImageRedIcon,
+  CameraSvg,
+  DeleteSvg,
+  DeleteBlackSvg,
+  DownloadBlackSvg,
+  DummySvg,
+  EyeSvg,
+  EyeOverlaySvg,
+  EditSvg,
+  HomeJpg,
+  InfoIconSvg,
+  LeafPng,
+  LeafSvg,
+  LineSvg,
+  LogoSvg,
+  ManualSvg,
+  ManualLightSvg,
+  PlusSvg,
+  ScanSvg,
+  ScanBlackSvg,
+  ScanLightSvg,
+  SearchSvg,
+  ShareSvg,
+  ShapesSvg,
+  UploadSvg,
+  UploadLabelGreenSvg,
+  UploadLabelLightSvg,
+  WhiteLogoSvg,
+  WhiteBgSvg,
+  PlusGreenSvg,
+  NotFoundImage,
+  AlertSvg,
+  PlusCircleSvg,
+  UsersSvg,
+  EditIconSvg,
+  StarGreenSvg,
+  StarOutlineSvg,
+  CloseImageRoundIcon,
+  PlusGraySvg,
+  DeleteGraySvg,
+  EditGreenSvg,
+  DefaultAvatar,
+  CrossGraySvg,
+  CharakaGreenLogo,
+  CharakaWhiteLogo,
+  SpinSvg,
+  UploadLightSvg,
+  UserAvatarSvg,
+  ShareIconSvg,
+  PlusCircleOutlineSvg,
+  ToggleIconSvg,
+  LeftIconSvg,
+  SearchGreenSvg,
+  GreenCheckSvg,
+  DefaultAdditive,
+  DefaultPlant,
+  DefaultProduct,
+  ZoomIn,
+  ZoomOut,
+  DocumentCombo,
+  DocFileSvg,
+  PdfFileSvg,
+  ImageFile,
+  AddedOutline,
+  ChatIcon,
+  AddIcon,
+  DotIcon,
+  SearchIcon,
+  ClockIcon,
+  UserImage,
+  CloseChat,
+  CallIcon,
+  CallIconHover,
+  VideoIcon,
+  VideoIconHover,
+  SmileIcon,
+  AttachIcon,
+  SendIcon,
+  PlusAct,
+  DocImage,
+  DocSmallThumbnail,
+  ChatDownlaod,
+  ChatFilesIcon,
+};
