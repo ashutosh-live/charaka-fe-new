@@ -163,8 +163,9 @@ const ChatPopUp = () => {
   };
 
   //Function to upload files
-  const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadFiles1 = (event: React.ChangeEvent<HTMLInputElement>) => {
     alert('test');
+    console.log('test11');
     setShowUploadContainer(true);
     const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
@@ -727,7 +728,7 @@ const ChatPopUp = () => {
                         multiple={true}
                         id="formFile"
                         style={{ display: 'none' }}
-                        onChange={uploadFiles}
+                        onChange={uploadFiles1}
                         accept="/*"
                       />
                     </label>
