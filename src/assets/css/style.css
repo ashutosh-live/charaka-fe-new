@@ -4684,6 +4684,19 @@ label.disabled {
     justify-content: right;
     flex-direction: row-reverse;
 }
+.chatBlock-container .chat-detail-container .converstion-container .converstion-listing li.rightMeassage .user-chat-content:after {
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid transparent;
+    border-right: 5px solid #f5f7fb;
+    border-right-color: #f5f7fb;
+    border-top: 5px solid #f5f7fb;
+    border-top-color: #f5f7fb;
+    left: auto;
+    right: 0;
+    bottom: -10px;
+    content: "";
+    position: absolute;
+}
 
 .chatBlock-container .chat-detail-container .converstion-container .converstion-listing li.rightMeassage .status-content {
     padding: 0 10px 0 0px;
@@ -4800,7 +4813,7 @@ label.disabled {
     bottom:0px;
     margin-top: 0;
     float: left;
-    width:100%;    
+    width:98%;    
     z-index:99999;  
 }
 
@@ -4993,7 +5006,7 @@ label.disabled {
     display: flex;
     justify-content: space-between;
     background: #fff;
-    padding: 13px;
+    padding:7px;
     border-radius: 10px;
 }
 .file-first-col{
@@ -5190,6 +5203,10 @@ label.disabled {
     background:#fff;  
     position:relative; 
     cursor:pointer; 
+}
+.galleryAction li label{
+  display:block;
+  cursor:pointer;  
 }
 .galleryAction li img{
     width: 100%;

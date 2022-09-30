@@ -495,50 +495,46 @@ const ChatPopUp = () => {
                         <li
                           className={
                             obj.userId == authUser?.id
-                              ? 'user-chat-content imageUplaodSec-New rightMeassage'
-                              : 'user-chat-content imageUplaodSec-New'
+                              ? ' rightMeassage'
+                              : ''
                           }
                         >
-                          <div className="element-wrap">
-                            <div className="file-first-col">
-                              <ul className="imagefiles">
-                                {filesArray.images.map(
-                                  (image: any, index: number) => {
-                                    return (
-                                      <li key={index}>
-                                        <div className="pictureFile">
-                                          <img
-                                            src={`${
-                                              process.env.S3_BASE_URL
-                                            }${image.fileName.trim()}`}
-                                            alt={image.fileName}
-                                            onClick={() => downloadImage(image)}
-                                            aria-hidden={true}
-                                          />
-                                          {/* <div className="imgDownload">
+                          <div className="user-chat-content imageUplaodSec-New">
+                            <div className="element-wrap">
+                              <div className="file-first-col">
+                                <ul className="imagefiles">
+                                  {filesArray.images.map(
+                                    (image: any, index: number) => {
+                                      return (
+                                        <li key={index}>
+                                          <div className="pictureFile">
                                             <img
-                                              src={Images.ChatDownlaod}
-                                              alt=""
-                                              onClick={() =>
-                                                downloadImage(image)
-                                              }
+                                              src={`${
+                                                process.env.S3_BASE_URL
+                                              }${image.fileName.trim()}`}
+                                              alt={image.fileName}
+                                              onClick={() => downloadImage(image)}
                                               aria-hidden={true}
                                             />
-                                          </div> */}
-                                        </div>
-                                      </li>
-                                    );
-                                  }
-                                )}
-                              </ul>
+                                            {/* <div className="imgDownload">
+                                              <img
+                                                src={Images.ChatDownlaod}
+                                                alt=""
+                                                onClick={() =>
+                                                  downloadImage(image)
+                                                }
+                                                aria-hidden={true}
+                                              />
+                                            </div> */}
+                                          </div>
+                                        </li>
+                                      );
+                                    }
+                                  )}
+                                </ul>
+                              </div>
                             </div>
                           </div>
-                          {/* {filesArray.images.length > 0 && (
-                            <div className="allDownload">
-                              <span>Download All</span>
-                              <img src={Images.ChatDownlaod} alt="" />
-                            </div>
-                          )} */}
                         </li>
                       )}
                       {filesArray &&
