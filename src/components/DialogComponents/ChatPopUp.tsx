@@ -238,11 +238,17 @@ const ChatPopUp = () => {
   };
 
   const downloadImage = (image: any) => {
-    saveAs(process.env.S3_BASE_URL + image.fileName.trim(), image.originalName); // Put your image url here.
+    saveAs(
+      process.env.S3_BASE_URL + '/' + image.fileName.trim(),
+      image.originalName
+    ); // Put your image url here.
   };
 
   const downloadFile = (file: any) => {
-    saveAs(process.env.S3_BASE_URL + file.fileName.trim(), file.originalName); // Put your image url here.
+    saveAs(
+      process.env.S3_BASE_URL + '/' + file.fileName.trim(),
+      file.originalName
+    ); // Put your image url here.
   };
   //console.log(onlineUsers);
   return (
@@ -494,9 +500,7 @@ const ChatPopUp = () => {
                       {filesArray && filesArray.images && (
                         <li
                           className={
-                            obj.userId == authUser?.id
-                              ? ' rightMeassage'
-                              : ''
+                            obj.userId == authUser?.id ? ' rightMeassage' : ''
                           }
                         >
                           <div className="user-chat-content imageUplaodSec-New">
@@ -511,9 +515,11 @@ const ChatPopUp = () => {
                                             <img
                                               src={`${
                                                 process.env.S3_BASE_URL
-                                              }${image.fileName.trim()}`}
+                                              }/${image.fileName.trim()}`}
                                               alt={image.fileName}
-                                              onClick={() => downloadImage(image)}
+                                              onClick={() =>
+                                                downloadImage(image)
+                                              }
                                               aria-hidden={true}
                                             />
                                             {/* <div className="imgDownload">
