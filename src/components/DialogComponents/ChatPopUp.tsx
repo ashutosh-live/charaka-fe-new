@@ -49,7 +49,7 @@ const ChatPopUp = () => {
 
     socketConnection
       .emit('getChatRoomList')
-      .once('getChatRoomList', (response: any) => {
+      .on('getChatRoomList', (response: any) => {
         console.log(response.data);
         setChatRoomList(response.data);
       });
@@ -78,19 +78,7 @@ const ChatPopUp = () => {
       socket.on('sendMessageToChatRoom', async (response: any) => {
         console.log(response);
         if (!response.error) {
-          setChatRoomDetails((chatRoomDetails) => [
-            ...chatRoomDetails,
-            response.data,
-          ]);
-          setChatRoomUser({
-            ...chatRoomUser,
-            ['chatRoomId']: response.data.chatRoomId,
-          });
           setShowUploadContainer(false);
-          socket &&
-            socket.emit('getMessageByChatRoomId', {
-              chatRoomId: response.data.chatRoomId,
-            });
           socket
             .emit('getChatRoomList')
             .on('getChatRoomList', (response: any) => {
@@ -161,36 +149,6 @@ const ChatPopUp = () => {
                 .emit('getChatRoomList');
           }
         });
-      // .once('sendMessageToChatRoomSuccess', async (response: any) => {
-      //   console.log(response);
-      //   if (!response.error) {
-      //     setSendMessageData({
-      //       ...sendMessageData,
-      //       ['message']: '',
-      //       ['chatRoomFiles']: [],
-      //       ['chatRoomId']: response.data.chatRoomId,
-      //     });
-      //     setChatRoomDetails((chatRoomDetails) => [
-      //       ...chatRoomDetails,
-      //       response.data,
-      //     ]);
-      //     setChatRoomUser({
-      //       ...chatRoomUser,
-      //       ['chatRoomId']: response.data.chatRoomId,
-      //     });
-      //     setShowUploadContainer(false);
-      //     socket
-      //       .emit('getChatRoomList')
-      //       .emit('getMessageByChatRoomId', {
-      //         chatRoomId: response.data.chatRoomId,
-      //       })
-      //       .on('getChatRoomList', (response: any) => {
-      //         console.log(response.data);
-      //         setChatRoomList(response.data);
-      //         setOnlineUsers(response.onlineUsers);
-      //       });
-      //   }
-      // });
     }
   };
 
