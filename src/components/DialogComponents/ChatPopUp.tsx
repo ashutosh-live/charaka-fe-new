@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
@@ -36,6 +36,7 @@ const ChatPopUp = () => {
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const chatScroll = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -85,6 +86,7 @@ const ChatPopUp = () => {
               setChatRoomList(response.data);
             });
         }
+        chatScroll.current && chatScroll.current.scrollIntoView({});
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     //}, [socket]);
@@ -622,6 +624,7 @@ const ChatPopUp = () => {
                     </>
                   );
                 })}
+              <li ref={chatScroll}></li>
             </ul>
           </div>
           {showUploadContainer && (
