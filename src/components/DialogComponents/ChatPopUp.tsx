@@ -26,7 +26,7 @@ const ChatPopUp = () => {
   const [socket, setSocket] = useState<any>(null);
   const [showChatBox, setShowChatBox] = useState(false);
   const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
-  const [chatRoomDetails, setChatRoomDetails] = useState([]);
+  const [chatRoomDetails, setChatRoomDetails] = useState<object[]>([]);
   const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
   const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
@@ -44,35 +44,69 @@ const ChatPopUp = () => {
     });
 
     setSocket(socketConnection);
+
+    console.log('1');
+
+    socketConnection
+      .emit('getChatRoomList')
+      .once('getChatRoomList', (response: any) => {
+        console.log(response.data);
+        setChatRoomList(response.data);
+      });
+    socketConnection.on('onlineUsersList', (response: any) => {
+      console.log(response.data);
+      setOnlineUsers(response.data);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     socket &&
-      socket
-        .emit('getChatRoomList')
-        .once('getChatRoomList', (response: any) => {
-          setChatRoomList(response.data);
-          setOnlineUsers(response.onlineUsers);
-        });
-
-    if (chatRoomUser.chatRoomId) {
-      socket &&
-        socket
-          .emit('getMessageByChatRoomId', {
-            chatRoomId: chatRoomUser.chatRoomId,
-          })
-          .once('getMessageByChatRoomIdSuccess', (response: any) => {
-            setChatRoomDetails(response.data);
+      socket.on('getChatRoomList', (response: any) => {
+        console.log('after send');
+        setChatRoomList(response.data);
+      });
+    socket &&
+      socket.on('onlineUsersList', (response: any) => {
+        setOnlineUsers(response.data);
+      });
+    socket &&
+      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+        setChatRoomDetails(response.data);
+      });
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        console.log(response);
+        if (!response.error) {
+          setChatRoomDetails((chatRoomDetails) => [
+            ...chatRoomDetails,
+            response.data,
+          ]);
+          setChatRoomUser({
+            ...chatRoomUser,
+            ['chatRoomId']: response.data.chatRoomId,
           });
-    } else {
-      setChatRoomDetails([]);
-    }
+          setShowUploadContainer(false);
+          socket &&
+            socket.emit('getMessageByChatRoomId', {
+              chatRoomId: response.data.chatRoomId,
+            });
+          socket
+            .emit('getChatRoomList')
+            .on('getChatRoomList', (response: any) => {
+              setChatRoomList(response.data);
+            });
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     //}, [socket]);
-  }, [chatRoomList, socket, chatRoomDetails, chatRoomUser.chatRoomId]);
+  }, [socket]);
 
   const handleChatClick = (userObj: ChatUser) => {
+    socket &&
+      socket.emit('getMessageByChatRoomId', {
+        chatRoomId: userObj.chatRoomId,
+      });
     setShowChatBox(true);
     setChatRoomUser(userObj);
     setActiveTabPropId(userObj.userId);
@@ -88,16 +122,21 @@ const ChatPopUp = () => {
   };
 
   const handleSendMessage = () => {
+    console.log(sendMessageData);
     if (
-      ((sendMessageData.message && sendMessageData.message.trim().length > 0) ||
-        sendMessageData.chatRoomFiles.length > 0) &&
-      sendMessageData.recieverId > 0
+      (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
+      sendMessageData.chatRoomFiles.length > 0
     ) {
-      console.log(sendMessageData);
+      setSendMessageData({
+        ...sendMessageData,
+        ['recieverId']: chatRoomUser.userId,
+        ['chatRoomId']: chatRoomUser.chatRoomId,
+      });
+      console.log('I in ');
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
-        .once('sendMessageToChatRoomSuccess', async (response: any) => {
-          console.log(response);
+        .on('sendMessageToSender', (response: any) => {
+          console.log('*');
           if (!response.error) {
             setSendMessageData({
               ...sendMessageData,
@@ -105,13 +144,53 @@ const ChatPopUp = () => {
               ['chatRoomFiles']: [],
               ['chatRoomId']: response.data.chatRoomId,
             });
+            setChatRoomDetails((chatRoomDetails) => [
+              ...chatRoomDetails,
+              response.data,
+            ]);
             setChatRoomUser({
               ...chatRoomUser,
               ['chatRoomId']: response.data.chatRoomId,
             });
             setShowUploadContainer(false);
+            socket &&
+              socket
+                .emit('getMessageByChatRoomId', {
+                  chatRoomId: response.data.chatRoomId,
+                })
+                .emit('getChatRoomList');
           }
         });
+      // .once('sendMessageToChatRoomSuccess', async (response: any) => {
+      //   console.log(response);
+      //   if (!response.error) {
+      //     setSendMessageData({
+      //       ...sendMessageData,
+      //       ['message']: '',
+      //       ['chatRoomFiles']: [],
+      //       ['chatRoomId']: response.data.chatRoomId,
+      //     });
+      //     setChatRoomDetails((chatRoomDetails) => [
+      //       ...chatRoomDetails,
+      //       response.data,
+      //     ]);
+      //     setChatRoomUser({
+      //       ...chatRoomUser,
+      //       ['chatRoomId']: response.data.chatRoomId,
+      //     });
+      //     setShowUploadContainer(false);
+      //     socket
+      //       .emit('getChatRoomList')
+      //       .emit('getMessageByChatRoomId', {
+      //         chatRoomId: response.data.chatRoomId,
+      //       })
+      //       .on('getChatRoomList', (response: any) => {
+      //         console.log(response.data);
+      //         setChatRoomList(response.data);
+      //         setOnlineUsers(response.onlineUsers);
+      //       });
+      //   }
+      // });
     }
   };
 
@@ -207,7 +286,7 @@ const ChatPopUp = () => {
   const downloadFile = (file: any) => {
     saveAs(process.env.S3_BASE_URL + file.fileName.trim(), file.originalName); // Put your image url here.
   };
-
+  //console.log(onlineUsers);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
