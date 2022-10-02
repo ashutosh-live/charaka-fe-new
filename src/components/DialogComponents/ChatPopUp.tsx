@@ -26,6 +26,7 @@ import {
   setSendMessageData,
   setOnlineUsers,
   setChatRoomDetails,
+  setLatestMessage,
 } from '../../slices/chat';
 
 const ChatPopUp = () => {
@@ -95,15 +96,13 @@ const ChatPopUp = () => {
           console.log(response);
           if (!response.error) {
             setShowUploadContainer(false);
-            console.log(activeTabPropId, '**', response.data.userId);
+            dispatch(setLatestMessage(response.data));
             if (activeTabPropId == response.data.userId) {
               console.log(chatRoomDetails, '---');
-              dispatch(setChatRoomDetails([...chatRoomDetails, response.data]));
               // setChatRoomDetails((chatRoomDetails) => [
               //   ...chatRoomDetails,
               //   response.data,
               // ]);
-              console.log([...chatRoomDetails, response.data], '00000');
               const updatedChatRoomList = chatRoomList.map((obj) => {
                 console.log(obj.userId, '===', response.data.userId);
                 // 👇️ if id equals 2, update country property

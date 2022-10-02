@@ -91,6 +91,14 @@ export const chatSlice = createSlice({
       state.onlineUsers = action.payload;
       console.log(state.onlineUsers);
     },
+    getLatestMessage: (state, action: PayloadAction<any>) => {
+      state.status = SERVICE_STATUS.SUCCESS;
+      console.log('-->', state.activeTabPropId);
+      console.log('-->', state.activeTabPropId === action.payload.userId);
+      if (state.activeTabPropId === action.payload.userId) {
+        state.chatRoomDetails.push(action.payload);
+      }
+    },
   },
 });
 export const {
@@ -104,6 +112,7 @@ export const {
   getShowChatBox,
   getSendMessageData,
   getOnlineUsers,
+  getLatestMessage,
 } = chatSlice.actions;
 
 export const connectSocket =
@@ -151,6 +160,10 @@ export const setOnlineUsers =
   (onlineUsers: number[]) => async (dispatch: AppDispatch) => {
     console.log('setOnlineUsers action', onlineUsers);
     dispatch(getOnlineUsers(onlineUsers));
+  };
+export const setLatestMessage =
+  (latestMessage: object) => async (dispatch: AppDispatch) => {
+    dispatch(getLatestMessage(latestMessage));
   };
 
 export default chatSlice.reducer;
