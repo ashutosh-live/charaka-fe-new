@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
-import { useAppSelector } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
-import { ChatUser, SendMessage } from '../../utils/types';
+import { ChatUser } from '../../utils/types';
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
 import {
   isFriday,
@@ -18,25 +18,43 @@ import {
 } from 'date-fns';
 import TinyMCEEditor from '../Editor';
 import { saveAs } from 'file-saver';
+import {
+  setChatRoomList,
+  setChatRoomUser,
+  setActiveTabPropId,
+  setShowChatBox,
+  setSendMessageData,
+  setOnlineUsers,
+  setChatRoomDetails,
+} from '../../slices/chat';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
-
+  const {
+    chatRoomUser,
+    chatRoomList,
+    activeTabPropId,
+    sendMessageData,
+    onlineUsers,
+    showChatBox,
+    chatRoomDetails,
+  } = useAppSelector((state) => state.chat);
   const [socket, setSocket] = useState<any>(null);
-  const [showChatBox, setShowChatBox] = useState(false);
-  const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
-  const [chatRoomDetails, setChatRoomDetails] = useState<object[]>([]);
-  const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
+  //const [showChatBox, setShowChatBox] = useState(false);
+  //const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
+  //const [chatRoomDetails, setChatRoomDetails] = useState<object[]>([]);
+  //const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
-  const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
-  const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
-  const [activeTabPropId, setActiveTabPropId] = useState(0);
+  //const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
+  //const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
+  //const [activeTabPropId, setActiveTabPropId] = useState(0);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
   const chatScroll = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -48,46 +66,74 @@ const ChatPopUp = () => {
 
     console.log('1');
 
-    socketConnection
-      .emit('getChatRoomList')
-      .on('getChatRoomList', (response: any) => {
-        console.log(response.data);
-        setChatRoomList(response.data);
-      });
+    socketConnection.emit('getChatRoomList');
+    // .on('getChatRoomList', (response: any) => {
+    //   console.log(response.data);
+    //   setChatRoomList(response.data);
+    // });
     socketConnection.on('onlineUsersList', (response: any) => {
       console.log(response.data);
-      setOnlineUsers(response.data);
+      dispatch(setOnlineUsers(response.data));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        console.log('after send');
-        setChatRoomList(response.data);
-      });
-    socket &&
-      socket.on('onlineUsersList', (response: any) => {
-        setOnlineUsers(response.data);
-      });
-    socket &&
-      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
-        setChatRoomDetails(response.data);
-      });
-    socket &&
-      socket.on('sendMessageToChatRoom', async (response: any) => {
-        console.log(response);
-        if (!response.error) {
-          setShowUploadContainer(false);
-          socket
-            .emit('getChatRoomList')
-            .on('getChatRoomList', (response: any) => {
-              setChatRoomList(response.data);
-            });
-        }
-        chatScroll.current && chatScroll.current.scrollIntoView({});
-      });
+      socket
+        .on('getChatRoomList', (response: any) => {
+          //setChatRoomList(response.data);
+          dispatch(setChatRoomList(response.data));
+        })
+        .on('onlineUsersList', (response: any) => {
+          dispatch(setOnlineUsers(response.data));
+        })
+        .on('getMessageByChatRoomIdSuccess', (response: any) => {
+          dispatch(setChatRoomDetails(response.data));
+        })
+        .on('sendMessageToChatRoom', async (response: any) => {
+          console.log(response);
+          if (!response.error) {
+            setShowUploadContainer(false);
+            console.log(activeTabPropId, '**', response.data.userId);
+            if (activeTabPropId == response.data.userId) {
+              console.log(chatRoomDetails, '---');
+              dispatch(setChatRoomDetails([...chatRoomDetails, response.data]));
+              // setChatRoomDetails((chatRoomDetails) => [
+              //   ...chatRoomDetails,
+              //   response.data,
+              // ]);
+              console.log([...chatRoomDetails, response.data], '00000');
+              const updatedChatRoomList = chatRoomList.map((obj) => {
+                console.log(obj.userId, '===', response.data.userId);
+                // 👇️ if id equals 2, update country property
+                if (obj.userId === response.data.userId) {
+                  return {
+                    ...obj,
+                    unreadCount: 0,
+                    latestMessage: response.data.message,
+                    lastUsedDate: response.data.createdAt,
+                  };
+                }
+                // 👇️ otherwise return object as is
+                return obj;
+              });
+              //setChatRoomList(updatedChatRoomList);
+              dispatch(setChatRoomList(updatedChatRoomList));
+              console.log(updatedChatRoomList, '&&&&');
+            } else {
+              socket
+                .emit('getChatRoomList')
+                .on('getChatRoomList', (response: any) => {
+                  //setChatRoomList(response.data);
+                  dispatch(setChatRoomList(response.data));
+                });
+            }
+            // socket.emit('getChatRoomList');
+            //chatScroll.current && chatScroll.current.scrollIntoView({});
+          }
+          //chatScroll.current && chatScroll.current.scrollIntoView({});
+        });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     //}, [socket]);
   }, [socket]);
@@ -97,14 +143,16 @@ const ChatPopUp = () => {
       socket.emit('getMessageByChatRoomId', {
         chatRoomId: userObj.chatRoomId,
       });
-    setShowChatBox(true);
-    setChatRoomUser(userObj);
-    setActiveTabPropId(userObj.userId);
-    setSendMessageData({
-      ...sendMessageData,
-      ['chatRoomId']: userObj.chatRoomId,
-      ['recieverId']: userObj.userId,
-    });
+    dispatch(setShowChatBox(true));
+    dispatch(setChatRoomUser(userObj));
+    dispatch(setActiveTabPropId(userObj.userId));
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomId']: userObj.chatRoomId,
+        ['recieverId']: userObj.userId,
+      })
+    );
 
     if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
@@ -125,23 +173,24 @@ const ChatPopUp = () => {
       console.log('I in ');
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
-        .on('sendMessageToSender', (response: any) => {
+        .once('sendMessageToSender', (response: any) => {
           console.log('*');
           if (!response.error) {
-            setSendMessageData({
-              ...sendMessageData,
-              ['message']: '',
-              ['chatRoomFiles']: [],
-              ['chatRoomId']: response.data.chatRoomId,
-            });
-            setChatRoomDetails((chatRoomDetails) => [
-              ...chatRoomDetails,
-              response.data,
-            ]);
-            setChatRoomUser({
-              ...chatRoomUser,
-              ['chatRoomId']: response.data.chatRoomId,
-            });
+            dispatch(
+              setSendMessageData({
+                ...sendMessageData,
+                ['message']: '',
+                ['chatRoomFiles']: [],
+                ['chatRoomId']: response.data.chatRoomId,
+              })
+            );
+            dispatch(setChatRoomDetails([...chatRoomDetails, response.data]));
+            // setChatRoomUser({
+            //   ...chatRoomUser,
+            //   ['chatRoomId']: response.data.chatRoomId,
+            // });
+            !chatRoomUser.chatRoomId &&
+              dispatch(setChatRoomUser(response.data));
             setShowUploadContainer(false);
             socket &&
               socket
@@ -150,6 +199,7 @@ const ChatPopUp = () => {
                 })
                 .emit('getChatRoomList');
           }
+          //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
     }
   };
@@ -161,10 +211,12 @@ const ChatPopUp = () => {
   //   });
   // };
   const handleInputChange = (text: string) => {
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: text,
-    });
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['message']: text,
+      })
+    );
   };
 
   const handleSearchUser = (
@@ -213,10 +265,12 @@ const ChatPopUp = () => {
       size: file.size,
     }));
     setSendAttachments(chatRoomFiles);
-    setSendMessageData({
-      ...sendMessageData,
-      ['chatRoomFiles']: chatRoomFiles,
-    });
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: chatRoomFiles,
+      })
+    );
   };
   //to add more files
   const addUploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -228,10 +282,12 @@ const ChatPopUp = () => {
     }));
     const mergesFiles = [...sendAttachments, ...chatRoomFiles];
     setSendAttachments(mergesFiles);
-    setSendMessageData({
-      ...sendMessageData,
-      ['chatRoomFiles']: mergesFiles,
-    });
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: mergesFiles,
+      })
+    );
   };
   //delete file from the attachment
   const deleteFile = (index: number) => {

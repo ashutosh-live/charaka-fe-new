@@ -12,15 +12,13 @@ interface Chat {
   socket: any;
   error: boolean;
   msg: string;
-  isOpen: boolean;
-  userList: ChatUser[];
-  chatMessages: [];
   chatRoomList: ChatUser[];
-  isChatBoxOpen: boolean;
-  data: any;
-  chatRoomName: string;
-  selectedUserId: [number];
-  chatRoomDescription: string;
+  chatRoomUser: ChatUser;
+  activeTabPropId: number;
+  chatRoomDetails: any[];
+  showChatBox: boolean;
+  sendMessageData: SendMessage;
+  onlineUsers: number[];
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -29,15 +27,13 @@ const initialState: Chat = {
   socket: null,
   error: false,
   msg: '',
-  isOpen: false,
-  userList: [],
-  chatMessages: [],
   chatRoomList: [],
-  isChatBoxOpen: false,
-  data: '',
-  chatRoomName: '',
-  selectedUserId: [0],
-  chatRoomDescription: '',
+  chatRoomUser: <ChatUser>{},
+  activeTabPropId: 0,
+  chatRoomDetails: <any[]>[],
+  showChatBox: false,
+  sendMessageData: <SendMessage>{},
+  onlineUsers: <number[]>[],
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -49,15 +45,13 @@ export const chatSlice = createSlice({
       state.socket = null;
       state.error = false;
       state.msg = '';
-      state.isOpen = false;
-      state.userList = [];
-      state.chatMessages = [];
       state.chatRoomList = [];
-      state.isChatBoxOpen = false;
-      state.data = '';
-    },
-    clearChatMessages: (state) => {
-      state.chatMessages = [];
+      state.chatRoomUser = <ChatUser>{};
+      state.activeTabPropId = 0;
+      state.chatRoomDetails = <any[]>[];
+      state.showChatBox = false;
+      state.sendMessageData = <SendMessage>{};
+      state.onlineUsers = <number[]>[];
     },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
@@ -66,67 +60,36 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.socket = action.payload;
     },
-    getMessageData: (state, action: PayloadAction<[]>) => {
-      state.status = SERVICE_STATUS.SUCCESS;
-      state.chatMessages = action.payload;
-    },
-    createChatRoomSuccessful: (state, action) => {
-      state.status = SERVICE_STATUS.SUCCESS;
-      state.chatRoomName = action.payload.chatRoomName;
-      state.chatRoomDescription = action.payload.chatRoomDescription;
-      state.selectedUserId = [action.payload.chatUserId];
-      state.socket.emit('createChatRoom', {
-        body: action.payload,
-      });
-    },
-    setChatRoomList: (state, action: PayloadAction<ChatUser[]>) => {
+    getChatRoomList: (state, action: PayloadAction<ChatUser[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomList = action.payload;
     },
-    sendMessageSuccessful: (stat) => {
-      // state.socket.emit('sendMessageToChatRoom', action.payload);
-      // console.log('*************');
-      //state.socket.emit('getMessageByChatRoomId', { charRoomId: 1 });
-
-      // state.socket.emit('sendMessage', {
-      //   body: action.payload,
-      // });
-    },
-    closeChatSuccessful: (state) => {
+    getActiveTabPropId: (state, action: PayloadAction<number>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.isOpen = false;
+      state.activeTabPropId = action.payload;
     },
-    openChatSuccessful: (state) => {
+    getShowChatBox: (state, action: PayloadAction<boolean>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.isOpen = true;
+      state.showChatBox = action.payload;
     },
-    closeChatRoomSuccessful: (state) => {
+    getChatRoomDetails: (state, action: PayloadAction<object[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.isChatBoxOpen = false;
+      state.chatRoomDetails = [...state.chatRoomDetails, ...action.payload];
     },
-    openChatRoomSuccessful: (state) => {
+    setChatRoomUserSuccessful: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.isChatBoxOpen = true;
+      state.chatRoomUser = action.payload.data;
+      console.log(state.chatRoomUser);
     },
-    setChatRoomInfoSuccessful: (state, action: PayloadAction<any>) => {
+    getSendMessageData: (state, action: PayloadAction<SendMessage>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.data = action.payload;
+      state.sendMessageData = action.payload;
+      console.log(state.sendMessageData);
     },
-    getChatRoomInfoSuccessful: (state, action: PayloadAction<number>) => {
-      state.socket.emit(
-        'getMessageByChatRoomId',
-        action.payload,
-        (response: any) => {
-          console.log('test', response);
-        }
-      );
-      state.socket.on('errorHandler', (error:any, response: any) => {
-        console.log(error);
-        console.log(response);
-      });
-      state.socket.on('getMessageByChatRoomId', (response: any) => {
-        console.log(response);
-      });
+    getOnlineUsers: (state, action: PayloadAction<number[]>) => {
+      state.status = SERVICE_STATUS.SUCCESS;
+      state.onlineUsers = action.payload;
+      console.log(state.onlineUsers);
     },
   },
 });
@@ -134,17 +97,13 @@ export const {
   clearState,
   inProgress,
   socketConnectionSuccessful,
-  getMessageData,
-  clearChatMessages,
-  createChatRoomSuccessful,
-  setChatRoomList,
-  sendMessageSuccessful,
-  closeChatSuccessful,
-  openChatSuccessful,
-  closeChatRoomSuccessful,
-  openChatRoomSuccessful,
-  getChatRoomInfoSuccessful,
-  setChatRoomInfoSuccessful,
+  getChatRoomList,
+  getChatRoomDetails,
+  setChatRoomUserSuccessful,
+  getActiveTabPropId,
+  getShowChatBox,
+  getSendMessageData,
+  getOnlineUsers,
 } = chatSlice.actions;
 
 export const connectSocket =
@@ -158,83 +117,40 @@ export const connectSocket =
     dispatch(socketConnectionSuccessful(connectSocket));
   };
 
-export const clearChatMsgsData = () => async (dispatch: AppDispatch) => {
-  // console.log('clearChatMsgsData action called');
-  dispatch(clearChatMessages());
-};
-
-export const createChatRoom =
-  (
-    chatRoomDescription: string,
-    chatRoomName: string,
-    selectedUserId: [number],
-    chatRoomType: number
-  ) =>
-  async (dispatch: AppDispatch) => {
-    dispatch(
-      createChatRoomSuccessful({
-        chatRoomDescription: chatRoomDescription,
-        chatRoomName: chatRoomName,
-        chatRoomType: chatRoomType,
-        chatUserId: selectedUserId,
-      })
-    );
-  };
-
-export const getChatRoomList =
+export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
     console.log('getChatRoomList action');
-    dispatch(setChatRoomList(chatRoomList));
+    dispatch(getChatRoomList(chatRoomList));
   };
-export const sendMessage =
-  (sendMessage: SendMessage) => async (dispatch: AppDispatch) => {
-    console.log('sendMessage action', sendMessage);
-    dispatch(sendMessageSuccessful(sendMessage));
+export const setChatRoomUser =
+  (userObj: any) => async (dispatch: AppDispatch) => {
+    console.log('setChatRoomUser action', userObj);
+    dispatch(setChatRoomUserSuccessful({ data: userObj }));
   };
-export const closeChat = () => async (dispatch: AppDispatch) => {
-  dispatch(closeChatSuccessful());
-};
-export const openChat = () => async (dispatch: AppDispatch) => {
-  dispatch(openChatSuccessful());
-};
-
-export const closeChatBox = () => async (dispatch: AppDispatch) => {
-  dispatch(closeChatRoomSuccessful());
-};
-export const openChatBox = () => async (dispatch: AppDispatch) => {
-  dispatch(openChatRoomSuccessful());
-};
-
-export const getChatRoomInfo =
-  (chatRoomId: number) => async (dispatch: AppDispatch) => {
-    console.log('getChatRoomInfo action', chatRoomId);
-    dispatch(getChatRoomInfoSuccessful({ chatRoomId: chatRoomId }));
+export const setActiveTabPropId =
+  (activeTabPropId: number) => async (dispatch: AppDispatch) => {
+    console.log('setActiveTabPropId action', activeTabPropId);
+    dispatch(getActiveTabPropId(activeTabPropId));
   };
-export const setChatRoomInfo =
-  (response: any) => async (dispatch: AppDispatch) => {
-    console.log('setChatRoomInfo action', response);
-    dispatch(setChatRoomInfoSuccessful(response.data));
+export const setChatRoomDetails =
+  (chatRoomDetails: any[]) => async (dispatch: AppDispatch) => {
+    console.log('setChatRoomDetails action', chatRoomDetails);
+    dispatch(getChatRoomDetails(chatRoomDetails));
   };
-
-// export const getMessage =
-//   (chatMsg: {
-//     isMultiple: boolean;
-//     error: boolean;
-//     data: [];
-//     createdBy: number;
-//     isSameUser: boolean;
-//   }) =>
-//   async (dispatch: AppDispatch) => {
-//     if (!chatMsg.error) {
-//       if (!chatMsg.isMultiple && useCookies(['token'])) {
-//         const user = useCookies(['userInfo']);
-//         const chatMesssage = chatMsg.data;
-//         chatMsg.isSameUser = user.userId == chatMsg.createdBy ? true : false;
-//         dispatch();
-//       } else {
-//         dispatch(getMessageData(chatMsg.data));
-//       }
-//     }
-//   };
+export const setShowChatBox =
+  (showChatBox: boolean) => async (dispatch: AppDispatch) => {
+    console.log('setShowChatBox action', showChatBox);
+    dispatch(getShowChatBox(showChatBox));
+  };
+export const setSendMessageData =
+  (sendMessageData: SendMessage) => async (dispatch: AppDispatch) => {
+    console.log('setSendMessageData action', sendMessageData);
+    dispatch(getSendMessageData(sendMessageData));
+  };
+export const setOnlineUsers =
+  (onlineUsers: number[]) => async (dispatch: AppDispatch) => {
+    console.log('setOnlineUsers action', onlineUsers);
+    dispatch(getOnlineUsers(onlineUsers));
+  };
 
 export default chatSlice.reducer;
