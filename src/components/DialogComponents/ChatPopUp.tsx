@@ -545,29 +545,31 @@ const ChatPopUp = () => {
                               key={index}
                               className={
                                 obj.userId == authUser?.id
-                                  ? 'user-chat-content rightMeassage'
-                                  : 'user-chat-content'
+                                  ? 'rightMeassage'
+                                  : ''
                               }
                             >
-                              <div className="element-wrap">
-                                <div className="file-first-col">
-                                  <div className="fileIcon">
-                                    <img
-                                      src={Images.ChatFilesIcon}
-                                      alt=""
-                                      onClick={() => downloadFile(file)}
-                                      aria-hidden={true}
-                                    />
+                              <div className="user-chat-content">
+                                <div className="element-wrap">
+                                  <div className="file-first-col">
+                                    <div className="fileIcon">
+                                      <img
+                                        src={Images.ChatFilesIcon}
+                                        alt=""
+                                        onClick={() => downloadFile(file)}
+                                        aria-hidden={true}
+                                      />
+                                    </div>
+                                    <div className="fileName">
+                                      <span>{file.originalName}</span>
+                                      {/* <strong>12.5 MB</strong> */}
+                                    </div>
                                   </div>
-                                  <div className="fileName">
-                                    <span>{file.originalName}</span>
-                                    {/* <strong>12.5 MB</strong> */}
-                                  </div>
+                                  {/* <div className="fileDownload">
+                                    <img src={Images.ChatDownlaod} alt="" />
+                                  </div> */}
                                 </div>
-                                {/* <div className="fileDownload">
-                                  <img src={Images.ChatDownlaod} alt="" />
-                                </div> */}
-                              </div>
+                              </div>  
                             </li>
                           );
                         })}
@@ -646,6 +648,7 @@ const ChatPopUp = () => {
                             return <img src={Images.DocImage} alt="" />;
                           }
                         })}
+                        <label className="docName">Doc Name</label>
                     </div>
                   </div>
                   <ul className="galleryAction">
