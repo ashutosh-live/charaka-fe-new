@@ -91,10 +91,16 @@ export const chatSlice = createSlice({
       state.status = SERVICE_STATUS.SUCCESS;
       state.showChatBox = action.payload;
     },
-    getChatRoomDetails: (state, action: PayloadAction<object[]>) => {
+    getChatRoomDetails: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       //state.chatRoomDetails = [...state.chatRoomDetails, ...action.payload];
-      state.chatRoomDetails = action.payload;
+      state.chatRoomDetails = action.payload.chatRoomDetails;
+      if (action.payload.messageData) {
+        state.socket.emit('updateUnreadCount', {
+          chatRoomId: action.payload.messageData.chatRoomId,
+        });
+      }
+
       //set latest message, unread count and latest time in chatRoomList
       // const updatedChatRoomList = state.chatRoomList.map((obj) => {
       //   // 👇️ if id equals 2, update country property
@@ -111,17 +117,14 @@ export const chatSlice = createSlice({
     setChatRoomUserSuccessful: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomUser = action.payload.data;
-      console.log(state.chatRoomUser);
     },
     getSendMessageData: (state, action: PayloadAction<SendMessage>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.sendMessageData = action.payload;
-      console.log(state.sendMessageData);
     },
     getOnlineUsers: (state, action: PayloadAction<number[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.onlineUsers = action.payload;
-      console.log(state.onlineUsers);
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -189,8 +192,14 @@ export const setActiveTabPropId =
     dispatch(getActiveTabPropId(activeTabPropId));
   };
 export const setChatRoomDetails =
-  (chatRoomDetails: any[]) => async (dispatch: AppDispatch) => {
-    dispatch(getChatRoomDetails(chatRoomDetails));
+  (chatRoomDetails: any[], messageData: SendMessage) =>
+  async (dispatch: AppDispatch) => {
+    dispatch(
+      getChatRoomDetails({
+        chatRoomDetails: chatRoomDetails,
+        messageData: messageData,
+      })
+    );
   };
 export const setShowChatBox =
   (showChatBox: boolean) => async (dispatch: AppDispatch) => {

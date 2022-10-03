@@ -64,9 +64,15 @@ const ChatPopUp = () => {
     socketConnection.on('onlineUsersList', (response: any) => {
       dispatch(setOnlineUsers(response.data));
     });
-    socketConnection.emit('getChatRoomList', (response: any) => {
-      console.log(response.data);
-    });
+    socketConnection
+      .emit('getChatRoomList', (response: any) => {
+        console.log('getChatRoomList');
+        console.log(response.data);
+      })
+      .on('getChatRoomList', (response: any) => {
+        console.log('1 -->');
+        dispatch(setChatRoomList(response.data));
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -80,40 +86,52 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
-    socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        dispatch(setChatRoomList(response.data));
-      });
-    socket &&
-      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
-        console.log('I am getMessageByChatRoomIdSuccess');
-        dispatch(setChatRoomDetails(response.data));
-      });
+    // socket &&
+    //   socket.on('getChatRoomList', (response: any) => {
+    //     console.log('1 -->');
+    //     dispatch(setChatRoomList(response.data));
+    //   });
+    // socket &&
+    //   socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+    //     console.log('I am getMessageByChatRoomIdSuccess');
+    //     dispatch(setChatRoomDetails(response.data, response.messageData));
+    //   });
     socket &&
       socket.on('sendMessageToChatRoom', async (response: any) => {
-        console.log(response);
+        console.log('sendMessageToChatRoom');
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
-          socket &&
-            socket
-              .emit('getChatRoomList')
-              .on('getChatRoomList', (response: any) => {
-                dispatch(setChatRoomList(response.data));
-              });
+          socket && socket.emit('getChatRoomList');
+          // .on('getChatRoomList', (response: any) => {
+          //   dispatch(setChatRoomList(response.data));
+          // });
         }
         //chatScroll.current && chatScroll.current.scrollIntoView({});
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
+  useEffect(() => {
+    socket && socket.emit('getChatRoomList');
+    socket &&
+      socket.once('getChatRoomList', (response: any) => {
+        console.log('2 --->');
+        dispatch(setChatRoomList(response.data));
+      });
+    socket &&
+      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+        console.log('I am getMessageByChatRoomIdSuccess');
+        dispatch(setChatRoomDetails(response.data, response.messageData));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomDetails, activeTabPropId]);
+
   const handleChatClick = (userObj: ChatUser) => {
     socket &&
-      socket
-        .emit('getMessageByChatRoomId', {
-          chatRoomId: userObj.chatRoomId,
-        })
-        .emit('getChatRoomList');
+      socket.emit('getMessageByChatRoomId', {
+        chatRoomId: userObj.chatRoomId,
+      });
     dispatch(setShowChatBox(true));
     dispatch(setChatRoomUser(userObj));
     dispatch(setActiveTabPropId(userObj.userId));
@@ -153,19 +171,25 @@ const ChatPopUp = () => {
                 ['chatRoomId']: response.data.chatRoomId,
               })
             );
-            dispatch(setChatRoomDetails([...chatRoomDetails, response.data]));
+            dispatch(
+              setChatRoomDetails(
+                [...chatRoomDetails, response.data],
+                response.messageData
+              )
+            );
             !chatRoomUser.chatRoomId &&
               dispatch(setChatRoomUser(response.data));
             setShowUploadContainer(false);
-            socket &&
-              socket
-                .emit('getMessageByChatRoomId', {
-                  chatRoomId: response.data.chatRoomId,
-                })
-                .emit('getChatRoomList')
-                .on('getChatRoomList', (response: any) => {
-                  dispatch(setChatRoomList(response.data));
-                });
+            dispatch(setLatestMessage(response.data));
+
+            // socket &&
+            //   socket.emit('getMessageByChatRoomId', {
+            //     chatRoomId: response.data.chatRoomId,
+            //   });
+            // .emit('getChatRoomList')
+            // .on('getChatRoomList', (response: any) => {
+            //   dispatch(setChatRoomList(response.data));
+            // });
           }
           //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
