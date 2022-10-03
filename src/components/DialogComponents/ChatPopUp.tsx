@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
@@ -36,6 +36,7 @@ const ChatPopUp = () => {
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const chatScroll = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -85,6 +86,7 @@ const ChatPopUp = () => {
               setChatRoomList(response.data);
             });
         }
+        chatScroll.current && chatScroll.current.scrollIntoView({});
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     //}, [socket]);
@@ -238,11 +240,17 @@ const ChatPopUp = () => {
   };
 
   const downloadImage = (image: any) => {
-    saveAs(process.env.S3_BASE_URL + image.fileName.trim(), image.originalName); // Put your image url here.
+    saveAs(
+      process.env.S3_BASE_URL + '/' + image.fileName.trim(),
+      image.originalName
+    ); // Put your image url here.
   };
 
   const downloadFile = (file: any) => {
-    saveAs(process.env.S3_BASE_URL + file.fileName.trim(), file.originalName); // Put your image url here.
+    saveAs(
+      process.env.S3_BASE_URL + '/' + file.fileName.trim(),
+      file.originalName
+    ); // Put your image url here.
   };
   //console.log(onlineUsers);
   return (
@@ -494,9 +502,7 @@ const ChatPopUp = () => {
                       {filesArray && filesArray.images && (
                         <li
                           className={
-                            obj.userId == authUser?.id
-                              ? ' rightMeassage'
-                              : ''
+                            obj.userId == authUser?.id ? ' rightMeassage' : ''
                           }
                         >
                           <div className="user-chat-content imageUplaodSec-New">
@@ -511,9 +517,11 @@ const ChatPopUp = () => {
                                             <img
                                               src={`${
                                                 process.env.S3_BASE_URL
-                                              }${image.fileName.trim()}`}
+                                              }/${image.fileName.trim()}`}
                                               alt={image.fileName}
-                                              onClick={() => downloadImage(image)}
+                                              onClick={() =>
+                                                downloadImage(image)
+                                              }
                                               aria-hidden={true}
                                             />
                                             {/* <div className="imgDownload">
@@ -618,6 +626,7 @@ const ChatPopUp = () => {
                     </>
                   );
                 })}
+              <li ref={chatScroll}></li>
             </ul>
           </div>
           {showUploadContainer && (
