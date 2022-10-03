@@ -79,33 +79,39 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     socket &&
-      socket
-        .on('getChatRoomList', (response: any) => {
-          dispatch(setChatRoomList(response.data));
-        })
-        .on('getMessageByChatRoomIdSuccess', (response: any) => {
-          console.log('I am getMessageByChatRoomIdSuccess');
-          dispatch(setChatRoomDetails(response.data));
-        })
-        .on('sendMessageToChatRoom', async (response: any) => {
-          console.log(response);
-          if (!response.error) {
-            setShowUploadContainer(false);
-            dispatch(setLatestMessage(response.data));
-            socket.emit('getChatRoomList');
-
-            //socket && socket.emit('getChatRoomList');
-          }
-          //chatScroll.current && chatScroll.current.scrollIntoView({});
-        });
+      socket.on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+    socket &&
+      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+        console.log('I am getMessageByChatRoomIdSuccess');
+        dispatch(setChatRoomDetails(response.data));
+      });
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        console.log(response);
+        if (!response.error) {
+          setShowUploadContainer(false);
+          dispatch(setLatestMessage(response.data));
+          socket &&
+            socket
+              .emit('getChatRoomList')
+              .on('getChatRoomList', (response: any) => {
+                dispatch(setChatRoomList(response.data));
+              });
+        }
+        //chatScroll.current && chatScroll.current.scrollIntoView({});
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
   const handleChatClick = (userObj: ChatUser) => {
     socket &&
-      socket.emit('getMessageByChatRoomId', {
-        chatRoomId: userObj.chatRoomId,
-      });
+      socket
+        .emit('getMessageByChatRoomId', {
+          chatRoomId: userObj.chatRoomId,
+        })
+        .emit('getChatRoomList');
     dispatch(setShowChatBox(true));
     dispatch(setChatRoomUser(userObj));
     dispatch(setActiveTabPropId(userObj.userId));
@@ -154,7 +160,10 @@ const ChatPopUp = () => {
                 .emit('getMessageByChatRoomId', {
                   chatRoomId: response.data.chatRoomId,
                 })
-                .emit('getChatRoomList');
+                .emit('getChatRoomList')
+                .on('getChatRoomList', (response: any) => {
+                  dispatch(setChatRoomList(response.data));
+                });
           }
           //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
@@ -333,55 +342,53 @@ const ChatPopUp = () => {
                         )
                       )
                   ).map((obj, key) => {
-                    if (authUser?.id != obj.userId) {
-                      return (
-                        <li
-                          className={
-                            activeTabPropId === obj.userId ? 'active' : ''
-                          }
-                          key={key}
-                          onClick={() => handleChatClick(obj)}
-                          aria-hidden="true"
-                        >
-                          <div className="chatUser-info">
-                            <div
-                              className={
-                                onlineUsers.includes(obj.userId)
-                                  ? 'status-badge active'
-                                  : 'status-badge'
+                    return (
+                      <li
+                        className={
+                          activeTabPropId === obj.userId ? 'active' : ''
+                        }
+                        key={key}
+                        onClick={() => handleChatClick(obj)}
+                        aria-hidden="true"
+                      >
+                        <div className="chatUser-info">
+                          <div
+                            className={
+                              onlineUsers.includes(obj.userId)
+                                ? 'status-badge active'
+                                : 'status-badge'
+                            }
+                          >
+                            <img
+                              src={
+                                obj.profilePic
+                                  ? Images.UserImage
+                                  : Images.UserImage
                               }
-                            >
-                              <img
-                                src={
-                                  obj.profilePic
-                                    ? Images.UserImage
-                                    : Images.UserImage
-                                }
-                                alt=""
-                                className=""
-                              />
-                            </div>
-                            <div className="status-content">
-                              <span>
-                                {obj.firstName && obj.firstName}{' '}
-                                {obj.lastName && obj.lastName}
-                              </span>
-                              <p
-                                dangerouslySetInnerHTML={{
-                                  __html: obj.latestMessage,
-                                }}
-                              ></p>
-                              <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
-                            </div>
-                            {+obj.unreadCount > 0 && (
-                              <div className="notification-count">
-                                {obj.unreadCount}
-                              </div>
-                            )}
+                              alt=""
+                              className=""
+                            />
                           </div>
-                        </li>
-                      );
-                    }
+                          <div className="status-content">
+                            <span>
+                              {obj.firstName && obj.firstName}{' '}
+                              {obj.lastName && obj.lastName}
+                            </span>
+                            <p
+                              dangerouslySetInnerHTML={{
+                                __html: obj.latestMessage,
+                              }}
+                            ></p>
+                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                          </div>
+                          {+obj.unreadCount > 0 && (
+                            <div className="notification-count">
+                              {obj.unreadCount}
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    );
                   })}
 
                 {/* <li className="active">
@@ -562,28 +569,30 @@ const ChatPopUp = () => {
                               key={index}
                               className={
                                 obj.userId == authUser?.id
-                                  ? 'user-chat-content rightMeassage'
-                                  : 'user-chat-content'
+                                  ? 'rightMeassage'
+                                  : ''
                               }
                             >
-                              <div className="element-wrap">
-                                <div className="file-first-col">
-                                  <div className="fileIcon">
-                                    <img
-                                      src={Images.ChatFilesIcon}
-                                      alt=""
-                                      onClick={() => downloadFile(file)}
-                                      aria-hidden={true}
-                                    />
+                              <div className="user-chat-content">
+                                <div className="element-wrap">
+                                  <div className="file-first-col">
+                                    <div className="fileIcon">
+                                      <img
+                                        src={Images.ChatFilesIcon}
+                                        alt=""
+                                        onClick={() => downloadFile(file)}
+                                        aria-hidden={true}
+                                      />
+                                    </div>
+                                    <div className="fileName">
+                                      <span>{file.originalName}</span>
+                                      {/* <strong>12.5 MB</strong> */}
+                                    </div>
                                   </div>
-                                  <div className="fileName">
-                                    <span>{file.originalName}</span>
-                                    {/* <strong>12.5 MB</strong> */}
-                                  </div>
+                                  {/* <div className="fileDownload">
+                                    <img src={Images.ChatDownlaod} alt="" />
+                                  </div> */}
                                 </div>
-                                {/* <div className="fileDownload">
-                                  <img src={Images.ChatDownlaod} alt="" />
-                                </div> */}
                               </div>
                             </li>
                           );
@@ -633,7 +642,6 @@ const ChatPopUp = () => {
                     </>
                   );
                 })}
-              <li ref={chatScroll}></li>
             </ul>
           </div>
           {showUploadContainer && (
@@ -661,7 +669,14 @@ const ChatPopUp = () => {
                               />
                             );
                           } else {
-                            return <img src={Images.DocImage} alt="" />;
+                            return (
+                              <>
+                                <img src={Images.DocImage} alt="" />
+                                <label htmlfor="" className="docName">
+                                  {file.fileName}
+                                </label>
+                              </>
+                            );
                           }
                         })}
                     </div>

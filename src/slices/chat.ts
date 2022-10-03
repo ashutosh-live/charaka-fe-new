@@ -65,6 +65,17 @@ export const chatSlice = createSlice({
     getChatRoomList: (state, action: PayloadAction<ChatUser[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomList = action.payload;
+      const updatedChatRoomList = state.chatRoomList.map((obj) => {
+        // 👇️ if id equals 2, update country property
+        if (obj.userId == state.activeTabPropId) {
+          return {
+            ...obj,
+            unreadCount: 0,
+          };
+        }
+        return obj;
+      });
+      state.chatRoomList = updatedChatRoomList;
     },
     getActiveTabPropId: (state, action: PayloadAction<number>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -111,21 +122,15 @@ export const chatSlice = createSlice({
       if (state.activeTabPropId === action.payload.userId) {
         state.chatRoomDetails.push(action.payload);
       }
+      // console.log('I');
       // //set latest message, unread count and latest time in chatRoomList
       // const updatedChatRoomList = state.chatRoomList.map((obj) => {
       //   // 👇️ if id equals 2, update country property
-      //   if (obj.userId === action.payload.userId) {
+      //   if (state.activeTabPropId === action.payload.userId) {
+      //     console.log('I am latest');
       //     return {
       //       ...obj,
-      //       unreadCount:
-      //         state.activeTabPropId == action.payload.userId
-      //           ? 0
-      //           : obj.unreadCount + 1,
-      //       latestMessage: action.payload.message,
-      //       lastUsedDate: format(
-      //         +action.payload.createdAt,
-      //         DEFAULT_DATE_TIME_FORMAT
-      //       ),
+      //       unreadCount: 0,
       //       chatRoomId: action.payload.chatRoomId,
       //     };
       //   }
