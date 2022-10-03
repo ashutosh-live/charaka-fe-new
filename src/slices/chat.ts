@@ -58,7 +58,7 @@ export const chatSlice = createSlice({
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
     },
-    socketConnectionSuccessful: (state, action) => {
+    getSocketConnection: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.socket = action.payload;
     },
@@ -68,6 +68,10 @@ export const chatSlice = createSlice({
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
         if (obj.userId == state.activeTabPropId) {
+          state.socket.emit('updateUnreadCount', {
+            userId: obj.userId,
+            chatRoomId: obj.chatRoomId,
+          });
           return {
             ...obj,
             unreadCount: 0,
@@ -144,7 +148,7 @@ export const chatSlice = createSlice({
 export const {
   clearState,
   inProgress,
-  socketConnectionSuccessful,
+  getSocketConnection,
   getChatRoomList,
   getChatRoomDetails,
   setChatRoomUserSuccessful,
@@ -155,17 +159,21 @@ export const {
   getLatestMessage,
 } = chatSlice.actions;
 
-export const connectSocket =
-  (connectSocket: any) => async (dispatch: AppDispatch) => {
-    //console.log(token);
-    // const socket = io(`http://localhost:4000`, {
-    //   transports: ['websocket'],
-    //   query: { token: token },
-    // });
-    //console.log(socket);
-    dispatch(socketConnectionSuccessful(connectSocket));
-  };
+// export const connectSocket =
+//   (connectSocket: any) => async (dispatch: AppDispatch) => {
+//     //console.log(token);
+//     // const socket = io(`http://localhost:4000`, {
+//     //   transports: ['websocket'],
+//     //   query: { token: token },
+//     // });
+//     //console.log(socket);
+//    // dispatch(socketConnectionSuccessful(connectSocket));
+//   };
 
+export const setSocketConnection =
+  (socket: any) => async (dispatch: AppDispatch) => {
+    dispatch(getSocketConnection(socket));
+  };
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
     dispatch(getChatRoomList(chatRoomList));

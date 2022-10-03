@@ -27,6 +27,7 @@ import {
   setOnlineUsers,
   setChatRoomDetails,
   setLatestMessage,
+  setSocketConnection,
 } from '../../slices/chat';
 import auth from '../../slices/auth';
 
@@ -58,6 +59,7 @@ const ChatPopUp = () => {
     });
 
     setSocket(socketConnection);
+    dispatch(setSocketConnection(socketConnection));
 
     socketConnection.on('onlineUsersList', (response: any) => {
       dispatch(setOnlineUsers(response.data));
