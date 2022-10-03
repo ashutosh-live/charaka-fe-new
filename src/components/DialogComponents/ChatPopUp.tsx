@@ -215,8 +215,6 @@ const ChatPopUp = () => {
 
   //Function to upload files
   const uploadFiles1 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    alert('test');
-    console.log('test11');
     setShowUploadContainer(true);
     const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
