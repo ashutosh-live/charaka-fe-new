@@ -1,6 +1,8 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import format from 'date-fns/format';
 
 import type { AppDispatch } from '../store';
+import { DEFAULT_DATE_TIME_FORMAT } from '../utils/constant';
 // eslint-disable-next-line import/no-named-as-default
 
 import { ChatUser, SendMessage, SERVICE_STATUS } from '../utils/types';
@@ -74,7 +76,20 @@ export const chatSlice = createSlice({
     },
     getChatRoomDetails: (state, action: PayloadAction<object[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      state.chatRoomDetails = [...state.chatRoomDetails, ...action.payload];
+      //state.chatRoomDetails = [...state.chatRoomDetails, ...action.payload];
+      state.chatRoomDetails = action.payload;
+      //set latest message, unread count and latest time in chatRoomList
+      // const updatedChatRoomList = state.chatRoomList.map((obj) => {
+      //   // 👇️ if id equals 2, update country property
+      //   if (obj.userId == state.activeTabPropId) {
+      //     return {
+      //       ...obj,
+      //       unreadCount: 0,
+      //     };
+      //   }
+      //   return obj;
+      // });
+      // state.chatRoomList = updatedChatRoomList;
     },
     setChatRoomUserSuccessful: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -93,11 +108,31 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      console.log('-->', state.activeTabPropId);
-      console.log('-->', state.activeTabPropId === action.payload.userId);
       if (state.activeTabPropId === action.payload.userId) {
         state.chatRoomDetails.push(action.payload);
       }
+      // //set latest message, unread count and latest time in chatRoomList
+      // const updatedChatRoomList = state.chatRoomList.map((obj) => {
+      //   // 👇️ if id equals 2, update country property
+      //   if (obj.userId === action.payload.userId) {
+      //     return {
+      //       ...obj,
+      //       unreadCount:
+      //         state.activeTabPropId == action.payload.userId
+      //           ? 0
+      //           : obj.unreadCount + 1,
+      //       latestMessage: action.payload.message,
+      //       lastUsedDate: format(
+      //         +action.payload.createdAt,
+      //         DEFAULT_DATE_TIME_FORMAT
+      //       ),
+      //       chatRoomId: action.payload.chatRoomId,
+      //     };
+      //   }
+      //   // 👇️ otherwise return object as is
+      //   return obj;
+      // });
+      // state.chatRoomList = updatedChatRoomList;
     },
   },
 });
@@ -128,27 +163,22 @@ export const connectSocket =
 
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
-    console.log('getChatRoomList action');
     dispatch(getChatRoomList(chatRoomList));
   };
 export const setChatRoomUser =
   (userObj: any) => async (dispatch: AppDispatch) => {
-    console.log('setChatRoomUser action', userObj);
     dispatch(setChatRoomUserSuccessful({ data: userObj }));
   };
 export const setActiveTabPropId =
   (activeTabPropId: number) => async (dispatch: AppDispatch) => {
-    console.log('setActiveTabPropId action', activeTabPropId);
     dispatch(getActiveTabPropId(activeTabPropId));
   };
 export const setChatRoomDetails =
   (chatRoomDetails: any[]) => async (dispatch: AppDispatch) => {
-    console.log('setChatRoomDetails action', chatRoomDetails);
     dispatch(getChatRoomDetails(chatRoomDetails));
   };
 export const setShowChatBox =
   (showChatBox: boolean) => async (dispatch: AppDispatch) => {
-    console.log('setShowChatBox action', showChatBox);
     dispatch(getShowChatBox(showChatBox));
   };
 export const setSendMessageData =
@@ -158,7 +188,6 @@ export const setSendMessageData =
   };
 export const setOnlineUsers =
   (onlineUsers: number[]) => async (dispatch: AppDispatch) => {
-    console.log('setOnlineUsers action', onlineUsers);
     dispatch(getOnlineUsers(onlineUsers));
   };
 export const setLatestMessage =

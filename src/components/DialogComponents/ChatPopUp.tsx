@@ -28,6 +28,7 @@ import {
   setChatRoomDetails,
   setLatestMessage,
 } from '../../slices/chat';
+import auth from '../../slices/auth';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
@@ -42,14 +43,7 @@ const ChatPopUp = () => {
     chatRoomDetails,
   } = useAppSelector((state) => state.chat);
   const [socket, setSocket] = useState<any>(null);
-  //const [showChatBox, setShowChatBox] = useState(false);
-  //const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
-  //const [chatRoomDetails, setChatRoomDetails] = useState<object[]>([]);
-  //const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
-  //const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
-  //const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
-  //const [activeTabPropId, setActiveTabPropId] = useState(0);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
@@ -65,31 +59,32 @@ const ChatPopUp = () => {
 
     setSocket(socketConnection);
 
-    console.log('1');
-
-    socketConnection.emit('getChatRoomList');
-    // .on('getChatRoomList', (response: any) => {
-    //   console.log(response.data);
-    //   setChatRoomList(response.data);
-    // });
     socketConnection.on('onlineUsersList', (response: any) => {
-      console.log(response.data);
       dispatch(setOnlineUsers(response.data));
+    });
+    socketConnection.emit('getChatRoomList', (response: any) => {
+      console.log(response.data);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     socket &&
+      socket.on('onlineUsersList', (response: any) => {
+        console.log(response.data);
+        dispatch(setOnlineUsers(response.data));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
+
+  useEffect(() => {
+    socket &&
       socket
         .on('getChatRoomList', (response: any) => {
-          //setChatRoomList(response.data);
           dispatch(setChatRoomList(response.data));
         })
-        .on('onlineUsersList', (response: any) => {
-          dispatch(setOnlineUsers(response.data));
-        })
         .on('getMessageByChatRoomIdSuccess', (response: any) => {
+          console.log('I am getMessageByChatRoomIdSuccess');
           dispatch(setChatRoomDetails(response.data));
         })
         .on('sendMessageToChatRoom', async (response: any) => {
@@ -97,44 +92,13 @@ const ChatPopUp = () => {
           if (!response.error) {
             setShowUploadContainer(false);
             dispatch(setLatestMessage(response.data));
-            if (activeTabPropId == response.data.userId) {
-              console.log(chatRoomDetails, '---');
-              // setChatRoomDetails((chatRoomDetails) => [
-              //   ...chatRoomDetails,
-              //   response.data,
-              // ]);
-              const updatedChatRoomList = chatRoomList.map((obj) => {
-                console.log(obj.userId, '===', response.data.userId);
-                // 👇️ if id equals 2, update country property
-                if (obj.userId === response.data.userId) {
-                  return {
-                    ...obj,
-                    unreadCount: 0,
-                    latestMessage: response.data.message,
-                    lastUsedDate: response.data.createdAt,
-                  };
-                }
-                // 👇️ otherwise return object as is
-                return obj;
-              });
-              //setChatRoomList(updatedChatRoomList);
-              dispatch(setChatRoomList(updatedChatRoomList));
-              console.log(updatedChatRoomList, '&&&&');
-            } else {
-              socket
-                .emit('getChatRoomList')
-                .on('getChatRoomList', (response: any) => {
-                  //setChatRoomList(response.data);
-                  dispatch(setChatRoomList(response.data));
-                });
-            }
-            // socket.emit('getChatRoomList');
-            //chatScroll.current && chatScroll.current.scrollIntoView({});
+            socket.emit('getChatRoomList');
+
+            //socket && socket.emit('getChatRoomList');
           }
           //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    //}, [socket]);
   }, [socket]);
 
   const handleChatClick = (userObj: ChatUser) => {
@@ -169,11 +133,9 @@ const ChatPopUp = () => {
         ['recieverId']: chatRoomUser.userId,
         ['chatRoomId']: chatRoomUser.chatRoomId,
       });
-      console.log('I in ');
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
         .once('sendMessageToSender', (response: any) => {
-          console.log('*');
           if (!response.error) {
             dispatch(
               setSendMessageData({
@@ -184,10 +146,6 @@ const ChatPopUp = () => {
               })
             );
             dispatch(setChatRoomDetails([...chatRoomDetails, response.data]));
-            // setChatRoomUser({
-            //   ...chatRoomUser,
-            //   ['chatRoomId']: response.data.chatRoomId,
-            // });
             !chatRoomUser.chatRoomId &&
               dispatch(setChatRoomUser(response.data));
             setShowUploadContainer(false);
@@ -203,12 +161,6 @@ const ChatPopUp = () => {
     }
   };
 
-  // const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-  //   setSendMessageData({
-  //     ...sendMessageData,
-  //     [event.currentTarget.name]: event.currentTarget.value,
-  //   });
-  // };
   const handleInputChange = (text: string) => {
     dispatch(
       setSendMessageData({
@@ -381,53 +333,55 @@ const ChatPopUp = () => {
                         )
                       )
                   ).map((obj, key) => {
-                    return (
-                      <li
-                        className={
-                          activeTabPropId === obj.userId ? 'active' : ''
-                        }
-                        key={key}
-                        onClick={() => handleChatClick(obj)}
-                        aria-hidden="true"
-                      >
-                        <div className="chatUser-info">
-                          <div
-                            className={
-                              onlineUsers.includes(obj.userId)
-                                ? 'status-badge active'
-                                : 'status-badge'
-                            }
-                          >
-                            <img
-                              src={
-                                obj.profilePic
-                                  ? Images.UserImage
-                                  : Images.UserImage
+                    if (authUser?.id != obj.userId) {
+                      return (
+                        <li
+                          className={
+                            activeTabPropId === obj.userId ? 'active' : ''
+                          }
+                          key={key}
+                          onClick={() => handleChatClick(obj)}
+                          aria-hidden="true"
+                        >
+                          <div className="chatUser-info">
+                            <div
+                              className={
+                                onlineUsers.includes(obj.userId)
+                                  ? 'status-badge active'
+                                  : 'status-badge'
                               }
-                              alt=""
-                              className=""
-                            />
-                          </div>
-                          <div className="status-content">
-                            <span>
-                              {obj.firstName && obj.firstName}{' '}
-                              {obj.lastName && obj.lastName}
-                            </span>
-                            <p
-                              dangerouslySetInnerHTML={{
-                                __html: obj.latestMessage,
-                              }}
-                            ></p>
-                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
-                          </div>
-                          {+obj.unreadCount > 0 && (
-                            <div className="notification-count">
-                              {obj.unreadCount}
+                            >
+                              <img
+                                src={
+                                  obj.profilePic
+                                    ? Images.UserImage
+                                    : Images.UserImage
+                                }
+                                alt=""
+                                className=""
+                              />
                             </div>
-                          )}
-                        </div>
-                      </li>
-                    );
+                            <div className="status-content">
+                              <span>
+                                {obj.firstName && obj.firstName}{' '}
+                                {obj.lastName && obj.lastName}
+                              </span>
+                              <p
+                                dangerouslySetInnerHTML={{
+                                  __html: obj.latestMessage,
+                                }}
+                              ></p>
+                              <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                            </div>
+                            {+obj.unreadCount > 0 && (
+                              <div className="notification-count">
+                                {obj.unreadCount}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    }
                   })}
 
                 {/* <li className="active">
