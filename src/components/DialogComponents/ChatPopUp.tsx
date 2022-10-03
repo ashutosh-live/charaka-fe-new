@@ -50,11 +50,11 @@ const ChatPopUp = () => {
 
     socketConnection
       .emit('getChatRoomList')
-      .on('getChatRoomList', (response: any) => {
+      .once('getChatRoomList', (response: any) => {
         console.log(response.data);
         setChatRoomList(response.data);
       });
-    socketConnection.on('onlineUsersList', (response: any) => {
+    socketConnection.once('onlineUsersList', (response: any) => {
       console.log(response.data);
       setOnlineUsers(response.data);
     });
@@ -80,14 +80,16 @@ const ChatPopUp = () => {
         console.log(response);
         if (!response.error) {
           setShowUploadContainer(false);
-          socket
-            .emit('getChatRoomList')
-            .on('getChatRoomList', (response: any) => {
-              setChatRoomList(response.data);
-            });
+          socket &&
+            socket
+              .emit('getChatRoomList')
+              .on('getChatRoomList', (response: any) => {
+                setChatRoomList(response.data);
+              });
         }
-        chatScroll.current && chatScroll.current.scrollIntoView({});
+        //chatScroll.current && chatScroll.current.scrollIntoView({});
       });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
     //}, [socket]);
   }, [socket]);
@@ -577,7 +579,7 @@ const ChatPopUp = () => {
                                     <img src={Images.ChatDownlaod} alt="" />
                                   </div> */}
                                 </div>
-                              </div>  
+                              </div>
                             </li>
                           );
                         })}
@@ -657,7 +659,7 @@ const ChatPopUp = () => {
                             return <img src={Images.DocImage} alt="" />;
                           }
                         })}
-                        <label className="docName">Doc Name</label>
+                      <label className="docName">Doc Name</label>
                     </div>
                   </div>
                   <ul className="galleryAction">
