@@ -6,7 +6,11 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser } from '../../utils/types';
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
+import {
+  DEFAULT_DATE_FORMAT,
+  DEFAULT_DATE_TIME_FORMAT,
+  DEFAULT_TIME_FORMAT,
+} from '../../utils/constant';
 import {
   isFriday,
   isThursday,
@@ -67,7 +71,7 @@ const ChatPopUp = () => {
     socketConnection
       .emit('getChatRoomList', (response: any) => {
         console.log('getChatRoomList');
-        console.log(response.data);
+        //console.log(response.data);
       })
       .on('getChatRoomList', (response: any) => {
         console.log('1 -->');
@@ -79,7 +83,7 @@ const ChatPopUp = () => {
   useEffect(() => {
     socket &&
       socket.on('onlineUsersList', (response: any) => {
-        console.log(response.data);
+        //console.log(response.data);
         dispatch(setOnlineUsers(response.data));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,9 +100,10 @@ const ChatPopUp = () => {
     //     console.log('I am getMessageByChatRoomIdSuccess');
     //     dispatch(setChatRoomDetails(response.data, response.messageData));
     //   });
+    console.log('sendMessageToChatRoom -- In useeffect');
     socket &&
-      socket.once('sendMessageToChatRoom', async (response: any) => {
-        console.log('sendMessageToChatRoom');
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        console.log('sendMessageToChatRoom -- 1');
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
@@ -153,7 +158,7 @@ const ChatPopUp = () => {
       (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
       sendMessageData.chatRoomFiles.length > 0
     ) {
-      console.log(chatRoomUser);
+      //console.log(chatRoomUser);
       setSendMessageData({
         ...sendMessageData,
         ['recieverId']: chatRoomUser.userId,
@@ -384,22 +389,15 @@ const ChatPopUp = () => {
                                   : 'status-badge'
                               }
                             >
-                              <S3UserImage
-                                user={{
-                                  id: obj.userId,
-                                  profileImage: obj.profilePic,
-                                }}
-                                className="img-fluid"
-                              />
-                              {/* <img
-                                src={
-                                  obj.profilePic
-                                    ? Images.UserImage
-                                    : Images.UserImage
-                                }
-                                alt=""
-                                className=""
-                              /> */}
+                              {obj.profilePic != '' && obj.profilePic != null && (
+                                <S3UserImage
+                                  user={{
+                                    id: obj.userId,
+                                    profileImage: obj.profilePic,
+                                  }}
+                                  className="img-fluid"
+                                />
+                              )}
                             </div>
                             <div className="status-content">
                               <span>
@@ -411,7 +409,13 @@ const ChatPopUp = () => {
                                   __html: obj.latestMessage,
                                 }}
                               ></p>
-                              <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                              <i>
+                                {obj.lastUsedDate &&
+                                  format(
+                                    +obj.lastUsedDate,
+                                    DEFAULT_DATE_TIME_FORMAT
+                                  )}
+                              </i>
                             </div>
                             {+obj.unreadCount > 0 && (
                               <div className="notification-count">
@@ -545,7 +549,6 @@ const ChatPopUp = () => {
                 chatRoomDetails.map((obj: any, key) => {
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   const filesArray = obj.file && JSON.parse(obj.file);
-                  console.log(obj);
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -717,7 +720,7 @@ const ChatPopUp = () => {
                   <ul className="galleryAction">
                     {sendAttachments &&
                       sendAttachments.map((file: any, index) => {
-                        console.log(index);
+                        //console.log(index);
                         return (
                           <li key={index}>
                             {file.type.includes('image') && (

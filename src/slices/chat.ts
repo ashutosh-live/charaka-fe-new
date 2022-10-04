@@ -21,6 +21,7 @@ interface Chat {
   showChatBox: boolean;
   sendMessageData: SendMessage;
   onlineUsers: number[];
+  lastPrimaryKey: string;
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -36,6 +37,7 @@ const initialState: Chat = {
   showChatBox: false,
   sendMessageData: <SendMessage>{},
   onlineUsers: <number[]>[],
+  lastPrimaryKey: '',
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -54,6 +56,7 @@ export const chatSlice = createSlice({
       state.showChatBox = false;
       state.sendMessageData = <SendMessage>{};
       state.onlineUsers = <number[]>[];
+      state.lastPrimaryKey = '';
     },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
@@ -128,8 +131,12 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      if (state.activeTabPropId === action.payload.userId) {
+      if (
+        state.activeTabPropId === action.payload.userId &&
+        state.lastPrimaryKey != action.payload.chat_pk
+      ) {
         state.chatRoomDetails.push(action.payload);
+        state.lastPrimaryKey = action.payload.chat_pk;
       }
       // console.log('I');
       // //set latest message, unread count and latest time in chatRoomList

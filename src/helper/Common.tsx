@@ -93,7 +93,6 @@ export const S3UserImage = (props: any) => {
   if (user) {
     src = `${process.env.S3_BASE_URL}/users/images/${user.id}/${user.profileImage}`;
   }
-  console.log(src);
   return <UserImage {...propsData} src={src} component={'avatar'} />;
 };
 
