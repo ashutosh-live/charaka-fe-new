@@ -97,7 +97,7 @@ const ChatPopUp = () => {
     //     dispatch(setChatRoomDetails(response.data, response.messageData));
     //   });
     socket &&
-      socket.on('sendMessageToChatRoom', async (response: any) => {
+      socket.once('sendMessageToChatRoom', async (response: any) => {
         console.log('sendMessageToChatRoom');
         if (!response.error) {
           setShowUploadContainer(false);
@@ -149,11 +149,11 @@ const ChatPopUp = () => {
   };
 
   const handleSendMessage = () => {
-    console.log(sendMessageData);
     if (
       (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
       sendMessageData.chatRoomFiles.length > 0
     ) {
+      console.log(chatRoomUser);
       setSendMessageData({
         ...sendMessageData,
         ['recieverId']: chatRoomUser.userId,
@@ -545,6 +545,7 @@ const ChatPopUp = () => {
                 chatRoomDetails.map((obj: any, key) => {
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   const filesArray = obj.file && JSON.parse(obj.file);
+                  console.log(obj);
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -650,7 +651,7 @@ const ChatPopUp = () => {
                                 <S3UserImage
                                   user={{
                                     id: obj.userId,
-                                    profileImage: obj.profilePic,
+                                    profileImage: chatRoomUser.profilePic,
                                   }}
                                   className="img-fluid"
                                 />
