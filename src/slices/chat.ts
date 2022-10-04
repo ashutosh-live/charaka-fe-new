@@ -70,11 +70,9 @@ export const chatSlice = createSlice({
       state.chatRoomList = action.payload;
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
-        console.log(state.activeTabPropId);
-        if (obj.userId === state.activeTabPropId && obj.unreadCount > 0) {
-          console.log('2');
+        console.log('activeTabPropId --->', state.activeTabPropId);
+        if (obj.userId === state.activeTabPropId) {
           state.socket.emit('updateUnreadCount', {
-            userId: obj.userId,
             chatRoomId: obj.chatRoomId,
           });
           return {
@@ -102,6 +100,18 @@ export const chatSlice = createSlice({
         state.socket.emit('updateUnreadCount', {
           chatRoomId: action.payload.messageData.chatRoomId,
         });
+        //set latest message, unread count and latest time in chatRoomList
+        const updatedChatRoomList = state.chatRoomList.map((obj) => {
+          // 👇️ if id equals 2, update country property
+          if (obj.userId == state.activeTabPropId) {
+            return {
+              ...obj,
+              unreadCount: 0,
+            };
+          }
+          return obj;
+        });
+        state.chatRoomList = updatedChatRoomList;
       }
 
       //set latest message, unread count and latest time in chatRoomList
@@ -138,6 +148,7 @@ export const chatSlice = createSlice({
         state.chatRoomDetails.push(action.payload);
         state.lastPrimaryKey = action.payload.chat_pk;
       }
+      state.socket.emit('getChatRoomList');
       // console.log('I');
       // //set latest message, unread count and latest time in chatRoomList
       // const updatedChatRoomList = state.chatRoomList.map((obj) => {

@@ -69,10 +69,7 @@ const ChatPopUp = () => {
       dispatch(setOnlineUsers(response.data));
     });
     socketConnection
-      .emit('getChatRoomList', (response: any) => {
-        console.log('getChatRoomList');
-        //console.log(response.data);
-      })
+      .emit('getChatRoomList')
       .on('getChatRoomList', (response: any) => {
         console.log('1 -->');
         dispatch(setChatRoomList(response.data));
@@ -95,7 +92,6 @@ const ChatPopUp = () => {
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
-          //socket && socket.emit('getChatRoomList');
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,11 +99,11 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     socket &&
-      socket.on('getChatRoomList', (response: any) => {
+      socket.once('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
     socket &&
-      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
+      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
         dispatch(setChatRoomDetails(response.data, response.messageData));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -170,7 +166,6 @@ const ChatPopUp = () => {
               dispatch(setChatRoomUser(response.data));
             setShowUploadContainer(false);
             dispatch(setLatestMessage(response.data));
-            //socket && socket.emit('getChatRoomList');
           }
           //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
@@ -348,7 +343,6 @@ const ChatPopUp = () => {
                       )
                   ).map((obj, key) => {
                     if (obj.userId != authUser?.id) {
-                      console.log(obj);
                       return (
                         <li
                           className={
