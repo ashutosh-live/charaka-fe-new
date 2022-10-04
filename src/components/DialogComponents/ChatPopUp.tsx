@@ -696,7 +696,11 @@ const ChatPopUp = () => {
                     <div className="scrollImageSection">
                       {sendAttachments &&
                         sendAttachments.map((file: any, KEY) => {
-                          if (file.type.includes('image')) {
+                          console.log(sendAttachments.length);
+                          if (
+                            file.type.includes('image') &&
+                            KEY == sendAttachments.length - 1
+                          ) {
                             return (
                               <Base64Image
                                 key={KEY}
@@ -704,7 +708,11 @@ const ChatPopUp = () => {
                                 src={file.file}
                               />
                             );
-                          } else {
+                          }
+                          if (
+                            !file.type.includes('image') &&
+                            KEY == sendAttachments.length - 1
+                          ) {
                             return (
                               <>
                                 <img src={Images.DocImage} alt="" />
