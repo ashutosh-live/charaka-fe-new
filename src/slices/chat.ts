@@ -131,8 +131,12 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      if (state.activeTabPropId === action.payload.userId) {
+      if (
+        state.activeTabPropId === action.payload.userId &&
+        state.lastPrimaryKey != action.payload.chat_pk
+      ) {
         state.chatRoomDetails.push(action.payload);
+        state.lastPrimaryKey = action.payload.chat_pk;
       }
       // console.log('I');
       // //set latest message, unread count and latest time in chatRoomList
