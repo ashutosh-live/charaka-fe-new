@@ -366,53 +366,62 @@ const ChatPopUp = () => {
                         )
                       )
                   ).map((obj, key) => {
-                    return (
-                      <li
-                        className={
-                          activeTabPropId === obj.userId ? 'active' : ''
-                        }
-                        key={key}
-                        onClick={() => handleChatClick(obj)}
-                        aria-hidden="true"
-                      >
-                        <div className="chatUser-info">
-                          <div
-                            className={
-                              onlineUsers.includes(obj.userId)
-                                ? 'status-badge active'
-                                : 'status-badge'
-                            }
-                          >
-                            <img
-                              src={
-                                obj.profilePic
-                                  ? Images.UserImage
-                                  : Images.UserImage
+                    if (obj.userId != authUser?.id) {
+                      return (
+                        <li
+                          className={
+                            activeTabPropId === obj.userId ? 'active' : ''
+                          }
+                          key={key}
+                          onClick={() => handleChatClick(obj)}
+                          aria-hidden="true"
+                        >
+                          <div className="chatUser-info">
+                            <div
+                              className={
+                                onlineUsers.includes(obj.userId)
+                                  ? 'status-badge active'
+                                  : 'status-badge'
                               }
-                              alt=""
-                              className=""
-                            />
-                          </div>
-                          <div className="status-content">
-                            <span>
-                              {obj.firstName && obj.firstName}{' '}
-                              {obj.lastName && obj.lastName}
-                            </span>
-                            <p
-                              dangerouslySetInnerHTML={{
-                                __html: obj.latestMessage,
-                              }}
-                            ></p>
-                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
-                          </div>
-                          {+obj.unreadCount > 0 && (
-                            <div className="notification-count">
-                              {obj.unreadCount}
+                            >
+                              <S3UserImage
+                                user={{
+                                  id: obj.userId,
+                                  profileImage: obj.profilePic,
+                                }}
+                                className="img-fluid"
+                              />
+                              {/* <img
+                                src={
+                                  obj.profilePic
+                                    ? Images.UserImage
+                                    : Images.UserImage
+                                }
+                                alt=""
+                                className=""
+                              /> */}
                             </div>
-                          )}
-                        </div>
-                      </li>
-                    );
+                            <div className="status-content">
+                              <span>
+                                {obj.firstName && obj.firstName}{' '}
+                                {obj.lastName && obj.lastName}
+                              </span>
+                              <p
+                                dangerouslySetInnerHTML={{
+                                  __html: obj.latestMessage,
+                                }}
+                              ></p>
+                              <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
+                            </div>
+                            {+obj.unreadCount > 0 && (
+                              <div className="notification-count">
+                                {obj.unreadCount}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    }
                   })}
 
                 {/* <li className="active">
@@ -629,7 +638,7 @@ const ChatPopUp = () => {
                           }
                         >
                           <div className="status-badge rightSet">
-                            {typeof authUser?.profileImage === 'string' ? (
+                            {obj.userId == authUser?.id ? (
                               <>
                                 <S3UserImage
                                   user={authUser}
@@ -638,13 +647,12 @@ const ChatPopUp = () => {
                               </>
                             ) : (
                               <>
-                                <Base64Image
+                                <S3UserImage
+                                  user={{
+                                    id: obj.userId,
+                                    profileImage: obj.profilePic,
+                                  }}
                                   className="img-fluid"
-                                  src={
-                                    obj.userId == authUser?.id
-                                      ? authUser?.profileImage
-                                      : obj.profileImage
-                                  }
                                 />
                               </>
                             )}
