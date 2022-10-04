@@ -100,10 +100,8 @@ const ChatPopUp = () => {
     //     console.log('I am getMessageByChatRoomIdSuccess');
     //     dispatch(setChatRoomDetails(response.data, response.messageData));
     //   });
-    console.log('sendMessageToChatRoom -- In useeffect');
     socket &&
       socket.on('sendMessageToChatRoom', async (response: any) => {
-        console.log('sendMessageToChatRoom -- 1');
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
@@ -118,7 +116,6 @@ const ChatPopUp = () => {
   }, [socket]);
 
   useEffect(() => {
-    socket && socket.emit('getChatRoomList');
     socket &&
       socket.once('getChatRoomList', (response: any) => {
         console.log('2 --->');
@@ -137,6 +134,9 @@ const ChatPopUp = () => {
       socket.emit('getMessageByChatRoomId', {
         chatRoomId: userObj.chatRoomId,
       });
+    setShowUploadContainer(false);
+    setSendAttachments([]);
+    dispatch(setSendMessageData({}));
     dispatch(setShowChatBox(true));
     dispatch(setChatRoomUser(userObj));
     dispatch(setActiveTabPropId(userObj.userId));
@@ -186,7 +186,7 @@ const ChatPopUp = () => {
               dispatch(setChatRoomUser(response.data));
             setShowUploadContainer(false);
             dispatch(setLatestMessage(response.data));
-
+            socket && socket.emit('getChatRoomList');
             // socket &&
             //   socket.emit('getMessageByChatRoomId', {
             //     chatRoomId: response.data.chatRoomId,
@@ -398,10 +398,19 @@ const ChatPopUp = () => {
                                   className="img-fluid"
                                 />
                               )}
+                              {obj.profilePic == '' ||
+                                (obj.profilePic == null && (
+                                  <img
+                                    src={Images.UserImage}
+                                    alt=""
+                                    className=""
+                                  />
+                                ))}
                             </div>
                             <div className="status-content">
                               <span>
                                 {obj.firstName && obj.firstName}{' '}
+                                {obj.profilePic}
                                 {obj.lastName && obj.lastName}
                               </span>
                               <p
