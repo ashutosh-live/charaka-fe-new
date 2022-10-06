@@ -30,7 +30,10 @@ export const updateProduct = (id: number, params: UpdateProductInterface) => {
 
 export const getProduct = (id: number) => {
   return API.get(`/products/detail/${id}`)
-    .then((response) => response.data)
+    .then((response) => {
+      console.log(response);
+      return response.data;
+    })
     .then(ReturnData)
     .catch(ReturnError);
 };

@@ -4,38 +4,77 @@ import * as Images from '../../assets/images';
 import { Link } from 'react-router-dom';
 
 type Props = {
-  submit: (tags: string[]) => void;
+  submit: (replacementGroupData: any) => void;
   close: () => void;
   title: string;
   filteredData: any;
+  productId: number;
 };
 
 const AddReplacementGroup = (props: Props) => {
-  const { title, filteredData } = props;
-  const { groupData, setGroupData } = useState<object>('');
-  const { replacementArray, setReplacementArray } = useState<object[]>([]);
+  const { submit, title, filteredData, productId } = props;
+  const [groupData, setGroupData] = useState<any>({});
+  const [replacementGroupData, setReplacementGroupData] = useState<any>({});
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setGroupData({
-      ...groupData,
+    setReplacementGroupData({
+      ...replacementGroupData,
       [event.currentTarget.name]: event.currentTarget.value,
     });
   };
-  const onChangeCheckBox = (name: string, value: string) => {
-    //setReplacementArray(...replacementArray, { name: value });
-    console.log(name, '******', value);
-    console.log({ name: value });
+
+  const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(event.currentTarget.value);
+    const { value: groupDataId } = event.currentTarget;
+    if (groupData[groupDataId]) {
+      const { [groupDataId]: removeKey, ...updatedGroupData } = groupData;
+      setGroupData(updatedGroupData);
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['groupData']: updatedGroupData,
+      });
+    } else {
+      setGroupData({
+        ...groupData,
+        [groupDataId]: { checked: true, percent: 0 },
+      });
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['groupData']: groupData,
+      });
+    }
+  };
+
+  const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(!isNaN(+event.currentTarget.value));
+    setGroupData({
+      ...groupData,
+      [event.currentTarget.name]: {
+        checked: true,
+        percent:
+          !isNaN(+event.currentTarget.value) &&
+          +event.currentTarget.value <= 100
+            ? +event.currentTarget.value
+            : groupData[event.currentTarget.name].percent,
+      },
+    });
+    setReplacementGroupData({
+      ...replacementGroupData,
+      ['groupData']: groupData,
+    });
   };
 
   const handleSubmit = () => {
-    console.log();
+    if (replacementGroupData.groupName != '') {
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['productId']: productId,
+      });
+      submit(replacementGroupData);
+    }
   };
-
-  console.log(replacementArray);
-  console.log('*******');
-  console.log(groupData);
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -52,7 +91,7 @@ const AddReplacementGroup = (props: Props) => {
               type="text"
               id="groupName"
               name="groupName"
-              value={''}
+              value={groupData.groupName}
               onChange={(e) => handleGroup(e)}
             />
           </div>
@@ -61,11 +100,8 @@ const AddReplacementGroup = (props: Props) => {
               <table className="table withoutStrips">
                 <thead>
                   <tr>
-                    <th scope="col">Select All</th>
+                    <th scope="col">Select</th>
                     <th scope="col">Plant name</th>
-                    <th scope="col">Part of Plant</th>
-                    <th scope="col">Form</th>
-                    <th scope="col">Functionalities</th>
                     <th scope="col">Percentage</th>
                   </tr>
                 </thead>
@@ -75,50 +111,52 @@ const AddReplacementGroup = (props: Props) => {
                       {_.map(
                         filteredData,
                         (replacement: any, index: number) => {
-                          console.log(replacement);
                           return (
                             <tr key={index}>
                               <td>
                                 <input
                                   type="checkbox"
-                                  id="plantIds"
-                                  name="plantIds"
-                                  value={replacement.extractionId}
-                                  onChange={(e) =>
-                                    onChangeCheckBox(
-                                      e.currentTarget.name,
-                                      e.currentTarget.value
-                                    )
+                                  id="additives_plant_replacement_ids"
+                                  name="additives_plant_replacement_ids"
+                                  value={
+                                    replacement.additives_plant_replacement_id
                                   }
+                                  checked={
+                                    !!groupData[
+                                      replacement.additives_plant_replacement_id
+                                    ]
+                                  }
+                                  onChange={onChangeCheckBox}
                                 />
                               </td>
                               <td>
                                 <div className="d-flex align-items-center">
-                                  <div className="avatarImg">
-                                    <S3PlantImage
-                                      image={replacement.plantImage}
-                                      src={Images.DefaultProduct}
-                                      alt=""
-                                    />
-                                  </div>
                                   <span>{replacement.plantName}</span>
                                 </div>
                               </td>
-                              <td>{replacement.plantParts}</td>
-                              <td>{replacement.plantForm}</td>
-                              <td>{replacement.functionalities ?? 'N/A'}</td>
+
                               <td>
                                 <input
                                   type="text"
-                                  name="commonName"
-                                  value={''}
-                                  //   onChange={(e) =>
-                                  //     handleFormChange(
-                                  //       e,
-                                  //       plantsFormData.commonName
-                                  //     )
-                                  //   }
-                                  //   onBlur={handleBlur}
+                                  name={
+                                    replacement.additives_plant_replacement_id
+                                  }
+                                  readOnly={
+                                    !groupData[
+                                      replacement.additives_plant_replacement_id
+                                    ]
+                                  }
+                                  value={
+                                    groupData[
+                                      replacement.additives_plant_replacement_id
+                                    ]
+                                      ? groupData[
+                                          replacement
+                                            .additives_plant_replacement_id
+                                        ].percent
+                                      : ''
+                                  }
+                                  onChange={onPercentChange}
                                 />
                               </td>
                             </tr>

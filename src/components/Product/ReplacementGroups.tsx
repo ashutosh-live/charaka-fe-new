@@ -7,7 +7,7 @@ import { Link, useParams } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { ADD_INGREDIENTS, ADD_REPLACEMENT_GROUP } from '../DialogComponents';
-import { openDialog, closeDialog } from '../../slices';
+import { openDialog, closeDialog, CreateReplacementGroup } from '../../slices';
 
 interface ReplacementGroups {
   productId: number;
@@ -44,18 +44,19 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
       openDialog({
         config: ADD_REPLACEMENT_GROUP,
         options: {
-          submit: async (tags: string[]) => {
-            if (tags.length > 0) {
-              // let formData = new FormData();
-              //     formData.append(`ingredients`, tags.join(','));
-              //   formData.append('addIngredient', 'true');
-              //    await dispatch(saveIngredients(productId, formData, true));
+          submit: async (replacementGrpData: any) => {
+            if (replacementGrpData) {
+              console.log(replacementGrpData);
+              await dispatch(
+                CreateReplacementGroup(productId, replacementGrpData)
+              );
               closeDialogBox();
             }
           },
           defaultTags: [],
           existingTags: [],
           filteredData: filteredData,
+          productId: productId,
         },
       })
     );

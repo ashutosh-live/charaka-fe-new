@@ -561,4 +561,20 @@ export const GetReplacementLogTags =
     callback && callback(response);
   };
 
+export const CreateReplacementGroup =
+  (productId: number, replacementData: any, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+     const response: any = await ProductService.CreateReplacementGroups(
+      productId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 export default productSlice.reducer;

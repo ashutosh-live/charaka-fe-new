@@ -1,12 +1,16 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { Base64Image, S3UserImage } from '../../helper';
-import { useAppSelector } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
-import { ChatUser, SendMessage } from '../../utils/types';
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT } from '../../utils/constant';
+import { ChatUser } from '../../utils/types';
+import {
+  DEFAULT_DATE_FORMAT,
+  DEFAULT_DATE_TIME_FORMAT,
+  DEFAULT_TIME_FORMAT,
+} from '../../utils/constant';
 import {
   isFriday,
   isThursday,
@@ -17,22 +21,40 @@ import {
   isMonday,
 } from 'date-fns';
 import TinyMCEEditor from '../Editor';
+import { saveAs } from 'file-saver';
+import {
+  setChatRoomList,
+  setChatRoomUser,
+  setActiveTabPropId,
+  setShowChatBox,
+  setSendMessageData,
+  setOnlineUsers,
+  setChatRoomDetails,
+  setLatestMessage,
+  setSocketConnection,
+} from '../../slices/chat';
+import auth from '../../slices/auth';
 
 const ChatPopUp = () => {
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
-
+  const {
+    chatRoomUser,
+    chatRoomList,
+    activeTabPropId,
+    sendMessageData,
+    onlineUsers,
+    showChatBox,
+    chatRoomDetails,
+  } = useAppSelector((state) => state.chat);
   const [socket, setSocket] = useState<any>(null);
-  const [showChatBox, setShowChatBox] = useState(false);
-  const [chatRoomUser, setChatRoomUser] = useState<ChatUser>({});
-  const [chatRoomDetails, setChatRoomDetails] = useState([]);
-  const [sendMessageData, setSendMessageData] = useState<SendMessage>({});
   const [searchVal, setSearchVal] = useState('');
-  const [chatRoomList, setChatRoomList] = useState<ChatUser[]>([]);
-  const [onlineUsers, setOnlineUsers] = useState<number[]>([]);
-  const [activeTabPropId, setActiveTabPropId] = useState(0);
+  const [showUploadContainer, setShowUploadContainer] = useState(false);
+  const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
+  const chatScroll = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -41,43 +63,70 @@ const ChatPopUp = () => {
     });
 
     setSocket(socketConnection);
+    dispatch(setSocketConnection(socketConnection));
+
+    socketConnection.on('onlineUsersList', (response: any) => {
+      dispatch(setOnlineUsers(response.data));
+    });
+    socketConnection
+      .emit('getChatRoomList')
+      .on('getChatRoomList', (response: any) => {
+        console.log('1 -->');
+        dispatch(setChatRoomList(response.data));
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    // socket &&
-    //   socket
-    //     .emit('getChatRoomList')
-    //     .once('getChatRoomList', (response: any) => {
-    //       setChatRoomList(response.data);
-    //       setOnlineUsers(response.onlineUsers);
-    //     });
+    socket &&
+      socket.on('onlineUsersList', (response: any) => {
+        //console.log(response.data);
+        dispatch(setOnlineUsers(response.data));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
-    // if (chatRoomUser.chatRoomId) {
-    //   socket &&
-    //     socket
-    //       .emit('getMessageByChatRoomId', {
-    //         chatRoomId: chatRoomUser.chatRoomId,
-    //       })
-    //       .once('getMessageByChatRoomIdSuccess', (response: any) => {
-    //         setChatRoomDetails(response.data);
-    //       });
-    // } else {
-    //   setChatRoomDetails([]);
-    // }
+  useEffect(() => {
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        if (!response.error) {
+          setShowUploadContainer(false);
+          dispatch(setLatestMessage(response.data));
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
-  //}, [chatRoomList, socket, sendMessageData, chatRoomUser.chatRoomId]);
+
+  useEffect(() => {
+    socket &&
+      socket.once('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+    socket &&
+      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+        dispatch(setChatRoomDetails(response.data, response.messageData));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomDetails, activeTabPropId]);
 
   const handleChatClick = (userObj: ChatUser) => {
-    setShowChatBox(true);
-    setChatRoomUser(userObj);
-    setActiveTabPropId(userObj.userId);
-    setSendMessageData({
-      ...sendMessageData,
-      ['chatRoomId']: userObj.chatRoomId,
-      ['recieverId']: userObj.userId,
-    });
+    socket &&
+      socket.emit('getMessageByChatRoomId', {
+        chatRoomId: userObj.chatRoomId,
+      });
+    setShowUploadContainer(false);
+    setSendAttachments([]);
+    dispatch(setSendMessageData({}));
+    dispatch(setShowChatBox(true));
+    dispatch(setChatRoomUser(userObj));
+    dispatch(setActiveTabPropId(userObj.userId));
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomId']: userObj.chatRoomId,
+        ['recieverId']: userObj.userId,
+      })
+    );
 
     if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
@@ -86,41 +135,50 @@ const ChatPopUp = () => {
 
   const handleSendMessage = () => {
     if (
-      sendMessageData.message &&
-      sendMessageData.message.trim().length > 0 &&
-      sendMessageData.recieverId > 0
+      (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
+      sendMessageData.chatRoomFiles.length > 0
     ) {
-      console.log(sendMessageData);
+      //console.log(chatRoomUser);
+      setSendMessageData({
+        ...sendMessageData,
+        ['recieverId']: chatRoomUser.userId,
+        ['chatRoomId']: chatRoomUser.chatRoomId,
+      });
       socket
         .emit('sendMessageToChatRoom', sendMessageData)
-        .once('sendMessageToChatRoomSuccess', async (response: any) => {
-          console.log(response);
+        .once('sendMessageToSender', (response: any) => {
           if (!response.error) {
-            setSendMessageData({
-              ...sendMessageData,
-              ['message']: '',
-              ['chatRoomId']: response.data.chatRoomId,
-            });
-            setChatRoomUser({
-              ...chatRoomUser,
-              ['chatRoomId']: response.data.chatRoomId,
-            });
+            dispatch(
+              setSendMessageData({
+                ...sendMessageData,
+                ['message']: '',
+                ['chatRoomFiles']: [],
+                ['chatRoomId']: response.data.chatRoomId,
+              })
+            );
+            dispatch(
+              setChatRoomDetails(
+                [...chatRoomDetails, response.data],
+                response.messageData
+              )
+            );
+            !chatRoomUser.chatRoomId &&
+              dispatch(setChatRoomUser(response.data));
+            setShowUploadContainer(false);
+            dispatch(setLatestMessage(response.data));
           }
+          //chatScroll.current && chatScroll.current.scrollIntoView({});
         });
     }
   };
 
-  // const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-  //   setSendMessageData({
-  //     ...sendMessageData,
-  //     [event.currentTarget.name]: event.currentTarget.value,
-  //   });
-  // };
   const handleInputChange = (text: string) => {
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: text,
-    });
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['message']: text,
+      })
+    );
   };
 
   const handleSearchUser = (
@@ -158,33 +216,59 @@ const ChatPopUp = () => {
   };
 
   //Function to upload files
-  const uploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadFiles1 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setShowUploadContainer(true);
     const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
       name: file.name,
       type: file.type,
       size: file.size,
     }));
-
-    setSendMessageData({
-      ...sendMessageData,
-      ['message']: '',
-      ['chatRoomFiles']: chatRoomFiles,
-      ['chatRoomId']: chatRoomUser.chatRoomId,
-    });
-    console.log(sendMessageData);
-
-    socket &&
-      socket
-        .emit('upload', sendMessageData)
-        .once('sendFilesInChatRoomSuccess', async (response: any) => {
-          console.log(response);
-          if (!response.error) {
-            console.log(response);
-          }
-        });
+    setSendAttachments(chatRoomFiles);
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: chatRoomFiles,
+      })
+    );
+  };
+  //to add more files
+  const addUploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
+      file,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    }));
+    const mergesFiles = [...sendAttachments, ...chatRoomFiles];
+    setSendAttachments(mergesFiles);
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: mergesFiles,
+      })
+    );
+  };
+  //delete file from the attachment
+  const deleteFile = (index: number) => {
+    sendAttachments.splice(index, 1);
+    setSendAttachments([...sendAttachments]);
   };
 
+  const downloadImage = (image: any) => {
+    saveAs(
+      process.env.S3_BASE_URL + '/' + image.fileName.trim(),
+      image.originalName
+    ); // Put your image url here.
+  };
+
+  const downloadFile = (file: any) => {
+    saveAs(
+      process.env.S3_BASE_URL + '/' + file.fileName.trim(),
+      file.originalName
+    ); // Put your image url here.
+  };
+  //console.log(onlineUsers);
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -258,53 +342,69 @@ const ChatPopUp = () => {
                         )
                       )
                   ).map((obj, key) => {
-                    return (
-                      <li
-                        className={
-                          activeTabPropId === obj.userId ? 'active' : ''
-                        }
-                        key={key}
-                        onClick={() => handleChatClick(obj)}
-                        aria-hidden="true"
-                      >
-                        <div className="chatUser-info">
-                          <div
-                            className={
-                              onlineUsers.includes(obj.userId)
-                                ? 'status-badge active'
-                                : 'status-badge'
-                            }
-                          >
-                            <img
-                              src={
-                                obj.profilePic
-                                  ? Images.UserImage
-                                  : Images.UserImage
+                    if (obj.userId != authUser?.id) {
+                      return (
+                        <li
+                          className={
+                            activeTabPropId === obj.userId ? 'active' : ''
+                          }
+                          key={key}
+                          onClick={() => handleChatClick(obj)}
+                          aria-hidden="true"
+                        >
+                          <div className="chatUser-info">
+                            <div
+                              className={
+                                onlineUsers.includes(obj.userId)
+                                  ? 'status-badge active'
+                                  : 'status-badge'
                               }
-                              alt=""
-                              className=""
-                            />
-                          </div>
-                          <div className="status-content">
-                            <span>
-                              {obj.firstName && obj.firstName}{' '}
-                              {obj.lastName && obj.lastName}
-                            </span>
-                            <p
-                              dangerouslySetInnerHTML={{
-                                __html: obj.latestMessage,
-                              }}
-                            ></p>
-                            <i>{obj.lastUsedDate && obj.lastUsedDate}</i>
-                          </div>
-                          {+obj.unreadCount > 0 && (
-                            <div className="notification-count">
-                              {obj.unreadCount}
+                            >
+                              {obj.profilePic != '' && obj.profilePic != null && (
+                                <S3UserImage
+                                  user={{
+                                    id: obj.userId,
+                                    profileImage: obj.profilePic,
+                                  }}
+                                  className="img-fluid"
+                                />
+                              )}
+                              {obj.profilePic == '' ||
+                                (obj.profilePic == null && (
+                                  <img
+                                    src={Images.UserImage}
+                                    alt=""
+                                    className=""
+                                  />
+                                ))}
                             </div>
-                          )}
-                        </div>
-                      </li>
-                    );
+                            <div className="status-content">
+                              <span>
+                                {obj.firstName && obj.firstName}{' '}
+                                {obj.lastName && obj.lastName}
+                              </span>
+                              <p
+                                dangerouslySetInnerHTML={{
+                                  __html: obj.latestMessage,
+                                }}
+                              ></p>
+                              <i>
+                                {obj.lastUsedDate &&
+                                  format(
+                                    +obj.lastUsedDate,
+                                    DEFAULT_DATE_TIME_FORMAT
+                                  )}
+                              </i>
+                            </div>
+                            {+obj.unreadCount > 0 && (
+                              <div className="notification-count">
+                                {obj.unreadCount}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    }
                   })}
 
                 {/* <li className="active">
@@ -427,54 +527,234 @@ const ChatPopUp = () => {
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
+                  const filesArray = obj.file && JSON.parse(obj.file);
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
-                      <li
-                        key={key}
-                        className={
-                          obj.userId == authUser?.id ? 'rightMeassage' : ''
-                        }
-                      >
-                        <div className="status-badge rightSet">
-                          {typeof authUser?.profileImage === 'string' ? (
-                            <>
-                              <S3UserImage
-                                user={authUser}
-                                className="img-fluid"
-                              />
-                            </>
-                          ) : (
-                            <>
-                              <Base64Image
-                                className="img-fluid"
-                                src={
-                                  obj.userId == authUser?.id
-                                    ? authUser?.profileImage
-                                    : obj.profileImage
-                                }
-                              />
-                            </>
-                          )}
-                        </div>
-                        <div className="status-content">
-                          <div
-                            className="received_withd_msg"
-                            dangerouslySetInnerHTML={{ __html: obj.message }}
-                          ></div>
-                          <div>
-                            <span className="time_date">
-                              {' '}
-                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
-                            </span>
+                      {filesArray && filesArray.images && (
+                        <li
+                          className={
+                            obj.userId == authUser?.id ? ' rightMeassage' : ''
+                          }
+                        >
+                          <div className="user-chat-content imageUplaodSec-New">
+                            <div className="element-wrap">
+                              <div className="file-first-col">
+                                <ul className="imagefiles">
+                                  {filesArray.images.map(
+                                    (image: any, index: number) => {
+                                      return (
+                                        <li key={index}>
+                                          <div className="pictureFile">
+                                            <img
+                                              src={`${
+                                                process.env.S3_BASE_URL
+                                              }/${image.fileName.trim()}`}
+                                              alt={image.fileName}
+                                              onClick={() =>
+                                                downloadImage(image)
+                                              }
+                                              aria-hidden={true}
+                                            />
+                                            {/* <div className="imgDownload">
+                                              <img
+                                                src={Images.ChatDownlaod}
+                                                alt=""
+                                                onClick={() =>
+                                                  downloadImage(image)
+                                                }
+                                                aria-hidden={true}
+                                              />
+                                            </div> */}
+                                          </div>
+                                        </li>
+                                      );
+                                    }
+                                  )}
+                                </ul>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </li>
+                        </li>
+                      )}
+                      {filesArray &&
+                        filesArray.files &&
+                        filesArray.files.map((file: any, index: number) => {
+                          return (
+                            <li
+                              key={index}
+                              className={
+                                obj.userId == authUser?.id
+                                  ? 'rightMeassage'
+                                  : ''
+                              }
+                            >
+                              <div className="user-chat-content">
+                                <div className="element-wrap">
+                                  <div className="file-first-col">
+                                    <div className="fileIcon">
+                                      <img
+                                        src={Images.ChatFilesIcon}
+                                        alt=""
+                                        onClick={() => downloadFile(file)}
+                                        aria-hidden={true}
+                                      />
+                                    </div>
+                                    <div className="fileName">
+                                      <span>{file.originalName}</span>
+                                      {/* <strong>12.5 MB</strong> */}
+                                    </div>
+                                  </div>
+                                  {/* <div className="fileDownload">
+                                    <img src={Images.ChatDownlaod} alt="" />
+                                  </div> */}
+                                </div>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      {obj.message != '' && (
+                        <li
+                          key={key}
+                          className={
+                            obj.userId == authUser?.id ? 'rightMeassage' : ''
+                          }
+                        >
+                          <div className="status-badge rightSet">
+                            {obj.userId == authUser?.id ? (
+                              <>
+                                <S3UserImage
+                                  user={authUser}
+                                  className="img-fluid"
+                                />
+                              </>
+                            ) : (
+                              <>
+                                <S3UserImage
+                                  user={{
+                                    id: obj.userId,
+                                    profileImage: chatRoomUser.profilePic,
+                                  }}
+                                  className="img-fluid"
+                                />
+                              </>
+                            )}
+                          </div>
+                          <div className="status-content">
+                            <div
+                              className="received_withd_msg"
+                              dangerouslySetInnerHTML={{ __html: obj.message }}
+                            ></div>
+                            <div>
+                              <span className="time_date">
+                                {' '}
+                                {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      )}
                     </>
                   );
                 })}
             </ul>
           </div>
+          {showUploadContainer && (
+            <div className="uploadContainer">
+              <div className="fullLeft-view">
+                <div className="sliderFull-View">
+                  <Link to="javascript:void(0);" className="slideClose">
+                    <img
+                      src={Images.CloseChat}
+                      alt={''}
+                      onClick={() => setShowUploadContainer(false)}
+                      aria-hidden={true}
+                    />
+                  </Link>
+                  <div className="sliderMiddle">
+                    <div className="scrollImageSection">
+                      {sendAttachments &&
+                        sendAttachments.map((file: any, KEY) => {
+                          console.log(sendAttachments.length);
+                          if (
+                            file.type.includes('image') &&
+                            KEY == sendAttachments.length - 1
+                          ) {
+                            return (
+                              <Base64Image
+                                key={KEY}
+                                className="fullImg"
+                                src={file.file}
+                              />
+                            );
+                          }
+                          if (
+                            !file.type.includes('image') &&
+                            KEY == sendAttachments.length - 1
+                          ) {
+                            return (
+                              <>
+                                <img src={Images.DocImage} alt="" />
+                                <label htmlfor="" className="docName">
+                                  {file.fileName}
+                                </label>
+                              </>
+                            );
+                          }
+                        })}
+                    </div>
+                  </div>
+                  <ul className="galleryAction">
+                    {sendAttachments &&
+                      sendAttachments.map((file: any, index) => {
+                        //console.log(index);
+                        return (
+                          <li key={index}>
+                            {file.type.includes('image') && (
+                              <Base64Image
+                                className="fullImg"
+                                src={file.file}
+                              />
+                            )}
+                            {!file.type.includes('image') && (
+                              <img src={Images.DocSmallThumbnail} alt="" />
+                            )}
+
+                            <span className="closeDiv">
+                              <img
+                                className="imgFirst"
+                                src={Images.CloseChat}
+                                alt={'' + index}
+                                onClick={() => deleteFile(index)}
+                                aria-hidden={true}
+                              />{' '}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    <li>
+                      <label htmlFor="formFile">
+                        <img
+                          className="addMore"
+                          alt={''}
+                          src={Images.PlusAct}
+                        />
+                        <input
+                          className=""
+                          type="file"
+                          multiple={true}
+                          id="formFile"
+                          style={{ display: 'none' }}
+                          onChange={addUploadFiles}
+                          accept="/*"
+                        />
+                      </label>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="type_msg">
             <TinyMCEEditor
               value={sendMessageData.message || ''}
@@ -505,13 +785,6 @@ const ChatPopUp = () => {
               onEditorChange={handleInputChange}
               textareaName="content"
             />
-            {/* <InputEmoji
-              onChange={handleInputChange}
-              value={sendMessageData.message || ''}
-              onEnter={handleSendMessage}
-              cleanOnEnter
-              placeholder="Type a message"
-            /> */}
             {/* <textarea
               name="message"
               className="write_msg"
@@ -535,19 +808,22 @@ const ChatPopUp = () => {
                     aria-hidden="true"
                   />
                 </li> */}
-                <li>
-                  <label htmlFor="formFile">
-                    <img src={Images.AttachIcon} alt="" className="" />
-                    <input
-                      type="file"
-                      multiple={true}
-                      id="formFile"
-                      style={{ display: 'none' }}
-                      onChange={uploadFiles}
-                      accept="/*"
-                    />
-                  </label>
-                </li>
+                {!showUploadContainer && (
+                  <li>
+                    <label htmlFor="formFile">
+                      <img src={Images.AttachIcon} alt="" className="" />
+                      <input
+                        type="file"
+                        multiple={true}
+                        id="formFile"
+                        style={{ display: 'none' }}
+                        onChange={uploadFiles1}
+                        accept="/*"
+                      />
+                    </label>
+                  </li>
+                )}
+
                 <li>
                   <img
                     src={Images.SendIcon}
