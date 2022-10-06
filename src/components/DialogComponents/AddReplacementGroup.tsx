@@ -89,22 +89,22 @@ const AddReplacementGroup = (props: Props) => {
 
       <form className="mt-4">
         <div className="form-outline mb-4 formInput">
-          <label className="form-label" htmlFor="form2Example1">
+          <label className="form-label fmtBold" htmlFor="form2Example1">
             Group Name
           </label>
-          <div className="form-group Tag">
+          <div className="groupName">
             <input
               type="text"
               id="groupName"
               name="groupName"
-              className={errorMessage ? 'form-control error' : 'form-control'}
+              className={errorMessage ? ' groupField-Input error' : 'groupField-Input'}
               value={groupData.groupName}
               onChange={(e) => handleGroup(e)}
             />
             <MessageAlertDiv message={errorMessage} type="error" />
           </div>
           <div>
-            <div className="table-responsive">
+            <div className="table-responsive addGroupTable">
               <table className="table withoutStrips">
                 <thead>
                   <tr>
@@ -145,7 +145,7 @@ const AddReplacementGroup = (props: Props) => {
 
                               <td>
                                 <input
-                                  type="text"
+                                  type="text" className="groupField-Input hide-Input"
                                   name={
                                     replacement.additives_plant_replacement_id
                                   }
@@ -194,7 +194,7 @@ const AddReplacementGroup = (props: Props) => {
         </div>
       </form>
 
-      <div className="d-flex flex-wrap justify-content-end mt-4 mb-3">
+      <div className="d-flex flex-wrap justify-content-end">
         <button
           type="button"
           className="btn btn-primary ms-2"
