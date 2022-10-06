@@ -84,7 +84,7 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
                       to={''}
                     >
                       <img className="me-2" src={Images.PlusGreenSvg} alt="" />
-                      Add Replacement Group
+                      Add Group
                     </Link>
                   </Tooltip>
                 </th>

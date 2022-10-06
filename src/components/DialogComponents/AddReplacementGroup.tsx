@@ -1,7 +1,6 @@
-import { S3PlantImage, TagInput } from '../../helper';
-import { useState } from 'react';
+import { MessageAlertDiv } from '../../helper';
+import React, { useState } from 'react';
 import * as Images from '../../assets/images';
-import { Link } from 'react-router-dom';
 
 type Props = {
   submit: (replacementGroupData: any) => void;
@@ -15,6 +14,7 @@ const AddReplacementGroup = (props: Props) => {
   const { submit, title, filteredData, productId } = props;
   const [groupData, setGroupData] = useState<any>({});
   const [replacementGroupData, setReplacementGroupData] = useState<any>({});
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -67,12 +67,18 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const handleSubmit = () => {
-    if (replacementGroupData.groupName != '') {
+    console.log(replacementGroupData.groupName);
+    if (
+      replacementGroupData.groupName != '' &&
+      replacementGroupData.groupName != null
+    ) {
       setReplacementGroupData({
         ...replacementGroupData,
         ['productId']: productId,
       });
       submit(replacementGroupData);
+    } else {
+      setErrorMessage('Group Name is required');
     }
   };
   return (
@@ -91,9 +97,11 @@ const AddReplacementGroup = (props: Props) => {
               type="text"
               id="groupName"
               name="groupName"
+              className={errorMessage ? 'form-control error' : 'form-control'}
               value={groupData.groupName}
               onChange={(e) => handleGroup(e)}
             />
+            <MessageAlertDiv message={errorMessage} type="error" />
           </div>
           <div>
             <div className="table-responsive">
