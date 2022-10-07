@@ -417,6 +417,7 @@ export const getSearchReplacementData =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setReplacementData(response.data));
+    }
   };
 
 export const AddReplacementToList =
