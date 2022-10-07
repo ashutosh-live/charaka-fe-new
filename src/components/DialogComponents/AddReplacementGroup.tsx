@@ -15,6 +15,7 @@ const AddReplacementGroup = (props: Props) => {
   const [groupData, setGroupData] = useState<any>({});
   const [replacementGroupData, setReplacementGroupData] = useState<any>({});
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [activeTabPropId, setActiveTabPropId] = useState([]);
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -44,6 +45,7 @@ const AddReplacementGroup = (props: Props) => {
         ...replacementGroupData,
         ['groupData']: groupData,
       });
+      setActiveTabPropId([...activeTabPropId, event.currentTarget.value]);
     }
   };
 
@@ -81,6 +83,7 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
+
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -97,7 +100,9 @@ const AddReplacementGroup = (props: Props) => {
               type="text"
               id="groupName"
               name="groupName"
-              className={errorMessage ? ' groupField-Input error' : 'groupField-Input'}
+              className={
+                errorMessage ? ' groupField-Input error' : 'groupField-Input'
+              }
               value={groupData.groupName}
               onChange={(e) => handleGroup(e)}
             />
@@ -145,7 +150,17 @@ const AddReplacementGroup = (props: Props) => {
 
                               <td>
                                 <input
-                                  type="text" className="groupField-Input hide-Input"
+                                  type="text"
+                                  id={
+                                    replacement.additives_plant_replacement_id
+                                  }
+                                  className={
+                                    activeTabPropId.includes(
+                                      replacement.additives_plant_replacement_id
+                                    )
+                                      ? 'groupField-Input  hide-Input'
+                                      : 'groupField-Input'
+                                  }
                                   name={
                                     replacement.additives_plant_replacement_id
                                   }

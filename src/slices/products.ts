@@ -6,6 +6,7 @@ import {
   IngredientInterface,
   SaveProductIngredientData,
   SetProductReplacementListData,
+  setReplacementGroupList,
 } from '.';
 import * as ProductService from '../services/products';
 
@@ -343,6 +344,7 @@ export const getProduct =
       );
       dispatch(SaveProductIngredientData(response.data?.product_additives));
       dispatch(SetProductReplacementListData(response.data?.replacementData));
+      dispatch(setReplacementGroupList(response.data?.replacementGroupList));
     }
     return response.data;
   };
@@ -564,7 +566,7 @@ export const GetReplacementLogTags =
 export const CreateReplacementGroup =
   (productId: number, replacementData: any, callback?: Function) =>
   async (dispatch: AppDispatch) => {
-     const response: any = await ProductService.CreateReplacementGroups(
+    const response: any = await ProductService.CreateReplacementGroups(
       productId,
       replacementData
     );

@@ -160,9 +160,8 @@ export const CreateReplacementGroups = async (
   productId: number,
   groupData: object
 ) => {
-  return API.post(`/products/${productId}/create-replacement-group`, {
-    groupData,
-  })
+  console.log(groupData);
+  return API.post(`/products/${productId}/create-replacement-group`, groupData)
     .then((response) => response.data)
     .then(ReturnSuccess)
     .catch(ReturnError);

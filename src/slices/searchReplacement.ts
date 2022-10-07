@@ -251,6 +251,7 @@ interface searchReplacementStateInterface {
   searchReplacementList: SearchReplacementListInterface[];
   replacementLogData: ReplacementLogInterface | null;
   replacementDetail: PlantReplacementDetailInterface | null;
+  replacementGroupList: [];
 }
 
 // --------------------- Payload and State Interfaces END ---------------------
@@ -263,12 +264,16 @@ const initialState: searchReplacementStateInterface = {
   replacementLogData: null,
   searchReplacementList: [],
   replacementDetail: null,
+  replacementGroupList: [],
 };
 
 export const searchReplacementSlice = createSlice({
   name: 'searchReplacement',
   initialState,
   reducers: {
+    setReplacementGroupList: (state, action: PayloadAction<any>) => {
+      state.replacementGroupList = action.payload || [];
+    },
     setReplacementData: (
       state,
       action: PayloadAction<Partial<SearchReplacementPayloadAction>>
@@ -397,6 +402,7 @@ export const {
   addProductReplacementData,
   removeProductReplacementData,
   SetProductReplacementListData,
+  setReplacementGroupList,
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -411,6 +417,7 @@ export const getSearchReplacementData =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setReplacementData(response.data));
+      dispatch(setReplacementGroupList(response.data.replacementGroupList));
     }
   };
 
