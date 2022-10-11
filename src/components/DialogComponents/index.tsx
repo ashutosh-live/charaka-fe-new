@@ -5,6 +5,7 @@ import AddIngredients from './AddIngredients';
 import EditIngredient from './EditIngredient';
 import ImageCropper from './ImageCropper';
 import ChatPopUp from './ChatPopUp';
+import AddReplacementGroup from './AddReplacementGroup';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -48,4 +49,14 @@ export const CHAT_POP_UP = {
   title: 'Chat',
   component: ChatPopUp,
   className: 'chatBlock-container',
+};
+export const ADD_REPLACEMENT_GROUP = {
+  title: 'Add Replacement Group',
+  component: AddReplacementGroup,
+  className: 'max720',
+};
+export const EDIT_REPLACEMENT_GROUP = {
+  title: 'Edit Replacement Group',
+  component: AddReplacementGroup,
+  className: 'max720',
 };

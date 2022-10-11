@@ -2177,7 +2177,45 @@ span.addList:hover {
 .wkModal .btn-primary {
   padding: 13px 35px;
 }
-
+.fmtBold{
+  font-weight:600!important; 
+}
+.groupName{
+  display:block;   
+}
+.groupName .ms-3{
+    margin-left:0rem!important;
+}
+.groupField-Input{
+  display:block;   
+  border: 1px solid #707070;
+  padding: 5px 10px;
+  border-radius: 5px;
+  width: 100%;
+  outline:none; 
+  max-width: 300px;
+  color: #000;
+  font-weight: 500;
+}
+.hide-Input{
+  opacity:0; 
+}
+.addGroupTable{
+  padding:0px; 
+  margin-top:15px; 
+}
+.addGroupTable .table tbody tr td{
+  vertical-align:middle; 
+}
+.addGroupTable .table tbody tr td:first-child input[type="checkbox"]{
+  margin-top:5px; 
+}
+.addGroupTable .table tbody tr td:first-child{
+  width:80px; 
+}
+.addGroupTable .table tbody tr td:last-child{
+  width:150px; 
+}
 .single-page .searchText {
   font-weight: 400;
 }

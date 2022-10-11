@@ -1,25 +1,34 @@
-import { EditIngredientInterface } from "../slices";
-import { API } from "./api";
-import { ReturnData, ReturnError } from "./index";
+import { EditIngredientInterface } from '../slices';
+import { API } from './api';
+import { ReturnData, ReturnError } from './index';
 
 export const saveIngredients = (productId: number, bodyParams: FormData) => {
-    return API.post(`products/${productId}/add-bulk-product-additives`, bodyParams)
-        .then((response) => response.data)
-        .then(ReturnData)
-        .catch(ReturnError);
+  return API.post(
+    `products/${productId}/add-bulk-product-additives`,
+    bodyParams
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
 };
 
-export const updateIngredient = (updatedIngredientsData: EditIngredientInterface) => {
-    const { productId, id, additive_name } = updatedIngredientsData;
-    return API.put(`/products/${productId}/edit-product-additive/${id}`, { additive_name })
-        .then((response) => response.data)
-        .then(ReturnData)
-        .catch(ReturnError);
+export const updateIngredient = (
+  updatedIngredientsData: EditIngredientInterface
+) => {
+  const { productId, id, additive_name } = updatedIngredientsData;
+  return API.put(`/products/${productId}/edit-product-additive/${id}`, {
+    additive_name,
+  })
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
 };
 
 export const deleteIngredient = (productId: number, ingredientId: number) => {
-    return API.delete(`products/${productId}/delete-product-additive/${ingredientId}`)
-        .then((response) => response.data)
-        .then(ReturnData)
-        .catch(ReturnError);
+  return API.delete(
+    `products/${productId}/delete-product-additive/${ingredientId}`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
 };

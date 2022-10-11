@@ -6,6 +6,7 @@ import {
   IngredientInterface,
   SaveProductIngredientData,
   SetProductReplacementListData,
+  setReplacementGroupList,
 } from '.';
 import * as ProductService from '../services/products';
 
@@ -343,7 +344,9 @@ export const getProduct =
       );
       dispatch(SaveProductIngredientData(response.data?.product_additives));
       dispatch(SetProductReplacementListData(response.data?.replacementData));
+      dispatch(setReplacementGroupList(response.data?.replacementGroupList));
     }
+    console.log(response.data);
     return response.data;
   };
 
@@ -561,4 +564,43 @@ export const GetReplacementLogTags =
     callback && callback(response);
   };
 
+export const CreateReplacementGroup =
+  (productId: number, replacementData: any, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.CreateReplacementGroups(
+      productId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
+
+export const UpdateReplacementGroup =
+  (
+    productId: number,
+    groupId: number,
+    replacementData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateReplacementGroup(
+      productId,
+      groupId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 export default productSlice.reducer;
