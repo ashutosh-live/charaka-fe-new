@@ -13,7 +13,6 @@ type Props = {
 
 export const setGroupDataFunc = (currentEditGroup: any) => {
   const groupData: any = {};
-  console.log(currentEditGroup.groupId);
   if (
     currentEditGroup &&
     currentEditGroup.groupData &&
@@ -28,13 +27,11 @@ export const setGroupDataFunc = (currentEditGroup: any) => {
       });
     });
   }
-  console.log(groupData);
   return groupData;
 };
 
 export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
   const replacementGroupData: any = {};
-  console.log(currentEditGroup.groupId);
   if (
     currentEditGroup &&
     currentEditGroup.groupData &&
@@ -43,14 +40,6 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
     replacementGroupData.groupId = currentEditGroup.groupId;
     replacementGroupData.groupName = currentEditGroup.groupName;
     replacementGroupData.groupData = setGroupDataFunc(currentEditGroup);
-    // currentEditGroup.groupData.map((grp: any) => {
-    //   Object.assign(replacementGroupData.groupData, {
-    //     [grp.additivesPlantReplacementId]: {
-    //       checked: true,
-    //       percent: grp.percentage,
-    //     },
-    //   });
-    // });
   }
   return replacementGroupData;
 };
@@ -98,7 +87,7 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(!isNaN(+event.currentTarget.value));
+    //console.log(!isNaN(+event.currentTarget.value));
     setGroupData({
       ...groupData,
       [event.currentTarget.name]: {
@@ -127,7 +116,6 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const handleSubmit = () => {
-    console.log(replacementGroupData);
     if (
       replacementGroupData.groupName &&
       replacementGroupData.groupName != '' &&
