@@ -838,6 +838,163 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
+      <div className="chatAddUser-Block">
+          <div className="addUser-Window">
+            <div className="addUserHeader">
+              <h2>Add to Group</h2>
+              <a className="closeWindow" href="javascript:void(0);">
+                <img
+                    src={Images.CloseChat}
+                    alt={''}
+                    onClick={() => setShowUploadContainer(false)}
+                    aria-hidden={true}
+                  />
+              </a>              
+            </div> 
+            <ul className="userSelected-list">
+              <li>
+                <a className="removeUser" href="javascript:void(0);">
+                  <img
+                      src={Images.CloseChat}
+                      alt={''}
+                      onClick={() => setShowUploadContainer(false)}
+                      aria-hidden={true}
+                    />
+                </a>              
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+              <li>
+                <div className="status-badge">
+                  <img src={Images.UserImage} alt="" className="" />                  
+                </div>
+                <label className="userName">User Name</label>
+              </li>
+            </ul> 
+            <ul className="addUser-listing">
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="one" value="" />
+                    <label for="one"></label>
+                  </div>          
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="two" value="" />
+                    <label for="two"></label>
+                  </div>                     
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="three" value="" />
+                    <label for="three"></label>
+                  </div>                   
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="four" value="" />
+                    <label for="four"></label>
+                  </div>                     
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="five" value="" />
+                    <label for="five"></label>
+                  </div>                     
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img src={Images.UserImage} alt="" className="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="checkbox">
+                    <input type="checkbox" name="" id="six" value="" />
+                    <label for="six"></label>
+                  </div>                    
+                </div>
+              </li>
+            </ul>
+            <div className="doneBtn-block">              
+              <button type="button" value="" className="doneBtn">Done</button>
+            </div> 
+          </div>
+        </div> 
     </div>
   );
 };

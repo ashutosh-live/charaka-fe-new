@@ -5362,6 +5362,261 @@ label.disabled {
   opacity: 0.3;
 }
 
+.chatAddUser-Block{
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 99999;
+}
+
+.chatAddUser-Block .addUser-Window{
+    float: left;
+    width: 350px;
+    height: 450px;
+    background: #fff;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius:10px; 
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px;
+}
+.addUserHeader{
+    float: left;
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    position:relative; 
+}
+.addUserHeader h2{
+    font-size: 20px;
+    font-weight: 600;
+    color: #707070;
+    margin:0px; 
+}
+.addUserHeader .closeWindow{
+    position: absolute;
+    right: 13px;
+    top: 7px;
+}
+.addUserHeader .closeWindow img{
+    width:15px; 
+}
+.userSelected-list{
+        float: left;
+    width: 92%;
+    margin: 10px 4%;
+    padding: 0;
+    white-space: nowrap;        
+    overflow: auto;
+    overflow-y: hidden;
+}
+.userSelected-list li{
+    display:inline-block;  
+    margin-right:5px;
+    text-align:center; 
+        position: relative;
+    cursor:pointer; 
+}
+.userSelected-list li .removeUser{
+    position: absolute;
+    right:4px;
+    top: 0px;
+    background: #fff;
+    padding: 4px;
+    border-radius: 15px;
+    border: 1px solid #707070;
+}
+.userSelected-list li .removeUser img{
+    width:7px; 
+    float:left; 
+}
+.userSelected-list li .status-badge{  
+  border-radius: 100%;
+  width: 36px;
+  margin: 0 auto;
+  height: 36px;
+}
+
+.userSelected-list li .status-badge img {
+  border-radius: 100%;
+  width: 100%;
+  height: 100%;
+}
+.userSelected-list li .userName{
+    display:block;
+    font-size:12px;  
+    width:60px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; 
+}
+.addUser-listing{
+    float: left;
+    width: 100%;
+    margin: 5px 0 8px;
+    padding: 0 15px;
+    height: 248px;
+    overflow: auto; 
+}
+.addUser-listing li{
+    float: left;
+    width: 100%;
+    height: 58px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #efefef;
+    margin-bottom: 5px;
+}
+.addUser-listing li .chatUser-info {
+  position: relative;
+  width: 100%;
+  float: left;
+}
+
+.addUser-listing li .chatUser-info .status-badge {
+  position: absolute;
+  border-radius: 100%;
+  width:52px;
+  height: 52px;
+  float: left;
+  left: 0;
+  top: 0;
+}
+
+.addUser-listing li .chatUser-info .status-badge img {
+  border-radius: 100%;
+  width: 100%;
+  height: 100%;
+}
+
+.addUser-listing li .chatUser-info .status-badge.active:before {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background-color: #76e51a;
+  position: absolute;
+  right: 0px;
+  content: "";
+  bottom: 0;
+  z-index: 99999;
+}
+
+.addUser-listing li .chatUser-info .status-content {
+    padding-left: 65px;
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    float: left;
+    margin-top: 15px;
+}
+
+.addUser-listing li .chatUser-info .status-content span {
+  color: #495057;
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+  line-height: 20px;
+  width: 100%;
+  float: left;
+  margin-bottom: 1px;
+  padding-right: 30px;
+}
+
+.addUser-listing li .chatUser-info .status-content p {
+  color: #495057;
+  font-size: 13px;
+  margin: 0px;
+  font-weight: 400;
+  margin-bottom: 0px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 150px;
+  line-height: 15px;
+}
+
+.addUser-listing li .chatUser-info .checkbox{  
+    position: absolute;
+    top: 14px;
+    right: 0;
+}
+.addUser-listing li .chatUser-info .checkbox label{
+  display: inline-block; 
+  position: relative;                               
+  font-size: 16px;                      
+  font-weight:600;
+  color: #1D2C35; 
+  line-height: 20px; 
+  margin: 0;  
+}
+.addUser-listing li .chatUser-info .checkbox label:before{
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #707070;
+    background-color: #fff;
+    float: left;    
+    cursor: pointer;
+    border-radius: 15px;                       
+}
+.addUser-listing li .chatUser-info .checkbox label:after{               
+  display: inline-block;                  
+  width:24px;
+  line-height: 23px; 
+  cursor: pointer;
+  height:24px; 
+  float: left;                  
+   border:2px solid #707070;  
+  border-radius:15px;                           
+}    
+.addUser-listing li .chatUser-info .checkbox input[type="checkbox"]{
+  opacity: 0;
+  display: none;                
+}
+.addUser-listing li .chatUser-info .checkbox input[type="checkbox"]:checked + label::after{  
+  background:#6EB724 url(../images/tick-white.svg) no-repeat;
+  content:"";                   
+  border-color: #6EB724;  
+  background-position: center;
+  background-size: 16px;
+}
+.addUser-listing li .chatUser-info .checkbox input[type="checkbox"]:checked + label::before {
+    display:none;    
+}
+.addUser-Window .doneBtn-block{
+    float: left;
+    width: 100%;
+    text-align: center;
+    position: absolute;
+    bottom: 10px;
+}
+.addUser-Window .doneBtn-block .doneBtn{
+    border: none;
+    padding: 2px 12px;
+    color: #fff;
+    background-color:#6EB724;
+    font-size: 18px;
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 4px;
+    -webkit-border-radius: 35px;
+    -moz-border-radius: 35px;
+    -ms-border-radius: 35px;
+    -o-border-radius: 35px;
+    height: 44px;
+    text-align: center;
+    display: inline-block;
+    transition: none;
+    text-decoration: none;    
+    min-width: 120px;
+}
+
 @media (max-width:1440px) {
   .chatBlock-container {
     width: 600px;
