@@ -8,12 +8,13 @@ type Props = {
   title: string;
   filteredData: any;
   productId: number;
+  currentEditGroup: any;
 };
 
 const AddReplacementGroup = (props: Props) => {
-  const { submit, title, filteredData, productId } = props;
+  const { submit, title, filteredData, productId, currentEditGroup } = props;
   const [groupData, setGroupData] = useState<any>({});
-  const [replacementGroupData, setReplacementGroupData] = useState<any>({});
+  const [replacementGroupData, setReplacementGroupData] = useState<any>(currentEditGroup);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [activeTabPropId, setActiveTabPropId] = useState([]);
 
@@ -83,7 +84,7 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
-
+  console.log(replacementGroupData);
   return (
     <>
       <h4 className="d-flex align-items-center">

@@ -87,3 +87,18 @@ export const GetReplacementDetail = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const GetReplacementGroupsList = async (productId: number) => {
+  return API.get(`products/${productId}/get-replacement-groups`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const DeleteReplacementGroup = async (
+  productId: number,
+  groupId: number
+) => {
+  return API.delete(`products/${productId}/delete-replacement-group/${groupId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

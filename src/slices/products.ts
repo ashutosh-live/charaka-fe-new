@@ -346,6 +346,7 @@ export const getProduct =
       dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(setReplacementGroupList(response.data?.replacementGroupList));
     }
+    console.log(response.data);
     return response.data;
   };
 

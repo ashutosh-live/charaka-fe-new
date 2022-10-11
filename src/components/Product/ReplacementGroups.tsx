@@ -1,39 +1,42 @@
 /* eslint-disable jsx-a11y/scope */
 import * as Images from '../../assets/images';
 import _ from 'lodash';
-import { encrypt, FilterReplacementListData, S3PlantImage } from '../../helper';
+import { FilterReplacementListData } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { ADD_REPLACEMENT_GROUP } from '../DialogComponents';
-import { openDialog, closeDialog, CreateReplacementGroup } from '../../slices';
+import {
+  openDialog,
+  closeDialog,
+  CreateReplacementGroup,
+  GetPlantReplacementGroups,
+  DeletePlantReplacementGroup,
+} from '../../slices';
 
-interface ReplacementGroups {
+interface ReplacementGroupsProps {
   productId: number;
-  deleteSearchAdditive: Function;
 }
 
-export const ReplacementGroups = (props: ReplacementGroups) => {
-  const { deleteSearchAdditive, productId } = props;
-  const params = useParams();
+export const ReplacementGroups = (props: ReplacementGroupsProps) => {
+  const dispatch = useAppDispatch();
+  const { productId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [showAll, toggleShowAll] = useState<boolean>(false);
-  const [currentUserProduct, setCurrentUserProduct] = useState<boolean>(false);
+  const [currentEditGroup, setCurrentEditGroup] = useState<any>(null);
   const data = useAppSelector(
+    (state) => state.searchReplacement.searchReplacementList
+  );
+
+  const replacementGroupList = useAppSelector(
     (state) => state.searchReplacement.replacementGroupList
   );
-  const currentUser = useAppSelector((state) => state.auth.userDetails);
-  const productData = useAppSelector((state) => state.product.product);
-  const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (productData && productData.id === productId) {
-      setCurrentUserProduct(
-        !!(currentUser && currentUser.id === productData.user_id)
-      );
-    }
-  }, [productData || currentUser]);
+    const filteredData = FilterReplacementListData(data);
+    setFilteredData(filteredData);
+  }, [data]);
 
   const openAddReplacementGroupModal = () => {
     dispatch(
@@ -46,6 +49,7 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
               await dispatch(
                 CreateReplacementGroup(productId, replacementGrpData)
               );
+              await dispatch(GetPlantReplacementGroups(productId));
               closeDialogBox();
             }
           },
@@ -53,6 +57,7 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
           existingTags: [],
           filteredData: filteredData,
           productId: productId,
+          currentEditGroup: currentEditGroup,
         },
       })
     );
@@ -60,7 +65,17 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
   const closeDialogBox = () => {
     dispatch(closeDialog());
   };
-  console.log(data);
+
+  const handleEdit = (groupData: any) => {
+    const clickedGroup = groupData;
+    setCurrentEditGroup(clickedGroup);
+    openAddReplacementGroupModal();
+  };
+
+  const handleDelete = (groupId: number) => {
+    console.log(groupId);
+    dispatch(DeletePlantReplacementGroup(productId, groupId));
+  };
   return (
     <>
       <h4 className="mt-4">Replacement Groups</h4>
@@ -86,10 +101,9 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
               </tr>
             </thead>
             <tbody>
-              {data && data.length > 0 ? (
+              {replacementGroupList && replacementGroupList.length > 0 ? (
                 <>
-                  {_.map(data, (grp: any, index: number) => {
-                    console.log(grp);
+                  {_.map(replacementGroupList, (grp: any, index: number) => {
                     if (!showAll && index > 9) {
                       return null;
                     }
@@ -101,22 +115,25 @@ export const ReplacementGroups = (props: ReplacementGroups) => {
                           </div>
                         </td>
                         <td scope="col">{grp.replacement}</td>
-                        {/* <td
-                          scope="col"
-                          colSpan={2}
-                          className="text-center mw-100px"
-                        ></td> */}
-                        <td className="text-end">
-                          <Tooltip title="Edit Ingredients">
-                            <Link className="tableBtn cursor-pointer" to={''}>
-                              <img src={Images.EditSvg} />
-                            </Link>
-                          </Tooltip>
-                          <Tooltip title="Delete Ingredients">
-                            <Link className="tableBtn cursor-pointer" to={''}>
-                              <img src={Images.DeleteBlackSvg} />
-                            </Link>
-                          </Tooltip>
+
+                        <td colSpan={2} scope="col" className="text-end">
+                          <Link className="tableBtn cursor-pointer" to={''}>
+                            <img
+                              src={Images.EditSvg}
+                              alt={Images.EditSvg}
+                              aria-hidden={true}
+                              onClick={() => handleEdit(grp)}
+                            />
+                          </Link>
+
+                          <Link className="tableBtn cursor-pointer" to={''}>
+                            <img
+                              src={Images.DeleteBlackSvg}
+                              alt={Images.DeleteBlackSvg}
+                              aria-hidden={true}
+                              onClick={() => handleDelete(grp.groupId)}
+                            />
+                          </Link>
                         </td>
                       </tr>
                     );

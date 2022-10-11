@@ -180,10 +180,7 @@ export const ProductDetail = () => {
                 deleteSearchAdditive={openDeleteSearchAdditiveModal}
               />
 
-              <ReplacementGroups
-                productId={productId}
-                deleteSearchAdditive={openDeleteSearchAdditiveModal}
-              />
+              <ReplacementGroups productId={productId} />
 
               {state.comment === '' && state.commentBoxOpened == false ? (
                 <div className="d-flex mt-4 d-flex justify-content-end align-items-center flex-wrap">
