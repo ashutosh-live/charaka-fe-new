@@ -41,7 +41,7 @@ const AddIngredients = (props: Props) => {
   return (
     <>
       <h4 className="d-flex align-items-center">
-        <img src={Images.PlusCircleSvg} className="me-3 " /> {title}
+        <img src={Images.PlusCircleSvg} className="me-3 " alt="" /> {title}
       </h4>
 
       <form className="mt-4">

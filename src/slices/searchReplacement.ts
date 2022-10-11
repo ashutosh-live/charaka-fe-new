@@ -251,6 +251,7 @@ interface searchReplacementStateInterface {
   searchReplacementList: SearchReplacementListInterface[];
   replacementLogData: ReplacementLogInterface | null;
   replacementDetail: PlantReplacementDetailInterface | null;
+  replacementGroupList: [];
 }
 
 // --------------------- Payload and State Interfaces END ---------------------
@@ -263,16 +264,21 @@ const initialState: searchReplacementStateInterface = {
   replacementLogData: null,
   searchReplacementList: [],
   replacementDetail: null,
+  replacementGroupList: [],
 };
 
 export const searchReplacementSlice = createSlice({
   name: 'searchReplacement',
   initialState,
   reducers: {
+    setReplacementGroupList: (state, action: PayloadAction<any>) => {
+      state.replacementGroupList = action.payload || [];
+    },
     setReplacementData: (
       state,
       action: PayloadAction<Partial<SearchReplacementPayloadAction>>
     ) => {
+      console.log(action.payload);
       state.searchReplacements = {
         count: action.payload.count || 0,
         rows: action.payload.rows || [],
@@ -397,6 +403,7 @@ export const {
   addProductReplacementData,
   removeProductReplacementData,
   SetProductReplacementListData,
+  setReplacementGroupList,
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -536,4 +543,35 @@ export const setDefaultReplacementLog = () => async (dispatch: AppDispatch) => {
   dispatch(setReplacementLogData(null));
 };
 
+export const GetPlantReplacementGroups =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.GetReplacementGroupsList(productId);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      callback && callback();
+    } else {
+      dispatch(setReplacementGroupList(response.data));
+    }
+  };
+
+export const DeletePlantReplacementGroup =
+  (productId: number, groupId: number, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.DeleteReplacementGroup(
+      productId,
+      groupId
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      callback && callback();
+    } else {
+      console.log('test');
+      dispatch(GetPlantReplacementGroups(productId));
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      callback && callback();
+    }
+  };
 export default searchReplacementSlice.reducer;
