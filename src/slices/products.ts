@@ -580,4 +580,27 @@ export const CreateReplacementGroup =
     }
     callback && callback(response);
   };
+
+export const UpdateReplacementGroup =
+  (
+    productId: number,
+    groupId: number,
+    replacementData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateReplacementGroup(
+      productId,
+      groupId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 export default productSlice.reducer;

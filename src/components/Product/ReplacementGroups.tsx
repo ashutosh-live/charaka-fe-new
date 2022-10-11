@@ -13,6 +13,7 @@ import {
   CreateReplacementGroup,
   GetPlantReplacementGroups,
   DeletePlantReplacementGroup,
+  UpdateReplacementGroup,
 } from '../../slices';
 
 interface ReplacementGroupsProps {
@@ -24,7 +25,11 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
   const { productId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [showAll, toggleShowAll] = useState<boolean>(false);
-  const [currentEditGroup, setCurrentEditGroup] = useState<any>(null);
+  const [currentEditGroup, setCurrentEditGroup] = useState<any>({
+    groupData: {},
+    groupName: '',
+    groupId: '',
+  });
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
@@ -38,26 +43,37 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     setFilteredData(filteredData);
   }, [data]);
 
-  const openAddReplacementGroupModal = () => {
+  const openAddReplacementGroupModal = (editGroup: any) => {
     dispatch(
       openDialog({
         config: ADD_REPLACEMENT_GROUP,
         options: {
           submit: async (replacementGrpData: any) => {
-            if (replacementGrpData) {
-              console.log(replacementGrpData);
-              await dispatch(
-                CreateReplacementGroup(productId, replacementGrpData)
-              );
-              await dispatch(GetPlantReplacementGroups(productId));
-              closeDialogBox();
-            }
+            replacementGrpData && editGroup.groupId
+              ? await dispatch(
+                  UpdateReplacementGroup(
+                    productId,
+                    editGroup.groupId,
+                    replacementGrpData
+                  )
+                )
+              : await dispatch(
+                  CreateReplacementGroup(productId, replacementGrpData)
+                );
+
+            await dispatch(GetPlantReplacementGroups(productId));
+            closeDialogBox();
+            setCurrentEditGroup({
+              groupData: {},
+              groupName: '',
+              groupId: '',
+            });
           },
           defaultTags: [],
           existingTags: [],
           filteredData: filteredData,
           productId: productId,
-          currentEditGroup: currentEditGroup,
+          currentEditGroup: editGroup,
         },
       })
     );
@@ -69,11 +85,20 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
   const handleEdit = (groupData: any) => {
     const clickedGroup = groupData;
     setCurrentEditGroup(clickedGroup);
-    openAddReplacementGroupModal();
+    openAddReplacementGroupModal(clickedGroup);
+  };
+
+  const handleAdd = () => {
+    const clickedGroup = {
+      groupData: {},
+      groupName: '',
+      groupId: '',
+    };
+    setCurrentEditGroup(clickedGroup);
+    openAddReplacementGroupModal(clickedGroup);
   };
 
   const handleDelete = (groupId: number) => {
-    console.log(groupId);
     dispatch(DeletePlantReplacementGroup(productId, groupId));
   };
   return (
@@ -90,10 +115,16 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                   <Tooltip title="Add More Ingredients">
                     <Link
                       className="addADDItive cursor-pointer"
-                      onClick={() => openAddReplacementGroupModal()}
                       to={''}
+                      onClick={handleAdd}
                     >
-                      <img className="me-2" src={Images.PlusGreenSvg} alt="" />
+                      <img
+                        className="me-2"
+                        src={Images.PlusGreenSvg}
+                        alt={Images.PlusGreenSvg}
+                        aria-hidden={true}
+                        onClick={handleAdd}
+                      />
                       Add Group
                     </Link>
                   </Tooltip>

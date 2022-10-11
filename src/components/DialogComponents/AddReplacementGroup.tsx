@@ -11,10 +11,33 @@ type Props = {
   currentEditGroup: any;
 };
 
+export const setGroupDataFunc = (currentEditGroup: any) => {
+  const groupData: any = {};
+  console.log(currentEditGroup.groupId);
+  if (
+    currentEditGroup &&
+    currentEditGroup.groupData &&
+    currentEditGroup.groupId > 0
+  ) {
+    currentEditGroup.groupData.map((grp: any) => {
+      Object.assign(groupData, {
+        [grp.additivesPlantReplacementId]: {
+          checked: true,
+          percent: grp.percentage,
+        },
+      });
+    });
+  }
+  return groupData;
+};
+
 const AddReplacementGroup = (props: Props) => {
   const { submit, title, filteredData, productId, currentEditGroup } = props;
-  const [groupData, setGroupData] = useState<any>({});
-  const [replacementGroupData, setReplacementGroupData] = useState<any>(currentEditGroup);
+  const [groupData, setGroupData] = useState<any>(
+    setGroupDataFunc(currentEditGroup)
+  );
+  const [replacementGroupData, setReplacementGroupData] =
+    useState(currentEditGroup);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [activeTabPropId, setActiveTabPropId] = useState([]);
 
@@ -28,7 +51,6 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(event.currentTarget.value);
     const { value: groupDataId } = event.currentTarget;
     if (groupData[groupDataId]) {
       const { [groupDataId]: removeKey, ...updatedGroupData } = groupData;
@@ -65,13 +87,24 @@ const AddReplacementGroup = (props: Props) => {
     });
     setReplacementGroupData({
       ...replacementGroupData,
-      ['groupData']: groupData,
+      ['groupData']: {
+        ...groupData,
+        [event.currentTarget.name]: {
+          checked: true,
+          percent:
+            !isNaN(+event.currentTarget.value) &&
+            +event.currentTarget.value <= 100
+              ? +event.currentTarget.value
+              : groupData[event.currentTarget.name].percent,
+        },
+      },
     });
   };
 
   const handleSubmit = () => {
-    console.log(replacementGroupData.groupName);
+    console.log(replacementGroupData);
     if (
+      replacementGroupData.groupName &&
       replacementGroupData.groupName != '' &&
       replacementGroupData.groupName != null
     ) {
@@ -84,7 +117,6 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
-  console.log(replacementGroupData);
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -104,7 +136,7 @@ const AddReplacementGroup = (props: Props) => {
               className={
                 errorMessage ? ' groupField-Input error' : 'groupField-Input'
               }
-              value={groupData.groupName}
+              value={replacementGroupData.groupName}
               onChange={(e) => handleGroup(e)}
             />
             <MessageAlertDiv message={errorMessage} type="error" />
