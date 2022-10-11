@@ -42,15 +42,15 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
   ) {
     replacementGroupData.groupId = currentEditGroup.groupId;
     replacementGroupData.groupName = currentEditGroup.groupName;
-    replacementGroupData.groupData = {};
-    currentEditGroup.groupData.map((grp: any) => {
-      Object.assign(replacementGroupData.groupData, {
-        [grp.additivesPlantReplacementId]: {
-          checked: true,
-          percent: grp.percentage,
-        },
-      });
-    });
+    replacementGroupData.groupData = setGroupDataFunc(currentEditGroup);
+    // currentEditGroup.groupData.map((grp: any) => {
+    //   Object.assign(replacementGroupData.groupData, {
+    //     [grp.additivesPlantReplacementId]: {
+    //       checked: true,
+    //       percent: grp.percentage,
+    //     },
+    //   });
+    // });
   }
   return replacementGroupData;
 };
