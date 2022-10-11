@@ -112,22 +112,20 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                 <th scope="col">Group Name</th>
                 <th scope="col">Replacements</th>
                 <th scope="col" className="text-end mw-170px">
-                  <Tooltip title="Add More Ingredients">
-                    <Link
-                      className="addADDItive cursor-pointer"
-                      to={''}
+                  <Link
+                    className="addADDItive cursor-pointer"
+                    to={''}
+                    onClick={handleAdd}
+                  >
+                    <img
+                      className="me-2"
+                      src={Images.PlusGreenSvg}
+                      alt={Images.PlusGreenSvg}
+                      aria-hidden={true}
                       onClick={handleAdd}
-                    >
-                      <img
-                        className="me-2"
-                        src={Images.PlusGreenSvg}
-                        alt={Images.PlusGreenSvg}
-                        aria-hidden={true}
-                        onClick={handleAdd}
-                      />
-                      Add Group
-                    </Link>
-                  </Tooltip>
+                    />
+                    Add Group
+                  </Link>
                 </th>
               </tr>
             </thead>
