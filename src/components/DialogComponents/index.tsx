@@ -55,3 +55,8 @@ export const ADD_REPLACEMENT_GROUP = {
   component: AddReplacementGroup,
   className: 'max720',
 };
+export const EDIT_REPLACEMENT_GROUP = {
+  title: 'Edit Replacement Group',
+  component: AddReplacementGroup,
+  className: 'max720',
+};
