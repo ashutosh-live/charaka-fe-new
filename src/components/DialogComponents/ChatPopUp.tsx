@@ -94,6 +94,8 @@ const ChatPopUp = () => {
   useEffect(() => {
     socket &&
       socket.on('sendMessageToChatRoom', async (response: any) => {
+        console.log('---I am in sendMessageToChatRoom---');
+        console.log(response);
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));

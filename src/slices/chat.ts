@@ -70,7 +70,6 @@ export const chatSlice = createSlice({
       state.chatRoomList = action.payload;
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
-        console.log('activeTabPropId --->', state.activeTabPropId);
         if (obj.userId.toString() === state.activeTabPropId) {
           state.socket.emit('updateUnreadCount', {
             chatRoomId: obj.chatRoomId,
@@ -141,8 +140,11 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
+      console.log(state.activeTabPropId);
+      console.log(action.payload.userId);
+      const activeGrpIds = state.activeTabPropId.split(',');
       if (
-        state.activeTabPropId == action.payload.userId &&
+        activeGrpIds.includes(action.payload.userId.toString()) &&
         state.lastPrimaryKey != action.payload.chat_pk
       ) {
         state.chatRoomDetails.push(action.payload);
