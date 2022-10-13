@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/label-has-associated-control */
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
@@ -6,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser } from '../../utils/types';
+import { Tooltip } from '@mui/material';
 import {
   DEFAULT_DATE_FORMAT,
   DEFAULT_DATE_TIME_FORMAT,
@@ -32,10 +34,14 @@ import {
   setChatRoomDetails,
   setLatestMessage,
   setSocketConnection,
+  createChatGroup,
+  setChatGroupInChatList,
+  addUserInChatGroup,
 } from '../../slices/chat';
 import auth from '../../slices/auth';
 
 const ChatPopUp = () => {
+  const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
   const {
@@ -54,7 +60,8 @@ const ChatPopUp = () => {
   const dates = new Set();
   const socketUrl = process.env.SOCKET_URL;
   const chatScroll = useRef<HTMLDivElement>(null);
-  const dispatch = useAppDispatch();
+  const [addPeople, setAddPeople] = useState<boolean>(false);
+  const [groupChatUsers, setGroupChatUsers] = useState<any[]>([]);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -71,7 +78,6 @@ const ChatPopUp = () => {
     socketConnection
       .emit('getChatRoomList')
       .on('getChatRoomList', (response: any) => {
-        console.log('1 -->');
         dispatch(setChatRoomList(response.data));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,7 +86,6 @@ const ChatPopUp = () => {
   useEffect(() => {
     socket &&
       socket.on('onlineUsersList', (response: any) => {
-        //console.log(response.data);
         dispatch(setOnlineUsers(response.data));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,7 +124,7 @@ const ChatPopUp = () => {
     dispatch(setSendMessageData({}));
     dispatch(setShowChatBox(true));
     dispatch(setChatRoomUser(userObj));
-    dispatch(setActiveTabPropId(userObj.userId));
+    dispatch(setActiveTabPropId(userObj.userId.toString()));
     dispatch(
       setSendMessageData({
         ...sendMessageData,
@@ -138,7 +143,6 @@ const ChatPopUp = () => {
       (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
       sendMessageData.chatRoomFiles.length > 0
     ) {
-      //console.log(chatRoomUser);
       setSendMessageData({
         ...sendMessageData,
         ['recieverId']: chatRoomUser.userId,
@@ -268,7 +272,55 @@ const ChatPopUp = () => {
       file.originalName
     ); // Put your image url here.
   };
-  //console.log(onlineUsers);
+
+  const handleAddPeople = () => {
+    chatRoomUser.chatRoomType != 1 && setGroupChatUsers([chatRoomUser]);
+    setAddPeople(true);
+  };
+
+  const handleCloseAddPeople = () => {
+    setAddPeople(false);
+    setGroupChatUsers([]);
+  };
+
+  const onChangeCheckBox = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    userObj: any
+  ) => {
+    if (event.currentTarget.checked) {
+      setGroupChatUsers([...groupChatUsers, userObj]);
+    } else {
+      removeGroupUser(userObj);
+    }
+  };
+
+  const removeGroupUser = (userObj: any) => {
+    setGroupChatUsers(
+      groupChatUsers.filter((a) => a.userId !== userObj.userId)
+    );
+  };
+
+  const handleCreateGroup = () => {
+    console.log(groupChatUsers);
+    chatRoomUser.chatRoomType != 1 &&
+      (async () => {
+        await dispatch(createChatGroup(groupChatUsers));
+        await socket.once('createNewGroup', (response: any) => {
+          dispatch(setChatGroupInChatList(response.data));
+        });
+      })();
+    chatRoomUser.chatRoomType == 1 &&
+      (async () => {
+        await dispatch(
+          addUserInChatGroup(groupChatUsers, chatRoomUser.chatRoomId)
+        );
+        await socket.once('createNewGroup', (response: any) => {
+          dispatch(setChatGroupInChatList(response.data));
+        });
+      })();
+    setAddPeople(false);
+  };
+
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -346,7 +398,9 @@ const ChatPopUp = () => {
                       return (
                         <li
                           className={
-                            activeTabPropId === obj.userId ? 'active' : ''
+                            activeTabPropId == obj.userId.toString()
+                              ? 'active'
+                              : ''
                           }
                           key={key}
                           onClick={() => handleChatClick(obj)}
@@ -369,20 +423,20 @@ const ChatPopUp = () => {
                                   className="img-fluid"
                                 />
                               )}
-                              {obj.profilePic == '' ||
-                                (obj.profilePic == null && (
-                                  <img
-                                    src={Images.UserImage}
-                                    alt=""
-                                    className=""
-                                  />
-                                ))}
+                              {(obj.profilePic == '' ||
+                                obj.profilePic == null ||
+                                obj.chatRoomType == 1) && (
+                                <img
+                                  src={Images.UserImage}
+                                  alt=""
+                                  className=""
+                                />
+                              )}
                             </div>
                             <div className="status-content">
-                              <span>
-                                {obj.firstName && obj.firstName}{' '}
-                                {obj.lastName && obj.lastName}
-                              </span>
+                              <Tooltip title={obj.firstName && obj.firstName}>
+                                <span>{obj.firstName && obj.firstName}</span>
+                              </Tooltip>
                               <p
                                 dangerouslySetInnerHTML={{
                                   __html: obj.latestMessage,
@@ -492,10 +546,23 @@ const ChatPopUp = () => {
                   : 'inActive'
               }
             >
-              {chatRoomUser.firstName && chatRoomUser.firstName}{' '}
-              {chatRoomUser.lastName && chatRoomUser.lastName}
+              <Tooltip title={chatRoomUser.firstName && chatRoomUser.firstName}>
+                <span>{chatRoomUser.firstName && chatRoomUser.firstName}</span>
+              </Tooltip>
+              <br />
+              <span>
+                {chatRoomUser.userId.toString().split(',').length} participants
+              </span>
             </h3>
             <ul className="chatRight">
+              <li>
+                <Link to="#">
+                  <span onClick={handleAddPeople} aria-hidden={true}>
+                    <img src={Images.AddIcon} alt="" className="imgFirst" />
+                    <img src={Images.AddIcon} alt="" className="imgHover" />
+                  </span>
+                </Link>
+              </li>
               <li>
                 <Link to="javascript:void(0);">
                   <span>
@@ -675,7 +742,6 @@ const ChatPopUp = () => {
                     <div className="scrollImageSection">
                       {sendAttachments &&
                         sendAttachments.map((file: any, KEY) => {
-                          console.log(sendAttachments.length);
                           if (
                             file.type.includes('image') &&
                             KEY == sendAttachments.length - 1
@@ -707,7 +773,6 @@ const ChatPopUp = () => {
                   <ul className="galleryAction">
                     {sendAttachments &&
                       sendAttachments.map((file: any, index) => {
-                        //console.log(index);
                         return (
                           <li key={index}>
                             {file.type.includes('image') && (
@@ -838,163 +903,136 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
-      <div className="chatAddUser-Block">
+      {addPeople && (
+        <div className="chatAddUser-Block">
           <div className="addUser-Window">
             <div className="addUserHeader">
               <h2>Add to Group</h2>
-              <a className="closeWindow" href="javascript:void(0);">
+              <Link className="closeWindow" to="#">
                 <img
-                    src={Images.CloseChat}
-                    alt={''}
-                    onClick={() => setShowUploadContainer(false)}
-                    aria-hidden={true}
-                  />
-              </a>              
-            </div> 
+                  src={Images.CloseChat}
+                  alt={''}
+                  onClick={handleCloseAddPeople}
+                  aria-hidden={true}
+                />
+              </Link>
+            </div>
             <ul className="userSelected-list">
-              <li>
-                <a className="removeUser" href="javascript:void(0);">
-                  <img
-                      src={Images.CloseChat}
-                      alt={''}
-                      onClick={() => setShowUploadContainer(false)}
-                      aria-hidden={true}
-                    />
-                </a>              
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-              <li>
-                <div className="status-badge">
-                  <img src={Images.UserImage} alt="" className="" />                  
-                </div>
-                <label className="userName">User Name</label>
-              </li>
-            </ul> 
-            <ul className="addUser-listing">
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="one" value="" />
-                    <label for="one"></label>
-                  </div>          
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="two" value="" />
-                    <label for="two"></label>
-                  </div>                     
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="three" value="" />
-                    <label for="three"></label>
-                  </div>                   
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="four" value="" />
-                    <label for="four"></label>
-                  </div>                     
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="five" value="" />
-                    <label for="five"></label>
-                  </div>                     
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img src={Images.UserImage} alt="" className="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="checkbox">
-                    <input type="checkbox" name="" id="six" value="" />
-                    <label for="six"></label>
-                  </div>                    
-                </div>
-              </li>
+              {groupChatUsers &&
+                groupChatUsers.length > 0 &&
+                groupChatUsers.map((obj, KEY) => {
+                  if (obj.userId != activeTabPropId) {
+                    return (
+                      <li key={KEY}>
+                        <Link className="removeUser" to="#">
+                          <img
+                            src={Images.CloseChat}
+                            alt={''}
+                            onClick={() => removeGroupUser(obj)}
+                            aria-hidden={true}
+                          />
+                        </Link>
+                        <div className="status-badge">
+                          {obj.profilePic != '' && obj.profilePic != null && (
+                            <S3UserImage
+                              user={{
+                                id: obj.userId,
+                                profileImage: obj.profilePic,
+                              }}
+                              className="img-fluid"
+                            />
+                          )}
+                          {obj.profilePic == '' ||
+                            (obj.profilePic == null && (
+                              <img src={Images.UserImage} alt="" className="" />
+                            ))}
+                        </div>
+                        <label className="userName">
+                          {obj.firstName && obj.firstName}{' '}
+                          {obj.lastName && obj.lastName}
+                        </label>
+                      </li>
+                    );
+                  }
+                })}
             </ul>
-            <div className="doneBtn-block">              
-              <button type="button" value="" className="doneBtn">Done</button>
-            </div> 
+            <ul className="addUser-listing">
+              {chatRoomList &&
+                chatRoomList.length > 0 &&
+                chatRoomList.map((obj, KEY) => {
+                  const activeGrpIds = activeTabPropId.split(',');
+                  if (
+                    !activeGrpIds.includes(obj.userId.toString()) &&
+                    obj.userId != authUser?.id &&
+                    obj.chatRoomType != 1
+                  ) {
+                    return (
+                      <li key={KEY}>
+                        <div className="chatUser-info">
+                          <div
+                            className={
+                              onlineUsers.includes(obj.userId)
+                                ? 'status-badge active'
+                                : 'status-badge'
+                            }
+                          >
+                            {obj.profilePic != '' && obj.profilePic != null && (
+                              <S3UserImage
+                                user={{
+                                  id: obj.userId,
+                                  profileImage: obj.profilePic,
+                                }}
+                                className="img-fluid"
+                              />
+                            )}
+                            {obj.profilePic == '' ||
+                              (obj.profilePic == null && (
+                                <img
+                                  src={Images.UserImage}
+                                  alt=""
+                                  className=""
+                                />
+                              ))}
+                          </div>
+                          <div className="status-content">
+                            <span>
+                              {obj.firstName && obj.firstName}{' '}
+                              {obj.lastName && obj.lastName}
+                            </span>
+                          </div>
+                          <div className="checkbox">
+                            <input
+                              type="checkbox"
+                              name="selectedPeople"
+                              id={obj.userId.toString()}
+                              value={obj.userId}
+                              checked={groupChatUsers.find(
+                                (o) => o.userId === obj.userId
+                              )}
+                              onChange={(e) => onChangeCheckBox(e, obj)}
+                            />
+                            <label htmlFor={obj.userId.toString()}></label>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  }
+                })}
+            </ul>
+            <div className="doneBtn-block">
+              <button
+                type="button"
+                value="Done"
+                className="doneBtn"
+                aria-hidden={true}
+                onClick={() => handleCreateGroup()}
+              >
+                Done
+              </button>
+            </div>
           </div>
-        </div> 
+        </div>
+      )}
     </div>
   );
 };

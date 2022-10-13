@@ -16,7 +16,7 @@ interface Chat {
   msg: string;
   chatRoomList: ChatUser[];
   chatRoomUser: ChatUser;
-  activeTabPropId: number;
+  activeTabPropId: string;
   chatRoomDetails: any[];
   showChatBox: boolean;
   sendMessageData: SendMessage;
@@ -32,7 +32,7 @@ const initialState: Chat = {
   msg: '',
   chatRoomList: [],
   chatRoomUser: <ChatUser>{},
-  activeTabPropId: 0,
+  activeTabPropId: '',
   chatRoomDetails: <any[]>[],
   showChatBox: false,
   sendMessageData: <SendMessage>{},
@@ -51,7 +51,7 @@ export const chatSlice = createSlice({
       state.msg = '';
       state.chatRoomList = [];
       state.chatRoomUser = <ChatUser>{};
-      state.activeTabPropId = 0;
+      state.activeTabPropId = '';
       state.chatRoomDetails = <any[]>[];
       state.showChatBox = false;
       state.sendMessageData = <SendMessage>{};
@@ -71,7 +71,7 @@ export const chatSlice = createSlice({
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
         console.log('activeTabPropId --->', state.activeTabPropId);
-        if (obj.userId === state.activeTabPropId) {
+        if (obj.userId.toString() === state.activeTabPropId) {
           state.socket.emit('updateUnreadCount', {
             chatRoomId: obj.chatRoomId,
           });
@@ -84,7 +84,7 @@ export const chatSlice = createSlice({
       });
       state.chatRoomList = updatedChatRoomList;
     },
-    getActiveTabPropId: (state, action: PayloadAction<number>) => {
+    getActiveTabPropId: (state, action: PayloadAction<string>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.activeTabPropId = action.payload;
     },
@@ -103,7 +103,7 @@ export const chatSlice = createSlice({
         //set latest message, unread count and latest time in chatRoomList
         const updatedChatRoomList = state.chatRoomList.map((obj) => {
           // 👇️ if id equals 2, update country property
-          if (obj.userId == state.activeTabPropId) {
+          if (obj.userId.toString() == state.activeTabPropId) {
             return {
               ...obj,
               unreadCount: 0,
@@ -142,29 +142,27 @@ export const chatSlice = createSlice({
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       if (
-        state.activeTabPropId === action.payload.userId &&
+        state.activeTabPropId == action.payload.userId &&
         state.lastPrimaryKey != action.payload.chat_pk
       ) {
         state.chatRoomDetails.push(action.payload);
         state.lastPrimaryKey = action.payload.chat_pk;
       }
       state.socket.emit('getChatRoomList');
-      // console.log('I');
-      // //set latest message, unread count and latest time in chatRoomList
-      // const updatedChatRoomList = state.chatRoomList.map((obj) => {
-      //   // 👇️ if id equals 2, update country property
-      //   if (state.activeTabPropId === action.payload.userId) {
-      //     console.log('I am latest');
-      //     return {
-      //       ...obj,
-      //       unreadCount: 0,
-      //       chatRoomId: action.payload.chatRoomId,
-      //     };
-      //   }
-      //   // 👇️ otherwise return object as is
-      //   return obj;
-      // });
-      // state.chatRoomList = updatedChatRoomList;
+    },
+    createChatGrp: (state, action: PayloadAction<object[]>) => {
+      state.socket.emit('createNewGroup', action.payload);
+    },
+    getChatGroupInChatList: (state, action: PayloadAction<ChatUser>) => {
+      state.chatRoomList = [action.payload, ...state.chatRoomList];
+      state.activeTabPropId = action.payload.userId.toString();
+      state.chatRoomUser = action.payload;
+      state.sendMessageData.chatRoomId = state.chatRoomUser.chatRoomId;
+      state.sendMessageData.recieverId = state.chatRoomUser.userId;
+      console.log(state.chatRoomUser);
+    },
+    getUserInChatGroup: (state, action: PayloadAction<object>) => {
+      state.socket.emit('addUserInChatGroup', action.payload);
     },
   },
 });
@@ -180,6 +178,9 @@ export const {
   getSendMessageData,
   getOnlineUsers,
   getLatestMessage,
+  createChatGrp,
+  getChatGroupInChatList,
+  getUserInChatGroup,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -206,7 +207,7 @@ export const setChatRoomUser =
     dispatch(setChatRoomUserSuccessful({ data: userObj }));
   };
 export const setActiveTabPropId =
-  (activeTabPropId: number) => async (dispatch: AppDispatch) => {
+  (activeTabPropId: string) => async (dispatch: AppDispatch) => {
     dispatch(getActiveTabPropId(activeTabPropId));
   };
 export const setChatRoomDetails =
@@ -237,4 +238,20 @@ export const setLatestMessage =
     dispatch(getLatestMessage(latestMessage));
   };
 
+export const createChatGroup =
+  (groupChatUsers: object[]) => async (dispatch: AppDispatch) => {
+    dispatch(createChatGrp(groupChatUsers));
+  };
+
+export const setChatGroupInChatList =
+  (groupChat: ChatUser) => async (dispatch: AppDispatch) => {
+    dispatch(getChatGroupInChatList(groupChat));
+  };
+export const addUserInChatGroup =
+  (addUserInChatGroup: object[], chatRoomId: number) =>
+  async (dispatch: AppDispatch) => {
+    dispatch(
+      getUserInChatGroup({ data: addUserInChatGroup, chatRoomId: chatRoomId })
+    );
+  };
 export default chatSlice.reducer;
