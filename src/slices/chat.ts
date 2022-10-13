@@ -146,8 +146,7 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      console.log(state.activeTabPropId);
-      console.log(action.payload.userId);
+      console.log(action.payload);
       const activeGrpIds = state.activeTabPropId.split(',');
       if (
         activeGrpIds.includes(action.payload.userId.toString()) &&

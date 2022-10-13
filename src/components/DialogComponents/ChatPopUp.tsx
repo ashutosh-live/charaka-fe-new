@@ -424,7 +424,7 @@ const ChatPopUp = () => {
                           <div className="chatUser-info">
                             <div
                               className={
-                                onlineUsers.includes(obj.userId)
+                                onlineUsers.includes(+obj.userId)
                                   ? 'status-badge active'
                                   : 'status-badge'
                               }
@@ -566,7 +566,9 @@ const ChatPopUp = () => {
               </Tooltip>
               <br />
               <span>
-                {chatRoomUser.userId.toString().split(',').length} participants
+                {chatRoomUser.userId.toString().split(',').length > 0 &&
+                  chatRoomUser.userId.toString().split(',').length + 1}{' '}
+                participants
               </span>
             </h3>
             <ul className="chatRight">
@@ -610,6 +612,14 @@ const ChatPopUp = () => {
                 chatRoomDetails.map((obj: any, key) => {
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   const filesArray = obj.file && JSON.parse(obj.file);
+                  const senderDetailsIndex = chatRoomList.findIndex(
+                    (user) => user.userId == obj.userId
+                  );
+                  let senderProfilePic = '';
+                  if (senderDetailsIndex > -1) {
+                    senderProfilePic =
+                      chatRoomList[senderDetailsIndex].profilePic;
+                  }
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -710,12 +720,20 @@ const ChatPopUp = () => {
                                   className="img-fluid"
                                 />
                               </>
+                            ) : senderProfilePic == '' ? (
+                              <>
+                                <img
+                                  src={Images.UserImage}
+                                  alt=""
+                                  className=""
+                                />
+                              </>
                             ) : (
                               <>
                                 <S3UserImage
                                   user={{
                                     id: obj.userId,
-                                    profileImage: chatRoomUser.profilePic,
+                                    profileImage: senderProfilePic,
                                   }}
                                   className="img-fluid"
                                 />
