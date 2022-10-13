@@ -7,7 +7,7 @@ export enum SERVICE_STATUS {
 }
 
 export type ChatUser = {
-  userId: number;
+  userId: number | string;
   firstName: string;
   lastName: string;
   isUserOnline: number;
@@ -21,7 +21,7 @@ export type ChatUser = {
 
 export type SendMessage = {
   chatRoomId: number;
-  recieverId: number;
+  recieverId: number | string;
   message: string;
   profilePic: string;
   chatRoomFiles: object[];

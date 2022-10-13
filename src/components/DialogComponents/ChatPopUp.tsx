@@ -37,6 +37,7 @@ import {
   createChatGroup,
   setChatGroupInChatList,
   addUserInChatGroup,
+  setChatRoomUserId,
 } from '../../slices/chat';
 import auth from '../../slices/auth';
 
@@ -168,13 +169,15 @@ const ChatPopUp = () => {
                 response.messageData
               )
             );
-            !chatRoomUser.chatRoomId &&
-              dispatch(setChatRoomUser(response.data));
+            console.log(response.data.chatRoomId);
+            response.data.chatRoomId &&
+              dispatch(setChatRoomUserId(response.data.chatRoomId));
             setShowUploadContainer(false);
             dispatch(setLatestMessage(response.data));
           }
           //chatScroll.current && chatScroll.current.scrollIntoView({});
-        });
+        })
+        .emit('getChatRoomList');
     }
   };
 
@@ -308,19 +311,29 @@ const ChatPopUp = () => {
       (async () => {
         await dispatch(createChatGroup(groupChatUsers));
         await socket.once('createNewGroup', (response: any) => {
-          dispatch(setChatGroupInChatList(response.data));
+          if (response.data) {
+            socket.emit('getChatRoomList');
+            dispatch(setChatGroupInChatList(response.data));
+          }
         });
       })();
     chatRoomUser.chatRoomType == 1 &&
       (async () => {
-        await dispatch(
-          addUserInChatGroup(groupChatUsers, chatRoomUser.chatRoomId)
-        );
-        await socket.once('createNewGroup', (response: any) => {
-          dispatch(setChatGroupInChatList(response.data));
-        });
+        const addUser = {
+          data: groupChatUsers,
+          chatRoomId: chatRoomUser.chatRoomId,
+        };
+        socket
+          .emit('addUserInChatGroup', addUser)
+          .once('addUserInChatGroup', (response: any) => {
+            if (response.data) {
+              socket.emit('getChatRoomList');
+              dispatch(addUserInChatGroup(response.data));
+            }
+          });
       })();
     setAddPeople(false);
+    setGroupChatUsers([]);
   };
 
   return (
@@ -973,7 +986,7 @@ const ChatPopUp = () => {
                         <div className="chatUser-info">
                           <div
                             className={
-                              onlineUsers.includes(obj.userId)
+                              onlineUsers.includes(+obj.userId)
                                 ? 'status-badge active'
                                 : 'status-badge'
                             }
