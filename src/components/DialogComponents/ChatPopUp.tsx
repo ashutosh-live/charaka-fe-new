@@ -554,7 +554,54 @@ const ChatPopUp = () => {
       {showChatBox && (
         <div className="chat-detail-container">
           <div className="chating-header">
-            <h3
+            <div className="chatHead-Top">
+              <div className="status-badge">
+                {/* <img className="img-circle" src="img/profile-big.jpg" alt="" /> */}
+                {chatRoomUser.profilePic != '' &&
+                  chatRoomUser.profilePic != null && (
+                    <S3UserImage
+                      user={{
+                        id: chatRoomUser.userId,
+                        profileImage: chatRoomUser.profilePic,
+                      }}
+                      className="img-fluid"
+                    />
+                  )}
+                {(chatRoomUser.profilePic == '' ||
+                  chatRoomUser.profilePic == null ||
+                  chatRoomUser.chatRoomType == 1) && (
+                  <img src={Images.UserImage} alt="" className="" />
+                )}
+              </div>
+              <h3
+                className={
+                  onlineUsers.includes(+chatRoomUser.userId)
+                    ? 'active'
+                    : 'inActive'
+                }
+              >
+                <Tooltip
+                  title={chatRoomUser.firstName && chatRoomUser.firstName}
+                >
+                  <label>
+                    {chatRoomUser.firstName && chatRoomUser.firstName}
+                  </label>
+                </Tooltip>
+                {chatRoomUser.userId.toString().split(',').length > 1 ? (
+                  <span>
+                    {chatRoomUser.userId.toString().split(',').length + 1}{' '}
+                    participants
+                  </span>
+                ) : (
+                  <span>
+                    {onlineUsers.includes(+chatRoomUser.userId) &&
+                      chatRoomUser.userId.toString().split(',').length + 1}{' '}
+                    participants
+                  </span>
+                )}
+              </h3>
+            </div>
+            {/* <h3
               className={
                 onlineUsers.includes(chatRoomUser.userId)
                   ? 'active'
@@ -570,13 +617,21 @@ const ChatPopUp = () => {
                   chatRoomUser.userId.toString().split(',').length + 1}{' '}
                 participants
               </span>
-            </h3>
+            </h3> */}
             <ul className="chatRight">
               <li>
                 <Link to="#">
                   <span onClick={handleAddPeople} aria-hidden={true}>
-                    <img src={Images.AddIcon} alt="" className="imgFirst" />
-                    <img src={Images.AddIcon} alt="" className="imgHover" />
+                    <img
+                      src={Images.UserAddInChatIcon}
+                      alt=""
+                      className="imgFirst"
+                    />
+                    <img
+                      src={Images.UserAddInChatIconHover}
+                      alt=""
+                      className="imgHover"
+                    />
                   </span>
                 </Link>
               </li>
@@ -592,7 +647,7 @@ const ChatPopUp = () => {
                   </span>
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link to="javascript:void(0);">
                   <span>
                     <img src={Images.VideoIcon} alt="" className="imgFirst" />
@@ -603,7 +658,7 @@ const ChatPopUp = () => {
                     />
                   </span>
                 </Link>
-              </li>
+              </li> */}
             </ul>
           </div>
           <div className="converstion-container">

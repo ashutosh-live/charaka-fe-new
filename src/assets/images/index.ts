@@ -88,6 +88,8 @@ import DocImage from './doc-image.jpg';
 import DocSmallThumbnail from './doc-small-thumbnail.jpg';
 import ChatDownlaod from './downlaod-icon.png';
 import ChatFilesIcon from './files-icon.png';
+import UserAddInChatIcon from './user-add-icon.png';
+import UserAddInChatIconHover from './user-add-icon-hover.png';
 
 export {
   ArrowDownSvg,
@@ -180,4 +182,6 @@ export {
   DocSmallThumbnail,
   ChatDownlaod,
   ChatFilesIcon,
+  UserAddInChatIcon,
+  UserAddInChatIconHover,
 };
