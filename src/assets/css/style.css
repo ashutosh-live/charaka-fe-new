@@ -5666,6 +5666,230 @@ label.disabled {
     min-width: 180px;
 }
 
+.chatGroup-Name-Add-Delete{
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 99999;
+}
+.chatGroup-Name-Add-Delete .addUser-Window{
+    float: left;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-flow: column;
+}
+.chatGroup-Name-Add-Delete .groupHeader{
+    float: left;
+    width: 100%;
+    padding: 15px 10px 15px;
+    text-align: center;
+    position: relative;
+    -webkit-box-shadow: 0 3px 5px -3px #efefef;
+    -moz-box-shadow: 0 3px 5px -3px #efefef;
+    box-shadow: 0 3px 5px -3px #efefef;
+}
+.chatGroup-Name-Add-Delete .groupHeader .status-badge {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto;
+}
+
+.chatGroup-Name-Add-Delete .groupHeader .status-badge img {
+  border-radius: 100%;
+  width: 100%;
+  height: 100%;
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName{
+    float: left;
+    width: 100%;
+    margin-top:5px;
+    position:relative;     
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName .editName{
+    position: absolute;
+    right: 13px;
+    top: 12px;
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName .editName img{
+    width:22px; 
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName .editName img:hover{
+  opacity:0.7; 
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName label{
+    float: left;
+    width: 100%;
+    font-size: 24px;
+    font-weight: 600;
+    color: #000;
+    margin: 0px;
+    line-height: 28px;
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName .editText{
+    border: none;
+    background: #f7f7f7;
+    width: 100%;
+    padding: 10px 50px 10px 15px;
+    border-radius: 10px;
+    outline: none;
+    margin-bottom: 10px;
+    color: #707070;
+    font-size: 18px;
+    font-weight: 600;
+}
+.chatGroup-Name-Add-Delete .groupHeader .groupName span{
+    float: left;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 500;
+    color: #666;
+    margin: 0px;
+}
+.chatGroup-Name-Add-Delete .groupHeader .closeWindow{
+    position: absolute;
+    right: 13px;
+    top: 7px;
+}
+.chatGroup-Name-Add-Delete .groupHeader .closeWindow img{
+    width:15px; 
+}
+.chatGroup-Name-Add-Delete .groupHeader .closeWindow img:hover{
+  opacity:0.7; 
+}
+.chatGroup-Name-Add-Delete .groupMemeber-list{
+    float: left;
+    width: 100%;
+    padding:15px 20px 10px;
+}
+.chatGroup-Name-Add-Delete .groupMemeber-list h3{
+    float: left;
+    width: 100%;
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+    color: #666;   
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing{
+    float: left;
+    width: 100%;
+    margin:0px 0 0px 0px;
+    padding: 0;
+    overflow: auto;    
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li{
+    float: left;
+    width: 100%;
+    height: 72px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #efefef;
+    margin-bottom: 0;
+    padding-top: 10px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+.chatGroup-Name-Add-Delete .current-User-listing li:hover{
+  cursor:pointer;
+  background:#f7f7f7;  
+}
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info {
+  position: relative;
+  width: 100%;
+  float: left;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-badge {
+  position: absolute;
+  border-radius: 100%;
+  width:52px;
+  height: 52px;
+  float: left;
+  left: 0;
+  top: 0;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-badge img {
+  border-radius: 100%;
+  width: 100%;
+  height: 100%;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-badge.active:before {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background-color: #76e51a;
+  position: absolute;
+  right: 0px;
+  content: "";
+  bottom: 0;
+  z-index: 99999;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-content {
+    padding-left: 65px;
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    float: left;
+    margin-top: 15px;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-content span {
+  color: #495057;
+  font-size:20px;
+  margin: 0;
+  font-weight: 600;
+  line-height: 20px;
+  width: 100%;
+  float: left;
+  margin-bottom: 1px;
+  padding-right: 30px;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .status-content p {
+  color: #495057;
+  font-size: 13px;
+  margin: 0px;
+  font-weight: 400;
+  margin-bottom: 0px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 150px;
+  line-height: 15px;
+}
+
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .buttonSet{  
+    position: absolute;
+    top: 14px;
+    right: 0;
+}
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .buttonSet a{
+    font-size: 14px;
+    border: 1px solid #707070;
+    padding: 5px 20px;
+    border-radius: 15px;
+    color: #000;
+}
+.chatGroup-Name-Add-Delete .current-User-listing li .chatUser-info .buttonSet a:hover{
+  color:#6EB724;
+  border-color:#6EB724;
+}
+
 @media (max-width:1440px) {
   .chatBlock-container {
     width: 600px;

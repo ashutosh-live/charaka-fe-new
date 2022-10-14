@@ -1121,6 +1121,77 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
+      <div className="chatGroup-Name-Add-Delete">
+          <div className="addUser-Window">
+            <div className="groupHeader">
+              <a className="closeWindow" href="javascript:void(0);"><img src="img/close-card.png" /></a>              
+              <div className="status-badge">
+                <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
+              </div>
+              <div className="groupName">
+                <a className="editName" href="javascript:void(0);"><img src="img/edit-icon.png" /></a>   
+                <label>Add to Group 
+                  
+                </label>
+                <span>Created by Martin</span>
+              </div>              
+            </div>  
+            <div className="groupMemeber-list">
+              <h3>6 Participants</h3>
+            </div>           
+            <ul className="current-User-listing">
+              <li className="addUser">
+                <div className="chatUser-info">
+                  <div className="status-badge">
+                    <img className="img-circle" src="img/adduser-icon.jpg" alt="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Add Participants</span>                                  
+                  </div>                  
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="buttonSet">
+                    <a href="javascript:void(0);">Remove</a>
+                  </div>          
+                </div>
+              </li>
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="buttonSet">
+                    <a href="javascript:void(0);">Remove</a>
+                  </div>                     
+                </div>
+              </li>                          
+              <li>
+                <div className="chatUser-info">
+                  <div className="status-badge active">
+                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
+                  </div>
+                  <div className="status-content">
+                    <span>Michael Harris</span>                                  
+                  </div>
+                  <div className="buttonSet">
+                    <a href="javascript:void(0);">Remove</a>
+                  </div>                   
+                </div>
+              </li>
+            </ul>            
+          </div>
+        </div>
     </div>
   );
 };
