@@ -573,11 +573,11 @@ const ChatPopUp = () => {
                   <img src={Images.UserImage} alt="" className="" />
                 )}
               </div>
-              <h3
+              <div
                 className={
                   onlineUsers.includes(+chatRoomUser.userId)
-                    ? 'active'
-                    : 'inActive'
+                    ? 'chatName1 active'
+                    : 'chatName1 inActive'
                 }
               >
                 <Tooltip
@@ -599,7 +599,7 @@ const ChatPopUp = () => {
                     participants
                   </span>
                 )}
-              </h3>
+              </div>
             </div>
             {/* <h3
               className={

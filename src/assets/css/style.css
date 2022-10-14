@@ -4606,12 +4606,9 @@ label.disabled {
 .chatBlock-container .chat-detail-container .chating-header .chatHead-Top{
   position: relative;
   padding-left: 0px;
-  width: 250px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   display: flex;
   gap: 10px;
+  align-items: center;
 }
 .chatBlock-container .chat-detail-container .chating-header .chatHead-Top .status-badge {
   width:46px;
@@ -4621,24 +4618,29 @@ label.disabled {
   width: 100%;
   border-radius: 100%;
 }
-.chatBlock-container .chat-detail-container .chating-header .chatHead-Top h3{
+.chatBlock-container .chat-detail-container .chating-header .chatHead-Top .chatName1{
   margin:0px;   
   line-height: inherit;
+  width: 200px;    
 }
-.chatBlock-container .chat-detail-container .chating-header .chatHead-Top h3 label{
-  font-size: 22px;
-  font-weight: bold;
+.chatBlock-container .chat-detail-container .chating-header .chatHead-Top .chatName1 label{
+  font-size: 20px;
+  font-weight: 600;
   color: #262726;
   margin: 0;
-  line-height: 28px;
+  line-height:18px;
   position: relative;  
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width:100%; 
 }
-.chatBlock-container .chat-detail-container .chating-header .chatHead-Top h3 span{
+.chatBlock-container .chat-detail-container .chating-header .chatHead-Top .chatName1 span{
     font-size: 14px;
     font-weight: 400;
     color: #000;
     margin: 0;
-    line-height: 16px;
+    line-height: 14px;
     display: block;
 }
 
@@ -5416,27 +5418,29 @@ label.disabled {
 
 .chatAddUser-Block .addUser-Window{
     float: left;
-    width: 500px;
-    height: 550px;
+    width: 100%;
+    height: 100%;
     background: #fff;
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    border-radius:10px; 
-    box-shadow: rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 .addUserHeader{
     float: left;
     width: 100%;
-    padding: 15px 10px 10px;
+    padding: 15px 10px 15px;
     text-align: center;
-    position:relative; 
+    position: relative;
+    -webkit-box-shadow: 0 3px 5px -3px #efefef;
+    -moz-box-shadow: 0 3px 5px -3px #efefef;
+    box-shadow: 0 3px 5px -3px #efefef;
 }
 .addUserHeader h2{
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 600;
-    color: #707070;
+    color: #000;
     margin:0px; 
 }
 .addUserHeader .closeWindow{
@@ -5448,9 +5452,9 @@ label.disabled {
     width:15px; 
 }
 .userSelected-list{
-        float: left;
+    float: left;
     width: 92%;
-    margin: 10px 4%;
+    margin:10px 4% 10px;
     padding: 0;
     white-space: nowrap;        
     overflow: auto;
@@ -5499,10 +5503,13 @@ label.disabled {
 .addUser-listing{
     float: left;
     width: 100%;
-    margin: 5px 0 8px;
-    padding: 0 15px;
-    height: 340px;
-    overflow: auto; 
+    margin:0px 0 0px 0px;
+    padding: 0 15px 0px 15px;
+    overflow: auto;
+    height: 436px;
+}
+.addUser-listing.heightFix{
+    height:370px;
 }
 .addUser-listing li{
     float: left;
@@ -5559,7 +5566,7 @@ label.disabled {
 
 .addUser-listing li .chatUser-info .status-content span {
   color: #495057;
-  font-size: 16px;
+  font-size:20px;
   margin: 0;
   font-weight: 600;
   line-height: 20px;
@@ -5636,7 +5643,9 @@ label.disabled {
     width: 100%;
     text-align: center;
     position: absolute;
-    bottom: 10px;
+    bottom: 0;
+    padding: 15px 0;
+    background: #fff;
 }
 .addUser-Window .doneBtn-block .doneBtn{
     border: none;
