@@ -166,7 +166,7 @@ export const chatSlice = createSlice({
       state.chatRoomUser = action.payload;
       state.sendMessageData.chatRoomId = state.chatRoomUser.chatRoomId;
       state.sendMessageData.recieverId = state.chatRoomUser.userId;
-      console.log(state.chatRoomUser);
+      state.chatRoomDetails = [];
     },
     getUserInChatGroup: (state, action: PayloadAction<any>) => {
       if (action.payload.length > 0) {
