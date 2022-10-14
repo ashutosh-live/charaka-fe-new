@@ -5426,6 +5426,8 @@ label.disabled {
     top: 0;
     right: 0;
     bottom: 0;
+    display: flex;
+    flex-flow: column;
 }
 .addUserHeader{
     float: left;
@@ -5452,13 +5454,13 @@ label.disabled {
     width:15px; 
 }
 .userSelected-list{
-    float: left;
     width: 92%;
-    margin:10px 4% 10px;
+    margin: 10px 4% 0px;
     padding: 0;
-    white-space: nowrap;        
+    white-space: nowrap;
     overflow: auto;
-    overflow-y: hidden;
+    overflow-y: hidden;    
+    min-height: 88px;
 }
 .userSelected-list li{
     display:inline-block;  
@@ -5469,8 +5471,8 @@ label.disabled {
 }
 .userSelected-list li .removeUser{
     position: absolute;
-    right:4px;
-    top: 0px;
+    right:10px;
+    top:2px;
     background: #fff;
     padding: 4px;
     border-radius: 15px;
@@ -5482,9 +5484,9 @@ label.disabled {
 }
 .userSelected-list li .status-badge{  
   border-radius: 100%;
-  width: 36px;
+  width:52px;
   margin: 0 auto;
-  height: 36px;
+  height:52px;
 }
 
 .userSelected-list li .status-badge img {
@@ -5494,8 +5496,8 @@ label.disabled {
 }
 .userSelected-list li .userName{
     display:block;
-    font-size:12px;  
-    width:60px;
+    font-size:14px;  
+    width:90px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis; 
@@ -5505,19 +5507,17 @@ label.disabled {
     width: 100%;
     margin:0px 0 0px 0px;
     padding: 0 15px 0px 15px;
-    overflow: auto;
-    height: 436px;
+    overflow: auto;    
 }
-.addUser-listing.heightFix{
-    height:370px;
-}
+
 .addUser-listing li{
-    float: left;
+        float: left;
     width: 100%;
-    height: 58px;
-    padding-bottom: 5px;
+    height: 72px;
+    padding-bottom: 10px;
     border-bottom: 1px solid #efefef;
-    margin-bottom: 5px;
+    margin-bottom: 0;
+    padding-top: 10px;
 }
 .addUser-listing li .chatUser-info {
   position: relative;
@@ -5642,8 +5642,6 @@ label.disabled {
     float: left;
     width: 100%;
     text-align: center;
-    position: absolute;
-    bottom: 0;
     padding: 15px 0;
     background: #fff;
 }
