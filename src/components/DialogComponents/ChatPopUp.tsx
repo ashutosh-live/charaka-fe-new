@@ -94,6 +94,10 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     socket &&
+      socket.on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+    socket &&
       socket.on('sendMessageToChatRoom', async (response: any) => {
         console.log('---I am in sendMessageToChatRoom---');
         console.log(response);
@@ -107,11 +111,11 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     socket &&
-      socket.once('getChatRoomList', (response: any) => {
+      socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
     socket &&
-      socket.once('getMessageByChatRoomIdSuccess', (response: any) => {
+      socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
         dispatch(setChatRoomDetails(response.data, response.messageData));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -594,30 +598,13 @@ const ChatPopUp = () => {
                   </span>
                 ) : (
                   <span>
-                    {onlineUsers.includes(+chatRoomUser.userId) &&
-                      chatRoomUser.userId.toString().split(',').length + 1}{' '}
-                    participants
+                    {onlineUsers.includes(+chatRoomUser.userId) && (
+                      <span>Active Now</span>
+                    )}
                   </span>
                 )}
               </div>
             </div>
-            {/* <h3
-              className={
-                onlineUsers.includes(chatRoomUser.userId)
-                  ? 'active'
-                  : 'inActive'
-              }
-            >
-              <Tooltip title={chatRoomUser.firstName && chatRoomUser.firstName}>
-                <span>{chatRoomUser.firstName && chatRoomUser.firstName}</span>
-              </Tooltip>
-              <br />
-              <span>
-                {chatRoomUser.userId.toString().split(',').length > 0 &&
-                  chatRoomUser.userId.toString().split(',').length + 1}{' '}
-                participants
-              </span>
-            </h3> */}
             <ul className="chatRight">
               <li>
                 <Link to="#">
@@ -665,11 +652,17 @@ const ChatPopUp = () => {
             <ul className="converstion-listing">
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
+                  console.log(obj);
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   const filesArray = obj.file && JSON.parse(obj.file);
-                  const senderDetailsIndex = chatRoomList.findIndex(
-                    (user) => user.userId == obj.userId
-                  );
+                  const senderDetailsIndex =
+                    obj.chatRoomType == 1
+                      ? obj.chatGroupUser.findIndex(
+                          (user: any) => user.userId == obj.userId
+                        )
+                      : chatRoomList.findIndex(
+                          (user) => user.userId == obj.userId
+                        );
                   let senderProfilePic = '';
                   if (senderDetailsIndex > -1) {
                     senderProfilePic =
@@ -1121,7 +1114,7 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
-      <div className="chatGroup-Name-Add-Delete">
+      {/* <div className="chatGroup-Name-Add-Delete">
           <div className="addUser-Window">
             <div className="groupHeader">
               <a className="closeWindow" href="javascript:void(0);"><img src="img/close-card.png" /></a>              
@@ -1191,7 +1184,7 @@ const ChatPopUp = () => {
               </li>
             </ul>            
           </div>
-        </div>
+        </div> */}
     </div>
   );
 };

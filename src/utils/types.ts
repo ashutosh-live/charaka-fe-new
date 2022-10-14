@@ -17,6 +17,7 @@ export type ChatUser = {
   latestMessage: string;
   lastUsedDate: string;
   unreadCount: number;
+  chatGroupUser: any[];
 };
 
 export type SendMessage = {

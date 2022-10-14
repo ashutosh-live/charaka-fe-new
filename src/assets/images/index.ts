@@ -90,6 +90,7 @@ import ChatDownlaod from './downlaod-icon.png';
 import ChatFilesIcon from './files-icon.png';
 import UserAddInChatIcon from './user-add-icon.png';
 import UserAddInChatIconHover from './user-add-icon-hover.png';
+import ChatAddUser from './adduser-icon.jpg';
 
 export {
   ArrowDownSvg,
@@ -184,4 +185,5 @@ export {
   ChatFilesIcon,
   UserAddInChatIcon,
   UserAddInChatIconHover,
+  ChatAddUser,
 };
