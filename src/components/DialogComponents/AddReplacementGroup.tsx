@@ -66,6 +66,7 @@ const AddReplacementGroup = (props: Props) => {
 
   const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value: groupDataId } = event.currentTarget;
+
     if (groupData[groupDataId]) {
       const { [groupDataId]: removeKey, ...updatedGroupData } = groupData;
       setGroupData(updatedGroupData);
@@ -73,14 +74,16 @@ const AddReplacementGroup = (props: Props) => {
         ...replacementGroupData,
         ['groupData']: updatedGroupData,
       });
+      console.log(updatedGroupData);
     } else {
-      setGroupData({
+      const updatedArray = {
         ...groupData,
         [groupDataId]: { checked: true, percent: 0 },
-      });
+      };
+      setGroupData(updatedArray);
       setReplacementGroupData({
         ...replacementGroupData,
-        ['groupData']: groupData,
+        ['groupData']: updatedArray,
       });
       setActiveTabPropId([...activeTabPropId, event.currentTarget.value]);
     }
@@ -121,11 +124,13 @@ const AddReplacementGroup = (props: Props) => {
       replacementGroupData.groupName != '' &&
       replacementGroupData.groupName != null
     ) {
-      setReplacementGroupData({
+      const updatedData = {
         ...replacementGroupData,
         ['productId']: productId,
-      });
-      submit(replacementGroupData);
+      };
+      setReplacementGroupData(updatedData);
+      console.log(updatedData);
+      submit(updatedData);
     } else {
       setErrorMessage('Group Name is required');
     }

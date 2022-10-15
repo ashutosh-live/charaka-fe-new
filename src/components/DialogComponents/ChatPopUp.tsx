@@ -40,6 +40,7 @@ import {
   setChatRoomUserId,
 } from '../../slices/chat';
 import auth from '../../slices/auth';
+import AddGroup from '../Chat/AddGroup';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -63,6 +64,7 @@ const ChatPopUp = () => {
   const chatScroll = useRef<HTMLDivElement>(null);
   const [addPeople, setAddPeople] = useState<boolean>(false);
   const [groupChatUsers, setGroupChatUsers] = useState<any[]>([]);
+  const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
     const socketConnection = io(`${socketUrl}`, {
@@ -283,8 +285,10 @@ const ChatPopUp = () => {
   };
 
   const handleAddPeople = () => {
+    alert('1');
     chatRoomUser.chatRoomType != 1 && setGroupChatUsers([chatRoomUser]);
     setAddPeople(true);
+    setShowGrpDetails(false);
   };
 
   const handleCloseAddPeople = () => {
@@ -592,7 +596,10 @@ const ChatPopUp = () => {
                   </label>
                 </Tooltip>
                 {chatRoomUser.userId.toString().split(',').length > 1 ? (
-                  <span>
+                  <span
+                    onClick={() => setShowGrpDetails(true)}
+                    aria-hidden={true}
+                  >
                     {chatRoomUser.userId.toString().split(',').length + 1}{' '}
                     participants
                   </span>
@@ -652,7 +659,6 @@ const ChatPopUp = () => {
             <ul className="converstion-listing">
               {chatRoomDetails &&
                 chatRoomDetails.map((obj: any, key) => {
-                  console.log(obj);
                   const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
                   const filesArray = obj.file && JSON.parse(obj.file);
                   const senderDetailsIndex =
@@ -1114,77 +1120,14 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
-      {/* <div className="chatGroup-Name-Add-Delete">
-          <div className="addUser-Window">
-            <div className="groupHeader">
-              <a className="closeWindow" href="javascript:void(0);"><img src="img/close-card.png" /></a>              
-              <div className="status-badge">
-                <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
-              </div>
-              <div className="groupName">
-                <a className="editName" href="javascript:void(0);"><img src="img/edit-icon.png" /></a>   
-                <label>Add to Group 
-                  
-                </label>
-                <span>Created by Martin</span>
-              </div>              
-            </div>  
-            <div className="groupMemeber-list">
-              <h3>6 Participants</h3>
-            </div>           
-            <ul className="current-User-listing">
-              <li className="addUser">
-                <div className="chatUser-info">
-                  <div className="status-badge">
-                    <img className="img-circle" src="img/adduser-icon.jpg" alt="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Add Participants</span>                                  
-                  </div>                  
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="buttonSet">
-                    <a href="javascript:void(0);">Remove</a>
-                  </div>          
-                </div>
-              </li>
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="buttonSet">
-                    <a href="javascript:void(0);">Remove</a>
-                  </div>                     
-                </div>
-              </li>                          
-              <li>
-                <div className="chatUser-info">
-                  <div className="status-badge active">
-                    <img className="img-circle" src="img/profile-big.jpg" alt="" />                  
-                  </div>
-                  <div className="status-content">
-                    <span>Michael Harris</span>                                  
-                  </div>
-                  <div className="buttonSet">
-                    <a href="javascript:void(0);">Remove</a>
-                  </div>                   
-                </div>
-              </li>
-            </ul>            
-          </div>
-        </div> */}
+      {showGrpDetails && (
+        <AddGroup
+          authUser={authUser}
+          chatRoomUser={chatRoomUser}
+          handleAddPeople={handleAddPeople}
+          handleClose={() => setShowGrpDetails(false)}
+        />
+      )}
     </div>
   );
 };
