@@ -106,6 +106,7 @@ const ChatPopUp = () => {
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
+          scrollToMyRef();
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,6 +120,7 @@ const ChatPopUp = () => {
     socket &&
       socket.on('getMessageByChatRoomIdSuccess', (response: any) => {
         dispatch(setChatRoomDetails(response.data, response.messageData));
+        scrollToMyRef();
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomDetails, activeTabPropId]);
@@ -147,6 +149,17 @@ const ChatPopUp = () => {
     }
   };
 
+  const scrollToMyRef = () => {
+    console.log('1');
+    const scrollHeight = chatScroll.current
+      ? chatScroll.current.scrollHeight
+      : 0;
+    const clientHeight = chatScroll.current
+      ? chatScroll.current.clientHeight
+      : 0;
+    const scroll = scrollHeight - clientHeight;
+    chatScroll.current && chatScroll.current.scrollTo(0, scroll);
+  };
   const handleSendMessage = () => {
     if (
       (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
@@ -175,7 +188,6 @@ const ChatPopUp = () => {
                 response.messageData
               )
             );
-            console.log(response.data.chatRoomId);
             response.data.chatRoomId &&
               dispatch(setChatRoomUserId(response.data.chatRoomId));
             setShowUploadContainer(false);
@@ -285,7 +297,6 @@ const ChatPopUp = () => {
   };
 
   const handleAddPeople = () => {
-    alert('1');
     chatRoomUser.chatRoomType != 1 && setGroupChatUsers([chatRoomUser]);
     setAddPeople(true);
     setShowGrpDetails(false);
@@ -812,6 +823,7 @@ const ChatPopUp = () => {
                   );
                 })}
             </ul>
+            <div ref={chatScroll}></div>
           </div>
           {showUploadContainer && (
             <div className="uploadContainer">
@@ -1120,14 +1132,14 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
-      {showGrpDetails && (
+      {/* {showGrpDetails && (
         <AddGroup
           authUser={authUser}
           chatRoomUser={chatRoomUser}
           handleAddPeople={handleAddPeople}
           handleClose={() => setShowGrpDetails(false)}
         />
-      )}
+      )} */}
     </div>
   );
 };
