@@ -96,6 +96,14 @@ export const S3UserImage = (props: any) => {
   return <UserImage {...propsData} src={src} component={'avatar'} />;
 };
 
+export const S3ChatAttachment = (props: any) => {
+  let { chat, src, ...propsData } = props;
+  if (chat) {
+    src = `${process.env.S3_BASE_URL}/${chat.fileName}`;
+  }
+  return <UserImage {...propsData} src={src} component={'avatar'} />;
+};
+
 export const S3PlantImage = (props: any) => {
   let { image, plant_id, src, ...propsData } = props;
   if (image && image.file_path) {

@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
-import { Base64Image, S3UserImage } from '../../helper';
+import { Base64Image, S3ChatAttachment, S3UserImage } from '../../helper';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
@@ -703,7 +703,8 @@ const ChatPopUp = () => {
                                       return (
                                         <li key={index}>
                                           <div className="pictureFile">
-                                            <img
+                                            <S3ChatAttachment chat={image} />
+                                            {/* <img
                                               src={`${
                                                 process.env.S3_BASE_URL
                                               }/${image.fileName.trim()}`}
@@ -712,7 +713,7 @@ const ChatPopUp = () => {
                                                 downloadImage(image)
                                               }
                                               aria-hidden={true}
-                                            />
+                                            /> */}
                                             {/* <div className="imgDownload">
                                               <img
                                                 src={Images.ChatDownlaod}
