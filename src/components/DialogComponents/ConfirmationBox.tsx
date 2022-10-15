@@ -12,7 +12,7 @@ const ConfirmationBox = (props: Props) => {
   return (
     <>
       <div className="alertIcon mt-3">
-        <img src={Images.AlertSvg} />
+        <img src={Images.AlertSvg} alt="" />
       </div>
       <p className="centerTxt">{confirmationText}</p>
       <div className="d-flex flex-wrap justify-content-center mt-4 mb-3">

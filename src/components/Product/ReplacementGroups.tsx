@@ -5,11 +5,13 @@ import { FilterReplacementListData } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
-import { Tooltip } from '@mui/material';
-import { ADD_REPLACEMENT_GROUP, EDIT_REPLACEMENT_GROUP } from '../DialogComponents';
+import {
+  ADD_REPLACEMENT_GROUP,
+  CONFIRMATION_BOX,
+  EDIT_REPLACEMENT_GROUP,
+} from '../DialogComponents';
 import {
   openDialog,
-  closeDialog,
   CreateReplacementGroup,
   GetPlantReplacementGroups,
   DeletePlantReplacementGroup,
@@ -63,9 +65,8 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
               : await dispatch(
                   CreateReplacementGroup(productId, replacementGrpData)
                 );
-
             await dispatch(GetPlantReplacementGroups(productId));
-            closeDialogBox();
+
             setCurrentEditGroup({
               groupData: {},
               groupName: '',
@@ -80,9 +81,6 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
         },
       })
     );
-  };
-  const closeDialogBox = () => {
-    dispatch(closeDialog());
   };
 
   const handleEdit = (groupData: any) => {
@@ -101,8 +99,18 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     openAddReplacementGroupModal(ADD_REPLACEMENT_GROUP, clickedGroup);
   };
 
-  const handleDelete = (groupId: number) => {
-    dispatch(DeletePlantReplacementGroup(productId, groupId));
+  const handleDelete = (groupId: number, groupName: string) => {
+    dispatch(
+      openDialog({
+        config: CONFIRMATION_BOX,
+        options: {
+          confirmationText: `Are you sure you want to delete ${groupName} ?`,
+          submit: async () => {
+            dispatch(DeletePlantReplacementGroup(productId, groupId));
+          },
+        },
+      })
+    );
   };
   return (
     <>
@@ -163,7 +171,9 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                               src={Images.DeleteBlackSvg}
                               alt={Images.DeleteBlackSvg}
                               aria-hidden={true}
-                              onClick={() => handleDelete(grp.groupId)}
+                              onClick={() =>
+                                handleDelete(grp.groupId, grp.groupName)
+                              }
                             />
                           </Link>
                         </td>

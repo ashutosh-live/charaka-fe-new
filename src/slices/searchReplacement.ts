@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import * as SearchReplacementService from '../services/searchReplacement';
 import { AppDispatch } from '../store';
 import { pushAlertMessage } from './alerts';
+import { closeDialog } from '../slices/dialog';
 
 // ------------- Search Replacement Interfaces Start -------------
 export interface PlantReplacementDetailInterface {
@@ -566,11 +567,11 @@ export const DeletePlantReplacementGroup =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       callback && callback();
     } else {
-      console.log('test');
       dispatch(GetPlantReplacementGroups(productId));
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })
       );
+      dispatch(closeDialog());
       callback && callback();
     }
   };

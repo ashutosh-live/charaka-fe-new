@@ -8,6 +8,7 @@ import {
   SetProductReplacementListData,
   setReplacementGroupList,
 } from '.';
+import { closeDialog } from '../slices/dialog';
 import * as ProductService from '../services/products';
 
 export interface UserProductPhotosInterface {
@@ -572,11 +573,12 @@ export const CreateReplacementGroup =
       replacementData
     );
     if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }))
     } else {
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })
       );
+      dispatch(closeDialog());
     }
     callback && callback(response);
   };
@@ -600,6 +602,7 @@ export const UpdateReplacementGroup =
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })
       );
+      dispatch(closeDialog());
     }
     callback && callback(response);
   };

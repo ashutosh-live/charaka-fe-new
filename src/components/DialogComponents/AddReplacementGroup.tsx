@@ -74,7 +74,6 @@ const AddReplacementGroup = (props: Props) => {
         ...replacementGroupData,
         ['groupData']: updatedGroupData,
       });
-      console.log(updatedGroupData);
     } else {
       const updatedArray = {
         ...groupData,
@@ -129,7 +128,6 @@ const AddReplacementGroup = (props: Props) => {
         ['productId']: productId,
       };
       setReplacementGroupData(updatedData);
-      console.log(updatedData);
       submit(updatedData);
     } else {
       setErrorMessage('Group Name is required');
