@@ -173,9 +173,16 @@ export const chatSlice = createSlice({
         action.payload.forEach((resp: any) => {
           state.chatRoomUser.userId =
             state.chatRoomUser.userId + ',' + resp.userId;
+          state.chatRoomUser.chatGroupUser.push(resp);
         });
         state.activeTabPropId = state.chatRoomUser.userId.toString();
       }
+    },
+    getChatRoomGroupUsers: (state, action: PayloadAction<any>) => {
+      state.chatRoomUser.chatGroupUser.filter(
+        (a) => a.userId !== action.payload.userId
+      );
+      console.log(state.chatRoomUser);
     },
   },
 });
@@ -195,6 +202,7 @@ export const {
   getChatGroupInChatList,
   getUserInChatGroup,
   getChatRoomUserId,
+  getChatRoomGroupUsers,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -270,5 +278,9 @@ export const setChatGroupInChatList =
 export const addUserInChatGroup =
   (response: any) => async (dispatch: AppDispatch) => {
     dispatch(getUserInChatGroup(response));
+  };
+export const setChatRoomGroupUsers =
+  (chatRoomUser: ChatUser) => async (dispatch: AppDispatch) => {
+    dispatch(getChatRoomGroupUsers(chatRoomUser));
   };
 export default chatSlice.reducer;

@@ -39,7 +39,6 @@ import {
   addUserInChatGroup,
   setChatRoomUserId,
 } from '../../slices/chat';
-import auth from '../../slices/auth';
 import AddGroup from '../Chat/AddGroup';
 
 const ChatPopUp = () => {
@@ -282,12 +281,12 @@ const ChatPopUp = () => {
     setSendAttachments([...sendAttachments]);
   };
 
-  const downloadImage = (image: any) => {
-    saveAs(
-      process.env.S3_BASE_URL + '/' + image.fileName.trim(),
-      image.originalName
-    ); // Put your image url here.
-  };
+  // const downloadImage = (image: any) => {
+  //   saveAs(
+  //     process.env.S3_BASE_URL + '/' + image.fileName.trim(),
+  //     image.originalName
+  //   ); // Put your image url here.
+  // };
 
   const downloadFile = (file: any) => {
     saveAs(
@@ -1133,14 +1132,16 @@ const ChatPopUp = () => {
           </div>
         </div>
       )}
-      {/* {showGrpDetails && (
+      {showGrpDetails && (
         <AddGroup
+          socket={socket}
           authUser={authUser}
           chatRoomUser={chatRoomUser}
+          onlineUsers={onlineUsers}
           handleAddPeople={handleAddPeople}
           handleClose={() => setShowGrpDetails(false)}
         />
-      )} */}
+      )}
     </div>
   );
 };

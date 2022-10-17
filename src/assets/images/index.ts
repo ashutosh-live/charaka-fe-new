@@ -93,6 +93,8 @@ import UserAddInChatIconHover from './user-add-icon-hover.png';
 import ChatAddUser from './adduser-icon.jpg';
 import ChatProfileBig from './profile-big.jpg';
 import ChatEditIcon from './edit-icon.png';
+import GroupChatIconHover from './groupChat-icon-hover.png';
+import GroupChatIcon from './groupChat-icon.png';
 
 export {
   ArrowDownSvg,
@@ -190,4 +192,6 @@ export {
   ChatAddUser,
   ChatProfileBig,
   ChatEditIcon,
+  GroupChatIconHover,
+  GroupChatIcon,
 };
