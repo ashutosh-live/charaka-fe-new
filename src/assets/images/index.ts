@@ -95,6 +95,7 @@ import ChatProfileBig from './profile-big.jpg';
 import ChatEditIcon from './edit-icon.png';
 import GroupChatIconHover from './groupChat-icon-hover.png';
 import GroupChatIcon from './groupChat-icon.png';
+import TickIcon from './tick-icon.png';
 
 export {
   ArrowDownSvg,
@@ -194,4 +195,5 @@ export {
   ChatEditIcon,
   GroupChatIconHover,
   GroupChatIcon,
+  TickIcon,
 };

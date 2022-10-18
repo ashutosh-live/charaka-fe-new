@@ -38,8 +38,11 @@ import {
   setChatGroupInChatList,
   addUserInChatGroup,
   setChatRoomUserId,
+  setChatRoomNameForGroup,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
+import auth from '../../slices/auth';
+import { isObject } from 'lodash';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -149,7 +152,6 @@ const ChatPopUp = () => {
   };
 
   const scrollToMyRef = () => {
-    console.log('1');
     const scrollHeight = chatScroll.current
       ? chatScroll.current.scrollHeight
       : 0;
@@ -330,6 +332,7 @@ const ChatPopUp = () => {
         await dispatch(createChatGroup(groupChatUsers));
         await socket.once('createNewGroup', (response: any) => {
           if (response.data) {
+            console.log(response.data);
             socket.emit('getChatRoomList');
             dispatch(setChatGroupInChatList(response.data));
           }
@@ -354,13 +357,16 @@ const ChatPopUp = () => {
     setGroupChatUsers([]);
   };
 
+  const handleCloseAddGroup = () => {
+    setShowGrpDetails(false);
+  };
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
         <div className="modal-header">
           <div className="chat-header">
             <h3>
-              <Link to="Javascript:void(0);" title="">
+              <Link to="#" title="">
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
@@ -431,7 +437,9 @@ const ChatPopUp = () => {
                       return (
                         <li
                           className={
-                            activeTabPropId == obj.userId.toString()
+                            activeTabPropId == obj.userId ||
+                            (chatRoomUser.chatRoomType == 1 &&
+                              chatRoomUser.chatRoomId == obj.chatRoomId)
                               ? 'active'
                               : ''
                           }
@@ -467,9 +475,17 @@ const ChatPopUp = () => {
                               )}
                             </div>
                             <div className="status-content">
-                              <Tooltip title={obj.firstName && obj.firstName}>
-                                <span>{obj.firstName && obj.firstName}</span>
-                              </Tooltip>
+                              {obj.chatRoomType == 1 &&
+                              obj.chatRoomName != '' ? (
+                                <Tooltip title={obj.chatRoomName}>
+                                  <span>{obj.chatRoomName}</span>
+                                </Tooltip>
+                              ) : (
+                                <Tooltip title={obj.firstName && obj.firstName}>
+                                  <span>{obj.firstName && obj.firstName}</span>
+                                </Tooltip>
+                              )}
+
                               <p
                                 dangerouslySetInnerHTML={{
                                   __html: obj.latestMessage,
@@ -602,16 +618,18 @@ const ChatPopUp = () => {
                   title={chatRoomUser.firstName && chatRoomUser.firstName}
                 >
                   <label>
-                    {chatRoomUser.firstName && chatRoomUser.firstName}
+                    {(chatRoomUser.chatRoomType == 1 &&
+                      chatRoomUser.chatRoomName) ||
+                      chatRoomUser.firstName}
                   </label>
                 </Tooltip>
-                {chatRoomUser.userId.toString().split(',').length > 1 ? (
+                {chatRoomUser.chatGroupUser &&
+                chatRoomUser.chatGroupUser.length > 1 ? (
                   <span
                     onClick={() => setShowGrpDetails(true)}
                     aria-hidden={true}
                   >
-                    {chatRoomUser.userId.toString().split(',').length + 1}{' '}
-                    participants
+                    {chatRoomUser.chatGroupUser.length} participants
                   </span>
                 ) : (
                   <span>
@@ -1139,7 +1157,7 @@ const ChatPopUp = () => {
           chatRoomUser={chatRoomUser}
           onlineUsers={onlineUsers}
           handleAddPeople={handleAddPeople}
-          handleClose={() => setShowGrpDetails(false)}
+          handleClose={handleCloseAddGroup}
         />
       )}
     </div>

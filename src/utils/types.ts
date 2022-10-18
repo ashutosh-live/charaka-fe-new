@@ -13,6 +13,7 @@ export type ChatUser = {
   isUserOnline: number;
   profilePic: string;
   chatRoomId: number;
+  chatRoomName: string;
   chatRoomType: number;
   latestMessage: string;
   lastUsedDate: string;
@@ -22,6 +23,7 @@ export type ChatUser = {
 
 export type SendMessage = {
   chatRoomId: number;
+  chatRoomName: string;
   recieverId: number | string;
   message: string;
   profilePic: string;

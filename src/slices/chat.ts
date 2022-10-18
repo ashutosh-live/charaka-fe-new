@@ -73,6 +73,7 @@ export const chatSlice = createSlice({
         if (obj.userId.toString() === state.activeTabPropId) {
           state.socket.emit('updateUnreadCount', {
             chatRoomId: obj.chatRoomId,
+            userId: obj.userId,
           });
           return {
             ...obj,
@@ -179,10 +180,17 @@ export const chatSlice = createSlice({
       }
     },
     getChatRoomGroupUsers: (state, action: PayloadAction<any>) => {
-      state.chatRoomUser.chatGroupUser.filter(
-        (a) => a.userId !== action.payload.userId
-      );
-      console.log(state.chatRoomUser);
+      state.chatRoomUser.chatGroupUser =
+        state.chatRoomUser.chatGroupUser.filter(
+          (a) => a.userId !== action.payload.userId
+        );
+      const userIds = state.chatRoomUser.userId.toString().split(',');
+      const index = userIds.indexOf(action.payload.userId);
+      delete userIds[index];
+      state.chatRoomUser.userId = userIds.join(',');
+    },
+    getChatRoomName: (state, action: PayloadAction<any>) => {
+      state.chatRoomUser.chatRoomName = action.payload.chatRoomName;
     },
   },
 });
@@ -203,6 +211,7 @@ export const {
   getUserInChatGroup,
   getChatRoomUserId,
   getChatRoomGroupUsers,
+  getChatRoomName,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -268,6 +277,7 @@ export const setLatestMessage =
 
 export const createChatGroup =
   (groupChatUsers: object[]) => async (dispatch: AppDispatch) => {
+    console.log(groupChatUsers);
     dispatch(createChatGrp(groupChatUsers));
   };
 
@@ -280,7 +290,11 @@ export const addUserInChatGroup =
     dispatch(getUserInChatGroup(response));
   };
 export const setChatRoomGroupUsers =
-  (chatRoomUser: ChatUser) => async (dispatch: AppDispatch) => {
+  (chatRoomUser: any) => async (dispatch: AppDispatch) => {
     dispatch(getChatRoomGroupUsers(chatRoomUser));
+  };
+export const setChatRoomNameForGroup =
+  (chatRoomName: string) => async (dispatch: AppDispatch) => {
+    dispatch(getChatRoomName({ chatRoomName: chatRoomName }));
   };
 export default chatSlice.reducer;
