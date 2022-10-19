@@ -151,6 +151,7 @@ export const chatSlice = createSlice({
       const activeGrpIds = state.activeTabPropId.split(',');
       if (
         activeGrpIds.includes(action.payload.userId.toString()) &&
+        state.chatRoomUser.chatRoomId == action.payload.chatRoomId &&
         state.lastPrimaryKey != action.payload.chat_pk
       ) {
         state.chatRoomDetails.push(action.payload);

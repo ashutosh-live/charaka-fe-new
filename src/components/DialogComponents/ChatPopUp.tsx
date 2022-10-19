@@ -98,19 +98,21 @@ const ChatPopUp = () => {
 
   useEffect(() => {
     socket &&
-      socket
-        .on('sendMessageToChatRoom', async (response: any) => {
-          console.log('---I am in sendMessageToChatRoom---');
-          console.log(response);
-          if (!response.error) {
-            setShowUploadContainer(false);
-            dispatch(setLatestMessage(response.data));
-            scrollToMyRef();
-          }
-        })
-        .on('getChatRoomList', (response: any) => {
-          dispatch(setChatRoomList(response.data));
-        });
+      socket.on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        console.log('---I am in sendMessageToChatRoom---');
+        console.log(response);
+        if (!response.error) {
+          setShowUploadContainer(false);
+          dispatch(setLatestMessage(response.data));
+          scrollToMyRef();
+        }
+      });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
@@ -332,7 +334,6 @@ const ChatPopUp = () => {
         await dispatch(createChatGroup(groupChatUsers));
         await socket.once('createNewGroup', (response: any) => {
           if (response.data) {
-            console.log(response.data);
             socket.emit('getChatRoomList');
             dispatch(setChatGroupInChatList(response.data));
           }
