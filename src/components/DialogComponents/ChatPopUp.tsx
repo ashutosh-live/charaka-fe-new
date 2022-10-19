@@ -361,6 +361,17 @@ const ChatPopUp = () => {
   const handleCloseAddGroup = () => {
     setShowGrpDetails(false);
   };
+
+  const handleAttachmentClose = () => {
+    setShowUploadContainer(false);
+    setSendAttachments([]);
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: [],
+      })
+    );
+  };
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
@@ -848,13 +859,13 @@ const ChatPopUp = () => {
             <div className="uploadContainer">
               <div className="fullLeft-view">
                 <div className="sliderFull-View">
-                  <Link to="javascript:void(0);" className="slideClose">
-                    <img
-                      src={Images.CloseChat}
-                      alt={''}
-                      onClick={() => setShowUploadContainer(false)}
-                      aria-hidden={true}
-                    />
+                  <Link
+                    to="#"
+                    className="slideClose"
+                    onClick={handleAttachmentClose}
+                    aria-hidden={true}
+                  >
+                    <img src={Images.CloseChat} alt={''} />
                   </Link>
                   <div className="sliderMiddle">
                     <div className="scrollImageSection">
