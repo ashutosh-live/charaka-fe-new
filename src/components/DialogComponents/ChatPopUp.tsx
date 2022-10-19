@@ -764,11 +764,17 @@ const ChatPopUp = () => {
                       : chatRoomList.findIndex(
                           (user) => user.userId == obj.userId
                         );
-                  let senderProfilePic = '';
-                  if (senderDetailsIndex > -1) {
-                    senderProfilePic =
-                      chatRoomList[senderDetailsIndex].profilePic;
-                  }
+                  const senderProfilePic =
+                    senderDetailsIndex > -1
+                      ? chatRoomList[senderDetailsIndex].profilePic
+                      : '';
+
+                  const index =
+                    chatRoomUser.chatRoomType == 1
+                      ? chatRoomUser.chatGroupUser.findIndex(
+                          (u) => u.userId == obj.userId
+                        )
+                      : -1;
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
@@ -876,7 +882,10 @@ const ChatPopUp = () => {
 
                           <div>
                             <span className="time_date">
-                              {' '}
+                              {chatRoomUser.chatRoomType == 1 &&
+                                index > -1 &&
+                                chatRoomUser.chatGroupUser[index].firstName +
+                                  ', '}
                               {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
                             </span>
                           </div>
@@ -1014,18 +1023,7 @@ const ChatPopUp = () => {
               onEditorChange={handleInputChange}
               textareaName="content"
             />
-            {/* <textarea
-              name="message"
-              className="write_msg"
-              placeholder="Type a message"
-              onChange={(e) => handleInputChange(e)}
-              value={sendMessageData.message || ''}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter') {
-                  handleSendMessage();
-                }
-              }}
-            ></textarea> */}
+
             <div className="input_msg_write">
               <ul className="action-Icon">
                 {!showUploadContainer && (
