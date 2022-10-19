@@ -2,12 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Images from '../../assets/images';
 import { S3UserImage } from '../../helper';
-import { useAppDispatch } from '../../hooks';
 import { UserDetailInterface } from '../../slices';
-import {
-  setChatRoomGroupUsers,
-  setChatRoomNameForGroup,
-} from '../../slices/chat';
 import { ChatUser } from '../../utils/types';
 interface AddGroupProp {
   socket: any;
@@ -26,7 +21,6 @@ const AddGroup = ({
   handleClose,
   handleAddPeople,
 }: AddGroupProp) => {
-  const dispatch = useAppDispatch();
   const [chatRoomName, setChatRoomName] = useState(
     chatRoomUser.chatRoomName || chatRoomUser.firstName
   );
@@ -38,17 +32,6 @@ const AddGroup = ({
         userId: userId,
         chatRoomId: chatRoomId,
       });
-    // .on('removeUserFromChatGroup', (response: any) => {
-    //   if (response.data) {
-    //     dispatch(
-    //       setChatRoomGroupUsers({
-    //         userId: userId,
-    //         chatRoomId: chatRoomId,
-    //       })
-    //     );
-    //     socket && socket.emit('getChatRoomList');
-    //   }
-    // });
   };
   const handleGroupNameChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
