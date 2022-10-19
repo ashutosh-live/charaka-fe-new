@@ -191,6 +191,7 @@ const ChatPopUp = () => {
         ['chatRoomId']: userObj.chatRoomId,
         ['recieverId']: userObj.userId,
         ['chatRoomFiles']: [],
+        ['message']: '',
       })
     );
 
