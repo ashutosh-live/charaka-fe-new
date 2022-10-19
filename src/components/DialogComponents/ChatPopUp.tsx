@@ -190,6 +190,7 @@ const ChatPopUp = () => {
         ...sendMessageData,
         ['chatRoomId']: userObj.chatRoomId,
         ['recieverId']: userObj.userId,
+        ['chatRoomFiles']: [],
       })
     );
 
@@ -326,8 +327,16 @@ const ChatPopUp = () => {
   };
   //delete file from the attachment
   const deleteFile = (index: number) => {
-    sendAttachments.splice(index, 1);
-    setSendAttachments([...sendAttachments]);
+    const updateAttachments = sendAttachments.filter(
+      (file, fileIndex) => fileIndex != index
+    );
+    setSendAttachments(updateAttachments);
+    dispatch(
+      setSendMessageData({
+        ...sendMessageData,
+        ['chatRoomFiles']: updateAttachments,
+      })
+    );
   };
 
   // const downloadImage = (image: any) => {
@@ -377,12 +386,6 @@ const ChatPopUp = () => {
       (async () => {
         // await dispatch(createChatGroup(groupChatUsers));
         socket.emit('createNewGroup', groupChatUsers);
-        // .once('createNewGroupToCreator', (response: any) => {
-        //   if (response.data) {
-        //     ///socket.emit('getChatRoomList');
-        //     dispatch(setChatGroupInChatList(response.data));
-        //   }
-        // });
       })();
     chatRoomUser.chatRoomType == 1 &&
       (async () => {
@@ -391,12 +394,6 @@ const ChatPopUp = () => {
           chatRoomId: chatRoomUser.chatRoomId,
         };
         socket.emit('addUserInChatGroup', addUser);
-        // .once('addUserInChatGroup', (response: any) => {
-        //   if (response.data) {
-        //     socket.emit('getChatRoomList');
-        //     dispatch(addUserInChatGroup(response.data));
-        //   }
-        // });
       })();
     setAddPeople(false);
     setGroupChatUsers([]);
@@ -690,6 +687,25 @@ const ChatPopUp = () => {
               </div>
             </div>
             <ul className="chatRight">
+              {chatRoomUser.chatGroupUser &&
+                chatRoomUser.chatGroupUser.length == 0 && (
+                  <li>
+                    <Link to="#">
+                      <span onClick={handleAddPeople} aria-hidden={true}>
+                        <img
+                          src={Images.UserAddInChatIcon}
+                          alt=""
+                          className="imgFirst"
+                        />
+                        <img
+                          src={Images.UserAddInChatIconHover}
+                          alt=""
+                          className="imgHover"
+                        />
+                      </span>
+                    </Link>
+                  </li>
+                )}
               <li>
                 <Link to="#">
                   <span onClick={handleAddPeople} aria-hidden={true}>
@@ -706,8 +722,9 @@ const ChatPopUp = () => {
                   </span>
                 </Link>
               </li>
+
               <li>
-                <Link to="javascript:void(0);">
+                <Link to="#">
                   <span>
                     <img src={Images.CallIcon} alt="" className="imgFirst" />
                     <img
@@ -770,26 +787,6 @@ const ChatPopUp = () => {
                                         <li key={index}>
                                           <div className="pictureFile">
                                             <S3ChatAttachment chat={image} />
-                                            {/* <img
-                                              src={`${
-                                                process.env.S3_BASE_URL
-                                              }/${image.fileName.trim()}`}
-                                              alt={image.fileName}
-                                              onClick={() =>
-                                                downloadImage(image)
-                                              }
-                                              aria-hidden={true}
-                                            /> */}
-                                            {/* <div className="imgDownload">
-                                              <img
-                                                src={Images.ChatDownlaod}
-                                                alt=""
-                                                onClick={() =>
-                                                  downloadImage(image)
-                                                }
-                                                aria-hidden={true}
-                                              />
-                                            </div> */}
                                           </div>
                                         </li>
                                       );
@@ -837,55 +834,53 @@ const ChatPopUp = () => {
                             </li>
                           );
                         })}
-                      {obj.message != '' && (
-                        <li
-                          key={key}
-                          className={
-                            obj.userId == authUser?.id ? 'rightMeassage' : ''
-                          }
-                        >
-                          <div className="status-badge rightSet">
-                            {obj.userId == authUser?.id ? (
-                              <>
-                                <S3UserImage
-                                  user={authUser}
-                                  className="img-fluid"
-                                />
-                              </>
-                            ) : senderProfilePic == '' ? (
-                              <>
-                                <img
-                                  src={Images.UserImage}
-                                  alt=""
-                                  className=""
-                                />
-                              </>
-                            ) : (
-                              <>
-                                <S3UserImage
-                                  user={{
-                                    id: obj.userId,
-                                    profileImage: senderProfilePic,
-                                  }}
-                                  className="img-fluid"
-                                />
-                              </>
-                            )}
-                          </div>
-                          <div className="status-content">
+
+                      <li
+                        key={key}
+                        className={
+                          obj.userId == authUser?.id ? 'rightMeassage' : ''
+                        }
+                      >
+                        <div className="status-badge rightSet">
+                          {obj.userId == authUser?.id ? (
+                            <>
+                              <S3UserImage
+                                user={authUser}
+                                className="img-fluid"
+                              />
+                            </>
+                          ) : senderProfilePic == '' ? (
+                            <>
+                              <img src={Images.UserImage} alt="" className="" />
+                            </>
+                          ) : (
+                            <>
+                              <S3UserImage
+                                user={{
+                                  id: obj.userId,
+                                  profileImage: senderProfilePic,
+                                }}
+                                className="img-fluid"
+                              />
+                            </>
+                          )}
+                        </div>
+                        <div className="status-content">
+                          {obj.message && (
                             <div
                               className="received_withd_msg"
                               dangerouslySetInnerHTML={{ __html: obj.message }}
                             ></div>
-                            <div>
-                              <span className="time_date">
-                                {' '}
-                                {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
-                              </span>
-                            </div>
+                          )}
+
+                          <div>
+                            <span className="time_date">
+                              {' '}
+                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
+                            </span>
                           </div>
-                        </li>
-                      )}
+                        </div>
+                      </li>
                     </>
                   );
                 })}
@@ -951,13 +946,15 @@ const ChatPopUp = () => {
                               <img src={Images.DocSmallThumbnail} alt="" />
                             )}
 
-                            <span className="closeDiv">
+                            <span
+                              className="closeDiv"
+                              onClick={() => deleteFile(index)}
+                              aria-hidden={true}
+                            >
                               <img
                                 className="imgFirst"
                                 src={Images.CloseChat}
                                 alt={'' + index}
-                                onClick={() => deleteFile(index)}
-                                aria-hidden={true}
                               />{' '}
                             </span>
                           </li>
@@ -1030,15 +1027,6 @@ const ChatPopUp = () => {
             ></textarea> */}
             <div className="input_msg_write">
               <ul className="action-Icon">
-                {/* <li>
-                  <img
-                    src={Images.SmileIcon}
-                    alt=""
-                    className=""
-                    // onClick={showEmojis}
-                    aria-hidden="true"
-                  />
-                </li> */}
                 {!showUploadContainer && (
                   <li>
                     <label htmlFor="formFile">
