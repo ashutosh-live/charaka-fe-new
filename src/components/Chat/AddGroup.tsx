@@ -33,21 +33,23 @@ const AddGroup = ({
   const [editGroupName, setEditGroupName] = useState<boolean>(false);
 
   const removeGroupChatUser = (userId: number, chatRoomId: number) => {
-    socket
-      .emit('removeUserFromChatGroup', {
-        userId: userId,
-        chatRoomId: chatRoomId,
-      })
-      .on('removeUserFromChatGroup', (response: any) => {
-        if (response.data) {
-          dispatch(
-            setChatRoomGroupUsers({
-              userId: userId,
-              chatRoomId: chatRoomId,
-            })
-          );
-        }
-      });
+    socket &&
+      socket
+        .emit('removeUserFromChatGroup', {
+          userId: userId,
+          chatRoomId: chatRoomId,
+        })
+        .on('removeUserFromChatGroup', (response: any) => {
+          if (response.data) {
+            dispatch(
+              setChatRoomGroupUsers({
+                userId: userId,
+                chatRoomId: chatRoomId,
+              })
+            );
+            socket && socket.emit('getChatRoomList');
+          }
+        });
   };
   const handleGroupNameChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>

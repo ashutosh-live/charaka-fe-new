@@ -7,7 +7,6 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
 import { ChatUser } from '../../utils/types';
-import { Tooltip } from '@mui/material';
 import {
   DEFAULT_DATE_FORMAT,
   DEFAULT_DATE_TIME_FORMAT,
@@ -38,11 +37,9 @@ import {
   setChatGroupInChatList,
   addUserInChatGroup,
   setChatRoomUserId,
-  setChatRoomNameForGroup,
+  setNewGroupOnReciver,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
-import auth from '../../slices/auth';
-import { isObject } from 'lodash';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -97,6 +94,7 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
+    console.log('1');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
@@ -113,12 +111,21 @@ const ChatPopUp = () => {
         }
       });
 
+    socket &&
+      socket.on('createNewGroup', (response: any) => {
+        console.log('I am in createNewGroup');
+        response.data.createdBy == authUser?.id
+          ? dispatch(setChatGroupInChatList(response.data))
+          : dispatch(setNewGroupOnReciver(response.data));
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
   useEffect(() => {
+    console.log('3');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
+        console.log('4');
         dispatch(setChatRoomList(response.data));
       });
     socket &&
@@ -328,16 +335,16 @@ const ChatPopUp = () => {
   };
 
   const handleCreateGroup = () => {
-    console.log(groupChatUsers);
     chatRoomUser.chatRoomType != 1 &&
       (async () => {
-        await dispatch(createChatGroup(groupChatUsers));
-        await socket.once('createNewGroup', (response: any) => {
-          if (response.data) {
-            socket.emit('getChatRoomList');
-            dispatch(setChatGroupInChatList(response.data));
-          }
-        });
+        // await dispatch(createChatGroup(groupChatUsers));
+        socket.emit('createNewGroup', groupChatUsers);
+        // .once('createNewGroupToCreator', (response: any) => {
+        //   if (response.data) {
+        //     ///socket.emit('getChatRoomList');
+        //     dispatch(setChatGroupInChatList(response.data));
+        //   }
+        // });
       })();
     chatRoomUser.chatRoomType == 1 &&
       (async () => {
@@ -489,13 +496,9 @@ const ChatPopUp = () => {
                             <div className="status-content">
                               {obj.chatRoomType == 1 &&
                               obj.chatRoomName != '' ? (
-                                <Tooltip title={obj.chatRoomName}>
-                                  <span>{obj.chatRoomName}</span>
-                                </Tooltip>
+                                <span>{obj.chatRoomName}</span>
                               ) : (
-                                <Tooltip title={obj.firstName && obj.firstName}>
-                                  <span>{obj.firstName && obj.firstName}</span>
-                                </Tooltip>
+                                <span>{obj.firstName && obj.firstName}</span>
                               )}
 
                               <p
@@ -626,15 +629,12 @@ const ChatPopUp = () => {
                     : 'chatName1 inActive'
                 }
               >
-                <Tooltip
-                  title={chatRoomUser.firstName && chatRoomUser.firstName}
-                >
-                  <label>
-                    {(chatRoomUser.chatRoomType == 1 &&
-                      chatRoomUser.chatRoomName) ||
-                      chatRoomUser.firstName}
-                  </label>
-                </Tooltip>
+                <label>
+                  {(chatRoomUser.chatRoomType == 1 &&
+                    chatRoomUser.chatRoomName) ||
+                    chatRoomUser.firstName}
+                </label>
+
                 {chatRoomUser.chatGroupUser &&
                 chatRoomUser.chatGroupUser.length > 1 ? (
                   <span

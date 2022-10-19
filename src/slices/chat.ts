@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Action, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import format from 'date-fns/format';
 
 import type { AppDispatch } from '../store';
@@ -162,12 +162,12 @@ export const chatSlice = createSlice({
     createChatGrp: (state, action: PayloadAction<object[]>) => {
       state.socket.emit('createNewGroup', action.payload);
     },
-    getChatGroupInChatList: (state, action: PayloadAction<ChatUser>) => {
-      //state.chatRoomList = [action.payload, ...state.chatRoomList];
+    getChatGroupInChatList: (state, action: PayloadAction<any>) => {
+      state.chatRoomList = [action.payload, ...state.chatRoomList];
       state.activeTabPropId = action.payload.userId.toString();
       state.chatRoomUser = action.payload;
-      state.sendMessageData.chatRoomId = state.chatRoomUser.chatRoomId;
-      state.sendMessageData.recieverId = state.chatRoomUser.userId;
+      state.sendMessageData.chatRoomId = action.payload.chatRoomId;
+      state.sendMessageData.recieverId = action.payload.userId;
       state.chatRoomDetails = [];
     },
     getUserInChatGroup: (state, action: PayloadAction<any>) => {
@@ -193,6 +193,10 @@ export const chatSlice = createSlice({
     getChatRoomName: (state, action: PayloadAction<any>) => {
       state.chatRoomUser.chatRoomName = action.payload.chatRoomName;
     },
+    getNewGroupOnReciver: (state, action: PayloadAction<any>) => {
+      state.chatRoomList = [action.payload, ...state.chatRoomList];
+      //console.log(state.chatRoomList);
+    },
   },
 });
 export const {
@@ -213,6 +217,7 @@ export const {
   getChatRoomUserId,
   getChatRoomGroupUsers,
   getChatRoomName,
+  getNewGroupOnReciver,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -297,5 +302,9 @@ export const setChatRoomGroupUsers =
 export const setChatRoomNameForGroup =
   (chatRoomName: string) => async (dispatch: AppDispatch) => {
     dispatch(getChatRoomName({ chatRoomName: chatRoomName }));
+  };
+export const setNewGroupOnReciver =
+  (response: any) => async (dispatch: AppDispatch) => {
+    dispatch(getNewGroupOnReciver(response));
   };
 export default chatSlice.reducer;
