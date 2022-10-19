@@ -55,6 +55,20 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
     },
+    clearStateAfterClose: (state) => {
+      state.errorMsg = '';
+      state.successMsg = '';
+      state.error = false;
+      state.msg = '';
+      state.chatRoomList = [];
+      state.chatRoomUser = <ChatUser>{};
+      state.activeTabPropId = '';
+      state.chatRoomDetails = <any[]>[];
+      state.showChatBox = false;
+      state.sendMessageData = <SendMessage>{};
+      state.onlineUsers = <number[]>[];
+      state.lastPrimaryKey = '';
+    },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
     },
@@ -216,6 +230,13 @@ export const chatSlice = createSlice({
     },
     getChatRoomName: (state, action: PayloadAction<any>) => {
       state.chatRoomUser.chatRoomName = action.payload.chatRoomName;
+      const index = state.chatRoomList.findIndex(
+        (a) => a.chatRoomId == action.payload.chatRoomId
+      );
+      console.log(index);
+      if (index > -1) {
+        state.chatRoomList[index].chatRoomName = action.payload.chatRoomName;
+      }
     },
     getNewGroupOnReciver: (state, action: PayloadAction<any>) => {
       state.chatRoomList = [action.payload, ...state.chatRoomList];
@@ -236,6 +257,7 @@ export const chatSlice = createSlice({
 export const {
   clearState,
   inProgress,
+  clearStateAfterClose,
   getSocketConnection,
   getChatRoomList,
   getChatRoomDetails,
@@ -270,6 +292,9 @@ export const setSocketConnection =
   (socket: any) => async (dispatch: AppDispatch) => {
     dispatch(getSocketConnection(socket));
   };
+export const closeSocketConnection = () => async (dispatch: AppDispatch) => {
+  dispatch(clearStateAfterClose());
+};
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
     console.log('setChatRoomList');
@@ -336,8 +361,8 @@ export const setChatRoomGroupUsers =
     dispatch(getChatRoomGroupUsers(chatRoomUser));
   };
 export const setChatRoomNameForGroup =
-  (chatRoomName: string) => async (dispatch: AppDispatch) => {
-    dispatch(getChatRoomName({ chatRoomName: chatRoomName }));
+  (response: string) => async (dispatch: AppDispatch) => {
+    dispatch(getChatRoomName(response));
   };
 export const setNewGroupOnReciver =
   (response: any) => async (dispatch: AppDispatch) => {

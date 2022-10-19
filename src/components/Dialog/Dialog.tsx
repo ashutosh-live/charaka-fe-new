@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { closeDialog } from '../../slices';
+import { closeSocketConnection } from '../../slices/chat';
 import * as Images from '../../assets/images';
 
 const Dialog = (props: any) => {
   const dispatch = useAppDispatch();
 
   const close = () => {
+    if (props.title == 'Chat') {
+      dispatch(closeSocketConnection());
+    }
     dispatch(closeDialog());
   };
 

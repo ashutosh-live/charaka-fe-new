@@ -58,16 +58,10 @@ const AddGroup = ({
 
   const handleSaveGroupName = () => {
     setEditGroupName(!editGroupName);
-    socket
-      .emit('changeChatGroupName', {
-        chatRoomName: chatRoomName,
-        chatRoomId: chatRoomUser.chatRoomId,
-      })
-      .on('changeChatGroupName', (response: any) => {
-        if (response.data) {
-          dispatch(setChatRoomNameForGroup(chatRoomName));
-        }
-      });
+    socket.emit('changeChatGroupName', {
+      chatRoomName: chatRoomName,
+      chatRoomId: chatRoomUser.chatRoomId,
+    });
   };
   console.log('Add Group Pop Up-->', chatRoomUser.chatRoomId);
   return (

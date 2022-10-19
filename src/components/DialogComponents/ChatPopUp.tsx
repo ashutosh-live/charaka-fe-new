@@ -33,7 +33,7 @@ import {
   setChatRoomDetails,
   setLatestMessage,
   setSocketConnection,
-  createChatGroup,
+  setChatRoomNameForGroup,
   setChatGroupInChatList,
   addUserInChatGroup,
   setChatRoomUserId,
@@ -42,7 +42,6 @@ import {
   setRemoveUserFromChatRoomList,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
-import { classNames } from 'react-select/dist/declarations/src/utils';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -151,6 +150,13 @@ const ChatPopUp = () => {
         }
       });
 
+    socket &&
+      socket.on('changeChatGroupName', (response: any) => {
+        console.log(response);
+        if (response.data) {
+          dispatch(setChatRoomNameForGroup(response.data));
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 

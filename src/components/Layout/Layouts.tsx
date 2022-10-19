@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { AUTH_STATUS, logout, openDialog } from '../../slices';
+import { closeSocketConnection } from '../../slices/chat';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
 import { Base64Image, S3UserImage } from '../../helper';
@@ -123,12 +124,17 @@ export const PrivateLayout = () => {
       } catch (e) {}
     }
   };
+
   const openChatDialog = () => {
     dispatch(
       openDialog({
         config: CHAT_POP_UP,
         options: {
-          close: () => setShowChatPopUp(true),
+          close: () => {
+            alert('test');
+            setShowChatPopUp(false);
+            dispatch(closeSocketConnection());
+          },
         },
       })
     );
