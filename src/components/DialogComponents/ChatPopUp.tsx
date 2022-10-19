@@ -38,8 +38,11 @@ import {
   addUserInChatGroup,
   setChatRoomUserId,
   setNewGroupOnReciver,
+  setChatRoomGroupUsers,
+  setRemoveUserFromChatRoomList,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
+import { classNames } from 'react-select/dist/declarations/src/utils';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -94,7 +97,6 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
-    console.log('1');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
@@ -118,11 +120,33 @@ const ChatPopUp = () => {
           ? dispatch(setChatGroupInChatList(response.data))
           : dispatch(setNewGroupOnReciver(response.data));
       });
+
+    socket &&
+      socket.on('removeUserFromChatGroup', (response: any) => {
+        console.log('removeUserFromChatGroup ---->', chatRoomUser.chatRoomId);
+        console.log(response.data.chatRoomId);
+        if (response.data) {
+          console.log(response.data);
+          if (response.data && response.data.userId == authUser?.id) {
+            dispatch(setRemoveUserFromChatRoomList(response.data.chatRoomId));
+          } else if (response.data && response.data.chatRoomId) {
+            console.log('I am in remove');
+            dispatch(
+              setChatRoomGroupUsers({
+                userId: response.data.userId,
+                chatRoomId: response.data.chatRoomId,
+              })
+            );
+          }
+
+          //socket && socket.emit('getChatRoomList');
+        }
+      });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
   useEffect(() => {
-    console.log('3');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         console.log('4');

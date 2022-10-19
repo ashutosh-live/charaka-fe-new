@@ -34,22 +34,21 @@ const AddGroup = ({
 
   const removeGroupChatUser = (userId: number, chatRoomId: number) => {
     socket &&
-      socket
-        .emit('removeUserFromChatGroup', {
-          userId: userId,
-          chatRoomId: chatRoomId,
-        })
-        .on('removeUserFromChatGroup', (response: any) => {
-          if (response.data) {
-            dispatch(
-              setChatRoomGroupUsers({
-                userId: userId,
-                chatRoomId: chatRoomId,
-              })
-            );
-            socket && socket.emit('getChatRoomList');
-          }
-        });
+      socket.emit('removeUserFromChatGroup', {
+        userId: userId,
+        chatRoomId: chatRoomId,
+      });
+    // .on('removeUserFromChatGroup', (response: any) => {
+    //   if (response.data) {
+    //     dispatch(
+    //       setChatRoomGroupUsers({
+    //         userId: userId,
+    //         chatRoomId: chatRoomId,
+    //       })
+    //     );
+    //     socket && socket.emit('getChatRoomList');
+    //   }
+    // });
   };
   const handleGroupNameChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -70,7 +69,7 @@ const AddGroup = ({
         }
       });
   };
-
+  console.log('Add Group Pop Up-->', chatRoomUser.chatRoomId);
   return (
     <div className="chatGroup-Name-Add-Delete">
       <div className="addUser-Window">

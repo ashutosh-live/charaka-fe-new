@@ -1,8 +1,5 @@
-import { Action, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import format from 'date-fns/format';
-
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { DEFAULT_DATE_TIME_FORMAT } from '../utils/constant';
 // eslint-disable-next-line import/no-named-as-default
 
 import { ChatUser, SendMessage, SERVICE_STATUS } from '../utils/types';
@@ -169,6 +166,7 @@ export const chatSlice = createSlice({
       state.sendMessageData.chatRoomId = action.payload.chatRoomId;
       state.sendMessageData.recieverId = action.payload.userId;
       state.chatRoomDetails = [];
+      console.log('getChatGroupInChatList---->', state.chatRoomUser.chatRoomId);
     },
     getUserInChatGroup: (state, action: PayloadAction<any>) => {
       if (action.payload.length > 0) {
@@ -181,14 +179,23 @@ export const chatSlice = createSlice({
       }
     },
     getChatRoomGroupUsers: (state, action: PayloadAction<any>) => {
-      state.chatRoomUser.chatGroupUser =
-        state.chatRoomUser.chatGroupUser.filter(
-          (a) => a.userId !== action.payload.userId
-        );
-      const userIds = state.chatRoomUser.userId.toString().split(',');
-      const index = userIds.indexOf(action.payload.userId);
-      delete userIds[index];
-      state.chatRoomUser.userId = userIds.join(',');
+      console.log(
+        'getChatRoomGroupUsers--->',
+        state.chatRoomUser.chatRoomId,
+        action.payload.chatRoomId
+      );
+      if (state.chatRoomUser.chatRoomId == action.payload.chatRoomId) {
+        state.chatRoomUser.chatGroupUser =
+          state.chatRoomUser.chatGroupUser.filter(
+            (a) => a.userId !== action.payload.userId
+          );
+        let userIds = state.chatRoomUser.userId.toString().split(',');
+        console.log('-->', userIds);
+        userIds = userIds.filter((id) => id != action.payload.userId);
+        console.log('-->*', userIds);
+        state.chatRoomUser.userId = userIds.join(',');
+        console.log(state.chatRoomUser.userId);
+      }
     },
     getChatRoomName: (state, action: PayloadAction<any>) => {
       state.chatRoomUser.chatRoomName = action.payload.chatRoomName;
@@ -196,6 +203,16 @@ export const chatSlice = createSlice({
     getNewGroupOnReciver: (state, action: PayloadAction<any>) => {
       state.chatRoomList = [action.payload, ...state.chatRoomList];
       //console.log(state.chatRoomList);
+    },
+    getRemoveUserFromChatRoomList: (state, action: PayloadAction<any>) => {
+      state.chatRoomList = state.chatRoomList.filter(
+        (a) => a.chatRoomId !== action.payload
+      );
+      if (state.chatRoomUser.chatRoomId == action.payload) {
+        state.activeTabPropId = '';
+        state.chatRoomUser = <ChatUser>{};
+        state.showChatBox = false;
+      }
     },
   },
 });
@@ -218,6 +235,7 @@ export const {
   getChatRoomGroupUsers,
   getChatRoomName,
   getNewGroupOnReciver,
+  getRemoveUserFromChatRoomList,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -306,5 +324,9 @@ export const setChatRoomNameForGroup =
 export const setNewGroupOnReciver =
   (response: any) => async (dispatch: AppDispatch) => {
     dispatch(getNewGroupOnReciver(response));
+  };
+export const setRemoveUserFromChatRoomList =
+  (chatRoomId: any) => async (dispatch: AppDispatch) => {
+    dispatch(getRemoveUserFromChatRoomList(chatRoomId));
   };
 export default chatSlice.reducer;
