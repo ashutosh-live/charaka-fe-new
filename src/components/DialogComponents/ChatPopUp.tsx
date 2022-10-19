@@ -143,6 +143,14 @@ const ChatPopUp = () => {
         }
       });
 
+    socket &&
+      socket.on('addUserInChatGroup', (response: any) => {
+        if (response.data) {
+          console.log(response.data);
+          dispatch(addUserInChatGroup(response.data));
+        }
+      });
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
@@ -376,14 +384,13 @@ const ChatPopUp = () => {
           data: groupChatUsers,
           chatRoomId: chatRoomUser.chatRoomId,
         };
-        socket
-          .emit('addUserInChatGroup', addUser)
-          .once('addUserInChatGroup', (response: any) => {
-            if (response.data) {
-              socket.emit('getChatRoomList');
-              dispatch(addUserInChatGroup(response.data));
-            }
-          });
+        socket.emit('addUserInChatGroup', addUser);
+        // .once('addUserInChatGroup', (response: any) => {
+        //   if (response.data) {
+        //     socket.emit('getChatRoomList');
+        //     dispatch(addUserInChatGroup(response.data));
+        //   }
+        // });
       })();
     setAddPeople(false);
     setGroupChatUsers([]);

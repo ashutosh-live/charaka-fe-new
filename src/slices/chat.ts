@@ -80,6 +80,7 @@ export const chatSlice = createSlice({
         return obj;
       });
       state.chatRoomList = updatedChatRoomList;
+      console.log('I am done');
     },
     getActiveTabPropId: (state, action: PayloadAction<string>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -169,13 +170,31 @@ export const chatSlice = createSlice({
       console.log('getChatGroupInChatList---->', state.chatRoomUser.chatRoomId);
     },
     getUserInChatGroup: (state, action: PayloadAction<any>) => {
-      if (action.payload.length > 0) {
-        action.payload.forEach((resp: any) => {
+      console.log(
+        state.chatRoomUser.chatRoomId,
+        '---',
+        action.payload.chatRoomId,
+        '--',
+        action.payload.data.length
+      );
+      if (
+        action.payload.data.length > 0 &&
+        state.chatRoomUser.chatRoomId == action.payload.chatRoomId
+      ) {
+        action.payload.data.forEach((resp: any) => {
           state.chatRoomUser.userId =
             state.chatRoomUser.userId + ',' + resp.userId;
           state.chatRoomUser.chatGroupUser.push(resp);
         });
         state.activeTabPropId = state.chatRoomUser.userId.toString();
+      } else {
+        console.log('I am in else');
+        state.socket
+          .emit('getChatRoomList')
+          .on('getChatRoomList', (response: any) => {
+            console.log('addUserInChatGroup');
+            setChatRoomList(response.data);
+          });
       }
     },
     getChatRoomGroupUsers: (state, action: PayloadAction<any>) => {
@@ -190,11 +209,9 @@ export const chatSlice = createSlice({
             (a) => a.userId !== action.payload.userId
           );
         let userIds = state.chatRoomUser.userId.toString().split(',');
-        console.log('-->', userIds);
         userIds = userIds.filter((id) => id != action.payload.userId);
-        console.log('-->*', userIds);
         state.chatRoomUser.userId = userIds.join(',');
-        console.log(state.chatRoomUser.userId);
+        state.sendMessageData.recieverId = state.chatRoomUser.userId;
       }
     },
     getChatRoomName: (state, action: PayloadAction<any>) => {
@@ -255,6 +272,7 @@ export const setSocketConnection =
   };
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
+    console.log('setChatRoomList');
     dispatch(getChatRoomList(chatRoomList));
   };
 export const setChatRoomUser =
