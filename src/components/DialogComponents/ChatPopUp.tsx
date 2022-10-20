@@ -9,7 +9,6 @@ import * as Images from '../../assets/images';
 import { ChatUser } from '../../utils/types';
 import {
   DEFAULT_DATE_FORMAT,
-  DEFAULT_DATE_TIME_FORMAT,
   DEFAULT_TIME_FORMAT,
 } from '../../utils/constant';
 import {
@@ -25,7 +24,6 @@ import TinyMCEEditor from '../Editor';
 import { saveAs } from 'file-saver';
 import {
   setChatRoomList,
-  setChatRoomUser,
   addUserInGroup,
   createChatGroup,
   setSendMessageData,
@@ -44,6 +42,8 @@ import {
   sendMessageToChatRoom,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
+import ChatRoomList from '../Chat/ChatRoomList';
+import ChatWelcome from '../Chat/ChatWelcome';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
@@ -59,7 +59,6 @@ const ChatPopUp = () => {
     chatRoomDetails,
   } = useAppSelector((state) => state.chat);
   const [socket, setSocket] = useState<any>(null);
-  const [searchVal, setSearchVal] = useState('');
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const dates = new Set();
@@ -175,15 +174,6 @@ const ChatPopUp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomDetails, activeTabPropId]);
 
-  const handleChatClick = (userObj: ChatUser) => {
-    dispatch(
-      setActiveChatRoomUser(socket, userObj, sendMessageData, () => {
-        setShowUploadContainer(false);
-        setSendAttachments([]);
-      })
-    );
-  };
-
   const scrollToMyRef = () => {
     const scrollHeight = chatScroll.current
       ? chatScroll.current.scrollHeight
@@ -219,12 +209,6 @@ const ChatPopUp = () => {
         ['message']: text,
       })
     );
-  };
-
-  const handleSearchUser = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setSearchVal(event.currentTarget.value);
   };
   const renderDate = (chat: any, dateNum: any) => {
     const timestampDate = format(chat.createdAt, 'EEEE, dd/MM/yyyy');
@@ -375,224 +359,21 @@ const ChatPopUp = () => {
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
-            {/*<ul className="chatRight">
-              <li>
-                <Link to="javascript:void(0);">
-                  <img src={Images.AddIcon} alt="" className="" />
-                </Link>
-              </li>
-              <li>
-                <Link to="javascript:void(0);">
-                  <img src={Images.DotIcon} alt="" className="" />
-                </Link>
-              </li>
-            </ul>*/}
           </div>
         </div>
-        <div className="modal-body">
-          <div className="chat-search">
-            <button>
-              <img src={Images.SearchIcon} alt="" className="" />
-            </button>
-            <input
-              type="text"
-              placeholder="Search"
-              onChange={(e) => handleSearchUser(e)}
-            />
-          </div>
-          {/*<ul className="nav nav-tabs" id="myTab" role="tablist">
-            <li className="nav-item" role="presentation">
-              <button
-                className="nav-link"
-                id="spilt-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#spilt-tab"
-                type="button"
-                role="tab"
-                aria-controls="spilt-tab"
-                aria-selected="false"
-              >
-                <img src={Images.ClockIcon} alt="" className="" />
-              </button>
-            </li>
-          </ul> */}
-          <div className="tab-content" id="myTabContent">
-            <div
-              className="tab-pane fade show active"
-              id="home"
-              role="tabpanel"
-              aria-labelledby="home-tab"
-            >
-              <ul className="chat-listing-section">
-                {chatRoomList &&
-                  chatRoomList.length > 0 &&
-                  (searchVal === ''
-                    ? chatRoomList
-                    : chatRoomList.filter(({ firstName, lastName }) =>
-                        `${(firstName || '').trim().toLowerCase()} ${(
-                          lastName || ''
-                        )
-                          .trim()
-                          .toLowerCase()}`.includes(
-                          searchVal.trim().toLowerCase()
-                        )
-                      )
-                  ).map((obj, key) => {
-                    if (obj.userId != authUser?.id) {
-                      return (
-                        <li
-                          className={
-                            activeTabPropId == obj.userId ||
-                            (chatRoomUser.chatRoomType == 1 &&
-                              chatRoomUser.chatRoomId == obj.chatRoomId)
-                              ? 'active'
-                              : ''
-                          }
-                          key={key}
-                          onClick={() => handleChatClick(obj)}
-                          aria-hidden="true"
-                        >
-                          <div className="chatUser-info">
-                            <div
-                              className={
-                                onlineUsers.includes(+obj.userId)
-                                  ? 'status-badge active'
-                                  : 'status-badge'
-                              }
-                            >
-                              {obj.profilePic != '' && obj.profilePic != null && (
-                                <S3UserImage
-                                  user={{
-                                    id: obj.userId,
-                                    profileImage: obj.profilePic,
-                                  }}
-                                  className="img-fluid"
-                                />
-                              )}
-                              {(obj.profilePic == '' ||
-                                obj.profilePic == null) &&
-                                obj.chatRoomType != 1 && (
-                                  <img
-                                    src={Images.UserImage}
-                                    alt=""
-                                    className=""
-                                  />
-                                )}
-                              {obj.chatRoomType == 1 && (
-                                <img
-                                  src={Images.GroupChatIcon}
-                                  alt=""
-                                  className=""
-                                />
-                              )}
-                            </div>
-                            <div className="status-content">
-                              {obj.chatRoomType == 1 &&
-                              obj.chatRoomName != '' ? (
-                                <span>{obj.chatRoomName}</span>
-                              ) : (
-                                <span>{obj.firstName && obj.firstName}</span>
-                              )}
-
-                              <p
-                                dangerouslySetInnerHTML={{
-                                  __html: obj.latestMessage,
-                                }}
-                              ></p>
-                              <i>
-                                {obj.lastUsedDate &&
-                                  format(
-                                    +obj.lastUsedDate,
-                                    DEFAULT_DATE_TIME_FORMAT
-                                  )}
-                              </i>
-                            </div>
-                            {+obj.unreadCount > 0 && (
-                              <div className="notification-count">
-                                {obj.unreadCount}
-                              </div>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    }
-                  })}
-
-                {/* <li className="active">
-                  <div className="chatUser-info">
-                    <div className="status-badge active">
-                      <img src={Images.UserImage} alt="" className="" />
-                    </div>
-                    <div className="status-content">
-                      <span>Williams</span>
-                      <div className="animate-user-message text-truncate mb-0">
-                        typing
-                        <strong className="animate-typing">
-                          <strong className="dot ms-1"></strong>
-                          <strong className="dot ms-1"></strong>
-                          <strong className="dot ms-1"></strong>
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-                </li> */}
-              </ul>
-            </div>
-            <div
-              className="tab-pane fade"
-              id="profile"
-              role="tabpanel"
-              aria-labelledby="profile-tab"
-            >
-              ...
-            </div>
-            <div
-              className="tab-pane fade"
-              id="contact"
-              role="tabpanel"
-              aria-labelledby="contact-tab"
-            >
-              ...
-            </div>
-            <div
-              className="tab-pane fade"
-              id="contact"
-              role="tabpanel"
-              aria-labelledby="spilt-tab"
-            >
-              ...
-            </div>
-          </div>
-        </div>
+        <ChatRoomList
+          socket={socket}
+          chatRoomList={chatRoomList}
+          activeTabPropId={activeTabPropId}
+          authUser={authUser}
+          onlineUsers={onlineUsers}
+          chatRoomUser={chatRoomUser}
+          sendMessageData={sendMessageData}
+          setShowUploadContainer={setShowUploadContainer}
+          setSendAttachments={setSendAttachments}
+        />
       </div>
-      {!showChatBox && (
-        <div className="chat-front-view">
-          <div className="frontUser-Screen">
-            <div className="chatUser-info">
-              <div className="status-badge active">
-                {typeof authUser?.profileImage === 'string' ? (
-                  <>
-                    <S3UserImage user={authUser} className="img-fluid" />
-                  </>
-                ) : (
-                  <>
-                    <Base64Image
-                      className="img-fluid"
-                      src={authUser?.profileImage}
-                    />
-                  </>
-                )}
-              </div>
-              <div className="status-content">
-                <span>Welcome !</span>
-                <h3>
-                  {authUser?.firstName} {authUser?.lastName}
-                </h3>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {!showChatBox && <ChatWelcome authUser={authUser} />}
       {showChatBox && (
         <div className="chat-detail-container">
           <div className="chating-header">
