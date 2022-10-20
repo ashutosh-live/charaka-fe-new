@@ -1,31 +1,10 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import { Link } from 'react-router-dom';
+
 import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
-import { Base64Image, S3ChatAttachment, S3UserImage } from '../../helper';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import format from 'date-fns/format';
-import * as Images from '../../assets/images';
-import { ChatUser } from '../../utils/types';
-import {
-  DEFAULT_DATE_FORMAT,
-  DEFAULT_TIME_FORMAT,
-} from '../../utils/constant';
-import {
-  isFriday,
-  isThursday,
-  isToday,
-  isTuesday,
-  isWednesday,
-  isYesterday,
-  isMonday,
-} from 'date-fns';
-import TinyMCEEditor from '../Editor';
-import { saveAs } from 'file-saver';
 import {
   setChatRoomList,
-  addUserInGroup,
-  createChatGroup,
   setSendMessageData,
   setOnlineUsers,
   setChatRoomDetails,
@@ -34,19 +13,22 @@ import {
   setChatRoomNameForGroup,
   setChatGroupInChatList,
   addUserInChatGroup,
-  setActiveChatRoomUser,
   setNewGroupOnReciver,
   setChatRoomGroupUsers,
   setRemoveUserFromChatRoomList,
-  clearActiveChatRoom,
-  sendMessageToChatRoom,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
 import ChatRoomList from '../Chat/ChatRoomList';
 import ChatWelcome from '../Chat/ChatWelcome';
+import AddPeople from '../Chat/AddPeople';
+import ChatRoom from '../Chat/ChatRoom';
+import ChatRoomHeader from '../Chat/ChatRoomHeader';
+import UploadFile from '../Chat/UploadFile';
+import ChatSendMessage from '../Chat/ChatSendMessage';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
+  const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
   const {
@@ -58,14 +40,11 @@ const ChatPopUp = () => {
     showChatBox,
     chatRoomDetails,
   } = useAppSelector((state) => state.chat);
+  const chatScroll = useRef<HTMLDivElement>(null);
   const [socket, setSocket] = useState<any>(null);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [sendAttachments, setSendAttachments] = useState<object[]>([]);
-  const dates = new Set();
-  const socketUrl = process.env.SOCKET_URL;
-  const chatScroll = useRef<HTMLDivElement>(null);
   const [addPeople, setAddPeople] = useState<boolean>(false);
-  const [groupChatUsers, setGroupChatUsers] = useState<any[]>([]);
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
@@ -104,8 +83,6 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('sendMessageToChatRoom', async (response: any) => {
-        console.log('---I am in sendMessageToChatRoom---');
-        console.log(response);
         if (!response.error) {
           setShowUploadContainer(false);
           dispatch(setLatestMessage(response.data));
@@ -115,7 +92,6 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('createNewGroup', (response: any) => {
-        console.log('I am in createNewGroup');
         response.data.createdBy == authUser?.id
           ? dispatch(setChatGroupInChatList(response.data))
           : dispatch(setNewGroupOnReciver(response.data));
@@ -123,14 +99,10 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('removeUserFromChatGroup', (response: any) => {
-        console.log('removeUserFromChatGroup ---->', chatRoomUser.chatRoomId);
-        console.log(response.data.chatRoomId);
         if (response.data) {
-          console.log(response.data);
           if (response.data && response.data.userId == authUser?.id) {
             dispatch(setRemoveUserFromChatRoomList(response.data.chatRoomId));
           } else if (response.data && response.data.chatRoomId) {
-            console.log('I am in remove');
             dispatch(
               setChatRoomGroupUsers({
                 userId: response.data.userId,
@@ -138,22 +110,18 @@ const ChatPopUp = () => {
               })
             );
           }
-
-          //socket && socket.emit('getChatRoomList');
         }
       });
 
     socket &&
       socket.on('addUserInChatGroup', (response: any) => {
         if (response.data) {
-          console.log(response.data);
           dispatch(addUserInChatGroup(response.data));
         }
       });
 
     socket &&
       socket.on('changeChatGroupName', (response: any) => {
-        console.log(response);
         if (response.data) {
           dispatch(setChatRoomNameForGroup(response.data));
         }
@@ -184,155 +152,9 @@ const ChatPopUp = () => {
     const scroll = scrollHeight - clientHeight;
     chatScroll.current && chatScroll.current.scrollTo(0, scroll);
   };
-  const handleSendMessage = async () => {
-    if (
-      (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
-      sendMessageData.chatRoomFiles.length > 0
-    ) {
-      setSendMessageData({
-        ...sendMessageData,
-        ['recieverId']: chatRoomUser.userId,
-        ['chatRoomId']: chatRoomUser.chatRoomId,
-      });
-      dispatch(
-        sendMessageToChatRoom(socket, sendMessageData, chatRoomDetails, () =>
-          setShowUploadContainer(false)
-        )
-      );
-    }
-  };
-
-  const handleInputChange = (text: string) => {
-    dispatch(
-      setSendMessageData({
-        ...sendMessageData,
-        ['message']: text,
-      })
-    );
-  };
-  const renderDate = (chat: any, dateNum: any) => {
-    const timestampDate = format(chat.createdAt, 'EEEE, dd/MM/yyyy');
-    // Add to Set so it does not render again
-    dates.add(dateNum);
-    return (
-      <li>
-        <div className="chat-day-title">
-          <span className="title">
-            {isToday(chat.createdAt)
-              ? 'Today'
-              : isYesterday(chat.createdAt)
-              ? 'Yesterday'
-              : isMonday(chat.createdAt)
-              ? 'Monday'
-              : isTuesday(chat.createdAt)
-              ? 'Tuesday'
-              : isWednesday(chat.createdAt)
-              ? 'Wednesday'
-              : isThursday(chat.createdAt)
-              ? 'Thursday'
-              : isFriday(chat.createdAt)
-              ? 'Firday'
-              : timestampDate}{' '}
-          </span>
-        </div>
-      </li>
-    );
-  };
-
-  //Function to upload files
-  const uploadFiles1 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setShowUploadContainer(true);
-    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
-      file,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    }));
-    setSendAttachments(chatRoomFiles);
-    dispatch(
-      setSendMessageData({
-        ...sendMessageData,
-        ['chatRoomFiles']: chatRoomFiles,
-      })
-    );
-  };
-  //to add more files
-  const addUploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
-      file,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    }));
-    const mergesFiles = [...sendAttachments, ...chatRoomFiles];
-    setSendAttachments(mergesFiles);
-    dispatch(
-      setSendMessageData({
-        ...sendMessageData,
-        ['chatRoomFiles']: mergesFiles,
-      })
-    );
-  };
-  //delete file from the attachment
-  const deleteFile = (index: number) => {
-    const updateAttachments = sendAttachments.filter(
-      (file, fileIndex) => fileIndex != index
-    );
-    setSendAttachments(updateAttachments);
-    dispatch(
-      setSendMessageData({
-        ...sendMessageData,
-        ['chatRoomFiles']: updateAttachments,
-      })
-    );
-  };
-
-  const downloadFile = (file: any) => {
-    saveAs(
-      process.env.S3_BASE_URL + '/' + file.fileName.trim(),
-      file.originalName
-    ); // Put your image url here.
-  };
 
   const handleAddPeople = () => {
-    chatRoomUser.chatRoomType != 1 && setGroupChatUsers([chatRoomUser]);
     setAddPeople(true);
-    setShowGrpDetails(false);
-  };
-
-  const handleCloseAddPeople = () => {
-    setAddPeople(false);
-    setGroupChatUsers([]);
-  };
-
-  const onChangeCheckBox = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    userObj: any
-  ) => {
-    if (event.currentTarget.checked) {
-      setGroupChatUsers([...groupChatUsers, userObj]);
-    } else {
-      removeGroupUser(userObj);
-    }
-  };
-
-  const removeGroupUser = (userObj: any) => {
-    setGroupChatUsers(
-      groupChatUsers.filter((a) => a.userId !== userObj.userId)
-    );
-  };
-
-  const handleCreateGroup = () => {
-    chatRoomUser.chatRoomType != 1 &&
-      dispatch(createChatGroup(socket, groupChatUsers));
-    chatRoomUser.chatRoomType == 1 &&
-      dispatch(addUserInGroup(socket, groupChatUsers, chatRoomUser.chatRoomId));
-
-    setAddPeople(false);
-    setGroupChatUsers([]);
-  };
-
-  const handleCloseAddGroup = () => {
     setShowGrpDetails(false);
   };
 
@@ -346,368 +168,45 @@ const ChatPopUp = () => {
       })
     );
   };
-  const handleLogoClick = () => {
-    dispatch(clearActiveChatRoom());
-  };
+
   return (
     <div className="modal-body">
-      <div className="chat-Listing-block">
-        <div className="modal-header">
-          <div className="chat-header">
-            <h3>
-              <Link to="#" title="" onClick={handleLogoClick}>
-                <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
-              </Link>
-            </h3>
-          </div>
-        </div>
-        <ChatRoomList
-          socket={socket}
-          chatRoomList={chatRoomList}
-          activeTabPropId={activeTabPropId}
-          authUser={authUser}
-          onlineUsers={onlineUsers}
-          chatRoomUser={chatRoomUser}
-          sendMessageData={sendMessageData}
-          setShowUploadContainer={setShowUploadContainer}
-          setSendAttachments={setSendAttachments}
-        />
-      </div>
+      <ChatRoomList
+        socket={socket}
+        chatRoomList={chatRoomList}
+        activeTabPropId={activeTabPropId}
+        authUser={authUser}
+        onlineUsers={onlineUsers}
+        chatRoomUser={chatRoomUser}
+        sendMessageData={sendMessageData}
+        setShowUploadContainer={() => setShowUploadContainer(false)}
+        setSendAttachments={setSendAttachments}
+      />
+
       {!showChatBox && <ChatWelcome authUser={authUser} />}
       {showChatBox && (
         <div className="chat-detail-container">
-          <div className="chating-header">
-            <div className="chatHead-Top">
-              <div className="status-badge">
-                {chatRoomUser.profilePic != '' &&
-                  chatRoomUser.profilePic != null && (
-                    <S3UserImage
-                      user={{
-                        id: chatRoomUser.userId,
-                        profileImage: chatRoomUser.profilePic,
-                      }}
-                      className="img-fluid"
-                    />
-                  )}
-                {(chatRoomUser.profilePic == '' ||
-                  chatRoomUser.profilePic == null) &&
-                  chatRoomUser.chatRoomType != 1 && (
-                    <img src={Images.UserImage} alt="" className="" />
-                  )}
-                {chatRoomUser.chatRoomType == 1 && (
-                  <img src={Images.GroupChatIcon} alt="" className="" />
-                )}
-              </div>
-              <div
-                className={
-                  onlineUsers.includes(+chatRoomUser.userId)
-                    ? 'chatName1 active'
-                    : 'chatName1 inActive'
-                }
-              >
-                <label>
-                  {(chatRoomUser.chatRoomType == 1 &&
-                    chatRoomUser.chatRoomName) ||
-                    chatRoomUser.firstName}
-                </label>
-
-                {chatRoomUser.chatGroupUser &&
-                chatRoomUser.chatGroupUser.length > 1 ? (
-                  <span
-                    onClick={() => setShowGrpDetails(true)}
-                    aria-hidden={true}
-                  >
-                    {chatRoomUser.chatGroupUser.length} participants
-                  </span>
-                ) : (
-                  <span>
-                    {onlineUsers.includes(+chatRoomUser.userId) && (
-                      <span>Active Now</span>
-                    )}
-                  </span>
-                )}
-              </div>
-            </div>
-            <ul className="chatRight">
-              <li>
-                <Link to="#">
-                  <span onClick={handleAddPeople} aria-hidden={true}>
-                    <img
-                      src={Images.UserAddInChatIcon}
-                      alt=""
-                      className="imgFirst"
-                    />
-                    <img
-                      src={Images.UserAddInChatIconHover}
-                      alt=""
-                      className="imgHover"
-                    />
-                  </span>
-                </Link>
-              </li>
-
-              <li>
-                <Link to="#">
-                  <span>
-                    <img src={Images.CallIcon} alt="" className="imgFirst" />
-                    <img
-                      src={Images.CallIconHover}
-                      alt=""
-                      className="imgHover"
-                    />
-                  </span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="converstion-container">
-            <ul className="converstion-listing">
-              {chatRoomDetails &&
-                chatRoomDetails.map((obj: any, key) => {
-                  const dateNum = format(+obj.createdAt, DEFAULT_DATE_FORMAT);
-                  const filesArray = obj.file && JSON.parse(obj.file);
-                  const senderDetailsIndex =
-                    obj.chatRoomType == 1
-                      ? obj.chatGroupUser.findIndex(
-                          (user: any) => user.userId == obj.userId
-                        )
-                      : chatRoomList.findIndex(
-                          (user) => user.userId == obj.userId
-                        );
-                  const senderProfilePic =
-                    senderDetailsIndex > -1
-                      ? chatRoomList[senderDetailsIndex].profilePic
-                      : '';
-
-                  const index =
-                    chatRoomUser.chatRoomType == 1
-                      ? chatRoomUser.chatGroupUser.findIndex(
-                          (u) => u.userId == obj.userId
-                        )
-                      : -1;
-                  return (
-                    <>
-                      {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
-                      {filesArray &&
-                        filesArray.images &&
-                        filesArray.images.length > 0 && (
-                          <li
-                            className={
-                              obj.userId == authUser?.id ? ' rightMeassage' : ''
-                            }
-                          >
-                            <div className="user-chat-content imageUplaodSec-New">
-                              <div className="element-wrap">
-                                <div className="file-first-col">
-                                  <ul className="imagefiles">
-                                    {filesArray.images.map(
-                                      (image: any, index: number) => {
-                                        return (
-                                          <li key={index}>
-                                            <div className="pictureFile">
-                                              <S3ChatAttachment
-                                                chat={image}
-                                                onClick={() =>
-                                                  downloadFile(image)
-                                                }
-                                              />
-                                            </div>
-                                          </li>
-                                        );
-                                      }
-                                    )}
-                                  </ul>
-                                </div>
-                              </div>
-                            </div>
-                          </li>
-                        )}
-                      {filesArray &&
-                        filesArray.files &&
-                        filesArray.files.map((file: any, index: number) => {
-                          return (
-                            <li
-                              key={index}
-                              className={
-                                obj.userId == authUser?.id
-                                  ? 'rightMeassage'
-                                  : ''
-                              }
-                            >
-                              <div className="user-chat-content">
-                                <div className="element-wrap">
-                                  <div className="file-first-col">
-                                    <div className="fileIcon">
-                                      <img
-                                        src={Images.ChatFilesIcon}
-                                        alt=""
-                                        onClick={() => downloadFile(file)}
-                                        aria-hidden={true}
-                                      />
-                                    </div>
-                                    <div className="fileName">
-                                      <span>{file.originalName}</span>
-                                      {/* <strong>12.5 MB</strong> */}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
-                          );
-                        })}
-                      <li
-                        key={key}
-                        className={
-                          obj.userId == authUser?.id ? 'rightMeassage' : ''
-                        }
-                      >
-                        <div className="status-badge rightSet">
-                          {obj.userId == authUser?.id ? (
-                            <>
-                              <S3UserImage
-                                user={authUser}
-                                className="img-fluid"
-                              />
-                            </>
-                          ) : senderProfilePic == '' ? (
-                            <>
-                              <img src={Images.UserImage} alt="" className="" />
-                            </>
-                          ) : (
-                            <>
-                              <S3UserImage
-                                user={{
-                                  id: obj.userId,
-                                  profileImage: senderProfilePic,
-                                }}
-                                className="img-fluid"
-                              />
-                            </>
-                          )}
-                        </div>
-                        <div className="status-content">
-                          {obj.message && (
-                            <div
-                              className="received_withd_msg"
-                              dangerouslySetInnerHTML={{ __html: obj.message }}
-                            ></div>
-                          )}
-
-                          <div>
-                            <span className="time_date">
-                              {chatRoomUser.chatRoomType == 1 &&
-                                index > -1 &&
-                                chatRoomUser.chatGroupUser[index].firstName +
-                                  ', '}
-                              {format(+obj.createdAt, DEFAULT_TIME_FORMAT)}
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    </>
-                  );
-                })}
-            </ul>
-            <div ref={chatScroll}></div>
-          </div>
+          <ChatRoomHeader
+            chatRoomUser={chatRoomUser}
+            onlineUsers={onlineUsers}
+            handleAddPeople={handleAddPeople}
+            setShowGrpDetails={() => setShowGrpDetails(true)}
+          />
+          <ChatRoom
+            chatRoomList={chatRoomList}
+            chatRoomDetails={chatRoomDetails}
+            authUser={authUser}
+            chatRoomUser={chatRoomUser}
+          />
           {showUploadContainer && (
-            <div className="uploadContainer">
-              <div className="fullLeft-view">
-                <div className="sliderFull-View">
-                  <Link
-                    to="#"
-                    className="slideClose"
-                    onClick={handleAttachmentClose}
-                    aria-hidden={true}
-                  >
-                    <img src={Images.CloseChat} alt={''} />
-                  </Link>
-                  <div className="sliderMiddle">
-                    <div className="scrollImageSection">
-                      {sendAttachments &&
-                        sendAttachments.map((file: any, KEY) => {
-                          console.log(file);
-                          if (
-                            file.type.includes('image') &&
-                            KEY == sendAttachments.length - 1
-                          ) {
-                            return (
-                              <Base64Image
-                                key={KEY}
-                                className="fullImg"
-                                src={file.file}
-                              />
-                            );
-                          }
-                          if (
-                            !file.type.includes('image') &&
-                            KEY == sendAttachments.length - 1
-                          ) {
-                            return (
-                              <>
-                                <img src={Images.DocImage} alt="" />
-                                <label htmlfor="" className="docName">
-                                  {file.name}
-                                </label>
-                              </>
-                            );
-                          }
-                        })}
-                    </div>
-                  </div>
-                  <ul className="galleryAction">
-                    {sendAttachments &&
-                      sendAttachments.map((file: any, index) => {
-                        return (
-                          <li key={index}>
-                            {file.type.includes('image') && (
-                              <Base64Image
-                                className="fullImg"
-                                src={file.file}
-                              />
-                            )}
-                            {!file.type.includes('image') && (
-                              <img src={Images.DocSmallThumbnail} alt="" />
-                            )}
-
-                            <span
-                              className="closeDiv"
-                              onClick={() => deleteFile(index)}
-                              aria-hidden={true}
-                            >
-                              <img
-                                className="imgFirst"
-                                src={Images.CloseChat}
-                                alt={'' + index}
-                              />{' '}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    <li>
-                      <label htmlFor="formFile">
-                        <img
-                          className="addMore"
-                          alt={''}
-                          src={Images.PlusAct}
-                        />
-                        <input
-                          className=""
-                          type="file"
-                          multiple={true}
-                          id="formFile"
-                          style={{ display: 'none' }}
-                          onChange={addUploadFiles}
-                          accept="/*"
-                        />
-                      </label>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <UploadFile
+              sendAttachments={sendAttachments}
+              sendMessageData={sendMessageData}
+              setSendAttachments={setSendAttachments}
+              handleAttachmentClose={handleAttachmentClose}
+            />
           )}
-          <div className="type_msg">
+          {/* <div className="type_msg">
             <TinyMCEEditor
               value={sendMessageData.message || ''}
               init={{
@@ -767,139 +266,28 @@ const ChatPopUp = () => {
                 </li>
               </ul>
             </div>
-          </div>
+          </div> */}
+          <ChatSendMessage
+            socket={socket}
+            sendMessageData={sendMessageData}
+            showUploadContainer={showUploadContainer}
+            chatRoomUser={chatRoomUser}
+            chatRoomDetails={chatRoomDetails}
+            setSendAttachments={setSendAttachments}
+            setShowUploadContainer={() => setShowUploadContainer(false)}
+          />
         </div>
       )}
       {addPeople && (
-        <div className="chatAddUser-Block">
-          <div className="addUser-Window">
-            <div className="addUserHeader">
-              <h2>Add to Group</h2>
-              <Link className="closeWindow" to="#">
-                <img
-                  src={Images.CloseChat}
-                  alt={''}
-                  onClick={handleCloseAddPeople}
-                  aria-hidden={true}
-                />
-              </Link>
-            </div>
-            <ul className="userSelected-list">
-              {groupChatUsers &&
-                groupChatUsers.length > 0 &&
-                groupChatUsers.map((obj, KEY) => {
-                  if (obj.userId != activeTabPropId) {
-                    return (
-                      <li key={KEY}>
-                        <Link className="removeUser" to="#">
-                          <img
-                            src={Images.CloseChat}
-                            alt={''}
-                            onClick={() => removeGroupUser(obj)}
-                            aria-hidden={true}
-                          />
-                        </Link>
-                        <div className="status-badge">
-                          {obj.profilePic != '' && obj.profilePic != null && (
-                            <S3UserImage
-                              user={{
-                                id: obj.userId,
-                                profileImage: obj.profilePic,
-                              }}
-                              className="img-fluid"
-                            />
-                          )}
-                          {obj.profilePic == '' ||
-                            (obj.profilePic == null && (
-                              <img src={Images.UserImage} alt="" className="" />
-                            ))}
-                        </div>
-                        <label className="userName">
-                          {obj.firstName && obj.firstName}{' '}
-                          {obj.lastName && obj.lastName}
-                        </label>
-                      </li>
-                    );
-                  }
-                })}
-            </ul>
-            <ul className="addUser-listing">
-              {chatRoomList &&
-                chatRoomList.length > 0 &&
-                chatRoomList.map((obj, KEY) => {
-                  const activeGrpIds = activeTabPropId.split(',');
-                  console.log(activeGrpIds);
-                  if (
-                    !activeGrpIds.includes(obj.userId.toString()) &&
-                    obj.userId != authUser?.id &&
-                    obj.chatRoomType != 1
-                  ) {
-                    return (
-                      <li key={KEY}>
-                        <div className="chatUser-info">
-                          <div
-                            className={
-                              onlineUsers.includes(+obj.userId)
-                                ? 'status-badge active'
-                                : 'status-badge'
-                            }
-                          >
-                            {obj.profilePic != '' && obj.profilePic != null && (
-                              <S3UserImage
-                                user={{
-                                  id: obj.userId,
-                                  profileImage: obj.profilePic,
-                                }}
-                                className="img-fluid"
-                              />
-                            )}
-                            {obj.profilePic == '' ||
-                              (obj.profilePic == null && (
-                                <img
-                                  src={Images.UserImage}
-                                  alt=""
-                                  className=""
-                                />
-                              ))}
-                          </div>
-                          <div className="status-content">
-                            <span>
-                              {obj.firstName && obj.firstName}{' '}
-                              {obj.lastName && obj.lastName}
-                            </span>
-                          </div>
-                          <div className="checkbox">
-                            <input
-                              type="checkbox"
-                              name="selectedPeople"
-                              id={obj.userId.toString()}
-                              value={obj.userId}
-                              checked={groupChatUsers.find(
-                                (o) => o.userId === obj.userId
-                              )}
-                              onChange={(e) => onChangeCheckBox(e, obj)}
-                            />
-                            <label htmlFor={obj.userId.toString()}></label>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  }
-                })}
-            </ul>
-            <div className="doneBtn-block">
-              <button
-                type="button"
-                value="Done"
-                className="doneBtn"
-                aria-hidden={true}
-                onClick={() => handleCreateGroup()}
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
+        <AddPeople
+          socket={socket}
+          chatRoomList={chatRoomList}
+          activeTabPropId={activeTabPropId}
+          authUser={authUser}
+          onlineUsers={onlineUsers}
+          chatRoomUser={chatRoomUser}
+          handleCloseAddPeople={() => setAddPeople(false)}
+        />
       )}
       {showGrpDetails && (
         <AddGroup
@@ -908,7 +296,7 @@ const ChatPopUp = () => {
           chatRoomUser={chatRoomUser}
           onlineUsers={onlineUsers}
           handleAddPeople={handleAddPeople}
-          handleClose={handleCloseAddGroup}
+          handleClose={() => setShowGrpDetails(false)}
         />
       )}
     </div>
