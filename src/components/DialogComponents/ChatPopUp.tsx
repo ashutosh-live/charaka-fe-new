@@ -40,6 +40,7 @@ import {
   setNewGroupOnReciver,
   setChatRoomGroupUsers,
   setRemoveUserFromChatRoomList,
+  clearActiveChatRoom,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
 
@@ -414,13 +415,16 @@ const ChatPopUp = () => {
       })
     );
   };
+  const handleLogoClick = () => {
+    dispatch(clearActiveChatRoom());
+  };
   return (
     <div className="modal-body">
       <div className="chat-Listing-block">
         <div className="modal-header">
           <div className="chat-header">
             <h3>
-              <Link to="#" title="">
+              <Link to="#" title="" onClick={handleLogoClick}>
                 <img src={Images.LogoSvg} alt="logo" className="charaka-logo" />
               </Link>
             </h3>
@@ -519,10 +523,17 @@ const ChatPopUp = () => {
                                 />
                               )}
                               {(obj.profilePic == '' ||
-                                obj.profilePic == null ||
-                                obj.chatRoomType == 1) && (
+                                obj.profilePic == null) &&
+                                obj.chatRoomType != 1 && (
+                                  <img
+                                    src={Images.UserImage}
+                                    alt=""
+                                    className=""
+                                  />
+                                )}
+                              {obj.chatRoomType == 1 && (
                                 <img
-                                  src={Images.UserImage}
+                                  src={Images.GroupChatIcon}
                                   alt=""
                                   className=""
                                 />
@@ -640,7 +651,6 @@ const ChatPopUp = () => {
           <div className="chating-header">
             <div className="chatHead-Top">
               <div className="status-badge">
-                {/* <img className="img-circle" src="img/profile-big.jpg" alt="" /> */}
                 {chatRoomUser.profilePic != '' &&
                   chatRoomUser.profilePic != null && (
                     <S3UserImage
@@ -652,9 +662,12 @@ const ChatPopUp = () => {
                     />
                   )}
                 {(chatRoomUser.profilePic == '' ||
-                  chatRoomUser.profilePic == null ||
-                  chatRoomUser.chatRoomType == 1) && (
-                  <img src={Images.UserImage} alt="" className="" />
+                  chatRoomUser.profilePic == null) &&
+                  chatRoomUser.chatRoomType != 1 && (
+                    <img src={Images.UserImage} alt="" className="" />
+                  )}
+                {chatRoomUser.chatRoomType == 1 && (
+                  <img src={Images.GroupChatIcon} alt="" className="" />
                 )}
               </div>
               <div
@@ -717,18 +730,6 @@ const ChatPopUp = () => {
                   </span>
                 </Link>
               </li>
-              {/* <li>
-                <Link to="javascript:void(0);">
-                  <span>
-                    <img src={Images.VideoIcon} alt="" className="imgFirst" />
-                    <img
-                      src={Images.VideoIconHover}
-                      alt=""
-                      className="imgHover"
-                    />
-                  </span>
-                </Link>
-              </li> */}
             </ul>
           </div>
           <div className="converstion-container">
@@ -759,33 +760,40 @@ const ChatPopUp = () => {
                   return (
                     <>
                       {dates.has(dateNum) ? null : renderDate(obj, dateNum)}
-                      {filesArray && filesArray.images && (
-                        <li
-                          className={
-                            obj.userId == authUser?.id ? ' rightMeassage' : ''
-                          }
-                        >
-                          <div className="user-chat-content imageUplaodSec-New">
-                            <div className="element-wrap">
-                              <div className="file-first-col">
-                                <ul className="imagefiles">
-                                  {filesArray.images.map(
-                                    (image: any, index: number) => {
-                                      return (
-                                        <li key={index}>
-                                          <div className="pictureFile">
-                                            <S3ChatAttachment chat={image} />
-                                          </div>
-                                        </li>
-                                      );
-                                    }
-                                  )}
-                                </ul>
+                      {filesArray &&
+                        filesArray.images &&
+                        filesArray.images.length > 0 && (
+                          <li
+                            className={
+                              obj.userId == authUser?.id ? ' rightMeassage' : ''
+                            }
+                          >
+                            <div className="user-chat-content imageUplaodSec-New">
+                              <div className="element-wrap">
+                                <div className="file-first-col">
+                                  <ul className="imagefiles">
+                                    {filesArray.images.map(
+                                      (image: any, index: number) => {
+                                        return (
+                                          <li key={index}>
+                                            <div className="pictureFile">
+                                              <S3ChatAttachment
+                                                chat={image}
+                                                onClick={() =>
+                                                  downloadFile(image)
+                                                }
+                                              />
+                                            </div>
+                                          </li>
+                                        );
+                                      }
+                                    )}
+                                  </ul>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </li>
-                      )}
+                          </li>
+                        )}
                       {filesArray &&
                         filesArray.files &&
                         filesArray.files.map((file: any, index: number) => {
@@ -814,15 +822,11 @@ const ChatPopUp = () => {
                                       {/* <strong>12.5 MB</strong> */}
                                     </div>
                                   </div>
-                                  {/* <div className="fileDownload">
-                                    <img src={Images.ChatDownlaod} alt="" />
-                                  </div> */}
                                 </div>
                               </div>
                             </li>
                           );
                         })}
-
                       <li
                         key={key}
                         className={
@@ -894,6 +898,7 @@ const ChatPopUp = () => {
                     <div className="scrollImageSection">
                       {sendAttachments &&
                         sendAttachments.map((file: any, KEY) => {
+                          console.log(file);
                           if (
                             file.type.includes('image') &&
                             KEY == sendAttachments.length - 1
@@ -914,7 +919,7 @@ const ChatPopUp = () => {
                               <>
                                 <img src={Images.DocImage} alt="" />
                                 <label htmlfor="" className="docName">
-                                  {file.fileName}
+                                  {file.name}
                                 </label>
                               </>
                             );

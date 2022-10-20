@@ -69,6 +69,18 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
     },
+    clearActiveChat: (state) => {
+      state.errorMsg = '';
+      state.successMsg = '';
+      state.error = false;
+      state.msg = '';
+      state.chatRoomUser = <ChatUser>{};
+      state.activeTabPropId = '';
+      state.chatRoomDetails = <any[]>[];
+      state.showChatBox = false;
+      state.sendMessageData = <SendMessage>{};
+      state.lastPrimaryKey = '';
+    },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
     },
@@ -258,6 +270,7 @@ export const chatSlice = createSlice({
 export const {
   clearState,
   inProgress,
+  clearActiveChat,
   clearStateAfterClose,
   getSocketConnection,
   getChatRoomList,
@@ -295,6 +308,9 @@ export const setSocketConnection =
   };
 export const closeSocketConnection = () => async (dispatch: AppDispatch) => {
   dispatch(clearStateAfterClose());
+};
+export const clearActiveChatRoom = () => async (dispatch: AppDispatch) => {
+  dispatch(clearActiveChat());
 };
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
