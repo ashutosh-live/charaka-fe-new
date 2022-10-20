@@ -19,6 +19,7 @@ interface Chat {
   sendMessageData: SendMessage;
   onlineUsers: number[];
   lastPrimaryKey: string;
+  sendAttachments: object[];
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -35,6 +36,7 @@ const initialState: Chat = {
   sendMessageData: <SendMessage>{},
   onlineUsers: <number[]>[],
   lastPrimaryKey: '',
+  sendAttachments: <object[]>[],
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -54,6 +56,7 @@ export const chatSlice = createSlice({
       state.sendMessageData = <SendMessage>{};
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
+      state.sendAttachments = <object[]>[];
     },
     clearStateAfterClose: (state) => {
       state.errorMsg = '';
@@ -68,6 +71,7 @@ export const chatSlice = createSlice({
       state.sendMessageData = <SendMessage>{};
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
+      state.sendAttachments = <object[]>[];
     },
     clearActiveChat: (state) => {
       state.errorMsg = '';
@@ -80,6 +84,7 @@ export const chatSlice = createSlice({
       state.showChatBox = false;
       state.sendMessageData = <SendMessage>{};
       state.lastPrimaryKey = '';
+      state.sendAttachments = <object[]>[];
     },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
@@ -271,6 +276,9 @@ export const chatSlice = createSlice({
         state.showChatBox = false;
       }
     },
+    getSendAttachments: (state, action: PayloadAction<object[]>) => {
+      state.sendAttachments = action.payload;
+    },
   },
 });
 export const {
@@ -296,6 +304,7 @@ export const {
   getChatRoomName,
   getNewGroupOnReciver,
   getRemoveUserFromChatRoomList,
+  getSendAttachments,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -465,9 +474,14 @@ export const setActiveChatRoomUser =
         ['message']: '',
       })
     );
+    dispatch(getSendAttachments([]));
     if (userObj.chatRoomId && userObj.chatRoomId > 0) {
       socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
     }
     callback && callback();
+  };
+export const setSendAttachments =
+  (sendAttachments: object[]) => async (dispatch: AppDispatch) => {
+    dispatch(getSendAttachments(sendAttachments));
   };
 export default chatSlice.reducer;

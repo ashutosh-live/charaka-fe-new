@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-
 import { useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -16,6 +14,7 @@ import {
   setNewGroupOnReciver,
   setChatRoomGroupUsers,
   setRemoveUserFromChatRoomList,
+  setSendAttachments,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
 import ChatRoomList from '../Chat/ChatRoomList';
@@ -39,11 +38,12 @@ const ChatPopUp = () => {
     onlineUsers,
     showChatBox,
     chatRoomDetails,
+    sendAttachments,
   } = useAppSelector((state) => state.chat);
   const chatScroll = useRef<HTMLDivElement>(null);
   const [socket, setSocket] = useState<any>(null);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
-  const [sendAttachments, setSendAttachments] = useState<object[]>([]);
+  //const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const [addPeople, setAddPeople] = useState<boolean>(false);
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
@@ -160,7 +160,7 @@ const ChatPopUp = () => {
 
   const handleAttachmentClose = () => {
     setShowUploadContainer(false);
-    setSendAttachments([]);
+    dispatch(setSendAttachments([]));
     dispatch(
       setSendMessageData({
         ...sendMessageData,
@@ -180,7 +180,6 @@ const ChatPopUp = () => {
         chatRoomUser={chatRoomUser}
         sendMessageData={sendMessageData}
         setShowUploadContainer={() => setShowUploadContainer(false)}
-        setSendAttachments={setSendAttachments}
       />
 
       {!showChatBox && <ChatWelcome authUser={authUser} />}
@@ -202,79 +201,17 @@ const ChatPopUp = () => {
             <UploadFile
               sendAttachments={sendAttachments}
               sendMessageData={sendMessageData}
-              setSendAttachments={setSendAttachments}
               handleAttachmentClose={handleAttachmentClose}
             />
           )}
-          {/* <div className="type_msg">
-            <TinyMCEEditor
-              value={sendMessageData.message || ''}
-              init={{
-                height: 150,
-                menubar: false,
-                branding: false,
-                plugins: ['emoticons'],
-                toolbar:
-                  'formatselect | ' +
-                  'bold italic  | ' +
-                  'removeformat | emoticons ',
-                setup: (editor: any) => {
-                  editor.on('focus', function (e: any) {
-                    const element = editor.getContainer();
-                    if (element) {
-                      element.style.borderColor = '#eee';
-                    }
-                  });
-                  editor.on('blur', function (e: any) {
-                    const element = editor.getContainer();
-                    if (element) {
-                      element.style.borderColor = '#707070';
-                    }
-                  });
-                },
-              }}
-              onEditorChange={handleInputChange}
-              textareaName="content"
-            />
-
-            <div className="input_msg_write">
-              <ul className="action-Icon">
-                {!showUploadContainer && (
-                  <li>
-                    <label htmlFor="formFile">
-                      <img src={Images.AttachIcon} alt="" className="" />
-                      <input
-                        type="file"
-                        multiple={true}
-                        id="formFile"
-                        style={{ display: 'none' }}
-                        onChange={uploadFiles1}
-                        accept="/*"
-                      />
-                    </label>
-                  </li>
-                )}
-
-                <li>
-                  <img
-                    src={Images.SendIcon}
-                    alt=""
-                    className=""
-                    onClick={handleSendMessage}
-                    aria-hidden="true"
-                  />
-                </li>
-              </ul>
-            </div>
-          </div> */}
           <ChatSendMessage
             socket={socket}
             sendMessageData={sendMessageData}
             showUploadContainer={showUploadContainer}
             chatRoomUser={chatRoomUser}
             chatRoomDetails={chatRoomDetails}
-            setSendAttachments={setSendAttachments}
-            setShowUploadContainer={() => setShowUploadContainer(false)}
+            hideShowUploadContainer={() => setShowUploadContainer(false)}
+            displayShowUploadContainer={() => setShowUploadContainer(true)}
           />
         </div>
       )}

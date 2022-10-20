@@ -2,7 +2,11 @@ import { ChatUser, SendMessage } from '../../utils/types';
 import TinyMCEEditor from '../Editor';
 import * as Images from '../../assets/images';
 import { useAppDispatch } from '../../hooks';
-import { sendMessageToChatRoom, setSendMessageData } from '../../slices/chat';
+import {
+  sendMessageToChatRoom,
+  setSendAttachments,
+  setSendMessageData,
+} from '../../slices/chat';
 
 interface ChatSendMessageProp {
   socket: any;
@@ -10,8 +14,8 @@ interface ChatSendMessageProp {
   sendMessageData: SendMessage;
   showUploadContainer: boolean;
   chatRoomDetails: any[];
-  setShowUploadContainer: VoidFunction;
-  setSendAttachments: ([]) => {};
+  hideShowUploadContainer: VoidFunction;
+  displayShowUploadContainer: VoidFunction;
 }
 
 const ChatSendMessage = ({
@@ -20,7 +24,8 @@ const ChatSendMessage = ({
   chatRoomUser,
   showUploadContainer,
   chatRoomDetails,
-  setShowUploadContainer,
+  hideShowUploadContainer,
+  displayShowUploadContainer,
 }: ChatSendMessageProp) => {
   const dispatch = useAppDispatch();
   const handleInputChange = (text: string) => {
@@ -46,20 +51,20 @@ const ChatSendMessage = ({
           socket,
           sendMessageData,
           chatRoomDetails,
-          () => setShowUploadContainer
+          hideShowUploadContainer
         )
       );
     }
   };
   const uploadFiles1 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setShowUploadContainer(true);
+    displayShowUploadContainer();
     const chatRoomFiles = [...event.currentTarget.files].map((file) => ({
       file,
       name: file.name,
       type: file.type,
       size: file.size,
     }));
-    setSendAttachments(chatRoomFiles);
+    dispatch(setSendAttachments(chatRoomFiles));
     dispatch(
       setSendMessageData({
         ...sendMessageData,

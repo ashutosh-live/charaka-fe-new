@@ -17,7 +17,6 @@ interface ChatRoomListProp {
   chatRoomUser: ChatUser;
   sendMessageData: SendMessage;
   setShowUploadContainer: VoidFunction;
-  setSendAttachments: ([]) => VoidFunction;
 }
 
 const ChatRoomList = ({
@@ -29,7 +28,6 @@ const ChatRoomList = ({
   chatRoomUser,
   sendMessageData,
   setShowUploadContainer,
-  setSendAttachments,
 }: ChatRoomListProp) => {
   const dispatch = useAppDispatch();
   const [searchVal, setSearchVal] = useState('');
@@ -37,7 +35,6 @@ const ChatRoomList = ({
     dispatch(
       setActiveChatRoomUser(socket, userObj, sendMessageData, () => {
         setShowUploadContainer;
-        setSendAttachments([]);
       })
     );
   };

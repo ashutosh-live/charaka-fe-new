@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Base64Image } from '../../helper';
 import * as Images from '../../assets/images';
-import { setSendMessageData } from '../../slices/chat';
+import { setSendAttachments, setSendMessageData } from '../../slices/chat';
 import { SendMessage } from '../../utils/types';
 import { useAppDispatch } from '../../hooks';
 
@@ -9,13 +9,11 @@ interface UploadFileProp {
   sendAttachments: object[];
   sendMessageData: SendMessage;
   handleAttachmentClose: VoidFunction;
-  setSendAttachments: ([]) => VoidFunction;
 }
 const UploadFile = ({
   sendAttachments,
   sendMessageData,
   handleAttachmentClose,
-  setSendAttachments,
 }: UploadFileProp) => {
   const dispatch = useAppDispatch();
   const addUploadFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +24,7 @@ const UploadFile = ({
       size: file.size,
     }));
     const mergesFiles = [...sendAttachments, ...chatRoomFiles];
-    setSendAttachments(mergesFiles);
+    dispatch(setSendAttachments(mergesFiles));
     dispatch(
       setSendMessageData({
         ...sendMessageData,
@@ -39,7 +37,7 @@ const UploadFile = ({
     const updateAttachments = sendAttachments.filter(
       (file, fileIndex) => fileIndex != index
     );
-    setSendAttachments(updateAttachments);
+    dispatch(setSendAttachments(updateAttachments));
     dispatch(
       setSendMessageData({
         ...sendMessageData,
