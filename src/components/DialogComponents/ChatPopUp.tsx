@@ -688,25 +688,6 @@ const ChatPopUp = () => {
               </div>
             </div>
             <ul className="chatRight">
-              {chatRoomUser.chatGroupUser &&
-                chatRoomUser.chatGroupUser.length == 0 && (
-                  <li>
-                    <Link to="#">
-                      <span onClick={handleAddPeople} aria-hidden={true}>
-                        <img
-                          src={Images.UserAddInChatIcon}
-                          alt=""
-                          className="imgFirst"
-                        />
-                        <img
-                          src={Images.UserAddInChatIconHover}
-                          alt=""
-                          className="imgHover"
-                        />
-                      </span>
-                    </Link>
-                  </li>
-                )}
               <li>
                 <Link to="#">
                   <span onClick={handleAddPeople} aria-hidden={true}>
@@ -1114,6 +1095,7 @@ const ChatPopUp = () => {
                 chatRoomList.length > 0 &&
                 chatRoomList.map((obj, KEY) => {
                   const activeGrpIds = activeTabPropId.split(',');
+                  console.log(activeGrpIds);
                   if (
                     !activeGrpIds.includes(obj.userId.toString()) &&
                     obj.userId != authUser?.id &&

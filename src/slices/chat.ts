@@ -225,6 +225,7 @@ export const chatSlice = createSlice({
         let userIds = state.chatRoomUser.userId.toString().split(',');
         userIds = userIds.filter((id) => id != action.payload.userId);
         state.chatRoomUser.userId = userIds.join(',');
+        state.activeTabPropId = userIds.join(',');
         state.sendMessageData.recieverId = state.chatRoomUser.userId;
       }
     },
