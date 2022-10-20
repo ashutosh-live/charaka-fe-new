@@ -4642,6 +4642,7 @@ label.disabled {
     margin: 0;
     line-height: 14px;
     display: block;
+    cursor: pointer;
 }
 
 
