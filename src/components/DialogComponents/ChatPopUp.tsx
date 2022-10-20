@@ -39,6 +39,7 @@ const ChatPopUp = () => {
     showChatBox,
     chatRoomDetails,
     sendAttachments,
+    sendMessageStatus,
   } = useAppSelector((state) => state.chat);
   const chatScroll = useRef<HTMLDivElement>(null);
   const [socket, setSocket] = useState<any>(null);
@@ -211,6 +212,7 @@ const ChatPopUp = () => {
             chatRoomDetails={chatRoomDetails}
             hideShowUploadContainer={() => setShowUploadContainer(false)}
             displayShowUploadContainer={() => setShowUploadContainer(true)}
+            sendMessageStatus={sendMessageStatus}
           />
         </div>
       )}

@@ -1,4 +1,4 @@
-import { ChatUser, SendMessage } from '../../utils/types';
+import { ChatUser, SendMessage, SERVICE_STATUS } from '../../utils/types';
 import TinyMCEEditor from '../Editor';
 import * as Images from '../../assets/images';
 import { useAppDispatch } from '../../hooks';
@@ -16,6 +16,7 @@ interface ChatSendMessageProp {
   chatRoomDetails: any[];
   hideShowUploadContainer: VoidFunction;
   displayShowUploadContainer: VoidFunction;
+  sendMessageStatus: SERVICE_STATUS;
 }
 
 const ChatSendMessage = ({
@@ -26,6 +27,7 @@ const ChatSendMessage = ({
   chatRoomDetails,
   hideShowUploadContainer,
   displayShowUploadContainer,
+  sendMessageStatus,
 }: ChatSendMessageProp) => {
   const dispatch = useAppDispatch();
   const handleInputChange = (text: string) => {
@@ -124,7 +126,11 @@ const ChatSendMessage = ({
             <img
               src={Images.SendIcon}
               alt=""
-              className=""
+              className={
+                sendMessageStatus == SERVICE_STATUS.INPROGRESS
+                  ? 'btnDisabled'
+                  : ''
+              }
               onClick={handleSendMessage}
               aria-hidden="true"
             />
