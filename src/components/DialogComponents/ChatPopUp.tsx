@@ -26,8 +26,8 @@ import { saveAs } from 'file-saver';
 import {
   setChatRoomList,
   setChatRoomUser,
-  setActiveTabPropId,
-  setShowChatBox,
+  addUserInGroup,
+  createChatGroup,
   setSendMessageData,
   setOnlineUsers,
   setChatRoomDetails,
@@ -36,11 +36,12 @@ import {
   setChatRoomNameForGroup,
   setChatGroupInChatList,
   addUserInChatGroup,
-  setChatRoomUserId,
+  setActiveChatRoomUser,
   setNewGroupOnReciver,
   setChatRoomGroupUsers,
   setRemoveUserFromChatRoomList,
   clearActiveChatRoom,
+  sendMessageToChatRoom,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
 
@@ -164,7 +165,6 @@ const ChatPopUp = () => {
   useEffect(() => {
     socket &&
       socket.on('getChatRoomList', (response: any) => {
-        console.log('4');
         dispatch(setChatRoomList(response.data));
       });
     socket &&
@@ -176,29 +176,12 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, activeTabPropId]);
 
   const handleChatClick = (userObj: ChatUser) => {
-    socket &&
-      socket.emit('getMessageByChatRoomId', {
-        chatRoomId: userObj.chatRoomId,
-      });
-    setShowUploadContainer(false);
-    setSendAttachments([]);
-    dispatch(setSendMessageData({}));
-    dispatch(setShowChatBox(true));
-    dispatch(setChatRoomUser(userObj));
-    dispatch(setActiveTabPropId(userObj.userId.toString()));
     dispatch(
-      setSendMessageData({
-        ...sendMessageData,
-        ['chatRoomId']: userObj.chatRoomId,
-        ['recieverId']: userObj.userId,
-        ['chatRoomFiles']: [],
-        ['message']: '',
+      setActiveChatRoomUser(socket, userObj, sendMessageData, () => {
+        setShowUploadContainer(false);
+        setSendAttachments([]);
       })
     );
-
-    if (userObj.chatRoomId && userObj.chatRoomId > 0) {
-      socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
-    }
   };
 
   const scrollToMyRef = () => {
@@ -211,7 +194,7 @@ const ChatPopUp = () => {
     const scroll = scrollHeight - clientHeight;
     chatScroll.current && chatScroll.current.scrollTo(0, scroll);
   };
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (
       (sendMessageData.message && sendMessageData.message.trim().length > 0) ||
       sendMessageData.chatRoomFiles.length > 0
@@ -221,32 +204,11 @@ const ChatPopUp = () => {
         ['recieverId']: chatRoomUser.userId,
         ['chatRoomId']: chatRoomUser.chatRoomId,
       });
-      socket
-        .emit('sendMessageToChatRoom', sendMessageData)
-        .once('sendMessageToSender', (response: any) => {
-          if (!response.error) {
-            dispatch(
-              setSendMessageData({
-                ...sendMessageData,
-                ['message']: '',
-                ['chatRoomFiles']: [],
-                ['chatRoomId']: response.data.chatRoomId,
-              })
-            );
-            dispatch(
-              setChatRoomDetails(
-                [...chatRoomDetails, response.data],
-                response.messageData
-              )
-            );
-            response.data.chatRoomId &&
-              dispatch(setChatRoomUserId(response.data.chatRoomId));
-            setShowUploadContainer(false);
-            dispatch(setLatestMessage(response.data));
-          }
-          //chatScroll.current && chatScroll.current.scrollIntoView({});
-        })
-        .emit('getChatRoomList');
+      dispatch(
+        sendMessageToChatRoom(socket, sendMessageData, chatRoomDetails, () =>
+          setShowUploadContainer(false)
+        )
+      );
     }
   };
 
@@ -341,13 +303,6 @@ const ChatPopUp = () => {
     );
   };
 
-  // const downloadImage = (image: any) => {
-  //   saveAs(
-  //     process.env.S3_BASE_URL + '/' + image.fileName.trim(),
-  //     image.originalName
-  //   ); // Put your image url here.
-  // };
-
   const downloadFile = (file: any) => {
     saveAs(
       process.env.S3_BASE_URL + '/' + file.fileName.trim(),
@@ -385,18 +340,10 @@ const ChatPopUp = () => {
 
   const handleCreateGroup = () => {
     chatRoomUser.chatRoomType != 1 &&
-      (async () => {
-        // await dispatch(createChatGroup(groupChatUsers));
-        socket.emit('createNewGroup', groupChatUsers);
-      })();
+      dispatch(createChatGroup(socket, groupChatUsers));
     chatRoomUser.chatRoomType == 1 &&
-      (async () => {
-        const addUser = {
-          data: groupChatUsers,
-          chatRoomId: chatRoomUser.chatRoomId,
-        };
-        socket.emit('addUserInChatGroup', addUser);
-      })();
+      dispatch(addUserInGroup(socket, groupChatUsers, chatRoomUser.chatRoomId));
+
     setAddPeople(false);
     setGroupChatUsers([]);
   };

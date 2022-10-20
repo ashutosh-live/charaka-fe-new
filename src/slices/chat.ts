@@ -84,6 +84,9 @@ export const chatSlice = createSlice({
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
     },
+    inSccessful: (state) => {
+      state.status = SERVICE_STATUS.SUCCESS;
+    },
     getSocketConnection: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.socket = action.payload;
@@ -118,7 +121,10 @@ export const chatSlice = createSlice({
     },
     getChatRoomDetails: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      //state.chatRoomDetails = [...state.chatRoomDetails, ...action.payload];
+      // state.chatRoomDetails = [
+      //   ...state.chatRoomDetails,
+      //   ...action.payload.chatRoomDetails,
+      // ];
       state.chatRoomDetails = action.payload.chatRoomDetails;
       if (action.payload.messageData) {
         state.socket.emit('updateUnreadCount', {
@@ -270,6 +276,7 @@ export const chatSlice = createSlice({
 export const {
   clearState,
   inProgress,
+  inSccessful,
   clearActiveChat,
   clearStateAfterClose,
   getSocketConnection,
@@ -360,9 +367,16 @@ export const setLatestMessage =
   };
 
 export const createChatGroup =
-  (groupChatUsers: object[]) => async (dispatch: AppDispatch) => {
-    console.log(groupChatUsers);
-    dispatch(createChatGrp(groupChatUsers));
+  (socket: any, groupChatUsers: object[]) => async () => {
+    socket.emit('createNewGroup', groupChatUsers);
+  };
+
+export const addUserInGroup =
+  (socket: any, groupChatUsers: object[], chatRoomId: number) => async () => {
+    socket.emit('addUserInChatGroup', {
+      data: groupChatUsers,
+      chatRoomId: chatRoomId,
+    });
   };
 
 export const setChatGroupInChatList =
@@ -388,5 +402,72 @@ export const setNewGroupOnReciver =
 export const setRemoveUserFromChatRoomList =
   (chatRoomId: any) => async (dispatch: AppDispatch) => {
     dispatch(getRemoveUserFromChatRoomList(chatRoomId));
+  };
+export const sendMessageToChatRoom =
+  (
+    socket: any,
+    sendMessageData: SendMessage,
+    chatRoomDetails: any[],
+    callback: VoidFunction
+  ) =>
+  async (dispatch: AppDispatch) => {
+    dispatch(inProgress());
+    socket &&
+      socket
+        .emit('sendMessageToChatRoom', sendMessageData)
+        .once('sendMessageToSender', (response: any) => {
+          if (!response.error) {
+            dispatch(inSccessful());
+            response.data.chatRoomId &&
+              dispatch(setChatRoomUserId(response.data.chatRoomId));
+            dispatch(setLatestMessage(response.data));
+            dispatch(
+              getChatRoomDetails({
+                chatRoomDetails: [...chatRoomDetails, response.data],
+                messageData: response.messageData,
+              })
+            );
+            dispatch(
+              getSendMessageData({
+                ...sendMessageData,
+                ['message']: '',
+                ['chatRoomFiles']: [],
+                ['chatRoomId']: response.data.chatRoomId,
+              })
+            );
+          }
+          callback && callback();
+        })
+        .emit('getChatRoomList');
+  };
+export const setActiveChatRoomUser =
+  (
+    socket: any,
+    userObj: ChatUser,
+    sendMessageData: SendMessage,
+    callback: VoidFunction
+  ) =>
+  async (dispatch: AppDispatch) => {
+    socket &&
+      socket.emit('getMessageByChatRoomId', {
+        chatRoomId: userObj.chatRoomId,
+      });
+    dispatch(getSendMessageData({}));
+    dispatch(getShowChatBox(true));
+    dispatch(setChatRoomUserSuccessful({ data: userObj }));
+    dispatch(getActiveTabPropId(userObj.userId.toString()));
+    dispatch(
+      getSendMessageData({
+        ...sendMessageData,
+        ['chatRoomId']: userObj.chatRoomId,
+        ['recieverId']: userObj.userId,
+        ['chatRoomFiles']: [],
+        ['message']: '',
+      })
+    );
+    if (userObj.chatRoomId && userObj.chatRoomId > 0) {
+      socket.emit('joinRoom', { chatRoomId: userObj.chatRoomId });
+    }
+    callback && callback();
   };
 export default chatSlice.reducer;
