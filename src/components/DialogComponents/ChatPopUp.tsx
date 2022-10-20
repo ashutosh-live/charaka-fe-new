@@ -43,7 +43,6 @@ const ChatPopUp = () => {
   const chatScroll = useRef<HTMLDivElement>(null);
   const [socket, setSocket] = useState<any>(null);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
-  //const [sendAttachments, setSendAttachments] = useState<object[]>([]);
   const [addPeople, setAddPeople] = useState<boolean>(false);
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
