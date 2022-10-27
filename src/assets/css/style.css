@@ -4585,6 +4585,7 @@ label.disabled {
   padding: 0px 0px;
   transition: all 0.6s ease 0s;
   position: relative;
+  width:100%;  
 }
 
 .chatBlock-container .chat-detail-container.showChat-Box {
@@ -4756,6 +4757,7 @@ label.disabled {
   background: #fff;
   padding: 7px;
   border-radius: 10px;
+  cursor:pointer;
 }
 
 .chatBlock-container .chat-detail-container .converstion-container .converstion-listing li .user-chat-content .element-wrap .file-first-col {
@@ -4851,6 +4853,7 @@ label.disabled {
   height: 0px;
   position: relative;
   padding-bottom: 90px;
+  cursor:pointer; 
 }
 
 .chatBlock-container .chat-detail-container .converstion-container .converstion-listing li .user-chat-content .element-wrap .file-first-col .imagefiles li .pictureFile img {
@@ -5703,12 +5706,32 @@ label.disabled {
     width: 90px;
     height: 90px;
     margin: 0 auto;
+    position:relative; 
 }
 
 .chatGroup-Name-Add-Delete .groupHeader .status-badge img {
   border-radius: 100%;
   width: 100%;
   height: 100%;
+}
+.chatGroup-Name-Add-Delete .groupHeader .status-badge .camIcon{
+    position: absolute;
+    width: 25px;
+    border-radius: 0px;
+    bottom: 4px;
+    cursor: pointer;
+    right: -6px;
+    opacity:0;
+    visibility:hidden;
+    transition: all ease 0.3s;
+}
+.chatGroup-Name-Add-Delete .groupHeader .status-badge .camIcon img{
+  border-radius:0px; 
+}
+.chatGroup-Name-Add-Delete .groupHeader .status-badge:hover .camIcon{
+    opacity:1;
+    visibility:visible;  
+    transition: all ease 0.3s;
 }
 .chatGroup-Name-Add-Delete .groupHeader .groupName{
     float: left;
