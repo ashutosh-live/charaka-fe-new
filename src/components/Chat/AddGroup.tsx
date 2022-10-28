@@ -58,7 +58,7 @@ const AddGroup = ({
       chatRoomId: chatRoomUser.chatRoomId,
     }));
     console.log(chatRoomIconFile[0]);
-    dispatch(saveChatRoomIcon(socket, chatRoomIconFile[0]));
+    dispatch(saveChatRoomIcon(socket, { chatRoomIcon: chatRoomIconFile[0] }));
   };
   return (
     <div className="chatGroup-Name-Add-Delete">
