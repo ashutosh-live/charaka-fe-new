@@ -21,6 +21,7 @@ interface Chat {
   lastPrimaryKey: string;
   sendAttachments: object[];
   sendMessageStatus: SERVICE_STATUS;
+  chatRoomIcon: string;
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -39,6 +40,7 @@ const initialState: Chat = {
   lastPrimaryKey: '',
   sendAttachments: <object[]>[],
   sendMessageStatus: SERVICE_STATUS.IDLE,
+  chatRoomIcon: '',
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -59,6 +61,7 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
+      state.chatRoomIcon = '';
     },
     clearStateAfterClose: (state) => {
       state.errorMsg = '';
@@ -74,6 +77,7 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
+      state.chatRoomIcon = '';
     },
     clearActiveChat: (state) => {
       state.errorMsg = '';
@@ -87,6 +91,7 @@ export const chatSlice = createSlice({
       state.sendMessageData = <SendMessage>{};
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
+      state.chatRoomIcon = '';
     },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
@@ -264,6 +269,9 @@ export const chatSlice = createSlice({
     getSendAttachments: (state, action: PayloadAction<object[]>) => {
       state.sendAttachments = action.payload;
     },
+    getChatRoomIcon: (state, action: PayloadAction<any>) => {
+      state.chatRoomUser.profilePic = action.payload;
+    },
   },
 });
 export const {
@@ -291,6 +299,7 @@ export const {
   getNewGroupOnReciver,
   getRemoveUserFromChatRoomList,
   getSendAttachments,
+  getChatRoomIcon,
 } = chatSlice.actions;
 
 // export const connectSocket =
@@ -469,5 +478,14 @@ export const setActiveChatRoomUser =
 export const setSendAttachments =
   (sendAttachments: object[]) => async (dispatch: AppDispatch) => {
     dispatch(getSendAttachments(sendAttachments));
+  };
+
+export const saveChatRoomIcon =
+  (socket: any, chatRoomIcon: any) => async () => {
+    socket && socket.emit('changeGroupImage', { chatRoomIcon });
+  };
+export const setChatRoomIcon =
+  (chatRoomIcon: any) => async (dispatch: AppDispatch) => {
+    dispatch(getChatRoomIcon(chatRoomIcon));
   };
 export default chatSlice.reducer;

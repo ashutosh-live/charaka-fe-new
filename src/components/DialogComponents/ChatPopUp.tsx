@@ -40,6 +40,7 @@ const ChatPopUp = () => {
     chatRoomDetails,
     sendAttachments,
     sendMessageStatus,
+    chatRoomIcon,
   } = useAppSelector((state) => state.chat);
   const chatScroll = useRef<HTMLDivElement>(null);
   const [socket, setSocket] = useState<any>(null);
@@ -125,6 +126,11 @@ const ChatPopUp = () => {
         if (response.data) {
           dispatch(setChatRoomNameForGroup(response.data));
         }
+      });
+
+    socket &&
+      socket.on('changeGroupImage', (response: any) => {
+        dispatch(setChatRoomIcon(response.data));
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);

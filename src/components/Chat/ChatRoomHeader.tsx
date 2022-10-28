@@ -63,7 +63,7 @@ const ChatRoomHeader = ({
           )}
         </div>
       </div>
-      {/* <ul className="chatRight">
+      <ul className="chatRight">
         <li>
           <Link to="#">
             <span onClick={handleAddPeople} aria-hidden={true}>
@@ -77,15 +77,15 @@ const ChatRoomHeader = ({
           </Link>
         </li>
 
-        <li>
+        {/* <li>
           <Link to="#">
             <span>
               <img src={Images.CallIcon} alt="" className="imgFirst" />
               <img src={Images.CallIconHover} alt="" className="imgHover" />
             </span>
           </Link>
-        </li>
-      </ul> */}
+        </li> */}
+      </ul>
     </div>
   );
 };

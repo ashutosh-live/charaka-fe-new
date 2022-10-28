@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Images from '../../assets/images';
 import { S3UserImage } from '../../helper';
+import { useAppDispatch } from '../../hooks';
 import { UserDetailInterface } from '../../slices';
+import { saveChatRoomIcon } from '../../slices/chat';
 import { ChatUser } from '../../utils/types';
 interface AddGroupProp {
   socket: any;
@@ -21,6 +23,7 @@ const AddGroup = ({
   handleClose,
   handleAddPeople,
 }: AddGroupProp) => {
+  const dispatch = useAppDispatch();
   const [chatRoomName, setChatRoomName] = useState(
     chatRoomUser.chatRoomName || chatRoomUser.firstName
   );
@@ -46,7 +49,17 @@ const AddGroup = ({
       chatRoomId: chatRoomUser.chatRoomId,
     });
   };
-  console.log('Add Group Pop Up-->', chatRoomUser.chatRoomId);
+  const changeChatRoomIcon = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const chatRoomIconFile = [...event.currentTarget.files].map((file) => ({
+      file,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      chatRoomId: chatRoomUser.chatRoomId,
+    }));
+    console.log(chatRoomIconFile[0]);
+    dispatch(saveChatRoomIcon(socket, chatRoomIconFile[0]));
+  };
   return (
     <div className="chatGroup-Name-Add-Delete">
       <div className="addUser-Window">
@@ -56,6 +69,20 @@ const AddGroup = ({
           </Link>
           <div className="status-badge">
             <img src={Images.GroupChatIconHover} alt="" className="" />
+            <div className="camIcon">
+              <label htmlFor="chatRoomIcon">
+                <img src={Images.CameraIcon} alt="" className="" />
+                <input
+                  className=""
+                  type="file"
+                  multiple={false}
+                  id="chatRoomIcon"
+                  style={{ display: 'none' }}
+                  onChange={changeChatRoomIcon}
+                  accept="image/*"
+                />
+              </label>
+            </div>
           </div>
           {!editGroupName && (
             <div className="groupName">
