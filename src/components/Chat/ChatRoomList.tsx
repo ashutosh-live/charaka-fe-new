@@ -3,7 +3,7 @@ import { ChatUser, SendMessage } from '../../utils/types';
 import { DEFAULT_DATE_TIME_FORMAT } from '../../utils/constant';
 import format from 'date-fns/format';
 import * as Images from '../../assets/images';
-import { S3UserImage } from '../../helper';
+import { S3ChatRoomIcon, S3UserImage } from '../../helper';
 import { useAppDispatch } from '../../hooks';
 import { useState } from 'react';
 import { clearActiveChatRoom, setActiveChatRoomUser } from '../../slices/chat';
@@ -129,30 +129,46 @@ const ChatRoomList = ({
                                 : 'status-badge'
                             }
                           >
-                            {obj.profilePic != '' && obj.profilePic != null && (
-                              <S3UserImage
-                                user={{
-                                  id: obj.userId,
-                                  profileImage: obj.profilePic,
-                                }}
-                                className="img-fluid"
-                              />
-                            )}
-                            {(obj.profilePic == '' || obj.profilePic == null) &&
-                              obj.chatRoomType != 1 && (
+                            {obj.chatRoomType != 1 &&
+                              obj.profilePic != '' &&
+                              obj.profilePic != null && (
+                                <S3UserImage
+                                  user={{
+                                    id: obj.userId,
+                                    profileImage: obj.profilePic,
+                                  }}
+                                  className="img-fluid"
+                                />
+                              )}
+                            {obj.chatRoomType != 1 &&
+                              (obj.profilePic == '' ||
+                                obj.profilePic == null) && (
                                 <img
                                   src={Images.UserImage}
                                   alt=""
                                   className=""
                                 />
                               )}
-                            {obj.chatRoomType == 1 && (
-                              <img
-                                src={Images.GroupChatIcon}
-                                alt=""
-                                className=""
-                              />
-                            )}
+                            {obj.chatRoomType === 1 &&
+                              (obj.chatRoomPic == '' ||
+                                obj.chatRoomPic == null) && (
+                                <img
+                                  src={Images.GroupChatIcon}
+                                  alt=""
+                                  className=""
+                                />
+                              )}
+                            {obj.chatRoomType === 1 &&
+                              obj.chatRoomPic != '' &&
+                              obj.chatRoomPic != null && (
+                                <S3ChatRoomIcon
+                                  chat={{
+                                    chatRoomId: obj.chatRoomId,
+                                    chatRoomPic: obj.chatRoomPic,
+                                  }}
+                                  className="img-fluid"
+                                />
+                              )}
                           </div>
                           <div className="status-content">
                             {obj.chatRoomType == 1 && obj.chatRoomName != '' ? (

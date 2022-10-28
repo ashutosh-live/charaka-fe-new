@@ -15,6 +15,7 @@ import {
   setChatRoomGroupUsers,
   setRemoveUserFromChatRoomList,
   setSendAttachments,
+  setChatRoomIcon,
 } from '../../slices/chat';
 import AddGroup from '../Chat/AddGroup';
 import ChatRoomList from '../Chat/ChatRoomList';
@@ -130,7 +131,11 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('changeGroupImage', (response: any) => {
-        dispatch(setChatRoomIcon(response.data));
+        console.log(response.data);
+        if (response.data) {
+          dispatch(setChatRoomIcon(response.data.changeGroupImage));
+        }
+        
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);

@@ -68,7 +68,7 @@ const AddGroup = ({
             <img src={Images.CloseChat} alt="" className="" />
           </Link>
           <div className="status-badge">
-            <img src={Images.GroupChatIconHover} alt="" className="" />
+            <img src={Images.GroupChatIcon} alt="" className="" />
             <div className="camIcon">
               <label htmlFor="chatRoomIcon">
                 <img src={Images.CameraIcon} alt="" className="" />

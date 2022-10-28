@@ -21,7 +21,6 @@ interface Chat {
   lastPrimaryKey: string;
   sendAttachments: object[];
   sendMessageStatus: SERVICE_STATUS;
-  chatRoomIcon: string;
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -40,7 +39,6 @@ const initialState: Chat = {
   lastPrimaryKey: '',
   sendAttachments: <object[]>[],
   sendMessageStatus: SERVICE_STATUS.IDLE,
-  chatRoomIcon: '',
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -61,7 +59,6 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
-      state.chatRoomIcon = '';
     },
     clearStateAfterClose: (state) => {
       state.errorMsg = '';
@@ -77,7 +74,6 @@ export const chatSlice = createSlice({
       state.onlineUsers = <number[]>[];
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
-      state.chatRoomIcon = '';
     },
     clearActiveChat: (state) => {
       state.errorMsg = '';
@@ -91,7 +87,6 @@ export const chatSlice = createSlice({
       state.sendMessageData = <SendMessage>{};
       state.lastPrimaryKey = '';
       state.sendAttachments = <object[]>[];
-      state.chatRoomIcon = '';
     },
     inProgress: (state) => {
       state.status = SERVICE_STATUS.INPROGRESS;
@@ -270,7 +265,7 @@ export const chatSlice = createSlice({
       state.sendAttachments = action.payload;
     },
     getChatRoomIcon: (state, action: PayloadAction<any>) => {
-      state.chatRoomUser.profilePic = action.payload;
+      state.chatRoomUser.chatRoomPic = action.payload;
     },
   },
 });
