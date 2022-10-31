@@ -267,7 +267,7 @@ export const chatSlice = createSlice({
     getChatRoomIcon: (state, action: PayloadAction<any>) => {
       state.chatRoomUser.chatRoomPic = action.payload.changeGroupImage;
       const index = state.chatRoomList.findIndex(
-        (a) => a.chatRoomId == action.payload.chatRoomId
+        (a) => a.chatRoomId == action.payload.chatRoomIcon.chatRoomId
       );
       console.log(index);
       if (index > -1) {
