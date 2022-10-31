@@ -14,6 +14,7 @@ export type ChatUser = {
   profilePic: string;
   chatRoomId: number;
   chatRoomName: string;
+  chatRoomPic: string;
   chatRoomType: number;
   latestMessage: string;
   lastUsedDate: string;
