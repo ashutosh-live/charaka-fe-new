@@ -1,4 +1,4 @@
-import { S3UserImage } from '../../helper';
+import { S3ChatRoomIcon, S3UserImage } from '../../helper';
 import * as Images from '../../assets/images';
 import { Link } from 'react-router-dom';
 import { ChatUser } from '../../utils/types';
@@ -20,22 +20,39 @@ const ChatRoomHeader = ({
     <div className="chating-header">
       <div className="chatHead-Top">
         <div className="status-badge">
-          {chatRoomUser.profilePic != '' && chatRoomUser.profilePic != null && (
-            <S3UserImage
-              user={{
-                id: chatRoomUser.userId,
-                profileImage: chatRoomUser.profilePic,
-              }}
-              className="img-fluid"
-            />
-          )}
-          {(chatRoomUser.profilePic == '' || chatRoomUser.profilePic == null) &&
-            chatRoomUser.chatRoomType != 1 && (
+          {chatRoomUser.chatRoomType != 1 &&
+            chatRoomUser.profilePic != '' &&
+            chatRoomUser.profilePic != null && (
+              <S3UserImage
+                user={{
+                  id: chatRoomUser.userId,
+                  profileImage: chatRoomUser.profilePic,
+                }}
+                className="img-fluid"
+              />
+            )}
+          {chatRoomUser.chatRoomType != 1 &&
+            (chatRoomUser.profilePic == '' ||
+              chatRoomUser.profilePic == null) && (
               <img src={Images.UserImage} alt="" className="" />
             )}
-          {chatRoomUser.chatRoomType == 1 && (
-            <img src={Images.GroupChatIcon} alt="" className="" />
-          )}
+
+          {chatRoomUser.chatRoomType === 1 &&
+            (chatRoomUser.chatRoomPic == '' ||
+              chatRoomUser.chatRoomPic == null) && (
+              <img src={Images.GroupChatIcon} alt="" className="" />
+            )}
+          {chatRoomUser.chatRoomType === 1 &&
+            chatRoomUser.chatRoomPic != '' &&
+            chatRoomUser.chatRoomPic != null && (
+              <S3ChatRoomIcon
+                chat={{
+                  chatRoomId: chatRoomUser.chatRoomId,
+                  chatRoomPic: chatRoomUser.chatRoomPic,
+                }}
+                className="img-fluid"
+              />
+            )}
         </div>
         <div
           className={
@@ -77,14 +94,14 @@ const ChatRoomHeader = ({
           </Link>
         </li>
 
-        <li>
+        {/* <li>
           <Link to="#">
             <span>
               <img src={Images.CallIcon} alt="" className="imgFirst" />
               <img src={Images.CallIconHover} alt="" className="imgHover" />
             </span>
           </Link>
-        </li>
+        </li> */}
       </ul>
     </div>
   );
