@@ -135,7 +135,6 @@ const ChatPopUp = () => {
         if (response.data) {
           dispatch(setChatRoomIcon(response.data.changeGroupImage));
         }
-        
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
