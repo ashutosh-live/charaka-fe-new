@@ -265,13 +265,13 @@ export const chatSlice = createSlice({
       state.sendAttachments = action.payload;
     },
     getChatRoomIcon: (state, action: PayloadAction<any>) => {
-      state.chatRoomUser.chatRoomPic = action.payload;
+      state.chatRoomUser.chatRoomPic = action.payload.changeGroupImage;
       const index = state.chatRoomList.findIndex(
         (a) => a.chatRoomId == action.payload.chatRoomId
       );
       console.log(index);
       if (index > -1) {
-        state.chatRoomList[index].chatRoomPic = action.payload;
+        state.chatRoomList[index].chatRoomPic = action.payload.changeGroupImage;
       }
     },
   },
@@ -487,7 +487,7 @@ export const saveChatRoomIcon =
     socket && socket.emit('changeGroupImage', { chatRoomIcon });
   };
 export const setChatRoomIcon =
-  (chatRoomIcon: any) => async (dispatch: AppDispatch) => {
-    dispatch(getChatRoomIcon(chatRoomIcon));
+  (chatRoomIconResponse: any) => async (dispatch: AppDispatch) => {
+    dispatch(getChatRoomIcon(chatRoomIconResponse));
   };
 export default chatSlice.reducer;
