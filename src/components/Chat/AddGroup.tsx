@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Images from '../../assets/images';
-import { S3UserImage } from '../../helper';
+import { S3ChatRoomIcon, S3UserImage } from '../../helper';
 import { useAppDispatch } from '../../hooks';
 import { UserDetailInterface } from '../../slices';
 import { saveChatRoomIcon } from '../../slices/chat';
@@ -68,7 +68,20 @@ const AddGroup = ({
             <img src={Images.CloseChat} alt="" className="" />
           </Link>
           <div className="status-badge">
-            <img src={Images.GroupChatIcon} alt="" className="" />
+            {chatRoomUser.chatRoomType === 1 &&
+            chatRoomUser.chatRoomPic != '' &&
+            chatRoomUser.chatRoomPic != null ? (
+              <S3ChatRoomIcon
+                chat={{
+                  chatRoomId: chatRoomUser.chatRoomId,
+                  chatRoomPic: chatRoomUser.chatRoomPic,
+                }}
+                className="img-fluid"
+              />
+            ) : (
+              <img src={Images.GroupChatIcon} alt="" className="" />
+            )}
+
             <div className="camIcon">
               <label htmlFor="chatRoomIcon">
                 <img src={Images.CameraIcon} alt="" className="" />
