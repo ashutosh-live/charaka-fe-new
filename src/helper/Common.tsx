@@ -107,7 +107,7 @@ export const S3ChatAttachment = (props: any) => {
 export const S3ChatRoomIcon = (props: any) => {
   let { chat, src, ...propsData } = props;
   if (chat) {
-    src = `${process.env.S3_BASE_URL}/chats/rooms/chatRoomIcon/${chat.chatRoomId}/${chat.chatRoomPic}`;
+    src = `${process.env.CHAT_ROOM_FILES_URL}/${chat.chatRoomId}/${chat.chatRoomPic}`;
   }
   return <ChatRoomImage {...propsData} src={src} component={'avatar'} />;
 };
