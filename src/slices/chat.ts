@@ -266,6 +266,13 @@ export const chatSlice = createSlice({
     },
     getChatRoomIcon: (state, action: PayloadAction<any>) => {
       state.chatRoomUser.chatRoomPic = action.payload;
+      const index = state.chatRoomList.findIndex(
+        (a) => a.chatRoomId == action.payload.chatRoomId
+      );
+      console.log(index);
+      if (index > -1) {
+        state.chatRoomList[index].chatRoomPic = action.payload;
+      }
     },
   },
 });
