@@ -402,8 +402,8 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
-      <td>{additive?.is_ultraprocessed?.'Yes':'No'}</td>
-      <td>{additive?.is_animal_based?.'Yes':'No'}</td>
+      <td>{additive?.is_ultraprocessed?'Yes':'No'}</td>
+      <td>{additive?.is_animal_based?'Yes':'No'}</td>
       {currentUserProduct && (
         <td className="text-end">
           <Tooltip title="Edit Ingredients">
