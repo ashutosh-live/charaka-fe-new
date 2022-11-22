@@ -250,6 +250,8 @@ export const IngredientList = (props: IngredientListProps) => {
                   <th scope="col" className="mw-120px">
                     Functionality
                   </th>
+                  <th scope="col" className="mw-120px">Ultraprocessed</th>
+                  <th scope="col" className="mw-120px">Animal Based</th>
                   {currentUserProduct && (
                     <th scope="col" className="text-end mw-170px">
                       <Tooltip title="Add More Ingredients">
@@ -400,6 +402,8 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
+      <td>{additive?.is_ultraprocessed?'Yes':'No'}</td>
+      <td>{additive?.is_animal_based?'Yes':'No'}</td>
       {currentUserProduct && (
         <td className="text-end">
           <Tooltip title="Edit Ingredients">
