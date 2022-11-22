@@ -186,6 +186,8 @@ export const IngredientList = (props: IngredientListProps) => {
                                 <th scope="col" className="mw-100px">E-Number</th>
                                 <th scope="col" className="mw-120px">Food Category</th>
                                 <th scope="col" className="mw-120px">Functionality</th>
+                                <th scope="col" className="mw-120px">Ultraprocessed</th>
+                                <th scope="col" className="mw-120px">Animal Based</th>
                                 {
                                     currentUserProduct &&
                                     <th scope="col" className="text-end mw-170px">
@@ -291,6 +293,8 @@ const RenderIngredient = (props: IngredientProps) =>{
             <td>{additive?.enumber}</td>
             <td>{additive?.food_category?.name}</td>
             <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
+            <td>{additive?.is_ultraprocessed?.'Yes':'No'}</td>
+            <td>{additive?.is_animal_based?.'Yes':'No'}</td>
             {
                 currentUserProduct &&
                 <td className="text-end">
