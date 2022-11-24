@@ -17,6 +17,7 @@ import {
 export interface ReplacementRecordInterface {
   additives_plant_replacement_id: number;
   plant_id: number;
+  geo_area: string;
   viscosity: string;
   smell: string;
   plant_name: string;
