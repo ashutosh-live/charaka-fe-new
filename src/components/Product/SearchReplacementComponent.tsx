@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/scope */
 import * as Images from '../../assets/images';
 import _ from 'lodash';
 import { encrypt, FilterReplacementListData, S3PlantImage } from '../../helper';
@@ -93,7 +94,7 @@ export const SearchReplacementComponent = (
                             )}`}
                             className="tableBtnIcon"
                           >
-                            <img src={Images.PlusGraySvg} />
+                            <img src={Images.PlusGraySvg} alt="" />
                           </Link>
                           {currentUserProduct && (
                             <span
@@ -103,8 +104,9 @@ export const SearchReplacementComponent = (
                                   replacement.user_product_additive_replacement_id
                                 )
                               }
+                              aria-hidden="true"
                             >
-                              <img src={Images.DeleteGraySvg} />
+                              <img src={Images.DeleteGraySvg} alt="" />
                             </span>
                           )}
                         </td>

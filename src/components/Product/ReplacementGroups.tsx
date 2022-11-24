@@ -157,6 +157,10 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                         <td scope="col">{grp.replacement}</td>
 
                         <td colSpan={2} scope="col" className="text-end">
+                          <Link
+                            to={`/productReplacementLog/${productId}/${grp.groupId}`}
+                            className="tableBtnIcon"
+                          ></Link>
                           <Link className="tableBtn cursor-pointer" to={''}>
                             <img
                               src={Images.EditSvg}
