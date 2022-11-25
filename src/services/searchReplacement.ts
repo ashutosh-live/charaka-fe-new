@@ -133,11 +133,10 @@ export const UpdateReplacementGroupLog = async (
 
 export const GetReplacementGroupLog = async (
   productId: number,
-  productReplacementGroupId: number,
-  logId: number
+  productReplacementGroupId: number
 ) => {
   return API.get(
-    `products/${productId}/${productReplacementGroupId}/replacement-group-log-details/${logId}`
+    `products/${productId}/${productReplacementGroupId}/replacement-group-log-details`
   )
     .then((response) => response.data)
     .then(ReturnData)
