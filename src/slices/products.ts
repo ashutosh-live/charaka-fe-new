@@ -72,6 +72,7 @@ interface ProductState {
   emailsProductSharedWith: string[];
   emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
   replacementTags: string[];
+  replacementGroupTags: string[];
 }
 
 interface ProductCommentInterface {
@@ -117,6 +118,7 @@ const initialState: ProductState = {
   emailsProductAlreadySharedWith: [],
   productComment: null,
   replacementTags: [],
+  replacementGroupTags: [],
 };
 
 interface ProductsDataInterface {
@@ -238,6 +240,9 @@ export const productSlice = createSlice({
     SaveReplacementLogTags: (state, action: PayloadAction<string[]>) => {
       state.replacementTags = action.payload;
     },
+    SaveReplacementGroupLogTags: (state, action: PayloadAction<string[]>) => {
+      state.replacementGroupTags = action.payload;
+    },
   },
 });
 
@@ -277,6 +282,7 @@ const {
   productAlreadySharedWithEmails,
   revokeEmailProductAlreadyShared,
   SaveReplacementLogTags,
+  SaveReplacementGroupLogTags,
 } = productSlice.actions;
 
 export const createProduct =
@@ -330,6 +336,7 @@ export const updateProduct =
 
 export const getProduct =
   (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
+    alert(id);
     const response = await ProductService.getProduct(id);
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -565,6 +572,20 @@ export const GetReplacementLogTags =
     callback && callback(response);
   };
 
+export const GetReplacementGroupLogTags =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    dispatch(SaveReplacementGroupLogTags([]));
+    const response: any = await ProductService.GetReplacementGroupLogTags(
+      productId
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(SaveReplacementGroupLogTags(response.data));
+    }
+    callback && callback(response);
+  };
+
 export const CreateReplacementGroup =
   (productId: number, replacementData: any, callback?: Function) =>
   async (dispatch: AppDispatch) => {
@@ -573,7 +594,7 @@ export const CreateReplacementGroup =
       replacementData
     );
     if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }))
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })

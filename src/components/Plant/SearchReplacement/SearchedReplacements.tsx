@@ -75,8 +75,9 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 className="cursor-pointer ToggleIcon"
                 style={{ display: hideFilters ? 'block' : 'none' }}
                 onClick={toggleFilters}
+                aria-hidden="true"
               >
-                <img className="me-2" src={Images.ToggleIconSvg} />
+                <img className="me-2" src={Images.ToggleIconSvg} alt="" />
               </span>
               Search Results ({records.length})
             </div>
@@ -91,7 +92,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 placeholder="Keyword Search"
               />
               <button className="background-transparent" onClick={handleSubmit}>
-                <img src={Images.SearchGreenSvg} className="search" />
+                <img src={Images.SearchGreenSvg} className="search" alt="" />
               </button>
             </form>
             <Link

@@ -87,6 +87,25 @@ export const S3ReplacementImage = (props: any) => {
     />
   );
 };
+export const S3ReplacementGroupImage = (props: any) => {
+  let { image, replacementGroupId, src, ...propsData } = props;
+  if (image && image.file) {
+    if (image.file.includes('https://') || image.file.includes('http://')) {
+      src = image.file;
+    } else {
+      src = `${process.env.S3_BASE_URL}/productReplacementGroupLog/files/${image.user_product_replacement_group_log_id}/${image.file}`;
+    }
+  } else if (replacementGroupId) {
+    src = `${process.env.S3_BASE_URL}/products/images/${replacementGroupId}/${src}`;
+  }
+  return (
+    <ReplacementImage
+      {...propsData}
+      src={src}
+      component={'replacement_image'}
+    />
+  );
+};
 
 export const S3UserImage = (props: any) => {
   let { user, src, ...propsData } = props;
