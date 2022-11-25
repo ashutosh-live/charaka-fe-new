@@ -20,11 +20,12 @@ import {
 
 interface ReplacementGroupsProps {
   productId: number;
+  encryptedProductId: string;
 }
 
 export const ReplacementGroups = (props: ReplacementGroupsProps) => {
   const dispatch = useAppDispatch();
-  const { productId } = props;
+  const { productId, encryptedProductId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [showAll, toggleShowAll] = useState<boolean>(false);
   const [currentEditGroup, setCurrentEditGroup] = useState<any>({
@@ -158,9 +159,11 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
 
                         <td colSpan={2} scope="col" className="text-end">
                           <Link
-                            to={`/productReplacementLog/${productId}/${grp.groupId}`}
+                            to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
                             className="tableBtnIcon"
-                          ></Link>
+                          >
+                            <img src={Images.PlusGraySvg} alt="" />
+                          </Link>
                           <Link className="tableBtn cursor-pointer" to={''}>
                             <img
                               src={Images.EditSvg}

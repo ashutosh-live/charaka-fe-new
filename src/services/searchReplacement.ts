@@ -102,3 +102,44 @@ export const DeleteReplacementGroup = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const AddReplacementGroupLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  formData: FormData
+) => {
+  return API.post(
+    `products/${productId}/replacement-group-log-add/${productReplacementGroupId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const UpdateReplacementGroupLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  logId: number,
+  formData: FormData
+) => {
+  return API.put(
+    `products/${productId}/${productReplacementGroupId}/replacement-group-log-edit/${logId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const GetReplacementGroupLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  logId: number
+) => {
+  return API.get(
+    `products/${productId}/${productReplacementGroupId}/replacement-group-log-details/${logId}`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
