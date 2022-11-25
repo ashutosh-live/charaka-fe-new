@@ -75,8 +75,9 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 className="cursor-pointer ToggleIcon"
                 style={{ display: hideFilters ? 'block' : 'none' }}
                 onClick={toggleFilters}
+                aria-hidden="true"
               >
-                <img className="me-2" src={Images.ToggleIconSvg} />
+                <img className="me-2" src={Images.ToggleIconSvg} alt="" />
               </span>
               Search Results ({records.length})
             </div>
@@ -91,7 +92,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 placeholder="Keyword Search"
               />
               <button className="background-transparent" onClick={handleSubmit}>
-                <img src={Images.SearchGreenSvg} className="search" />
+                <img src={Images.SearchGreenSvg} className="search" alt="" />
               </button>
             </form>
             <Link
@@ -132,6 +133,7 @@ interface ReplacementSearchedBoxProps extends ReplacementRecordInterface {
 const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
   const {
     plant_id,
+    geo_area,
     viscosity,
     smell,
     plant_name,
@@ -215,10 +217,12 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                   onClick={() =>
                     deleteReplacementToList(productAdditiveReplacementData.id)
                   }
+                  aria-hidden="true"
                 >
                   <img
                     className="me-2 added-in-list"
                     src={Images.AddedOutline}
+                    alt=""
                   />
                   Added to list
                 </span>
@@ -231,8 +235,13 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                 onClick={() =>
                   addReplacementToList(additives_plant_replacement_id)
                 }
+                aria-hidden="true"
               >
-                <img className="me-2" src={Images.PlusCircleOutlineSvg} />
+                <img
+                  className="me-2"
+                  src={Images.PlusCircleOutlineSvg}
+                  alt=""
+                />
                 Add to list
               </span>
             </>
@@ -247,6 +256,9 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         </div>
         <div className="catagoryText">
           <span>Functionalities:</span> {checkAvailable(functionalities)}
+        </div>
+        <div className="catagoryText">
+          <span>Geo Location:</span> {checkAvailable(geo_area)}
         </div>
 
         <div className="tagBOx">

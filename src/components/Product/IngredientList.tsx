@@ -218,6 +218,20 @@ export const IngredientList = (props: IngredientListProps) => {
           <div className="table-responsive">
             <table className="table table-striped">
               <thead>
+              {currentUserProduct && (
+                    <tr><td>
+                      <Tooltip title="Add More Ingredients">
+                        <a
+                          className="addADDItive cursor-pointer"
+                          onClick={() => openAddIngredientModal()}
+                        >
+                          <img className="me-2" src={Images.PlusGreenSvg} />
+                          Add Ingredients
+                        </a>
+                      </Tooltip>
+                      </td></tr>
+                  )}
+                
                 <tr>
                   <th scope="col" className="ingredient-name">
                     <div className="form-check">
@@ -250,19 +264,9 @@ export const IngredientList = (props: IngredientListProps) => {
                   <th scope="col" className="mw-120px">
                     Functionality
                   </th>
-                  {currentUserProduct && (
-                    <th scope="col" className="text-end mw-170px">
-                      <Tooltip title="Add More Ingredients">
-                        <a
-                          className="addADDItive cursor-pointer"
-                          onClick={() => openAddIngredientModal()}
-                        >
-                          <img className="me-2" src={Images.PlusGreenSvg} />
-                          Add Ingredients
-                        </a>
-                      </Tooltip>
-                    </th>
-                  )}
+                  <th scope="col" className="mw-120px">Ultraprocessed</th>
+                  <th scope="col" className="mw-120px">Animal Based</th>
+                  <th scope="col" className="mw-120px">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -400,8 +404,10 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
+      <td>{additive?.is_ultraprocessed?'Yes':'No'}</td>
+      <td>{additive?.is_animal_based?'Yes':'No'}</td>
       {currentUserProduct && (
-        <td className="text-end">
+        <td >
           <Tooltip title="Edit Ingredients">
             <a className="tableBtn cursor-pointer">
               <img

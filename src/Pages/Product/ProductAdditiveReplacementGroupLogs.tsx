@@ -491,53 +491,54 @@ export const ProductAdditiveReplacementGroupLogs = () => {
               productId={productId}
             />
 
-            <div className="additivesList  addLOgs">
-              <h4>Replacement Group - {replacementGroupData.groupName}</h4>
+            <div className="additivesList addLOgs">
               {replacementGroupData && (
-                <div className="smallBOx">
-                  <div className="prdcttext">
-                    {/* <h6>{replacementGroupData.groupName}</h6> */}
-                    {replacementData
-                      .filter(({ additives_plant_replacement_id }) =>
-                        (replacementGroupData?.groupData || []).find(
-                          ({ additivesPlantReplacementId }) =>
-                            additivesPlantReplacementId ===
-                            additives_plant_replacement_id
+                <>
+                  <h4>Replacement Group - {replacementGroupData.groupName}</h4>
+                  <div className="smallBOx">
+                    <div className="prdcttext">
+                      {replacementData
+                        .filter(({ additives_plant_replacement_id }) =>
+                          (replacementGroupData?.groupData || []).find(
+                            ({ additivesPlantReplacementId }) =>
+                              additivesPlantReplacementId ===
+                              additives_plant_replacement_id
+                          )
                         )
-                      )
-                      .map((data: any) => {
-                        return (
-                          <div
-                            className="smallBOx"
-                            key={data.additives_plant_replacement_id}
-                          >
-                            <div className="prdctImg">
-                              <S3PlantImage
-                                image={data.plantImage}
-                                src={Images.DefaultProduct}
-                                alt=""
-                              />
+                        .map((data: any) => {
+                          return (
+                            <div
+                              className="smallBOx"
+                              key={data.additives_plant_replacement_id}
+                            >
+                              <div className="prdctImg">
+                                <S3PlantImage
+                                  image={data.plantImage}
+                                  src={Images.DefaultProduct}
+                                  alt=""
+                                />
+                              </div>
+                              <div className="prdcttext">
+                                <h6>{data.plantName}</h6>
+                                <span>
+                                  <strong>Part of Plant: </strong>
+                                  {data.plantParts ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Form: </strong>
+                                  {data.plantForm ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Functionalities: </strong>
+                                  {data.functionalities ?? 'N/A'}
+                                </span>
+                              </div>
                             </div>
-                            <div className="prdcttext">
-                              <h6>{data.plantName}</h6>
-                              <span>
-                                <strong>Part of Plant: </strong>
-                                {data.plantParts ?? 'N/A'}
-                              </span>
-                              <span>
-                                <strong>Form: </strong>
-                                {data.plantForm ?? 'N/A'}
-                              </span>
-                              <span>
-                                <strong>Functionalities: </strong>
-                                {data.functionalities ?? 'N/A'}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
               <h4>
                 {state.replacementGroupLogId && state.replacementGroupData
