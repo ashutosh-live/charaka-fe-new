@@ -131,7 +131,6 @@ export const PrivateLayout = () => {
         config: CHAT_POP_UP,
         options: {
           close: () => {
-            alert('test');
             setShowChatPopUp(false);
             dispatch(closeSocketConnection());
           },

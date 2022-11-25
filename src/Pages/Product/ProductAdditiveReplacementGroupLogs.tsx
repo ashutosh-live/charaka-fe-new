@@ -496,7 +496,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                 <>
                   <h4>Replacement Group - {replacementGroupData.groupName}</h4>
                   <div className="smallBOx">
-                    <div className="prdcttext">
+                    <div className="prdcttext custom-3Col">
                       {replacementData
                         .filter(({ additives_plant_replacement_id }) =>
                           (replacementGroupData?.groupData || []).find(
@@ -508,7 +508,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                         .map((data: any) => {
                           return (
                             <div
-                              className="smallBOx"
+                              className="smallBOx smallBOx-inner"
                               key={data.additives_plant_replacement_id}
                             >
                               <div className="prdctImg">
