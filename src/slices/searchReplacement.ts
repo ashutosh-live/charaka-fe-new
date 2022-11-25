@@ -662,17 +662,16 @@ export const UpdateReplacementGroupLog =
   };
 
 export const GetReplacementGroupLog =
-  (productId: number, replacementGroupId: number, logId: number) =>
+  (productId: number, replacementGroupId: number) =>
   async (dispatch: AppDispatch) => {
     const response: any = await SearchReplacementService.GetReplacementGroupLog(
       productId,
-      replacementGroupId,
-      logId
+      replacementGroupId
     );
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      dispatch(setReplacementLogData(response.data));
+      dispatch(setReplacementGroupLogData(response.data));
     }
   };
 

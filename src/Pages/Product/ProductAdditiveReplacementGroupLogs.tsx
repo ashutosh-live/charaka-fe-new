@@ -99,25 +99,14 @@ export const ProductAdditiveReplacementGroupLogs = () => {
     async function GetData() {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
+      await dispatch(
+        GetReplacementGroupLog(productId, productReplacementGroupAdditiveId)
+      );
       await dispatch(GetReplacementGroupLogTags(productId));
       await dispatch(stopAnimation());
     }
     GetData();
   }, []);
-
-  useEffect(() => {
-    if (state.replacementGroupLogId) {
-      dispatch(
-        GetReplacementGroupLog(
-          productId,
-          productReplacementGroupAdditiveId,
-          state.replacementGroupLogId
-        )
-      );
-    } else {
-      dispatch(setDefaultReplacementLog());
-    }
-  }, [state.replacementGroupLogId]);
 
   useEffect(() => {
     if (replacementGroupLogData && state.replacementGroupLogId) {
@@ -156,12 +145,15 @@ export const ProductAdditiveReplacementGroupLogs = () => {
     let dataNotFound = true;
     if (newData.length > 0) {
       newData.map((data: any) => {
+        console.log(replacementGroupLogData);
         if (data.groupId === productReplacementGroupAdditiveId) {
           dataNotFound = false;
           setState((prevState) => ({
             ...prevState,
             replacementGroupData: data,
-            replacementGroupLogId: data.replacement_log_id,
+            replacementGroupLogId: replacementGroupLogData?.id
+              ? replacementGroupLogData.id
+              : null,
           }));
         }
       });
@@ -278,8 +270,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
               await dispatch(
                 GetReplacementGroupLog(
                   productId,
-                  productReplacementGroupAdditiveId,
-                  replacementGroupLogId
+                  productReplacementGroupAdditiveId
                 )
               );
               setState((prevState) => ({ ...prevState, editForm: false }));
@@ -466,8 +457,8 @@ export const ProductAdditiveReplacementGroupLogs = () => {
       </div>
     );
   };
-  console.log(searchReplacementListData);
-  console.log(replacementListData);
+  // console.log(searchReplacementListData);
+  // console.log(replacementListData);
   const replacementData: any = FilterReplacementListData(replacementListData);
   return (
     <>
