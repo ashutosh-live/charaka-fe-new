@@ -489,13 +489,19 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                   <div className="smallBOx">
                     <div className="prdcttext custom-3Col">
                       {replacementData
-                        .filter(({ additives_plant_replacement_id }) =>
-                          (replacementGroupData?.groupData || []).find(
+                        .reduce((acc, rData) => {
+                          const rgData = (
+                            replacementGroupData?.groupData || []
+                          ).find(
                             ({ additivesPlantReplacementId }) =>
                               additivesPlantReplacementId ===
-                              additives_plant_replacement_id
-                          )
-                        )
+                              rData.additives_plant_replacement_id
+                          );
+
+                          return rgData
+                            ? [...acc, { ...rData, ...rgData }]
+                            : acc;
+                        }, [])
                         .map((data: any) => {
                           return (
                             <div
@@ -522,6 +528,10 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                                 <span>
                                   <strong>Functionalities: </strong>
                                   {data.functionalities ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Percentage: </strong>
+                                  {`${data.percentage}%`}
                                 </span>
                               </div>
                             </div>
