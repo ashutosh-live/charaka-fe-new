@@ -336,7 +336,6 @@ export const updateProduct =
 
 export const getProduct =
   (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
-    alert(id);
     const response = await ProductService.getProduct(id);
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));

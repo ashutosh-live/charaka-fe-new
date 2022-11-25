@@ -1419,7 +1419,9 @@ hr {
   justify-content: center;
   border-radius: 20px;
 }
-
+.tableBtn.smallIcon img{
+  width:15px;  
+}
 .tableBtn {
   width: 25px;
   height: 25px;
@@ -3016,7 +3018,16 @@ img.document-image {
 .prdcttext {
   flex: 1;
 }
-
+.prdcttext.custom-3Col{
+  display: flex;
+  flex-flow: wrap;
+}
+.prdcttext.custom-3Col .smallBOx-inner{
+  display: flex;
+  width: 33.33%;
+  margin: 0 0 2% 0;
+  padding-right: 2%;
+}
 .prdcttext span {
   font-weight: 400;
   font-size: 14px;
@@ -3456,7 +3467,9 @@ label.disabled {
   .addTables .form-check-label {
     flex: 1;
   }
-
+  .prdcttext.custom-3Col{
+    flex-direction: column;
+  }
   .navbar-expand-lg .navbar-collapse {
     display: none !important;
   }
