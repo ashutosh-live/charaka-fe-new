@@ -669,7 +669,8 @@ export const GetReplacementGroupLog =
       replacementGroupId
     );
     if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      dispatch(setDefaultReplacementLog());
+      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setReplacementGroupLogData(response.data));
     }
