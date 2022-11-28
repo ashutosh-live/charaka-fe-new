@@ -7,6 +7,8 @@ import {
   SaveProductIngredientData,
   SetProductReplacementListData,
   setReplacementGroupList,
+  setDefaultReplacementGroupLog,
+  setProductAdditivePicklist,
 } from '.';
 import { closeDialog } from '../slices/dialog';
 import * as ProductService from '../services/products';
@@ -352,8 +354,11 @@ export const getProduct =
       dispatch(SaveProductIngredientData(response.data?.product_additives));
       dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(setReplacementGroupList(response.data?.replacementGroupList));
+      dispatch(setDefaultReplacementGroupLog());
+      dispatch(
+        setProductAdditivePicklist(response.data?.productAdditivePicklist)
+      );
     }
-    console.log(response.data);
     return response.data;
   };
 

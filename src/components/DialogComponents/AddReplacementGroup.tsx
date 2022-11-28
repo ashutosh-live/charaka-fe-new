@@ -1,7 +1,8 @@
 import { MessageAlertDiv } from '../../helper';
 import React, { useState } from 'react';
 import * as Images from '../../assets/images';
-
+import { IngredientInterface } from '../../slices';
+import Select from 'react-select';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -9,6 +10,7 @@ type Props = {
   filteredData: any;
   productId: number;
   currentEditGroup: any;
+  productAdditivePicklist: [];
 };
 
 export const setGroupDataFunc = (currentEditGroup: any) => {
@@ -45,7 +47,14 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
 };
 
 const AddReplacementGroup = (props: Props) => {
-  const { submit, title, filteredData, productId, currentEditGroup } = props;
+  const {
+    submit,
+    title,
+    filteredData,
+    productId,
+    currentEditGroup,
+    productAdditivePicklist,
+  } = props;
   const [groupData, setGroupData] = useState<any>(
     setGroupDataFunc(currentEditGroup)
   );
@@ -133,6 +142,7 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
+  console.log(filteredData);
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -164,6 +174,7 @@ const AddReplacementGroup = (props: Props) => {
                   <tr>
                     <th scope="col">Select</th>
                     <th scope="col">Plant name</th>
+                    <th scope="col">Functionalities</th>
                     <th scope="col">Percentage</th>
                   </tr>
                 </thead>
@@ -194,6 +205,11 @@ const AddReplacementGroup = (props: Props) => {
                               <td>
                                 <div className="d-flex align-items-center">
                                   <span>{replacement.plantName}</span>
+                                </div>
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>{replacement.functionalities}</span>
                                 </div>
                               </td>
 
@@ -235,6 +251,29 @@ const AddReplacementGroup = (props: Props) => {
                           );
                         }
                       )}
+                      <tr>
+                        <td colspan={5}>
+                          {
+                            productAdditivePicklist &&
+                              productAdditivePicklist.length > 0 && (
+                                <Select
+                                  name="additives"
+                                  options={productAdditivePicklist}
+                                  isMulti
+                                  // onChange={(selectedOption) =>
+                                  //   handleSelectChange('additives', selectedOption)
+                                  // }
+                                  value={productAdditivePicklist.filter(
+                                    (obj) => obj.value === groupData.additiveId
+                                  )}
+                                />
+                              )
+                            // ingredients.map((data: IngredientInterface, KEY) => {
+                            //   return <div key={KEY}>{data?.additive_name}</div>;
+                            // })
+                          }
+                        </td>
+                      </tr>
                     </>
                   ) : (
                     <>

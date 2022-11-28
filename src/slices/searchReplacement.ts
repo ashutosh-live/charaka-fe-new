@@ -186,6 +186,7 @@ export interface SearchReplacementListInterface {
   user_product_id: number;
   additives_plant_replacement: AdditivePlantReplacementInterface;
   productReplacementLog: ProductReplacementLogInterface | null;
+  additive_name: string;
 }
 
 interface AdditivePlantReplacementInterface {
@@ -288,6 +289,7 @@ interface searchReplacementStateInterface {
   replacementGroupLogData: ReplacementGroupLogInterface | null;
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
+  productAdditivePicklist: [];
 }
 
 // --------------------- Payload and State Interfaces END ---------------------
@@ -302,6 +304,7 @@ const initialState: searchReplacementStateInterface = {
   searchReplacementList: [],
   replacementDetail: null,
   replacementGroupList: [],
+  productAdditivePicklist: [],
 };
 
 export const searchReplacementSlice = createSlice({
@@ -310,6 +313,9 @@ export const searchReplacementSlice = createSlice({
   reducers: {
     setReplacementGroupList: (state, action: PayloadAction<any>) => {
       state.replacementGroupList = action.payload || [];
+    },
+    setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
+      state.productAdditivePicklist = action.payload || [];
     },
     setReplacementData: (
       state,
@@ -447,6 +453,7 @@ export const {
   removeProductReplacementData,
   SetProductReplacementListData,
   setReplacementGroupList,
+  setProductAdditivePicklist,
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -586,6 +593,11 @@ export const setDefaultReplacementLog = () => async (dispatch: AppDispatch) => {
   dispatch(setReplacementLogData(null));
 };
 
+export const setDefaultReplacementGroupLog =
+  () => async (dispatch: AppDispatch) => {
+    dispatch(setReplacementGroupLogData(null));
+  };
+
 export const GetPlantReplacementGroups =
   (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
     const response: any =
@@ -669,7 +681,7 @@ export const GetReplacementGroupLog =
       replacementGroupId
     );
     if (!response.status) {
-      dispatch(setDefaultReplacementLog());
+      dispatch(setDefaultReplacementGroupLog());
       // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setReplacementGroupLogData(response.data));

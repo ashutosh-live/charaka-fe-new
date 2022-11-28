@@ -3,13 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   AddReplacementGroupLog,
-  getProduct,
   getProductCategories,
   GetReplacementGroupLog,
   GetReplacementGroupLogTags,
   ProductReplacementGroupLogsFileInterface,
   pushAlertMessage,
-  setDefaultReplacementLog,
+  setDefaultReplacementGroupLog,
   startAnimation,
   stopAnimation,
   UpdateReplacementGroupLog,
@@ -74,6 +73,8 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const navigate = useNavigate();
   const params = useParams();
   const productId = +decrypt(params.productId);
+  const productReplacementGroupAdditiveId =
+    +params.productReplacementGroupAdditiveId;
   const windowHistory = window.history;
   const [state, setState] =
     useState<ProductAdditiveReplacementGroupStateInterface>(
@@ -109,6 +110,24 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   }, []);
 
   useEffect(() => {
+    setState((prevState) => ({
+      ...prevState,
+      replacementGroupLogId: replacementGroupLogData?.id
+        ? replacementGroupLogData.id
+        : null,
+    }));
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replacementGroupLogData]);
+  useEffect(() => {
+    if (replacementGroupLogData) {
+      setState((prevState) => ({
+        ...prevState,
+        replacementGroupLogId: replacementGroupLogData?.id
+          ? replacementGroupLogData.id
+          : null,
+      }));
+    }
     if (replacementGroupLogData && state.replacementGroupLogId) {
       const {
         id,
@@ -138,14 +157,13 @@ export const ProductAdditiveReplacementGroupLogs = () => {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replacementGroupLogData]);
+  }, [state.replacementGroupLogId]);
 
   useEffect(() => {
     const newData = searchReplacementListData;
     let dataNotFound = true;
     if (newData.length > 0) {
       newData.map((data: any) => {
-        console.log(replacementGroupLogData);
         if (data.groupId === productReplacementGroupAdditiveId) {
           dataNotFound = false;
           setState((prevState) => ({
@@ -180,8 +198,6 @@ export const ProductAdditiveReplacementGroupLogs = () => {
       />
     );
   }
-  const productReplacementGroupAdditiveId =
-    +params.productReplacementGroupAdditiveId;
 
   if (isNaN(productReplacementGroupAdditiveId)) {
     return (
@@ -459,6 +475,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   };
   // console.log(searchReplacementListData);
   // console.log(replacementListData);
+  console.log('----****--', replacementGroupLogData);
   const replacementData: any = FilterReplacementListData(replacementListData);
   return (
     <>
