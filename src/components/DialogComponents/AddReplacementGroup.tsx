@@ -141,6 +141,10 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
+  const handleSelectChange = (selectedOption: any) => {
+    alert('test');
+    console.log(selectedOption);
+  };
   console.log(filteredData);
   return (
     <>
@@ -250,8 +254,8 @@ const AddReplacementGroup = (props: Props) => {
                           );
                         }
                       )}
-                      <tr>
-                        <td colspan={5}>
+                      {/* <tr>
+                        <td colSpan={5}>
                           {
                             productAdditivePicklist &&
                               productAdditivePicklist.length > 0 && (
@@ -259,12 +263,10 @@ const AddReplacementGroup = (props: Props) => {
                                   name="additives"
                                   options={productAdditivePicklist}
                                   isMulti
-                                  // onChange={(selectedOption) =>
-                                  //   handleSelectChange('additives', selectedOption)
-                                  // }
-                                  value={productAdditivePicklist.filter(
-                                    (obj) => obj.value === groupData.additiveId
-                                  )}
+                                  onChange={(selectedOption) =>
+                                    handleSelectChange(selectedOption)
+                                  }
+                                  value={groupData.additiveIds}
                                 />
                               )
                             // ingredients.map((data: IngredientInterface, KEY) => {
@@ -272,7 +274,7 @@ const AddReplacementGroup = (props: Props) => {
                             // })
                           }
                         </td>
-                      </tr>
+                      </tr> */}
                     </>
                   ) : (
                     <>
