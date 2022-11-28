@@ -20,7 +20,7 @@ import * as Images from '../../assets/images';
 import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Camelize, encrypt } from '../../helper';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -218,8 +218,9 @@ export const IngredientList = (props: IngredientListProps) => {
           <div className="table-responsive">
             <table className="table table-striped">
               <thead>
-              {currentUserProduct && (
-                    <tr><td>
+                {currentUserProduct && (
+                  <tr>
+                    <td>
                       <Tooltip title="Add More Ingredients">
                         <a
                           className="addADDItive cursor-pointer"
@@ -229,9 +230,10 @@ export const IngredientList = (props: IngredientListProps) => {
                           Add Ingredients
                         </a>
                       </Tooltip>
-                      </td></tr>
-                  )}
-                
+                    </td>
+                  </tr>
+                )}
+
                 <tr>
                   <th scope="col" className="ingredient-name">
                     <div className="form-check">
@@ -264,9 +266,15 @@ export const IngredientList = (props: IngredientListProps) => {
                   <th scope="col" className="mw-120px">
                     Functionality
                   </th>
-                  <th scope="col" className="mw-120px">Ultraprocessed</th>
-                  <th scope="col" className="mw-120px">Animal Based</th>
-                  <th scope="col" className="mw-120px">Action</th>
+                  <th scope="col" className="mw-120px">
+                    Ultraprocessed
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Animal Based
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -404,25 +412,29 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
-      <td>{additive?.is_ultraprocessed?'Yes':'No'}</td>
-      <td>{additive?.is_animal_based?'Yes':'No'}</td>
+      <td>{additive?.is_ultraprocessed ? 'Yes' : 'No'}</td>
+      <td>{additive?.is_animal_based ? 'Yes' : 'No'}</td>
       {currentUserProduct && (
-        <td >
+        <td>
           <Tooltip title="Edit Ingredients">
-            <a className="tableBtn cursor-pointer">
+            <Link className="tableBtn cursor-pointer" to="">
               <img
                 src={Images.EditSvg}
                 onClick={() => editIngredient(id, additive_name)}
+                alt=""
+                aria-hidden="true"
               />
-            </a>
+            </Link>
           </Tooltip>
           <Tooltip title="Delete Ingredients">
-            <a className="tableBtn cursor-pointer">
+            <Link className="tableBtn cursor-pointer" to="">
               <img
                 src={Images.DeleteBlackSvg}
                 onClick={() => deleteIngredient(id, Camelize(additive_name))}
+                aria-hidden="true"
+                alt=""
               />
-            </a>
+            </Link>
           </Tooltip>
         </td>
       )}

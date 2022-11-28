@@ -87,6 +87,25 @@ export const S3ReplacementImage = (props: any) => {
     />
   );
 };
+export const S3ReplacementGroupImage = (props: any) => {
+  let { image, replacementGroupId, src, ...propsData } = props;
+  if (image && image.file) {
+    if (image.file.includes('https://') || image.file.includes('http://')) {
+      src = image.file;
+    } else {
+      src = `${process.env.S3_BASE_URL}/productReplacementGroupLog/files/${image.user_product_replacement_group_log_id}/${image.file}`;
+    }
+  } else if (replacementGroupId) {
+    src = `${process.env.S3_BASE_URL}/products/images/${replacementGroupId}/${src}`;
+  }
+  return (
+    <ReplacementImage
+      {...propsData}
+      src={src}
+      component={'replacement_image'}
+    />
+  );
+};
 
 export const S3UserImage = (props: any) => {
   let { user, src, ...propsData } = props;
@@ -256,6 +275,7 @@ interface ReplacementDataInterface {
   additives_plant_replacement_id: number;
   user_product_additive_replacement_id: number;
   replacement_log_id: null | number;
+  additives: string;
 }
 
 export const FilterReplacementListData = (
@@ -293,6 +313,7 @@ export const FilterReplacementListData = (
             user_product_additive_replacement_id,
           replacement_log_id: null,
           additives_plant_replacement_id: 0,
+          additives: 'N/A',
         };
 
         if (productReplacementLog && productReplacementLog.id) {
@@ -339,12 +360,12 @@ export const FilterReplacementListData = (
               plantParts: plantParts.plants_part_name,
             };
           }
-
           if (searchReplacementData.additives_plant_replacement_id) {
             extractionData = {
               ...extractionData,
               additives_plant_replacement_id:
                 searchReplacementData.additives_plant_replacement_id,
+              additives: searchReplacementData.additive_name,
             };
           }
 

@@ -22,6 +22,8 @@ export interface AdditiveInterface {
   remarks: any;
   food_category: FoodCategoryInterface;
   foodCategory: FoodCategoryInterface | null;
+  is_ultraprocessed: boolean;
+  is_animal_based: boolean;
 }
 
 interface FoodCategoryInterface {

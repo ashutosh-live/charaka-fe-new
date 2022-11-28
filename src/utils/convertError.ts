@@ -62,7 +62,7 @@ const errors = {
   'change.uploadImage': `Please update Image.`,
   'ocr.failed': `Failed to detect text from image.`,
   'session.expired': `Your session has expired. Please login again.`,
-  'product.invalidId': `Product does not exist.`,
+  'product.invalidId': `Product 11 does not exist.`,
   'plantReplacementId.invalidId': `Replacement does not exist.`,
   'product.productReplacementAdditiveId': `Product Replacement does not exist.`,
   'comment.required': 'Comment is required.',

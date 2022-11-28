@@ -23,6 +23,7 @@ import {
 } from './Pages/Plant';
 import { ChangePassword, EditProfile } from './Pages/User';
 import { Additives } from './Pages/Additives';
+import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
 
 const App = () => (
   <Routes>
@@ -43,6 +44,10 @@ const App = () => (
       <Route
         path="/productReplacementLog/:product_id/:product_replacement_additive_id"
         element={<ProductAdditiveReplacementLogs />}
+      />
+      <Route
+        path="/productReplacementGroupLog/:productId/:productReplacementGroupAdditiveId"
+        element={<ProductAdditiveReplacementGroupLogs />}
       />
       <Route
         path="/searchReplacement/:product_id"
