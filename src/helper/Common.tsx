@@ -168,6 +168,12 @@ export const ReplacementImage = (props: any) => {
   return <img {...props} onError={addDefaultSrc} />;
 };
 
+export const ReplacementGroupImage = (props: any) => {
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.ImageFile;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 export const PlantImage = (props: any) => {
   function addDefaultSrc(event: any) {
     event.target.src = Images.DefaultPlant;

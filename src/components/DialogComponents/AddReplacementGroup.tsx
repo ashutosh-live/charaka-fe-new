@@ -62,6 +62,7 @@ const AddReplacementGroup = (props: Props) => {
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [activeTabPropId, setActiveTabPropId] = useState([]);
+  const [selectedAdditives, setSelectedAdditives] = useState([]);
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -134,6 +135,7 @@ const AddReplacementGroup = (props: Props) => {
       const updatedData = {
         ...replacementGroupData,
         ['productId']: productId,
+        ['additives']: selectedAdditives,
       };
       setReplacementGroupData(updatedData);
       submit(updatedData);
@@ -141,9 +143,10 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
-  const handleSelectChange = (selectedOption: any) => {
+  const handleSelectChange = (selectedOptions: any) => {
     alert('test');
-    console.log(selectedOption);
+    console.log(selectedOptions);
+    setSelectedAdditives(selectedOptions);
   };
   console.log(filteredData);
   return (
@@ -254,7 +257,7 @@ const AddReplacementGroup = (props: Props) => {
                           );
                         }
                       )}
-                      {/* <tr>
+                      <tr>
                         <td colSpan={5}>
                           {
                             productAdditivePicklist &&
@@ -274,7 +277,7 @@ const AddReplacementGroup = (props: Props) => {
                             // })
                           }
                         </td>
-                      </tr> */}
+                      </tr>
                     </>
                   ) : (
                     <>
