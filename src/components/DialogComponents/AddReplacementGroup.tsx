@@ -1,7 +1,6 @@
 import { MessageAlertDiv } from '../../helper';
 import React, { useState } from 'react';
 import * as Images from '../../assets/images';
-import { IngredientInterface } from '../../slices';
 import Select from 'react-select';
 type Props = {
   submit: (replacementGroupData: any) => void;
