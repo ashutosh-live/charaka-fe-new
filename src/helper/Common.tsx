@@ -360,7 +360,6 @@ export const FilterReplacementListData = (
               plantParts: plantParts.plants_part_name,
             };
           }
-          console.log('I am here .....', searchReplacementData);
           if (searchReplacementData.additives_plant_replacement_id) {
             extractionData = {
               ...extractionData,
