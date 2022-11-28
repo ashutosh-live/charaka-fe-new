@@ -33,12 +33,17 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     groupName: '',
     groupId: '',
   });
+
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
 
   const replacementGroupList = useAppSelector(
     (state) => state.searchReplacement.replacementGroupList
+  );
+
+  const productAdditivePicklist = useAppSelector(
+    (state) => state.searchReplacement.productAdditivePicklist
   );
 
   useEffect(() => {
@@ -79,6 +84,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
           filteredData: filteredData,
           productId: productId,
           currentEditGroup: editGroup,
+          productAdditivePicklist: productAdditivePicklist,
         },
       })
     );
