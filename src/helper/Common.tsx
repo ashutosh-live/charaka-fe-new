@@ -281,7 +281,7 @@ interface ReplacementDataInterface {
   additives_plant_replacement_id: number;
   user_product_additive_replacement_id: number;
   replacement_log_id: null | number;
-  additives: string;
+  additive_name: string;
 }
 
 export const FilterReplacementListData = (
@@ -316,7 +316,6 @@ export const FilterReplacementListData = (
             user_product_additive_replacement_id,
           replacement_log_id: null,
           additives_plant_replacement_id: 0,
-          additives: 'N/A',
         };
 
         if (productReplacementLog && productReplacementLog.id) {
@@ -368,7 +367,16 @@ export const FilterReplacementListData = (
               ...extractionData,
               additives_plant_replacement_id:
                 searchReplacementData.additives_plant_replacement_id,
-              additives: searchReplacementData.additive_name,
+            };
+          }
+          if (searchReplacementData.additives_plant_replacement.additive_name) {
+            console.log('******');
+            console.log(searchReplacementData);
+            console.log('******');
+            extractionData = {
+              ...extractionData,
+              additive_name:
+                searchReplacementData.additives_plant_replacement.additive_name,
             };
           }
 

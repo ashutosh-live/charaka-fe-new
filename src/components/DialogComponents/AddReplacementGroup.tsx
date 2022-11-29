@@ -225,6 +225,7 @@ const AddReplacementGroup = (props: Props) => {
               <th scope="col">Select</th>
               <th scope="col">Plant name</th>
               <th scope="col">Functionalities</th>
+              <th scope="col">Additives</th>
               <th scope="col">Percentage</th>
             </tr>
           </thead>
@@ -259,7 +260,11 @@ const AddReplacementGroup = (props: Props) => {
                           <span>{replacement.functionalities}</span>
                         </div>
                       </td>
-
+                      <td>
+                        <div className="d-flex align-items-center">
+                          <span>{replacement.additive_name}</span>
+                        </div>
+                      </td>
                       <td>
                         <input
                           type="text"
