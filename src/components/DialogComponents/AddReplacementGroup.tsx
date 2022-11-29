@@ -31,7 +31,10 @@ export const setGroupDataFunc = (currentEditGroup: any) => {
   return groupData;
 };
 
-export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
+export const setReplacementGroupDataFunc = (
+  currentEditGroup: any,
+  productAdditivePicklist: any
+) => {
   const replacementGroupData: any = {};
   if (
     currentEditGroup &&
@@ -41,6 +44,18 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
     replacementGroupData.groupId = currentEditGroup.groupId;
     replacementGroupData.groupName = currentEditGroup.groupName;
     replacementGroupData.groupData = setGroupDataFunc(currentEditGroup);
+    replacementGroupData.additives = [];
+    currentEditGroup.additives.length > 0 &&
+      currentEditGroup.additives.forEach((element: any) => {
+        const productAdditivePicklistIndex =
+          productAdditivePicklist &&
+          productAdditivePicklist.findIndex(
+            (item: any) => item.value === element
+          );
+        replacementGroupData.additives.push(
+          productAdditivePicklist[productAdditivePicklistIndex]
+        );
+      });
   }
   return replacementGroupData;
 };
@@ -58,11 +73,13 @@ const AddReplacementGroup = (props: Props) => {
     setGroupDataFunc(currentEditGroup)
   );
   const [replacementGroupData, setReplacementGroupData] = useState(
-    setReplacementGroupDataFunc(currentEditGroup)
+    setReplacementGroupDataFunc(currentEditGroup, productAdditivePicklist)
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [activeTabPropId, setActiveTabPropId] = useState([]);
-  const [selectedAdditives, setSelectedAdditives] = useState([]);
+  const [selectedAdditives, setSelectedAdditives] = useState(
+    replacementGroupData.additives
+  );
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -137,6 +154,7 @@ const AddReplacementGroup = (props: Props) => {
         ['productId']: productId,
         ['additives']: selectedAdditives,
       };
+      console.log(updatedData);
       setReplacementGroupData(updatedData);
       submit(updatedData);
     } else {
@@ -144,11 +162,15 @@ const AddReplacementGroup = (props: Props) => {
     }
   };
   const handleSelectChange = (selectedOptions: any) => {
-    alert('test');
-    console.log(selectedOptions);
     setSelectedAdditives(selectedOptions);
+    const updatedData = {
+      ...replacementGroupData,
+      ['additives']: selectedOptions,
+    };
+    setReplacementGroupData(updatedData);
+    console.log(updatedData);
   };
-  console.log(filteredData);
+  console.log(replacementGroupData);
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -172,6 +194,24 @@ const AddReplacementGroup = (props: Props) => {
               onChange={(e) => handleGroup(e)}
             />
             <MessageAlertDiv message={errorMessage} type="error" />
+          </div>
+          <div className="productAdditivePicklist">
+            {
+              productAdditivePicklist && productAdditivePicklist.length > 0 && (
+                <Select
+                  name="additives"
+                  options={productAdditivePicklist}
+                  isMulti
+                  onChange={(selectedOption) =>
+                    handleSelectChange(selectedOption)
+                  }
+                  value={selectedAdditives}
+                />
+              )
+              // ingredients.map((data: IngredientInterface, KEY) => {
+              //   return <div key={KEY}>{data?.additive_name}</div>;
+              // })
+            }
           </div>
           <div>
             <div className="table-responsive addGroupTable">
@@ -257,27 +297,6 @@ const AddReplacementGroup = (props: Props) => {
                           );
                         }
                       )}
-                      <tr>
-                        <td colSpan={5}>
-                          {
-                            productAdditivePicklist &&
-                              productAdditivePicklist.length > 0 && (
-                                <Select
-                                  name="additives"
-                                  options={productAdditivePicklist}
-                                  isMulti
-                                  onChange={(selectedOption) =>
-                                    handleSelectChange(selectedOption)
-                                  }
-                                  value={groupData.additiveIds}
-                                />
-                              )
-                            // ingredients.map((data: IngredientInterface, KEY) => {
-                            //   return <div key={KEY}>{data?.additive_name}</div>;
-                            // })
-                          }
-                        </td>
-                      </tr>
                     </>
                   ) : (
                     <>
