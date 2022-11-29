@@ -6118,3 +6118,14 @@ label.disabled {
   box-shadow: none !important;
   padding: 0;
 }
+.addReplacementGroup-container{
+  padding:0px; 
+}
+.addReplacementGroup-container .modal-dialog {
+  max-width: 720px !important;
+}
+.addReplacementGroup-container .modal-body{
+  display: flex;
+  flex-direction: column;
+  max-height: 87vh;
+}
