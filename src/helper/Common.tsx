@@ -287,24 +287,21 @@ interface ReplacementDataInterface {
 export const FilterReplacementListData = (
   replacementData: SearchReplacementListInterface[]
 ) => {
-  let data: ReplacementDataInterface[] = [];
+  const data: ReplacementDataInterface[] = [];
   if (replacementData && replacementData.length > 0) {
     _.map(
       replacementData,
-      (
-        searchReplacementData: SearchReplacementListInterface,
-        index: number
-      ) => {
+      (searchReplacementData: SearchReplacementListInterface) => {
         const {
           additives_plant_replacement,
           user_product_additive_replacement_id,
           productReplacementLog,
         } = searchReplacementData;
 
-        let plantExtractions: any =
+        const plantExtractions: any =
           additives_plant_replacement &&
           additives_plant_replacement.plantExtractions;
-        let plantFunctionality: any =
+        const plantFunctionality: any =
           additives_plant_replacement &&
           additives_plant_replacement.plantFunctionality;
 
@@ -343,8 +340,8 @@ export const FilterReplacementListData = (
           const { plant, plantForms, plantParts } = plantExtractions;
 
           if (plant) {
-            let plantImages = plant?.plantImages;
-            let image =
+            const plantImages = plant?.plantImages;
+            const image =
               plantImages &&
               (plantImages.find(
                 (image: PlantImageInterface) => image.default

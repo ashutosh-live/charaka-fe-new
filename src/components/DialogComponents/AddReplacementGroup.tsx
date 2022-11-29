@@ -217,100 +217,101 @@ const AddReplacementGroup = (props: Props) => {
           </div>
         </div>
       </div>
-      <div>
-        <div className="table-responsive addGroupTable">
-          <table className="table withoutStrips">
-            <thead>
-              <tr>
-                <th scope="col">Select</th>
-                <th scope="col">Plant name</th>
-                <th scope="col">Functionalities</th>
-                <th scope="col">Percentage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredData && filteredData.length > 0 ? (
-                <>
-                  {_.map(filteredData, (replacement: any, index: number) => {
-                    return (
-                      <tr key={index}>
-                        <td>
-                          <input
-                            type="checkbox"
-                            id="additives_plant_replacement_ids"
-                            name="additives_plant_replacement_ids"
-                            value={replacement.additives_plant_replacement_id}
-                            checked={
-                              !!groupData[
-                                replacement.additives_plant_replacement_id
-                              ]
-                            }
-                            onChange={onChangeCheckBox}
-                          />
-                        </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <span>{replacement.plantName}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <span>{replacement.functionalities}</span>
-                          </div>
-                        </td>
 
-                        <td>
-                          <input
-                            type="text"
-                            id={replacement.additives_plant_replacement_id}
-                            className={
-                              activeTabPropId.includes(
-                                replacement.additives_plant_replacement_id
-                              )
-                                ? 'groupField-Input  hide-Input'
-                                : 'groupField-Input'
-                            }
-                            name={replacement.additives_plant_replacement_id}
-                            readOnly={
-                              !groupData[
-                                replacement.additives_plant_replacement_id
-                              ]
-                            }
-                            value={
-                              groupData[
-                                replacement.additives_plant_replacement_id
-                              ]
-                                ? groupData[
-                                    replacement.additives_plant_replacement_id
-                                  ].percent
-                                : ''
-                            }
-                            onChange={onPercentChange}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-                  <tr>
-                    <td colSpan={6}>
-                      <div
-                        className={
-                          'd-flex mt-2 justify-content-center align-items-center flex-wrap'
-                        }
-                      >
-                        No Record Present
-                      </div>
-                    </td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="table-responsive addGroupTable tableSticky-hideScroll">
+        <table className="table withoutStrips">
+          <thead>
+            <tr>
+              <th scope="col">Select</th>
+              <th scope="col">Plant name</th>
+              <th scope="col">Functionalities</th>
+              <th scope="col">Percentage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredData && filteredData.length > 0 ? (
+              <>
+                {_.map(filteredData, (replacement: any, index: number) => {
+                  console.log(replacement);
+                  return (
+                    <tr key={index}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          id="additives_plant_replacement_ids"
+                          name="additives_plant_replacement_ids"
+                          value={replacement.additives_plant_replacement_id}
+                          checked={
+                            !!groupData[
+                              replacement.additives_plant_replacement_id
+                            ]
+                          }
+                          onChange={onChangeCheckBox}
+                        />
+                      </td>
+                      <td>
+                        <div className="d-flex align-items-center">
+                          <span>{replacement.plantName}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="d-flex align-items-center">
+                          <span>{replacement.functionalities}</span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <input
+                          type="text"
+                          id={replacement.additives_plant_replacement_id}
+                          className={
+                            activeTabPropId.includes(
+                              replacement.additives_plant_replacement_id
+                            )
+                              ? 'groupField-Input  hide-Input'
+                              : 'groupField-Input'
+                          }
+                          name={replacement.additives_plant_replacement_id}
+                          readOnly={
+                            !groupData[
+                              replacement.additives_plant_replacement_id
+                            ]
+                          }
+                          value={
+                            groupData[
+                              replacement.additives_plant_replacement_id
+                            ]
+                              ? groupData[
+                                  replacement.additives_plant_replacement_id
+                                ].percent
+                              : ''
+                          }
+                          onChange={onPercentChange}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                <tr>
+                  <td colSpan={6}>
+                    <div
+                      className={
+                        'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                      }
+                    >
+                      No Record Present
+                    </div>
+                  </td>
+                </tr>
+              </>
+            )}
+          </tbody>
+        </table>
       </div>
+
       <div className="d-flex flex-wrap justify-content-end">
         <button
           type="button"
