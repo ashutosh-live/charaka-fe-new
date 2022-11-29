@@ -195,7 +195,11 @@ const AddReplacementGroup = (props: Props) => {
             />
             <MessageAlertDiv message={errorMessage} type="error" />
           </div>
+
           <div className="productAdditivePicklist">
+            <label className="form-label fmtBold" htmlFor="form2Example2">
+              Non-Replaced Ingredients
+            </label>
             {
               productAdditivePicklist && productAdditivePicklist.length > 0 && (
                 <Select
