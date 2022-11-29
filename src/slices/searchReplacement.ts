@@ -245,6 +245,7 @@ interface SearchReplacementPayloadAction {
 
 interface searchReplacementStateInterface {
     searchReplacements: SearchReplacementPayloadAction,
+    suggestedSearchReplacements: SearchReplacementPayloadAction,
     searchReplacementList: SearchReplacementListInterface[];
     replacementLogData: ReplacementLogInterface | null;
     replacementDetail: PlantReplacementDetailInterface | null;
@@ -254,6 +255,10 @@ interface searchReplacementStateInterface {
 
 const initialState: searchReplacementStateInterface = {
     searchReplacements: {
+        rows: [],
+        count: 0
+    },
+    suggestedSearchReplacements: {
         rows: [],
         count: 0
     },
@@ -269,6 +274,9 @@ export const searchReplacementSlice = createSlice({
     reducers: {
         setReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
             state.searchReplacements =  {count: action.payload.count || 0,rows: action.payload.rows || [] }
+        },
+        setSuggestedReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
+            state.suggestedSearchReplacements =  {count: action.payload.count || 0, rows: action.payload.rows || [] }
         },
         setReplacementLogData: (state, action: PayloadAction<ReplacementLogInterface>) => {
             state.replacementLogData = action.payload;
@@ -339,6 +347,7 @@ const removeProductAdditiveFromList = (searchReplacementList: SearchReplacementL
 
 export const {
     setReplacementData,
+    setSuggestedReplacementData,
     setReplacementDetail,
     setReplacementLogData,
     addProductReplacementData,
@@ -352,6 +361,15 @@ export const getSearchReplacementData = (productId: number,params: SearchReplace
         dispatch(pushAlertMessage({type: 'error', message: response.message}));
     } else {
         dispatch(setReplacementData(response.data));
+    }
+}
+
+export const getSuggestedSearchReplacementData = (productId: number,params: SearchReplacementPayloadInterface) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetSuggestedSearchReplacementData(productId, params);
+    if (!response.status) {
+        dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    } else {
+        dispatch(setSuggestedReplacementData(response.data));
     }
 }
 
@@ -406,6 +424,7 @@ export const GetReplacementLog = (productId: number, replacementId: number, logI
 
 export const setDefaultSearchReplacementData = () => async (dispatch: AppDispatch) => {
     dispatch(setReplacementData({rows: [], count: 0}));
+    dispatch(setSuggestedReplacementData({rows: [], count: 0}));
 }
 
 export const GetPlantReplacementDetail = (productId: number, replacementId: number, callback?: Function) => async (dispatch: AppDispatch) => {

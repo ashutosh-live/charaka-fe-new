@@ -14,7 +14,7 @@ import {
     IngredientInterface,
     setDefaultSearchReplacementData,
     AddReplacementToList,
-    DeleteReplacementToList, pushAlertMessage,
+    DeleteReplacementToList, pushAlertMessage, getSuggestedSearchReplacementData,
 } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
@@ -23,6 +23,7 @@ import {
 } from "../../helper";
 import { ADD_INGREDIENTS } from "../../components/DialogComponents";
 import _ from "lodash";
+import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
 
 interface IObjectKeys {
     [key: string]: any;
@@ -88,6 +89,7 @@ export const SearchReplacement = () => {
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const { ingredients } = useAppSelector((state) => state.ingredients);
     const { count: totalRecords, rows: replacementData } = useAppSelector((state) => state.searchReplacement.searchReplacements);
+    const { count: totalSuggestedRecords, rows: suggestedReplacementData } = useAppSelector((state) => state.searchReplacement.suggestedSearchReplacements);
 
 
     useEffect(() => {
@@ -140,6 +142,7 @@ export const SearchReplacement = () => {
         if(state.searchedIds && additivesIds && !(_.isEqual(state.searchedIds.sort(), additivesIds.sort()))){
             if(additivesIds.length > 0){
                 await dispatch(getSearchReplacementData(productId,{additivesId: additivesIds}));
+                await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
             } else {
                 await dispatch(setDefaultSearchReplacementData());
             }
@@ -358,6 +361,16 @@ export const SearchReplacement = () => {
                                               search={searchByName}
                                               encryptedProductId={params.product_id}
                                               toggleFilters={() => toggleValue("hideFilters")}/>
+                        <div className={`${replacementRecords.length ? 'd-block': 'd-none'}`}>
+                                    <SearchedReplacementsSuggestions 
+                                        records={suggestedReplacementData}
+                                        encryptedProductId={params.product_id}
+                                        addReplacementToList={addReplacementToList}
+                                        deleteReplacementToList={deleteReplacementToList}
+                                        hideFilters={state.hideFilters && filterExist}
+                                        toggleFilters={() => toggleValue("hideFilters")}
+                                    />
+                        </div>
 
                     </div>
                 </div>
