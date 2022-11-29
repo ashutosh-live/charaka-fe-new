@@ -193,6 +193,7 @@ interface AdditivePlantReplacementInterface {
   id: number;
   plant_extraction_id: number;
   additive_id: number;
+  additive_name: string;
   plant_functionality_id: number;
   plantFunctionality: PlantFunctionalityInterface | null;
   plantExtractions: ReplacementExtractionCommonInterface;

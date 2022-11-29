@@ -53,10 +53,10 @@ export const CHAT_POP_UP = {
 export const ADD_REPLACEMENT_GROUP = {
   title: 'Add Replacement Group',
   component: AddReplacementGroup,
-  className: 'max720',
+  className: 'addReplacementGroup-container',
 };
 export const EDIT_REPLACEMENT_GROUP = {
   title: 'Edit Replacement Group',
   component: AddReplacementGroup,
-  className: 'max720',
+  className: 'addReplacementGroup-container',
 };

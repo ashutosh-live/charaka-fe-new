@@ -168,6 +168,12 @@ export const ReplacementImage = (props: any) => {
   return <img {...props} onError={addDefaultSrc} />;
 };
 
+export const ReplacementGroupImage = (props: any) => {
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.ImageFile;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
 export const PlantImage = (props: any) => {
   function addDefaultSrc(event: any) {
     event.target.src = Images.DefaultPlant;
@@ -275,30 +281,27 @@ interface ReplacementDataInterface {
   additives_plant_replacement_id: number;
   user_product_additive_replacement_id: number;
   replacement_log_id: null | number;
-  additives: string;
+  additive_name: string;
 }
 
 export const FilterReplacementListData = (
   replacementData: SearchReplacementListInterface[]
 ) => {
-  let data: ReplacementDataInterface[] = [];
+  const data: ReplacementDataInterface[] = [];
   if (replacementData && replacementData.length > 0) {
     _.map(
       replacementData,
-      (
-        searchReplacementData: SearchReplacementListInterface,
-        index: number
-      ) => {
+      (searchReplacementData: SearchReplacementListInterface) => {
         const {
           additives_plant_replacement,
           user_product_additive_replacement_id,
           productReplacementLog,
         } = searchReplacementData;
 
-        let plantExtractions: any =
+        const plantExtractions: any =
           additives_plant_replacement &&
           additives_plant_replacement.plantExtractions;
-        let plantFunctionality: any =
+        const plantFunctionality: any =
           additives_plant_replacement &&
           additives_plant_replacement.plantFunctionality;
 
@@ -313,7 +316,6 @@ export const FilterReplacementListData = (
             user_product_additive_replacement_id,
           replacement_log_id: null,
           additives_plant_replacement_id: 0,
-          additives: 'N/A',
         };
 
         if (productReplacementLog && productReplacementLog.id) {
@@ -337,8 +339,8 @@ export const FilterReplacementListData = (
           const { plant, plantForms, plantParts } = plantExtractions;
 
           if (plant) {
-            let plantImages = plant?.plantImages;
-            let image =
+            const plantImages = plant?.plantImages;
+            const image =
               plantImages &&
               (plantImages.find(
                 (image: PlantImageInterface) => image.default
@@ -365,7 +367,16 @@ export const FilterReplacementListData = (
               ...extractionData,
               additives_plant_replacement_id:
                 searchReplacementData.additives_plant_replacement_id,
-              additives: searchReplacementData.additive_name,
+            };
+          }
+          if (searchReplacementData.additives_plant_replacement.additive_name) {
+            console.log('******');
+            console.log(searchReplacementData);
+            console.log('******');
+            extractionData = {
+              ...extractionData,
+              additive_name:
+                searchReplacementData.additives_plant_replacement.additive_name,
             };
           }
 
