@@ -8,7 +8,6 @@ import {
   GetReplacementGroupLogTags,
   ProductReplacementGroupLogsFileInterface,
   pushAlertMessage,
-  setDefaultReplacementGroupLog,
   startAnimation,
   stopAnimation,
   UpdateReplacementGroupLog,
@@ -20,6 +19,7 @@ import {
   LoaderButtonIcon,
   MessageAlertDiv,
   NavigateWithToaster,
+  ReplacementGroupImage,
   ReplacementImage,
   S3PlantImage,
   S3ReplacementGroupImage,
@@ -455,7 +455,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                   className="document-image"
                 />
               ) : (
-                <ReplacementImage
+                <ReplacementGroupImage
                   src={image ? URL.createObjectURL(image) : ''}
                   className="document-image"
                 />
