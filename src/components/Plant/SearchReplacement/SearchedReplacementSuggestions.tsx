@@ -68,7 +68,15 @@ interface ReplacementSuggestionSearchedBoxProps extends ReplacementRecordInterfa
 }
 const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBoxProps) => {
     const {
-        data,productAdditiveReplacementData,
+        plantOrganoSmell,
+            plantPhysicoViscosity,
+            functionalityName,
+            plantName, plantPartName,
+            plantForm, plantPhysicoPh,
+            additiveName,
+            plantImagePath,
+            plantImageName,
+            plantOrganoFlavor, productAdditiveReplacementData,
         addReplacementToList, deleteReplacementToList, encryptedProductId,
         additives_plant_replacement_id
     } = props;
@@ -77,14 +85,14 @@ const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBo
                 <div className="searchIMg">
                     <Slider {...sliderSetting} className="slider single-item">
                         {
-                            data.plantImagePath.length > 0 ?
+                            plantImagePath.length > 0 ?
                                     <div>
                                         <Link target="_blank" to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(additives_plant_replacement_id)}`} >
-                                         <S3PlantImage image={data.plantImagePath} className="wh-160"/>
+                                         <S3PlantImage image={plantImagePath} className="wh-160"/>
                                         </Link>
                                         {
-                                            data.plantImageName &&
-                                            <div className="sliderOverlay">{data.plantImageName}</div>
+                                            plantImageName &&
+                                            <div className="sliderOverlay">{plantImageName}</div>
                                         }
                                     </div>
                                 :
@@ -101,7 +109,7 @@ const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBo
                             <div className="col">
                                 <span
                                       className="text-dark" >
-                                  {checkAvailable(data.plantName)}
+                                  {checkAvailable(plantName)}
                                 </span>
                             </div>
                             {/* {
@@ -125,27 +133,27 @@ const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBo
                         } */}
                     </h6>
                     <div className="catagoryText">
-                        <span>Part of Plant:</span> {checkAvailable(data.plantPartName)}
+                        <span>Part of Plant:</span> {checkAvailable(plantPartName)}
                     </div>
                     <div className="catagoryText">
                         <span>Form:</span> {checkAvailable("")}
                     </div>
                     <div className="catagoryText">
-                        <span>Functionalities:</span> {checkAvailable(data.functionalityName)}
+                        <span>Functionalities:</span> {checkAvailable(functionalityName)}
                     </div>
                     
                     <div className="tagBOx">
-                        <span className="text-capitalize mx-200Ellipsis">{data.additiveName}</span>
+                        <span className="text-capitalize mx-200Ellipsis">{additiveName}</span>
                     </div>
                 </div>
                 <div className="contentRight">
                     <ul>
                         {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
-                        <li><span>Viscosity</span>{checkAvailable(data.plantPhysicoViscosity)}</li>
+                        <li><span>Viscosity</span>{checkAvailable(plantPhysicoViscosity)}</li>
                         {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
-                        <li><span>Smell</span>{checkAvailable(data.plantOrganoSmell)}</li>
-                        <li><span>Flavour</span>{checkAvailable(data.plantOrganoFlavor)}</li>
-                        <li><span>pH</span>{checkAvailable(data.plantPhysicoPh)}</li>
+                        <li><span>Smell</span>{checkAvailable(plantOrganoSmell)}</li>
+                        <li><span>Flavour</span>{checkAvailable(plantOrganoFlavor)}</li>
+                        <li><span>pH</span>{checkAvailable(plantPhysicoPh)}</li>
                         {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
                         {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
                         {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}

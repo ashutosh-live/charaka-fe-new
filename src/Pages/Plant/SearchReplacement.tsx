@@ -19,7 +19,7 @@ import {
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {
-    decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions
+    decryptNumber, GetCategoryName, GetFilteredReplacements, GetSuggestedFilteredReplacementsData, NavigateWithToaster, ReplacementOptions, SuggestedReplacementOptions
 } from "../../helper";
 import { ADD_INGREDIENTS } from "../../components/DialogComponents";
 import _ from "lodash";
@@ -168,11 +168,11 @@ export const SearchReplacement = () => {
 
     useEffect(() => {
         setReplacementData();
-    }, [replacementData]);
+    }, [replacementData, suggestedReplacementData]);
 
 
     const setReplacementData = () => {
-        setState(prevState => ({...prevState, ...ReplacementOptions(replacementData)}));
+        setState(prevState => ({...prevState, smellOptions : [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions], viscosityOptions: [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions], functionalityOptions: [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions], flavourOptions: [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions], phOptions: [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions]}));
     }
 
     useEffect(() => {
@@ -242,6 +242,15 @@ export const SearchReplacement = () => {
 
 
     const replacementRecords = GetFilteredReplacements(replacementData, {
+        search: state.search,
+        functionalityOptions: state.functionalities,
+        flavourOptions: state.flavour,
+        smellOptions: state.smell,
+        viscosityOptions: state.viscosity,
+        phOptions: state.ph_value
+    });
+
+    const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
         search: state.search,
         functionalityOptions: state.functionalities,
         flavourOptions: state.flavour,
@@ -361,9 +370,9 @@ export const SearchReplacement = () => {
                                               search={searchByName}
                                               encryptedProductId={params.product_id}
                                               toggleFilters={() => toggleValue("hideFilters")}/>
-                        <div className={`${replacementRecords.length ? 'd-block': 'd-none'}`}>
+                        <div className={`${replacementRecords.length ? 'd-block': 'd-block'}`}>
                                     <SearchedReplacementsSuggestions 
-                                        records={suggestedReplacementData}
+                                        records={suggestedReplacementRecords}
                                         encryptedProductId={params.product_id}
                                         addReplacementToList={addReplacementToList}
                                         deleteReplacementToList={deleteReplacementToList}
