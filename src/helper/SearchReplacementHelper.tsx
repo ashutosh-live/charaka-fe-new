@@ -113,6 +113,51 @@ export const ReplacementOptions = (
   };
 };
 
+export const SuggestedReplacementOptions = (replacementData: any) => {
+
+    let functionalityOptions: string[] = [],
+        smellOptions: string[] = [],
+        flavourOptions: string[] = [],
+        phOptions: string[] = [],
+        viscosityOptions: string[] = [];
+
+
+    if (replacementData) {
+        _.map(replacementData, (replacement: any) => {
+            const { data } = replacement;
+            if(data){
+
+                    if (data.plantOrganoSmell && !smellOptions.includes(data.plantOrganoSmell)) {
+                        smellOptions.push(data.plantOrganoSmell);
+                    }
+
+                    if(data.plantOrganoFlavor && !flavourOptions.includes(data.plantOrganoFlavor)){
+                        flavourOptions.push(data.plantOrganoFlavor);
+                    }
+
+                    if (data.plantPhysicoViscosity && !viscosityOptions.includes(data.plantPhysicoViscosity)) {
+                        viscosityOptions.push(data.plantPhysicoViscosity);
+                    }
+                    if(data.plantPhysicoPh && !phOptions.includes(data.plantPhysicoPh)){
+                        phOptions.push(data.plantPhysicoPh);
+                    }
+            }
+            if(data.functionalityName){
+                let name = data.functionalityName;
+                if (name && !functionalityOptions.includes(name)) {
+                    functionalityOptions.push(name);
+                }
+            }
+        })
+    }
+
+    return({
+        smellOptions: smellOptions, viscosityOptions: viscosityOptions,
+        functionalityOptions: functionalityOptions, flavourOptions: flavourOptions,
+        phOptions: phOptions
+    });
+}
+
 export function GetFilteredReplacements(
   records: PlantReplacementInterface[],
   filters: any
@@ -269,6 +314,110 @@ export function GetFilteredReplacements(
     });
 
   return data;
+}
+
+export function GetSuggestedFilteredReplacementsData(records: any, filters: any){
+    const { search, functionalityOptions, viscosityOptions, flavourOptions, smellOptions, phOptions } = filters;
+    let newArr: any = [];
+
+    records && _.map(records, (record: any) => {
+        let plantOrganoSmell: string = "",
+            plantPhysicoViscosity: string = "",
+            functionalityName: string = "N/A",
+            push = true,
+            plantName: string = "", plantPartName: string = "",
+            plantForm: string = "", plantPhysicoPh: string = "",
+            additiveName: string = "",
+            plantImagePath: string = "",
+            plantImageName: string = "",
+            plantOrganoFlavor: string = "";
+
+        const { data } = record;
+
+            if(data && data.functionalityName){
+                functionalityName = data.functionalityName;
+            }
+
+            if(data && data.additiveName){
+                additiveName = data.additiveName;
+            }
+
+            if(data.plantOrganoSmell){
+                plantOrganoSmell = data.plantOrganoSmell;
+            }
+
+            if(data.plantPhysicoViscosity){
+                plantPhysicoViscosity = data.plantPhysicoViscosity;
+            }
+
+            if(data.plantPhysicoPh){
+                plantPhysicoPh = data.plantPhysicoPh;
+            }
+
+            if(data.plantOrganoFlavor){
+                plantOrganoFlavor = data.plantOrganoFlavor;
+            }
+
+            plantName = (data && data.plantName) ?? "";
+            plantPartName = (data && data.plantPartName) ?? "";
+            plantImageName = (data && data.plantImageName) ?? "";
+            plantImagePath = (data && data.plantImagePath) ?? "";
+            plantForm = (data && data.plantFormName) ?? "";
+
+        if(search.length > 0){
+            if(plantName.length > 0){
+                push = (plantName.toLowerCase()).indexOf((search.toLowerCase())) >= 0;
+            } else {
+                push = false;
+            }
+            if(!push) return;
+        }
+
+        if(functionalityOptions && functionalityOptions.length > 0){
+            if(!functionalityOptions.includes(functionalityName)){
+                return;
+            }
+        }
+
+        if(smellOptions && smellOptions.length > 0){
+            if(!smellOptions.includes(plantOrganoSmell)){
+                return;
+            }
+        }
+        if(viscosityOptions && viscosityOptions.length > 0){
+            if(!viscosityOptions.includes(plantPhysicoViscosity)){
+                return;
+            }
+        }
+
+        if(flavourOptions && flavourOptions.length > 0){
+            if(!flavourOptions.includes(plantOrganoFlavor)){
+                return;
+            }
+        }
+
+        if(phOptions && phOptions.length > 0){
+            if(!phOptions.includes(plantPhysicoPh)){
+                return;
+            }
+        }
+
+        const recordData = {
+            plantOrganoSmell,
+            plantPhysicoViscosity,
+            functionalityName,
+            plantName, plantPartName,
+            plantForm, plantPhysicoPh,
+            additiveName,
+            plantImagePath,
+            plantImageName,
+            plantOrganoFlavor
+        };
+
+        newArr.push(recordData);
+    });
+
+    return(newArr);
 }
 
 export function FilterReplacementDetailData(
