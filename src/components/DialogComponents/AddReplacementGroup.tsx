@@ -207,7 +207,7 @@ const AddReplacementGroup = (props: Props) => {
             <MessageAlertDiv message={errorMessage} type="error" />
           </div>
 
-          <div className="productAdditivePicklist">
+          {/* <div className="productAdditivePicklist">
             <label className="form-label fmtBold" htmlFor="form2Example2">
               Non-Replaced Ingredients
             </label>
@@ -227,7 +227,7 @@ const AddReplacementGroup = (props: Props) => {
               //   return <div key={KEY}>{data?.additive_name}</div>;
               // })
             }
-          </div>
+          </div> */}
         </div>
       </div>
 
