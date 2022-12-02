@@ -166,14 +166,10 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
               plant_images,
               (plantImage: PlantImageInterface, key: number) => (
                 <div key={key}>
-                  <Link
-                    target="_blank"
-                    to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
-                      additives_plant_replacement_id
-                    )}`}
+                  <div
                   >
                     <S3PlantImage image={plantImage} className="wh-160" />
-                  </Link>
+                  </div>
                   {plantImage?.file_name && (
                     <div className="sliderOverlay">{plantImage?.file_name}</div>
                   )}
