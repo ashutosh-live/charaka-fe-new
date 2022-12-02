@@ -2,6 +2,8 @@ import { MessageAlertDiv } from '../../helper';
 import React, { useState } from 'react';
 import * as Images from '../../assets/images';
 import Select from 'react-select';
+import { pushAlertMessage } from '../../slices';
+import { useAppDispatch } from '../../hooks';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -61,6 +63,7 @@ export const setReplacementGroupDataFunc = (
 };
 
 const AddReplacementGroup = (props: Props) => {
+  const dispatch = useAppDispatch();
   const {
     submit,
     title,
@@ -154,9 +157,19 @@ const AddReplacementGroup = (props: Props) => {
         ['productId']: productId,
         ['additives']: selectedAdditives,
       };
-      console.log(updatedData);
       setReplacementGroupData(updatedData);
-      submit(updatedData);
+      let totalPercentage = 0;
+      Object.entries(updatedData.groupData).forEach(([key, value]: any) => {
+        totalPercentage = totalPercentage + value.percent;
+      });
+      totalPercentage > 100
+        ? dispatch(
+            pushAlertMessage({
+              type: 'error',
+              message: 'Total percentage should be less than 100',
+            })
+          )
+        : submit(updatedData);
     } else {
       setErrorMessage('Group Name is required');
     }
