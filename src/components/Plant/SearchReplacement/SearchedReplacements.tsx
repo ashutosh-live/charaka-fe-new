@@ -166,14 +166,10 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
               plant_images,
               (plantImage: PlantImageInterface, key: number) => (
                 <div key={key}>
-                  <Link
-                    target="_blank"
-                    to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
-                      additives_plant_replacement_id
-                    )}`}
+                  <div
                   >
                     <S3PlantImage image={plantImage} className="wh-160" />
-                  </Link>
+                  </div>
                   {plantImage?.file_name && (
                     <div className="sliderOverlay">{plantImage?.file_name}</div>
                   )}
@@ -182,14 +178,10 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
             )
           ) : (
             <div>
-              <Link
-                target="_blank"
-                to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
-                  additives_plant_replacement_id
-                )}`}
+              <div
               >
                 <S3PlantImage src={Images.DefaultProduct} className="wh-160" />
-              </Link>
+              </div>
             </div>
           )}
         </Slider>
@@ -197,15 +189,12 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
       <div className="searchContent">
         <h6 className="d-flex flex-wrap align-items-start">
           <div className="col">
-            <Link
-              target="_blank"
-              to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
-                additives_plant_replacement_id
-              )}`}
+            <div
+            
               className="set-default-color"
             >
               {checkAvailable(plant_name)}
-            </Link>
+            </div>
           </div>
           {productAdditiveReplacementData &&
           productAdditiveReplacementData.additives_plant_replacement_id ===
@@ -257,9 +246,6 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         <div className="catagoryText">
           <span>Functionalities:</span> {checkAvailable(functionalities)}
         </div>
-        <div className="catagoryText">
-          <span>Geo Location:</span> {checkAvailable(geo_area)}
-        </div>
 
         <div className="tagBOx">
           {_.map(additive_names, (tag, key) => (
@@ -273,8 +259,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         <ul>
           {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
           <li>
-            <span>Viscosity</span>
-            {checkAvailable(viscosity)}
+            <span>pH</span>
+            {checkAvailable(ph_value)}
           </li>
           {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
           <li>
@@ -286,8 +272,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
             {checkAvailable(flavour)}
           </li>
           <li>
-            <span>pH</span>
-            {checkAvailable(ph_value)}
+            <span>Viscosity</span>
+            {checkAvailable(viscosity)}
           </li>
           {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
           {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}

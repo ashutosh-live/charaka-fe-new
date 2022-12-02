@@ -262,11 +262,11 @@ export const AddProduct = () => {
                                         <div className="col-sm-6">
                                             <div className="form-outline mb-4 formInput">
                                                 <label className="form-label">
-                                                    Product Name
+                                                    Product Label Name
                                                     <b className="text-danger m-lg-1">*</b>
                                                 </label>
                                                 <input type="text"
-                                                       placeholder="Enter Product Name"
+                                                       placeholder="Enter Product Label Name"
                                                        className={`form-control ${state.product_name_error ? "error" : ""}`}
                                                        name="product_name"
                                                        required={true}
