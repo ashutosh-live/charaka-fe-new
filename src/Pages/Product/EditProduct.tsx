@@ -22,6 +22,7 @@ import {
   Base64Image,
   decryptNumber,
   GetCategoryOption,
+  GetFoodCategoryOption,
   LoaderButtonIcon,
   MessageAlertDiv,
   NavigateWithToaster,
@@ -90,7 +91,7 @@ export const EditProduct = () => {
   );
   const foodCategories = useAppSelector((state) => state.foodCategories.data);
   const productCategoryOptions = GetCategoryOption(productCategories);
-  const foodCategoryOptions = GetCategoryOption(foodCategories);
+  const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -534,7 +535,7 @@ export const EditProduct = () => {
   }
 
   const { image_files, existing_images } = state;
-
+  console.log(state.food_category_id);
   return (
     <>
       <section className="main-section">
