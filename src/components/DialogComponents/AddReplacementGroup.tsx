@@ -166,7 +166,7 @@ const AddReplacementGroup = (props: Props) => {
         ? dispatch(
             pushAlertMessage({
               type: 'error',
-              message: 'Total percentage should be less than 100',
+              message: 'Total percentage should be less than or equal to 100',
             })
           )
         : submit(updatedData);
