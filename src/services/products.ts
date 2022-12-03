@@ -15,6 +15,7 @@ export type ProductPayload = {
 };
 
 export const createProduct = (bodyParams: FormData) => {
+  console.log(bodyParams);
   return API.post('/products/add', bodyParams)
     .then((response) => response.data)
     .then(ReturnData)

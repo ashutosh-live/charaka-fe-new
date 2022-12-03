@@ -12,6 +12,7 @@ import {
   Base64Image,
   encrypt,
   GetCategoryOption,
+  GetFoodCategoryOption,
   LoaderButtonIcon,
   MessageAlertDiv,
 } from '../../helper';
@@ -65,7 +66,7 @@ export const AddProduct = () => {
   );
   const foodCategories = useAppSelector((state) => state.foodCategories.data);
   const productCategoryOptions = GetCategoryOption(productCategories);
-  const foodCategoryOptions = GetCategoryOption(foodCategories);
+  const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
 
   const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
@@ -178,11 +179,13 @@ export const AddProduct = () => {
         image_files,
         product_name,
         product_category_id,
+        food_category_id,
         product_description,
       } = state;
       const formData = new FormData();
       formData.append('product_name', product_name.trim());
       formData.append('product_category_id', product_category_id);
+      formData.append('food_category_id', food_category_id);
       formData.append('product_description', product_description.trim());
       image_files &&
         _.map(image_files, async (imageFile: File, index: number) => {
@@ -223,6 +226,7 @@ export const AddProduct = () => {
       ...prevState,
       product_name_error: '',
       product_category_id_error: '',
+      food_category_id_error: '',
       product_description_error: '',
       image_files_error: '',
     }));
@@ -265,7 +269,6 @@ export const AddProduct = () => {
   };
 
   const { image_files } = state;
-
   return (
     <>
       <section className="main-section">
