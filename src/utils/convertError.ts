@@ -20,7 +20,7 @@ const errors = {
   'product.created': 'Product created successfully.',
   'product.updated': 'Product data updated successfully.',
   'product.deleted': 'Product deleted successfully.',
-  'product_name.required': 'Product Name is required.',
+  'product_name.required': 'Product Label Name is required.',
   'product_category_id.required': 'Product Category is required.',
   'food_category_id.required': 'Food Category is required.',
   'product_description.required': 'Product Description is required.',
