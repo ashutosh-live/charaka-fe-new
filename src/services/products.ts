@@ -22,6 +22,7 @@ export const createProduct = (bodyParams: FormData) => {
 };
 
 export const updateProduct = (id: number, params: UpdateProductInterface) => {
+  console.log(params);
   return API.put(`/products/edit/${id}`, params)
     .then((response) => response.data)
     .then(ReturnData)
@@ -31,7 +32,7 @@ export const updateProduct = (id: number, params: UpdateProductInterface) => {
 export const getProduct = (id: number) => {
   return API.get(`/products/detail/${id}`)
     .then((response) => {
-      console.log(response);
+      //console.log(response);
       return response.data;
     })
     .then(ReturnData)
@@ -183,5 +184,11 @@ export const updateReplacementGroup = async (
   )
     .then((response) => response.data)
     .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+export const getFoodCategories = () => {
+  return API.get(`/products/food-categories/list`)
+    .then((response) => response.data)
+    .then(ReturnData)
     .catch(ReturnError);
 };

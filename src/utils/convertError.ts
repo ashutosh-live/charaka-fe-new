@@ -22,6 +22,7 @@ const errors = {
   'product.deleted': 'Product deleted successfully.',
   'product_name.required': 'Product Name is required.',
   'product_category_id.required': 'Product Category is required.',
+  'food_category_id.required': 'Food Category is required.',
   'product_description.required': 'Product Description is required.',
   'imageFile.required': 'Image is required.',
   'imageFiles.required': 'Images are required.',

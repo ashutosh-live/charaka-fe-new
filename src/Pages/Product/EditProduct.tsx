@@ -1,622 +1,909 @@
-import React, { useEffect, useState } from "react";
-import Select, {MultipleSelectTag, ReactSelectInterface} from "../../components/Select";
-import _ from "lodash";
-import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../hooks";
+import React, { useEffect, useState } from 'react';
+import Select, { ReactSelectInterface } from '../../components/Select';
+import _ from 'lodash';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
-    addProductImages,
-    deleteProductImage,
-    getProduct,
-    getProductCategories,
-    ProductWithAdditivesState,
-    pushAlertMessage,
-    SetProductDefaultImage,
-    startAnimation,
-    stopAnimation,
-    updateProduct,
-    UpdateProductInterface,
-    UserProductPhotosInterface
-} from "../../slices";
-import * as Images from "../../assets/images";
+  addProductImages,
+  deleteProductImage,
+  getProduct,
+  getProductCategories,
+  ProductWithAdditivesState,
+  pushAlertMessage,
+  SetProductDefaultImage,
+  startAnimation,
+  stopAnimation,
+  updateProduct,
+  UpdateProductInterface,
+  UserProductPhotosInterface,
+} from '../../slices';
+import * as Images from '../../assets/images';
 import {
-    Base64Image,
-    decryptNumber,
-    GetCategoryOption,
-    LoaderButtonIcon,
-    MessageAlertDiv,
-    NavigateWithToaster,
-    S3ProductImage
-} from "../../helper";
-import { Tooltip } from "@mui/material";
+  Base64Image,
+  decryptNumber,
+  GetCategoryOption,
+  LoaderButtonIcon,
+  MessageAlertDiv,
+  NavigateWithToaster,
+  S3ProductImage,
+} from '../../helper';
+import { Tooltip } from '@mui/material';
+import { getFoodCategories } from '../../slices/foodCategory';
 
 interface DefaultImageInterface {
-    type: string;
-    id: string | number | undefined;
+  type: string;
+  id: string | number | undefined;
 }
 
 interface productDataInterfaceType {
-    product_name: string;
-    product_category_id: string | number | undefined;
-    product_description: string;
-    existing_images: UserProductPhotosInterface[];
-    image_files: File[];
-    defaultImage: DefaultImageInterface;
+  product_name: string;
+  product_category_id: string | number | undefined;
+  food_category_id: string | number | undefined;
+  product_description: string;
+  existing_images: UserProductPhotosInterface[];
+  image_files: File[];
+  defaultImage: DefaultImageInterface;
 }
 
 interface productStateType extends productDataInterfaceType {
-    existingImagesDeletedIds: number[],
-    image_files_error: string;
-    product_name_error: string;
-    product_category_id_error: string;
-    product_description_error: string;
-    loading: boolean;
-    defaultImage: DefaultImageInterface;
-    defaultImageId: undefined | number;
+  existingImagesDeletedIds: number[];
+  image_files_error: string;
+  product_name_error: string;
+  product_category_id_error: string;
+  food_category_id_error: string;
+  product_description_error: string;
+  loading: boolean;
+  defaultImage: DefaultImageInterface;
+  defaultImageId: undefined | number;
 }
 
 export const EditProduct = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const params = useParams();
+  const location = useLocation();
+  const productId = decryptNumber(params.product_id);
+  let existingProductData = null as any;
 
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
-    const params = useParams();
-    const location = useLocation();
-    const productId = decryptNumber(params.product_id);
-    if(isNaN(productId)){
-        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+  const [state, setState] = useState<productStateType>({
+    image_files: [],
+    defaultImageId: undefined,
+    defaultImage: { type: 'existing', id: undefined },
+    existing_images: [],
+    existingImagesDeletedIds: [],
+    image_files_error: '',
+    product_name: '',
+    product_name_error: '',
+    product_category_id: '',
+    product_category_id_error: '',
+    food_category_id: '',
+    food_category_id_error: '',
+    product_description: '',
+    product_description_error: '',
+    loading: false,
+  });
+
+  const currentUser = useAppSelector((state) => state.auth.userDetails);
+  const productData = useAppSelector((state) => state.product.product);
+  const productCategories = useAppSelector(
+    (state) => state.productCategories.data
+  );
+  const foodCategories = useAppSelector((state) => state.foodCategories.data);
+  const productCategoryOptions = GetCategoryOption(productCategories);
+  const foodCategoryOptions = GetCategoryOption(foodCategories);
+  useEffect(() => {
+    async function GetData() {
+      await dispatch(startAnimation());
+      await dispatch(getProductCategories());
+      await dispatch(getFoodCategories());
+      await dispatch(
+        getProduct(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(stopAnimation());
     }
 
-    let existingProductData = null as any;
+    GetData();
+  }, []);
 
-    const [state, setState] = useState<productStateType>({
-        image_files: [],
-        defaultImageId: undefined,
-        defaultImage: {type: "existing", id: undefined},
-        existing_images: [],
-        existingImagesDeletedIds: [],
-        image_files_error: "",
-        product_name: "",
-        product_name_error: "",
-        product_category_id: "",
-        product_category_id_error: "",
-        product_description: "",
-        product_description_error: "",
-        loading: false
-    });
-
-    const currentUser  = useAppSelector((state) => state.auth.userDetails);
-    const productData = useAppSelector((state) => state.product.product);
-    const productCategories = useAppSelector((state) => state.productCategories.data);
-    const productCategoryOptions = GetCategoryOption(productCategories);
-
-    useEffect(() => {
-        async function GetData() {
-            await dispatch(startAnimation());
-            await dispatch(getProductCategories());
-            await dispatch(getProduct(productId, () => navigate('/', {replace: true})));
-            await dispatch(stopAnimation());
-        }
-
-        GetData();
-    }, []);
-
-
-    useEffect(() => {
-        if (productData !== existingProductData) {
-            existingProductData = productData;
-            setProductData();
-        }
-    }, [productData]);
-
-    const setProductData = () => {
-        if (productData) {
-            if(currentUser && currentUser.id !== productData.user_id){
-                dispatch(pushAlertMessage({type: "error", message: "You don't have permission to edit this product."}))
-                navigate('/', {replace: true});
-            }
-            const productStateData: productDataInterfaceType = getProductStateData(productData);
-            setState(prevState => ({...prevState, ...productStateData}));
-        }
+  useEffect(() => {
+    if (productData !== existingProductData) {
+      existingProductData = productData;
+      setProductData();
     }
+  }, [productData]);
 
-    const getProductStateData = (productData: ProductWithAdditivesState) => {
-        const {product_name, product_category_id, description, product_photos} = productData;
-        let existing_images = [] as UserProductPhotosInterface[], defaultId = undefined as number | undefined;
-        product_photos && _.map(product_photos, (data, index: number) => {
-            existing_images.push(data);
-            if (data.default_image) {
-                defaultId = data.id;
-            }
-        });
-        return ({
-            product_name: product_name, product_category_id: product_category_id,
-            product_description: description, existing_images: existing_images,
-            defaultImage: {type: "existing", id: defaultId},
-            defaultImageId: defaultId,
-            image_files: []
-        })
-    }
-
-    const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const {files} = event.target;
-        if (files) {
-            let fileData = _.map(files, (file) => file);
-            let fixSizeExceeded = fileData.find((data) => data.size > 20 * 1024000);
-            if (fixSizeExceeded) {
-                dispatch(pushAlertMessage({message: "imageUpload.exceedSizeLimit20mb", type: "error"}));
-                return;
-            }
-            if ([...state.image_files, ...fileData, ...existing_images].length > 10) {
-                let remainingCount = (10 - [...state.image_files, ...existing_images].length);
-                const remainingFiles = fileData.filter((data, index)=> index < remainingCount );
-                setState(prevState => ({...prevState,
-                    image_files: [...prevState.image_files, ...remainingFiles],
-                    image_files_error: ""}));
-                dispatch(pushAlertMessage({message: "imageUpload.limit10", type: "error"}));
-            } else {
-                setState(prevState => ({
-                    ...prevState,
-                    image_files: [...prevState.image_files, ...fileData],
-                    image_files_error: ""
-                }));
-            }
-        }
-        event.target.files = null;
-    };
-
-    const removeImage = (key: number, defaultImage: boolean) => {
-        const image_files = [...state.image_files.slice(0, key).concat(...state.image_files.slice(key + 1))];
-        if (defaultImage) {
-            if (state.existing_images.length > 0) {
-                markDefaultImage('existing', state.existing_images[0].id)
-            } else {
-                markDefaultImage('new', 0)
-            }
-        }
-        setState(prevState => ({...prevState, image_files: image_files}));
-    }
-
-    const markDefaultImage = (type: 'existing' | 'new', id: number | string | undefined) => {
-        setState(prevState => ({...prevState, defaultImage: {type, id}}));
-    }
-
-    const removeExistingImage = (key: number, id: number, defaultImage: boolean) => {
-        const existing_images = [...state.existing_images.slice(0, key).concat(...state.existing_images.slice(key + 1))];
-        if (defaultImage) {
-            if(existing_images.length > 0){
-                markDefaultImage('existing', existing_images[0].id);
-            } else {
-                markDefaultImage('new', 0);
-            }
-        }
-        setState(prevState => ({
-            ...prevState,
-            existing_images: existing_images,
-            existingImagesDeletedIds: [...state.existingImagesDeletedIds, id]
-        }));
-    }
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const {name, value} = e.target;
-        setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
-    }
-
-    const handleSelect = (e: ReactSelectInterface ) => {
-        const { name, value } = e.target;
-        setState(prevState => ({...prevState, [name]: value, [`${name}_error`]: ""}))
-    }
-
-
-    const checkValidation = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const {name, value} = e.target;
-        if (value.length === 0) {
-            setState(prevState => ({...prevState, [`${name}_error`]: `${name}.required`}));
-        }
-    }
-
-    const resetErrorMessage = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const {name} = e.target;
-        setState(prevState => ({...prevState, [`${name}_error`]: ""}));
-    }
-
-    const startLoading = () =>{
-        setState(prevState => ({...prevState, loading: true}));
-    }
-
-    const stopLoading = () =>{
-        setState(prevState => ({...prevState, loading: false}));
-    }
-
-    const handleUpdateProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
-        event.preventDefault();
-        await UpdateData("productDetail");
-    }
-
-    const handleEditIngredientProduct = async (event: React.MouseEvent<HTMLButtonElement>) => {
-        event.preventDefault();
-        await UpdateData("uploadLabel");
-    }
-
-    const UpdateData = async (redirectTo: string) =>{
-        if (!validate() || !productId) return null;
-
-        const ImageDataChanged = ValidateImageDataChanged(),
-            ProductDataChanged = validateChanges(),
-            DefaultImageChanged = validateDefaultImageChange();
-
-        if(ImageDataChanged || ProductDataChanged || DefaultImageChanged){
-
-            if(DefaultImageChanged){
-                startLoading();
-                const onlyDefaultImageChanged = !(ImageDataChanged || ProductDataChanged);
-                await dispatch(SetProductDefaultImage(productId,{image_id: state.defaultImage.id}, onlyDefaultImageChanged, (response: any)=>{
-                    if(!!response.status && onlyDefaultImageChanged){
-                        navigateToProduct(redirectTo,true);
-                        stopLoading();
-                    }
-                }));
-            }
-
-            if(ImageDataChanged){
-                const { existingImagesDeletedIds, image_files, defaultImage } = state;
-                startLoading();
-                const newImageUploaded = image_files && image_files.length > 0;
-                if (existingImagesDeletedIds.length > 0) {
-                    await dispatch(deleteProductImage({product_id: productId, image_ids: existingImagesDeletedIds}, !newImageUploaded, (response: any)=>{
-                        if(!!response.status && !newImageUploaded){
-                            navigateToProduct(redirectTo,true);
-                            stopLoading();
-                        }
-                    }));
-                }
-                if (image_files && image_files.length > 0) {
-                    let newImagesParams = new FormData();
-                    _.map(image_files, async (imageFile: File, index: number) => {
-                        if(defaultImage.type === 'new' && defaultImage.id == index){
-                            newImagesParams.append(`default_image`, imageFile);
-                        } else {
-                            newImagesParams.append(`images${index + 1}`, imageFile);
-                        }
-                    });
-                    await dispatch(addProductImages({id: productId, imageParams: newImagesParams}, !ProductDataChanged, (response: any)=>{
-                        if(!!response.status && !ProductDataChanged){
-                            navigateToProduct(redirectTo,true);
-                            stopLoading();
-                        }
-                    }));
-                }
-            }
-
-            if(ProductDataChanged) {
-                const {product_name, product_category_id, product_description} = state;
-                startLoading();
-                const paramsData: UpdateProductInterface = {
-                    product_name: product_name.trim(),
-                    product_category_id: product_category_id,
-                    product_description: product_description.trim()
-                }
-                await dispatch(updateProduct(productId, paramsData, (status: boolean, response: any)=> {
-                    if(!status){
-                        response.errors && _.map(response.errors, (error)=>{
-                            setState(prevState=> ({...prevState, [`${error.param}_error`]: error.msg}));
-                        });
-                    } else {
-                        navigateToProduct(redirectTo,true)
-                    }
-                }));
-            }
-            stopLoading();
-        } else {
-            navigateToProduct(redirectTo,true)
-        }
-    }
-
-    const navigateToUploadLabel = (replace?: boolean) =>{
-        const { product_id: encryptedProductId } = params;
-        navigate(`/uploadLabel/${encryptedProductId}`, {replace: !!replace});
-    }
-
-    const navigateToProduct = (url: string,replace?: boolean) =>{
-        const { product_id: encryptedProductId } = params;
-        navigate(`/${url}/${encryptedProductId}`, {replace: !!replace});
-    }
-
-
-    const ValidateImageDataChanged = () => {
-        const { existingImagesDeletedIds, image_files } = state;
-        return(existingImagesDeletedIds.length > 0 || image_files.length > 0);
-    }
-
-    const validateDefaultImageChange = () =>{
-        const { defaultImage, defaultImageId } = state;
-        return (defaultImage.type === 'existing' && defaultImage.id != defaultImageId);
-    }
-
-    const validateChanges = () => {
-        if (!productData) return false;
-        const {product_name, product_category_id, product_description } = state;
-        const productStateData: productDataInterfaceType = getProductStateData(productData);
-        if (product_name.trim() !== productStateData.product_name.trim()) {
-            return true;
-        }
-        if (product_description.trim() !== productStateData.product_description.trim()) {
-            return true;
-        }
-        if (product_category_id !== productStateData.product_category_id) {
-            return true;
-        }
-        return false;
-    }
-
-    const validate = () => {
-        let error = false;
-        setState(prevState => ({
-            ...prevState,
-            product_name_error: "", product_category_id_error: "", product_description_error: "", image_files_error: ""
-        }));
-        if (state.product_name.length === 0) {
-            setState(prevState => ({...prevState, product_name_error: 'product_name.required'}));
-            error = true;
-        }
-        if (state.product_category_id === "") {
-            setState(prevState => ({...prevState, product_category_id_error: 'product_category_id.required'}));
-            error = true;
-        }
-        if (state.product_description.length === 0) {
-            setState(prevState => ({
-                ...prevState,
-                product_description_error: 'product_description.required'
-            }));
-            error = true;
-        }
-        if (!state.image_files?.length && !state.existing_images?.length) {
-            setState(prevState => ({...prevState, image_files_error: 'imageFile.required'}));
-            error = true;
-        }
-        return !error;
-    }
-
-    function goBack(){
-        if(window.history.state && window.history.state.idx > 0){
-            navigate(-1);
-        } else {
-            navigate(`/uploadLabel/${params.product_id}`);
-        }
-    }
-
-    const {image_files, existing_images} = state;
-
+  if (isNaN(productId)) {
     return (
-        <>
-            <section className="main-section">
-                <div className="container">
-                    <div className="inner-section">
-                        <div className="d-flex w-100 mb-3 flex-wrap heading">
-                            <h2>
-                                <span onClick={goBack} className={state.loading ? 'disabled' : 'cursor-pointer'}>
-                                    <img src={Images.ChevronLeftSvg} className="me-3"/>
-                                </span>
-                                Edit Product
-                            </h2>
-                        </div>
+      <NavigateWithToaster
+        message={'product.invalidId'}
+        type={'error'}
+        to={'/'}
+        replace={true}
+      />
+    );
+  }
 
-                        <form id={"login-form"} role="form">
-                            <div className="row">
-                                <div className="col-sm-5 uploadImage uploadImage1">
+  const setProductData = () => {
+    if (productData) {
+      if (currentUser && currentUser.id !== productData.user_id) {
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message: "You don't have permission to edit this product.",
+          })
+        );
+        navigate('/', { replace: true });
+      }
+      const productStateData: productDataInterfaceType =
+        getProductStateData(productData);
+      setState((prevState) => ({ ...prevState, ...productStateData }));
+    }
+  };
 
-                                    <input className="form-control"
-                                           type="file"
-                                           value=""
-                                           accept={"image/png, image/jpg, image/jpeg, image/webp"}
-                                           multiple={true}
-                                           id="formFile"
-                                           onChange={uploadImage}/>
+  const getProductStateData = (productData: ProductWithAdditivesState) => {
+    const {
+      product_name,
+      product_category_id,
+      food_category_id,
+      description,
+      product_photos,
+    } = productData;
+    const existing_images = [] as UserProductPhotosInterface[];
+    let defaultId = undefined as number | undefined;
+    product_photos &&
+      _.map(product_photos, (data) => {
+        existing_images.push(data);
+        if (data.default_image) {
+          defaultId = data.id;
+        }
+      });
+    return {
+      product_name: product_name,
+      product_category_id: product_category_id,
+      food_category_id: food_category_id,
+      product_description: description,
+      existing_images: existing_images,
+      defaultImage: { type: 'existing', id: defaultId },
+      defaultImageId: defaultId,
+      image_files: [],
+    };
+  };
 
-                                    {
-                                        !((image_files && image_files.length !== 0) || (existing_images && existing_images.length !== 0)) ?
-                                            <>
-                                                <div
-                                                    className={`multipleUpload uploadSec ${state.image_files_error ? "error" : ""}`}>
-                                                    <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
-                                                        <img className="dummy" src={Images.DummySvg} alt=""/>
-                                                        <div>
-                                                            <span className="mt-2">UPLOAD PHOTOS</span>
-                                                        </div>
-                                                    </label>
-                                                </div>
-                                                <MessageAlertDiv message={state.image_files_error} type={"error"}/>
-                                            </>
-                                            :
-                                            <div className="multipleUpload">
-                                                <div className="row">
-                                                    {
-                                                        existing_images && _.map(existing_images, (image, key) => {
-                                                                const defaultImage = (state.defaultImage.type === 'existing' && state.defaultImage.id == image.id);
-                                                                return (
-                                                                    <div className="col-sm-4" key={key}>
-                                                                        <div className="multiImg">
-                                                                            <S3ProductImage image={image}
-                                                                                            className="fullImg"
-                                                                                            alt=""/>
-                                                                            {
-                                                                                !state.loading &&
-                                                                                <>
-                                                                                    {
-                                                                                        defaultImage ?
-                                                                                            <label className={`markDefaultBtn default-marked`}>
-                                                                                                <img src={Images.StarGreenSvg}/>
-                                                                                            </label>
-                                                                                            :
-                                                                                            <Tooltip title="Mark default Image">
-                                                                                                <label className={`markDefaultBtn default-unmarked`}
-                                                                                                       onClick={() => markDefaultImage("existing", image.id)}>
-                                                                                                    <img src={Images.StarOutlineSvg}/>
-                                                                                                </label>
-                                                                                            </Tooltip>
-                                                                                    }
-                                                                                    <Tooltip title="Delete Image">
-                                                                                        <label className="removeBtn"
-                                                                                               onClick={() => removeExistingImage(key, image.id, defaultImage)}>
-                                                                                            <img src={Images.CloseImageIcon}/>
-                                                                                        </label>
-                                                                                    </Tooltip>
-                                                                                </>
-                                                                            }
-                                                                        </div>
-                                                                    </div>
-                                                                )
-                                                            }
-                                                        )
-                                                    }
-                                                    {
-                                                        image_files && _.map(image_files, (image, key) => {
-                                                                const defaultImage = (state.defaultImage.type === 'new' && state.defaultImage.id == key);
-                                                                return (
-                                                                    <div className="col-sm-4" key={key}>
-                                                                        <div className="multiImg">
-                                                                            <Base64Image className="fullImg" src={image} />
-                                                                            {
-                                                                                !state.loading &&
-                                                                                <>
-                                                                                    {
-                                                                                        defaultImage ?
-                                                                                            <label className={`markDefaultBtn default-marked`}>
-                                                                                                <img src={Images.StarGreenSvg}/>
-                                                                                            </label>
-                                                                                            :
-                                                                                            <Tooltip title="Mark default Image">
-                                                                                                <label className={`markDefaultBtn default-unmarked`}
-                                                                                                       onClick={() => markDefaultImage("new", key)}>
-                                                                                                    <img src={Images.StarOutlineSvg}/>
-                                                                                                </label>
-                                                                                            </Tooltip>
-                                                                                    }
-                                                                                    <Tooltip title="Delete Image">
-                                                                                        <label className="removeBtn"
-                                                                                               onClick={() => removeImage(key, defaultImage)}>
-                                                                                            <img src={Images.CloseImageIcon}/>
-                                                                                        </label>
-                                                                                    </Tooltip>
-                                                                                </>
-                                                                            }
-                                                                        </div>
-                                                                    </div>
-                                                                )
+  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { files } = event.target;
+    if (files) {
+      const fileData = _.map(files, (file) => file);
+      const fixSizeExceeded = fileData.find((data) => data.size > 20 * 1024000);
+      if (fixSizeExceeded) {
+        dispatch(
+          pushAlertMessage({
+            message: 'imageUpload.exceedSizeLimit20mb',
+            type: 'error',
+          })
+        );
+        return;
+      }
+      if ([...state.image_files, ...fileData, ...existing_images].length > 10) {
+        const remainingCount =
+          10 - [...state.image_files, ...existing_images].length;
+        const remainingFiles = fileData.filter(
+          (data, index) => index < remainingCount
+        );
+        setState((prevState) => ({
+          ...prevState,
+          image_files: [...prevState.image_files, ...remainingFiles],
+          image_files_error: '',
+        }));
+        dispatch(
+          pushAlertMessage({ message: 'imageUpload.limit10', type: 'error' })
+        );
+      } else {
+        setState((prevState) => ({
+          ...prevState,
+          image_files: [...prevState.image_files, ...fileData],
+          image_files_error: '',
+        }));
+      }
+    }
+    event.target.files = null;
+  };
 
-                                                            }
-                                                        )
-                                                    }
-                                                    {
-                                                        ((existing_images.length + image_files.length) < 10 && !state.loading) &&
-                                                        <div className="col-sm-4">
-                                                            <div className="multiImg">
-                                                                <div className="d-flex align-items-center justify-content-center flex-column">
-                                                                    <Tooltip title="Upload Images">
-                                                                        <label className="uploadBtn1 cursor-pointer" htmlFor="formFile">
-                                                                            <img className="dummy" src={Images.DummySvg}/>
-                                                                            <div>
-                                                                                <span className="mt-2">Add More</span>
-                                                                            </div>
-                                                                        </label>
-                                                                    </Tooltip>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    }
-                                                </div>
-                                            </div>
-                                    }
-                                    <MessageAlertDiv message={"uploadFile.limit.files10.size20mb"} className={"font-12px"} type={"success"}/>
-                                </div>
+  const removeImage = (key: number, defaultImage: boolean) => {
+    const image_files = [
+      ...state.image_files
+        .slice(0, key)
+        .concat(...state.image_files.slice(key + 1)),
+    ];
+    if (defaultImage) {
+      if (state.existing_images.length > 0) {
+        markDefaultImage('existing', state.existing_images[0].id);
+      } else {
+        markDefaultImage('new', 0);
+      }
+    }
+    setState((prevState) => ({ ...prevState, image_files: image_files }));
+  };
 
-                                <div className="col-sm-7 form-section-outer1">
-                                    <div className="row">
-                                        <div className="col-sm-6">
-                                            <div className="form-outline mb-4 formInput">
-                                                <label className="form-label">
-                                                    Product Name
-                                                    <b className="text-danger m-lg-1">*</b>
-                                                </label>
-                                                <input type="text"
-                                                       placeholder="Enter Product Name"
-                                                       className={`form-control ${state.product_name_error ? "error" : ""}`}
-                                                       name="product_name"
-                                                       required={true}
-                                                       maxLength={50}
-                                                       onBlur={checkValidation}
-                                                       onFocus={resetErrorMessage}
-                                                       onChange={handleChange}
-                                                       disabled={state.loading}
-                                                       value={state.product_name}/>
-                                                <MessageAlertDiv message={state.product_name_error} type={"error"}/>
-                                            </div>
-                                        </div>
+  const markDefaultImage = (
+    type: 'existing' | 'new',
+    id: number | string | undefined
+  ) => {
+    setState((prevState) => ({ ...prevState, defaultImage: { type, id } }));
+  };
 
-                                        <div className="col-sm-6">
-                                            <div className="form-outline mb-4 formInput">
-                                                <label className="form-label" htmlFor="form2Example1">
-                                                    Product Category
-                                                    <b className="text-danger m-lg-1">*</b>
-                                                </label>
-                                                <Select value={state.product_category_id}
-                                                        name="product_category_id"
-                                                        onChange={handleSelect}
-                                                        onBlur={checkValidation}
-                                                        onFocus={resetErrorMessage}
-                                                        required={true}
-                                                        disabled={state.loading}
-                                                        options={productCategoryOptions}
-                                                        className={`single-form-select ${state.product_category_id_error ? "error" : ""}`}/>
-                                                <MessageAlertDiv message={state.product_category_id_error} type={"error"}/>
-                                            </div>
-                                        </div>
+  const removeExistingImage = (
+    key: number,
+    id: number,
+    defaultImage: boolean
+  ) => {
+    const existing_images = [
+      ...state.existing_images
+        .slice(0, key)
+        .concat(...state.existing_images.slice(key + 1)),
+    ];
+    if (defaultImage) {
+      if (existing_images.length > 0) {
+        markDefaultImage('existing', existing_images[0].id);
+      } else {
+        markDefaultImage('new', 0);
+      }
+    }
+    setState((prevState) => ({
+      ...prevState,
+      existing_images: existing_images,
+      existingImagesDeletedIds: [...state.existingImagesDeletedIds, id],
+    }));
+  };
 
-                                        <div className="col-sm-12">
-                                            <div className="form-outline mb-4 formInput">
-                                                <label className="form-label" htmlFor="form2Example1">
-                                                    Product Description
-                                                    <b className="text-danger m-lg-1">*</b>
-                                                </label>
-                                                <textarea name="product_description"
-                                                          className={`form-control ${state.product_description_error ? "error" : ""}`}
-                                                          placeholder="Add Description"
-                                                          onChange={handleChange}
-                                                          onFocus={resetErrorMessage}
-                                                          onBlur={checkValidation}
-                                                          disabled={state.loading}
-                                                          maxLength={5000}
-                                                          value={state.product_description}
-                                                          rows={5}/>
-                                                <MessageAlertDiv message={state.product_description_error}
-                                                                 type={"error"}/>
-                                            </div>
-                                        </div>
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setState((prevState) => ({
+      ...prevState,
+      [name]: value,
+      [`${name}_error`]: '',
+    }));
+  };
 
+  const handleSelect = (e: ReactSelectInterface) => {
+    const { name, value } = e.target;
+    setState((prevState) => ({
+      ...prevState,
+      [name]: value,
+      [`${name}_error`]: '',
+    }));
+  };
 
-                                        <div
-                                            className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                            <button onClick={!(location.state && location.state.fromUploadLabelScreen) ? handleUpdateProduct : handleEditIngredientProduct}
-                                                    className="btn-primary  ms-3 mb-2 "
-                                                    disabled={state.loading}>
-                                                Update
-                                                <LoaderButtonIcon loading={state.loading}/>
-                                            </button>
-                                            {
-                                                !(location.state && location.state.fromUploadLabelScreen) &&
-                                                <button onClick={handleEditIngredientProduct}
-                                                        className="btn-outline ms-3 mb-2 "
-                                                        disabled={state.loading}>
-                                                    Edit Ingredients
-                                                    <LoaderButtonIcon loading={state.loading}/>
-                                                </button>
+  const checkValidation = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    if (value.length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        [`${name}_error`]: `${name}.required`,
+      }));
+    }
+  };
+
+  const resetErrorMessage = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name } = e.target;
+    setState((prevState) => ({ ...prevState, [`${name}_error`]: '' }));
+  };
+
+  const startLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: true }));
+  };
+
+  const stopLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: false }));
+  };
+
+  const handleUpdateProduct = async (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    event.preventDefault();
+    await UpdateData('productDetail');
+  };
+
+  const handleEditIngredientProduct = async (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    event.preventDefault();
+    await UpdateData('uploadLabel');
+  };
+
+  const UpdateData = async (redirectTo: string) => {
+    if (!validate() || !productId) return null;
+
+    const ImageDataChanged = ValidateImageDataChanged(),
+      ProductDataChanged = validateChanges(),
+      DefaultImageChanged = validateDefaultImageChange();
+
+    if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
+      if (DefaultImageChanged) {
+        startLoading();
+        const onlyDefaultImageChanged = !(
+          ImageDataChanged || ProductDataChanged
+        );
+        await dispatch(
+          SetProductDefaultImage(
+            productId,
+            { image_id: state.defaultImage.id },
+            onlyDefaultImageChanged,
+            (response: any) => {
+              if (!!response.status && onlyDefaultImageChanged) {
+                navigateToProduct(redirectTo, true);
+                stopLoading();
+              }
+            }
+          )
+        );
+      }
+
+      if (ImageDataChanged) {
+        const { existingImagesDeletedIds, image_files, defaultImage } = state;
+        startLoading();
+        const newImageUploaded = image_files && image_files.length > 0;
+        if (existingImagesDeletedIds.length > 0) {
+          await dispatch(
+            deleteProductImage(
+              { product_id: productId, image_ids: existingImagesDeletedIds },
+              !newImageUploaded,
+              (response: any) => {
+                if (!!response.status && !newImageUploaded) {
+                  navigateToProduct(redirectTo, true);
+                  stopLoading();
+                }
+              }
+            )
+          );
+        }
+        if (image_files && image_files.length > 0) {
+          let newImagesParams = new FormData();
+          _.map(image_files, async (imageFile: File, index: number) => {
+            if (defaultImage.type === 'new' && defaultImage.id == index) {
+              newImagesParams.append(`default_image`, imageFile);
+            } else {
+              newImagesParams.append(`images${index + 1}`, imageFile);
+            }
+          });
+          await dispatch(
+            addProductImages(
+              { id: productId, imageParams: newImagesParams },
+              !ProductDataChanged,
+              (response: any) => {
+                if (!!response.status && !ProductDataChanged) {
+                  navigateToProduct(redirectTo, true);
+                  stopLoading();
+                }
+              }
+            )
+          );
+        }
+      }
+
+      if (ProductDataChanged) {
+        const {
+          product_name,
+          product_category_id,
+          food_category_id,
+          product_description,
+        } = state;
+        startLoading();
+        const paramsData: UpdateProductInterface = {
+          product_name: product_name.trim(),
+          product_category_id: product_category_id,
+          food_category_id: food_category_id,
+          product_description: product_description.trim(),
+        };
+        await dispatch(
+          updateProduct(
+            productId,
+            paramsData,
+            (status: boolean, response: any) => {
+              if (!status) {
+                response.errors &&
+                  _.map(response.errors, (error) => {
+                    setState((prevState) => ({
+                      ...prevState,
+                      [`${error.param}_error`]: error.msg,
+                    }));
+                  });
+              } else {
+                navigateToProduct(redirectTo, true);
+              }
+            }
+          )
+        );
+      }
+      stopLoading();
+    } else {
+      navigateToProduct(redirectTo, true);
+    }
+  };
+
+  const navigateToUploadLabel = (replace?: boolean) => {
+    const { product_id: encryptedProductId } = params;
+    navigate(`/uploadLabel/${encryptedProductId}`, { replace: !!replace });
+  };
+
+  const navigateToProduct = (url: string, replace?: boolean) => {
+    const { product_id: encryptedProductId } = params;
+    navigate(`/${url}/${encryptedProductId}`, { replace: !!replace });
+  };
+
+  const ValidateImageDataChanged = () => {
+    const { existingImagesDeletedIds, image_files } = state;
+    return existingImagesDeletedIds.length > 0 || image_files.length > 0;
+  };
+
+  const validateDefaultImageChange = () => {
+    const { defaultImage, defaultImageId } = state;
+    return (
+      defaultImage.type === 'existing' && defaultImage.id != defaultImageId
+    );
+  };
+
+  const validateChanges = () => {
+    if (!productData) return false;
+    const {
+      product_name,
+      product_category_id,
+      food_category_id,
+      product_description,
+    } = state;
+    const productStateData: productDataInterfaceType =
+      getProductStateData(productData);
+    if (product_name.trim() !== productStateData.product_name.trim()) {
+      return true;
+    }
+    if (
+      product_description.trim() !== productStateData.product_description.trim()
+    ) {
+      return true;
+    }
+    if (product_category_id !== productStateData.product_category_id) {
+      return true;
+    }
+    if (food_category_id !== productStateData.food_category_id) {
+      return true;
+    }
+    return false;
+  };
+
+  const validate = () => {
+    let error = false;
+    setState((prevState) => ({
+      ...prevState,
+      product_name_error: '',
+      product_category_id_error: '',
+      food_category_id_error: '',
+      product_description_error: '',
+      image_files_error: '',
+    }));
+    if (state.product_name.length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        product_name_error: 'product_name.required',
+      }));
+      error = true;
+    }
+    if (state.product_category_id === '') {
+      setState((prevState) => ({
+        ...prevState,
+        product_category_id_error: 'product_category_id.required',
+      }));
+      error = true;
+    }
+    if (state.food_category_id === '') {
+      setState((prevState) => ({
+        ...prevState,
+        food_category_id_error: 'food_category_id.required',
+      }));
+      error = true;
+    }
+    if (state.product_description.length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        product_description_error: 'product_description.required',
+      }));
+      error = true;
+    }
+    if (!state.image_files?.length && !state.existing_images?.length) {
+      setState((prevState) => ({
+        ...prevState,
+        image_files_error: 'imageFile.required',
+      }));
+      error = true;
+    }
+    return !error;
+  };
+
+  function goBack() {
+    if (window.history.state && window.history.state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(`/uploadLabel/${params.product_id}`);
+    }
+  }
+
+  const { image_files, existing_images } = state;
+
+  return (
+    <>
+      <section className="main-section">
+        <div className="container">
+          <div className="inner-section">
+            <div className="d-flex w-100 mb-3 flex-wrap heading">
+              <h2>
+                <span
+                  onClick={goBack}
+                  className={state.loading ? 'disabled' : 'cursor-pointer'}
+                  aria-hidden="true"
+                >
+                  <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
+                </span>
+                Edit Product
+              </h2>
+            </div>
+
+            <form id={'login-form'} role="form">
+              <div className="row">
+                <div className="col-sm-5 uploadImage uploadImage1">
+                  <input
+                    className="form-control"
+                    type="file"
+                    value=""
+                    accept={'image/png, image/jpg, image/jpeg, image/webp'}
+                    multiple={true}
+                    id="formFile"
+                    onChange={uploadImage}
+                  />
+
+                  {!(
+                    (image_files && image_files.length !== 0) ||
+                    (existing_images && existing_images.length !== 0)
+                  ) ? (
+                    <>
+                      <div
+                        className={`multipleUpload uploadSec ${
+                          state.image_files_error ? 'error' : ''
+                        }`}
+                      >
+                        <label
+                          className="uploadBtn1 cursor-pointer"
+                          htmlFor="formFile"
+                        >
+                          <img className="dummy" src={Images.DummySvg} alt="" />
+                          <div>
+                            <span className="mt-2">UPLOAD PHOTOS</span>
+                          </div>
+                        </label>
+                      </div>
+                      <MessageAlertDiv
+                        message={state.image_files_error}
+                        type={'error'}
+                      />
+                    </>
+                  ) : (
+                    <div className="multipleUpload">
+                      <div className="row">
+                        {existing_images &&
+                          _.map(existing_images, (image, key) => {
+                            const defaultImage =
+                              state.defaultImage.type === 'existing' &&
+                              state.defaultImage.id == image.id;
+                            return (
+                              <div className="col-sm-4" key={key}>
+                                <div className="multiImg">
+                                  <S3ProductImage
+                                    image={image}
+                                    className="fullImg"
+                                    alt=""
+                                  />
+                                  {!state.loading && (
+                                    <>
+                                      {defaultImage ? (
+                                        <label
+                                          htmlFor="test1"
+                                          className={`markDefaultBtn default-marked`}
+                                        >
+                                          <img
+                                            src={Images.StarGreenSvg}
+                                            alt=""
+                                          />
+                                        </label>
+                                      ) : (
+                                        <Tooltip title="Mark default Image">
+                                          <label
+                                            htmlFor="test1"
+                                            className={`markDefaultBtn default-unmarked`}
+                                            onClick={() =>
+                                              markDefaultImage(
+                                                'existing',
+                                                image.id
+                                              )
                                             }
-                                        </div>
-                                    </div>
+                                            aria-hidden="true"
+                                          >
+                                            <img
+                                              src={Images.StarOutlineSvg}
+                                              alt=""
+                                            />
+                                          </label>
+                                        </Tooltip>
+                                      )}
+                                      <Tooltip title="Delete Image">
+                                        <label
+                                          htmlFor="test1"
+                                          className="removeBtn"
+                                          onClick={() =>
+                                            removeExistingImage(
+                                              key,
+                                              image.id,
+                                              defaultImage
+                                            )
+                                          }
+                                          aria-hidden="true"
+                                        >
+                                          <img
+                                            src={Images.CloseImageIcon}
+                                            alt=""
+                                          />
+                                        </label>
+                                      </Tooltip>
+                                    </>
+                                  )}
                                 </div>
+                              </div>
+                            );
+                          })}
+                        {image_files &&
+                          _.map(image_files, (image, key) => {
+                            const defaultImage =
+                              state.defaultImage.type === 'new' &&
+                              state.defaultImage.id == key;
+                            return (
+                              <div className="col-sm-4" key={key}>
+                                <div className="multiImg">
+                                  <Base64Image
+                                    className="fullImg"
+                                    src={image}
+                                  />
+                                  {!state.loading && (
+                                    <>
+                                      {defaultImage ? (
+                                        <label
+                                          htmlFor="test1"
+                                          className={`markDefaultBtn default-marked`}
+                                        >
+                                          <img
+                                            src={Images.StarGreenSvg}
+                                            alt=""
+                                          />
+                                        </label>
+                                      ) : (
+                                        <Tooltip title="Mark default Image">
+                                          <label
+                                            htmlFor="test1"
+                                            aria-hidden="true"
+                                            className={`markDefaultBtn default-unmarked`}
+                                            onClick={() =>
+                                              markDefaultImage('new', key)
+                                            }
+                                          >
+                                            <img
+                                              src={Images.StarOutlineSvg}
+                                              alt=""
+                                            />
+                                          </label>
+                                        </Tooltip>
+                                      )}
+                                      <Tooltip title="Delete Image">
+                                        <label
+                                          htmlFor="test1"
+                                          aria-hidden="true"
+                                          className="removeBtn"
+                                          onClick={() =>
+                                            removeImage(key, defaultImage)
+                                          }
+                                        >
+                                          <img
+                                            src={Images.CloseImageIcon}
+                                            alt=""
+                                          />
+                                        </label>
+                                      </Tooltip>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        {existing_images.length + image_files.length < 10 &&
+                          !state.loading && (
+                            <div className="col-sm-4">
+                              <div className="multiImg">
+                                <div className="d-flex align-items-center justify-content-center flex-column">
+                                  <Tooltip title="Upload Images">
+                                    <label
+                                      className="uploadBtn1 cursor-pointer"
+                                      htmlFor="formFile"
+                                    >
+                                      <img
+                                        className="dummy"
+                                        src={Images.DummySvg}
+                                        alt=""
+                                      />
+                                      <div>
+                                        <span className="mt-2">Add More</span>
+                                      </div>
+                                    </label>
+                                  </Tooltip>
+                                </div>
+                              </div>
                             </div>
-                        </form>
+                          )}
+                      </div>
                     </div>
+                  )}
+                  <MessageAlertDiv
+                    message={'uploadFile.limit.files10.size20mb'}
+                    className={'font-12px'}
+                    type={'success'}
+                  />
                 </div>
-            </section>
-        </>
-    )
-}
+
+                <div className="col-sm-7 form-section-outer1">
+                  <div className="row">
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="test1">
+                          Product Name
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter Product Name"
+                          className={`form-control ${
+                            state.product_name_error ? 'error' : ''
+                          }`}
+                          name="product_name"
+                          required={true}
+                          maxLength={50}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          onChange={handleChange}
+                          disabled={state.loading}
+                          value={state.product_name}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_name_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Category
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_category_id}
+                          name="product_category_id"
+                          onChange={handleSelect}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          required={true}
+                          disabled={state.loading}
+                          options={productCategoryOptions}
+                          className={`single-form-select ${
+                            state.product_category_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_category_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Food Category
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.food_category_id}
+                          name="food_category_id"
+                          onChange={handleSelect}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          required={true}
+                          disabled={state.loading}
+                          options={foodCategoryOptions}
+                          className={`single-form-select ${
+                            state.food_category_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.food_category_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Description
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <textarea
+                          name="product_description"
+                          className={`form-control ${
+                            state.product_description_error ? 'error' : ''
+                          }`}
+                          placeholder="Add Description"
+                          onChange={handleChange}
+                          onFocus={resetErrorMessage}
+                          onBlur={checkValidation}
+                          disabled={state.loading}
+                          maxLength={5000}
+                          value={state.product_description}
+                          rows={5}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_description_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                      <button
+                        onClick={
+                          !(
+                            location.state &&
+                            location.state.fromUploadLabelScreen
+                          )
+                            ? handleUpdateProduct
+                            : handleEditIngredientProduct
+                        }
+                        className="btn-primary  ms-3 mb-2 "
+                        disabled={state.loading}
+                      >
+                        Update
+                        <LoaderButtonIcon loading={state.loading} />
+                      </button>
+                      {!(
+                        location.state && location.state.fromUploadLabelScreen
+                      ) && (
+                        <button
+                          onClick={handleEditIngredientProduct}
+                          className="btn-outline ms-3 mb-2 "
+                          disabled={state.loading}
+                        >
+                          Edit Ingredients
+                          <LoaderButtonIcon loading={state.loading} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
