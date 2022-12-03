@@ -766,7 +766,7 @@ export const EditProduct = () => {
                     <div className="col-sm-6">
                       <div className="form-outline mb-4 formInput">
                         <label className="form-label" htmlFor="test1">
-                          Product Name
+                          Product Label Name
                           <b className="text-danger m-lg-1">*</b>
                         </label>
                         <input
