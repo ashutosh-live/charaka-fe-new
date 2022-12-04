@@ -213,9 +213,14 @@ export const SearchReplacement = () => {
   }, [replacementData, suggestedReplacementData]);
 
   const setReplacementData = () => {
+    const smellOptionsArr = [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions];
+    const functionalityOptionsArr = [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions];
+    const viscosityOptionsArr = [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions];
+    const flavourOptionsArr = [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions];
+    const phOptionsArr = [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions];
     setState((prevState) => ({
       ...prevState,
-      smellOptions : [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions], viscosityOptions: [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions], functionalityOptions: [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions], flavourOptions: [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions], phOptions: [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions]
+      smellOptions : [...smellOptionsArr.filter((item, index) => smellOptionsArr.indexOf(item) === index)], viscosityOptions: [...viscosityOptionsArr.filter((item, index) => viscosityOptionsArr.indexOf(item) === index)], functionalityOptions: [...functionalityOptionsArr.filter((item, index) => functionalityOptionsArr.indexOf(item) === index)], flavourOptions: [...flavourOptionsArr.filter((item, index) => flavourOptionsArr.indexOf(item) === index)], phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)]
     }));
   };
 
@@ -453,15 +458,15 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
             />
-            <div className={""}>
-                           <SearchedReplacementsSuggestions 
-                               records={suggestedReplacementRecords}
-                               encryptedProductId={params.product_id}
-                               addReplacementToList={addReplacementToList}
-                               deleteReplacementToList={deleteReplacementToList}
-                               hideFilters={state.hideFilters && filterExist}
-                               toggleFilters={() => toggleValue("hideFilters")}
-                           />
+            <div>
+              <SearchedReplacementsSuggestions 
+                  records={suggestedReplacementRecords}
+                  encryptedProductId={params.product_id}
+                  addReplacementToList={addReplacementToList}
+                  deleteReplacementToList={deleteReplacementToList}
+                  hideFilters={state.hideFilters && filterExist}
+                  toggleFilters={() => toggleValue("hideFilters")}
+                />
                </div>
           </div>
         </div>

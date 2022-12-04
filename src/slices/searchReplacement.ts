@@ -371,6 +371,10 @@ export const searchReplacementSlice = createSlice({
         state.searchReplacements,
         action.payload
       );
+      state.suggestedSearchReplacements = updateProductAdditiveData(
+        state.suggestedSearchReplacements,
+        action.payload
+      );
     },
     removeProductReplacementData: (
       state,
@@ -378,6 +382,10 @@ export const searchReplacementSlice = createSlice({
     ) => {
       state.searchReplacements = removeProductAdditiveData(
         state.searchReplacements,
+        action.payload
+      );
+      state.suggestedSearchReplacements = removeProductAdditiveData(
+        state.suggestedSearchReplacements,
         action.payload
       );
       state.searchReplacementList = removeProductAdditiveFromList(
