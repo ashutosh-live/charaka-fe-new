@@ -19,8 +19,10 @@ import {
   AddReplacementToList,
   DeleteReplacementToList,
   pushAlertMessage,
+  getSuggestedSearchReplacementData
 } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
+import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
 import {
   Link,
   useNavigate,
@@ -31,8 +33,10 @@ import {
   decryptNumber,
   GetCategoryName,
   GetFilteredReplacements,
+  GetSuggestedFilteredReplacementsData,
   NavigateWithToaster,
   ReplacementOptions,
+  SuggestedReplacementOptions
 } from '../../helper';
 import { ADD_INGREDIENTS } from '../../components/DialogComponents';
 import _ from 'lodash';
@@ -113,6 +117,7 @@ export const SearchReplacement = () => {
   const { count: totalRecords, rows: replacementData } = useAppSelector(
     (state) => state.searchReplacement.searchReplacements
   );
+  const { count: totalSuggestedRecords, rows: suggestedReplacementData } = useAppSelector((state) => state.searchReplacement.suggestedSearchReplacements);
 
   useEffect(() => {
     async function GetData(id: number) {
@@ -143,7 +148,7 @@ export const SearchReplacement = () => {
 
   useEffect(() => {
     setState((prevState) => ({ ...prevState, ingredientData: ingredients }));
-  }, [ingredients]);
+  }, [ingredients, suggestedReplacementData]);
 
   useEffect(() => {
     async function GetData() {
@@ -175,6 +180,7 @@ export const SearchReplacement = () => {
         await dispatch(
           getSearchReplacementData(productId, { additivesId: additivesIds })
         );
+        await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
       } else {
         await dispatch(setDefaultSearchReplacementData());
       }
@@ -204,12 +210,12 @@ export const SearchReplacement = () => {
 
   useEffect(() => {
     setReplacementData();
-  }, [replacementData]);
+  }, [replacementData, suggestedReplacementData]);
 
   const setReplacementData = () => {
     setState((prevState) => ({
       ...prevState,
-      ...ReplacementOptions(replacementData),
+      smellOptions : [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions], viscosityOptions: [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions], functionalityOptions: [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions], flavourOptions: [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions], phOptions: [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions]
     }));
   };
 
@@ -298,6 +304,15 @@ export const SearchReplacement = () => {
     smellOptions: state.smell,
     viscosityOptions: state.viscosity,
     phOptions: state.ph_value,
+  });
+
+const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
+      search: state.search,
+      functionalityOptions: state.functionalities,
+      flavourOptions: state.flavour,
+      smellOptions: state.smell,
+      viscosityOptions: state.viscosity,
+      phOptions: state.ph_value
   });
 
   let filterExist = false;
@@ -438,6 +453,16 @@ export const SearchReplacement = () => {
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
             />
+            <div className={""}>
+                           <SearchedReplacementsSuggestions 
+                               records={suggestedReplacementRecords}
+                               encryptedProductId={params.product_id}
+                               addReplacementToList={addReplacementToList}
+                               deleteReplacementToList={deleteReplacementToList}
+                               hideFilters={state.hideFilters && filterExist}
+                               toggleFilters={() => toggleValue("hideFilters")}
+                           />
+               </div>
           </div>
         </div>
       </section>

@@ -12,6 +12,13 @@ export const GetSearchReplacementData = async (
     .catch(ReturnError);
 };
 
+export const GetSuggestedSearchReplacementData = async (productId: number, bodyParams: SearchReplacementPayloadInterface) => {
+    return API.post(`products/${productId}/search-plant-replacement-suggestion`, bodyParams)
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+};
+
 export const AddReplacementToList = async (
   productId: number,
   extractionId: number

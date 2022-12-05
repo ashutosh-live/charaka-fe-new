@@ -1,6 +1,7 @@
 import { ProductCategoryInterface } from '../slices';
 import _ from 'lodash';
 import { Camelize } from './Common';
+import { FoodCategoryInterface } from '../slices/foodCategory';
 
 export function GetCategoryName(
   categoryId: number,
@@ -21,6 +22,17 @@ export const GetCategoryOption = (
 ) => {
   if (productCategories) {
     return _.map(productCategories, (category) => ({
+      label: Camelize(category.name),
+      value: category.id,
+    }));
+  }
+  return [];
+};
+export const GetFoodCategoryOption = (
+  foodCategories: FoodCategoryInterface[]
+) => {
+  if (foodCategories) {
+    return _.map(foodCategories, (category) => ({
       label: Camelize(category.name),
       value: category.id,
     }));
