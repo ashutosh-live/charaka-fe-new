@@ -197,7 +197,10 @@ export const CreateProductFormulation = async (
   productId: number,
   formulationData: object
 ) => {
-  return API.post(`/products/${productId}/create-formulation`, formulationData)
+  return API.post(
+    `/products/${productId}/create-product-formulation`,
+    formulationData
+  )
     .then((response) => response.data)
     .then(ReturnSuccess)
     .catch(ReturnError);
