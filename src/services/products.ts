@@ -193,3 +193,25 @@ export const getFoodCategories = () => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const CreateProductFormulation = async (
+  productId: number,
+  formulationData: object
+) => {
+  return API.post(`/products/${productId}/create-formulation`, formulationData)
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+export const updateProductFormulation = async (
+  productId: number | string,
+  formulationId: number | string,
+  formulationData: object
+) => {
+  return API.put(
+    `/products/${productId}/${formulationId}/update-product-formulation`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};

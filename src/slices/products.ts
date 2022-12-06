@@ -9,6 +9,7 @@ import {
   setReplacementGroupList,
   setDefaultReplacementGroupLog,
   setProductAdditivePicklist,
+  setProductFormulationList,
 } from '.';
 import { closeDialog } from '../slices/dialog';
 import * as ProductService from '../services/products';
@@ -357,6 +358,9 @@ export const getProduct =
       dispatch(SaveProductIngredientData(response.data?.product_additives));
       dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(setReplacementGroupList(response.data?.replacementGroupList));
+      dispatch(
+        setProductFormulationList(response.data?.productFormulationData)
+      );
       dispatch(setDefaultReplacementGroupLog());
       dispatch(
         setProductAdditivePicklist(response.data?.productAdditivePicklist)
@@ -612,6 +616,48 @@ export const CreateReplacementGroup =
   };
 
 export const UpdateReplacementGroup =
+  (
+    productId: number,
+    groupId: number,
+    replacementData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateReplacementGroup(
+      productId,
+      groupId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
+export const CreateProductFormulation =
+  (productId: number, replacementData: any, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.CreateProductFormulation(
+      productId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
+export const UpdateProductFormulation =
   (
     productId: number,
     groupId: number,

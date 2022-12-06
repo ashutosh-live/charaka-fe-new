@@ -292,6 +292,7 @@ interface searchReplacementStateInterface {
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
+  productFormulationList: [];
 }
 
 // --------------------- Payload and State Interfaces END ---------------------
@@ -303,13 +304,14 @@ const initialState: searchReplacementStateInterface = {
   },
   suggestedSearchReplacements: {
     rows: [],
-    count: 0
+    count: 0,
   },
   replacementLogData: null,
   replacementGroupLogData: null,
   searchReplacementList: [],
   replacementDetail: null,
   replacementGroupList: [],
+  productFormulationList: [],
   productAdditivePicklist: [],
 };
 
@@ -319,6 +321,9 @@ export const searchReplacementSlice = createSlice({
   reducers: {
     setReplacementGroupList: (state, action: PayloadAction<any>) => {
       state.replacementGroupList = action.payload || [];
+    },
+    setProductFormulationList: (state, action: PayloadAction<any>) => {
+      state.productFormulationList = action.payload || [];
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
@@ -332,8 +337,14 @@ export const searchReplacementSlice = createSlice({
         rows: action.payload.rows || [],
       };
     },
-    setSuggestedReplacementData: (state, action: PayloadAction<Partial<SearchReplacementPayloadAction>>) => {
-      state.suggestedSearchReplacements =  {count: action.payload.count || 0, rows: action.payload.rows || [] }
+    setSuggestedReplacementData: (
+      state,
+      action: PayloadAction<Partial<SearchReplacementPayloadAction>>
+    ) => {
+      state.suggestedSearchReplacements = {
+        count: action.payload.count || 0,
+        rows: action.payload.rows || [],
+      };
     },
     setReplacementLogData: (
       state,
@@ -463,6 +474,7 @@ export const {
   removeProductReplacementData,
   SetProductReplacementListData,
   setReplacementGroupList,
+  setProductFormulationList,
   setProductAdditivePicklist,
 } = searchReplacementSlice.actions;
 
@@ -481,14 +493,20 @@ export const getSearchReplacementData =
     }
   };
 
-export const getSuggestedSearchReplacementData = (productId: number,params: SearchReplacementPayloadInterface) => async (dispatch: AppDispatch) => {
-  const response: any = await SearchReplacementService.GetSuggestedSearchReplacementData(productId, params);
+export const getSuggestedSearchReplacementData =
+  (productId: number, params: SearchReplacementPayloadInterface) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.GetSuggestedSearchReplacementData(
+        productId,
+        params
+      );
     if (!response.status) {
-      dispatch(pushAlertMessage({type: 'error', message: response.message}));
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-        dispatch(setSuggestedReplacementData(response.data));
+      dispatch(setSuggestedReplacementData(response.data));
     }
-}
+  };
 
 export const AddReplacementToList =
   (productId: number, extractionId: number, callback?: Function) =>
@@ -591,7 +609,7 @@ export const GetReplacementLog =
 export const setDefaultSearchReplacementData =
   () => async (dispatch: AppDispatch) => {
     dispatch(setReplacementData({ rows: [], count: 0 }));
-    dispatch(setSuggestedReplacementData({rows: [], count: 0}));
+    dispatch(setSuggestedReplacementData({ rows: [], count: 0 }));
   };
 
 export const GetPlantReplacementDetail =
@@ -707,5 +725,97 @@ export const GetReplacementGroupLog =
       dispatch(setReplacementGroupLogData(response.data));
     }
   };
+///
+export const GetProductFormulations =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetProductFormulations(
+      productId
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      callback && callback();
+    } else {
+      console.log(response.data);
+      dispatch(setProductFormulationList(response.data));
+    }
+  };
 
+export const DeleteProductFormulation =
+  (productId: number, groupId: number, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.DeleteProductFormulations(
+        productId,
+        groupId
+      );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      callback && callback();
+    } else {
+      dispatch(GetProductFormulations(productId));
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+      callback && callback();
+    }
+  };
+
+export const AddProductFormulationLog =
+  (
+    productId: number,
+    replacementGroupId: number,
+    formData: FormData,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.AddReplacementGroupLog(
+      productId,
+      replacementGroupId,
+      formData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      callback && callback(response.data);
+    }
+  };
+
+export const UpdateProductFormulationLog =
+  (
+    productId: number,
+    replacementGroupId: number,
+    logId: number,
+    formData: FormData,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.UpdateReplacementGroupLog(
+        productId,
+        replacementGroupId,
+        logId,
+        formData
+      );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      callback && callback(response.data);
+    }
+  };
+
+export const GetProductFormulationLog =
+  (productId: number, replacementGroupId: number) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetReplacementGroupLog(
+      productId,
+      replacementGroupId
+    );
+    if (!response.status) {
+      dispatch(setDefaultReplacementGroupLog());
+      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(setReplacementGroupLogData(response.data));
+    }
+  };
 export default searchReplacementSlice.reducer;
