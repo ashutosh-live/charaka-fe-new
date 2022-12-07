@@ -165,6 +165,12 @@ export const GetReplacementGroupLogTags = async (productId: number) => {
     .catch(ReturnError);
 };
 
+export const GetProductFormulationLogTags = async (productId: number) => {
+  return API.get(`/products/${productId}/replacement-log-tags`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const CreateReplacementGroups = async (
   productId: number,
   groupData: object

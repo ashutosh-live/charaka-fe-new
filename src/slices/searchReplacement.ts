@@ -220,7 +220,14 @@ export interface ProductReplacementGroupLogsFileInterface {
   created_at: string;
   updated_at: string;
 }
-
+export interface ProductFormulationLogsFileInterface {
+  id: number;
+  user_product_replacement_group_log_id: number;
+  file: string;
+  status: number;
+  created_at: string;
+  updated_at: string;
+}
 export interface ProductReplacementLogsTagInterface {
   id: number;
   user_product_replacement_log_id: number;
@@ -239,6 +246,14 @@ export interface ProductReplacementGroupLogsTagInterface {
   updated_at: string;
 }
 
+export interface ProductFormulationLogsTagInterface {
+  id: number;
+  user_product_replacement_group_log_id: number;
+  tag: string;
+  status: number;
+  created_at: string;
+  updated_at: string;
+}
 export interface ProductReplacementLogInterface {
   id: number;
   user_product_id: number;
@@ -250,6 +265,16 @@ export interface ProductReplacementLogInterface {
 }
 
 export interface ProductReplacementGroupLogInterface {
+  id: number;
+  user_product_id: number;
+  user_product_additive_replacement_group_id: number;
+  comment: string;
+  status: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductFormulationLogInterface {
   id: number;
   user_product_id: number;
   user_product_additive_replacement_group_id: number;
@@ -271,6 +296,11 @@ export interface ReplacementGroupLogInterface
   productReplacementGroupLogsTags: ProductReplacementGroupLogsTagInterface[];
 }
 
+export interface ProductionFormulationLogInterface
+  extends ProductFormulationLogInterface {
+  productFormulationLogsFiles: ProductFormulationLogsFileInterface[];
+  productFormulationLogsTags: ProductFormulationLogsTagInterface[];
+}
 // ------------- Product Replacement Log Interfaces END -------------
 
 // --------------------- Payload and State Interfaces START ---------------------
@@ -289,6 +319,7 @@ interface searchReplacementStateInterface {
   searchReplacementList: SearchReplacementListInterface[];
   replacementLogData: ReplacementLogInterface | null;
   replacementGroupLogData: ReplacementGroupLogInterface | null;
+  productFormulationLogData: ProductionFormulationLogInterface | null;
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
@@ -308,6 +339,7 @@ const initialState: searchReplacementStateInterface = {
   },
   replacementLogData: null,
   replacementGroupLogData: null,
+  productFormulationLogData: null,
   searchReplacementList: [],
   replacementDetail: null,
   replacementGroupList: [],
@@ -357,6 +389,12 @@ export const searchReplacementSlice = createSlice({
       action: PayloadAction<ReplacementGroupLogInterface>
     ) => {
       state.replacementGroupLogData = action.payload;
+    },
+    setProductFormulationLogData: (
+      state,
+      action: PayloadAction<ProductFormulationLogInterface>
+    ) => {
+      state.productFormulationLogData = action.payload;
     },
     setReplacementDetail: (
       state,
@@ -470,6 +508,7 @@ export const {
   setReplacementDetail,
   setReplacementLogData,
   setReplacementGroupLogData,
+  setProductFormulationLogData,
   addProductReplacementData,
   removeProductReplacementData,
   SetProductReplacementListData,
@@ -636,6 +675,11 @@ export const setDefaultReplacementGroupLog =
     dispatch(setReplacementGroupLogData(null));
   };
 
+export const setDefaultProductFormulationLog =
+  () => async (dispatch: AppDispatch) => {
+    dispatch(setProductFormulationLogData(null));
+  };
+
 export const GetPlantReplacementGroups =
   (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
     const response: any =
@@ -764,16 +808,17 @@ export const DeleteProductFormulation =
 export const AddProductFormulationLog =
   (
     productId: number,
-    replacementGroupId: number,
+    productFormulationId: number,
     formData: FormData,
     callback?: Function
   ) =>
   async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.AddReplacementGroupLog(
-      productId,
-      replacementGroupId,
-      formData
-    );
+    const response: any =
+      await SearchReplacementService.AddProductFormulationLog(
+        productId,
+        productFormulationId,
+        formData
+      );
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
@@ -784,16 +829,16 @@ export const AddProductFormulationLog =
 export const UpdateProductFormulationLog =
   (
     productId: number,
-    replacementGroupId: number,
+    productFormulationId: number,
     logId: number,
     formData: FormData,
     callback?: Function
   ) =>
   async (dispatch: AppDispatch) => {
     const response: any =
-      await SearchReplacementService.UpdateReplacementGroupLog(
+      await SearchReplacementService.UpdateProductFormulationLog(
         productId,
-        replacementGroupId,
+        productFormulationId,
         logId,
         formData
       );
@@ -805,17 +850,18 @@ export const UpdateProductFormulationLog =
   };
 
 export const GetProductFormulationLog =
-  (productId: number, replacementGroupId: number) =>
+  (productId: number, productFormulationId: number) =>
   async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetReplacementGroupLog(
-      productId,
-      replacementGroupId
-    );
+    const response: any =
+      await SearchReplacementService.GetProductFormulationLog(
+        productId,
+        productFormulationId
+      );
     if (!response.status) {
-      dispatch(setDefaultReplacementGroupLog());
+      dispatch(setDefaultProductFormulationLog());
       // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      dispatch(setReplacementGroupLogData(response.data));
+      dispatch(setProductFormulationLogData(response.data));
     }
   };
 export default searchReplacementSlice.reducer;

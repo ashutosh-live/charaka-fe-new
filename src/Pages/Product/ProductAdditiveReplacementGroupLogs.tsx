@@ -20,7 +20,6 @@ import {
   MessageAlertDiv,
   NavigateWithToaster,
   ReplacementGroupImage,
-  ReplacementImage,
   S3PlantImage,
   S3ReplacementGroupImage,
 } from '../../helper';

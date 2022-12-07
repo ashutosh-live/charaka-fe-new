@@ -267,8 +267,6 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['productId']: productId,
       };
-      console.log('*****');
-      console.log(updatedData);
       setReplacementGroupData(updatedData);
       let totalPercentage = 0;
       Object.entries(updatedData.formulationData).forEach(
@@ -276,16 +274,17 @@ const AddProductFormulation = (props: Props) => {
           totalPercentage = totalPercentage + value.percent;
         }
       );
-      totalPercentage > 100
+      totalPercentage <= 0 || totalPercentage > 100
         ? dispatch(
             pushAlertMessage({
               type: 'error',
-              message: 'Total percentage should be less than or equal to 100',
+              message:
+                'Total percentage should be greater than 0 and less than or equal to 100',
             })
           )
         : submit(updatedData);
     } else {
-      setErrorMessage('Group Name is required');
+      setErrorMessage('Formuation Name is required');
     }
   };
   console.log(formulationData);
@@ -404,10 +403,7 @@ const AddProductFormulation = (props: Props) => {
                       </td>
                       <td>
                         <div className="d-flex align-items-center">
-                          <span>
-                            {replacement.plantName}
-                            {replacement.additives_plant_replacement_id}
-                          </span>
+                          <span>{replacement.plantName}</span>
                         </div>
                       </td>
                       <td>
@@ -461,10 +457,7 @@ const AddProductFormulation = (props: Props) => {
                         </td>
                         <td>
                           <div className="d-flex align-items-center">
-                            <span>
-                              {replacement.label}
-                              {replacement.value}
-                            </span>
+                            <span>{replacement.label}</span>
                           </div>
                         </td>
                         <td>

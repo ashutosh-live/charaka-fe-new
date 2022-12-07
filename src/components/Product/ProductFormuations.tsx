@@ -63,17 +63,17 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       openDialog({
         config: configSettings,
         options: {
-          submit: async (replacementGrpData: any) => {
-            replacementGrpData && editGroup.formulationId
+          submit: async (formulationData: any) => {
+            formulationData && editGroup.formulationId
               ? await dispatch(
                   UpdateProductFormulation(
                     productId,
                     editGroup.formulationId,
-                    replacementGrpData
+                    formulationData
                   )
                 )
               : await dispatch(
-                  CreateProductFormulation(productId, replacementGrpData)
+                  CreateProductFormulation(productId, formulationData)
                 );
             await dispatch(GetProductFormulations(productId));
 

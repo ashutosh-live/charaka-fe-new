@@ -77,6 +77,7 @@ interface ProductState {
   emailsProductAlreadySharedWith: ProductAlreadySharedWithEmails[];
   replacementTags: string[];
   replacementGroupTags: string[];
+  productFormulationTags: string[];
 }
 
 interface ProductCommentInterface {
@@ -124,6 +125,7 @@ const initialState: ProductState = {
   productComment: null,
   replacementTags: [],
   replacementGroupTags: [],
+  productFormulationTags: [],
 };
 
 interface ProductsDataInterface {
@@ -248,6 +250,9 @@ export const productSlice = createSlice({
     SaveReplacementGroupLogTags: (state, action: PayloadAction<string[]>) => {
       state.replacementGroupTags = action.payload;
     },
+    SaveProductFormulationLogTags: (state, action: PayloadAction<string[]>) => {
+      state.productFormulationTags = action.payload;
+    },
   },
 });
 
@@ -288,6 +293,7 @@ const {
   revokeEmailProductAlreadyShared,
   SaveReplacementLogTags,
   SaveReplacementGroupLogTags,
+  SaveProductFormulationLogTags,
 } = productSlice.actions;
 
 export const createProduct =
@@ -596,6 +602,19 @@ export const GetReplacementGroupLogTags =
     }
     callback && callback(response);
   };
+export const GetProductFormulationLogTags =
+  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+    dispatch(SaveProductFormulationLogTags([]));
+    const response: any = await ProductService.GetProductFormulationLogTags(
+      productId
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(SaveProductFormulationLogTags(response.data));
+    }
+    callback && callback(response);
+  };
 
 export const CreateReplacementGroup =
   (productId: number, replacementData: any, callback?: Function) =>
@@ -660,15 +679,15 @@ export const CreateProductFormulation =
 export const UpdateProductFormulation =
   (
     productId: number,
-    groupId: number,
-    replacementData: any,
+    formulationId: number,
+    formulationData: any,
     callback?: Function
   ) =>
   async (dispatch: AppDispatch) => {
-    const response: any = await ProductService.updateReplacementGroup(
+    const response: any = await ProductService.updateProductFormulation(
       productId,
-      groupId,
-      replacementData
+      formulationId,
+      formulationData
     );
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));

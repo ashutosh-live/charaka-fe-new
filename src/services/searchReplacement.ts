@@ -172,3 +172,44 @@ export const DeleteProductFormulations = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const AddProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  formData: FormData
+) => {
+  return API.post(
+    `products/${productId}/replacement-group-log-add/${productReplacementGroupId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const UpdateProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  logId: number,
+  formData: FormData
+) => {
+  return API.put(
+    `products/${productId}/${productReplacementGroupId}/replacement-group-log-edit/${logId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const GetProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number
+) => {
+  return API.get(
+    `products/${productId}/${productReplacementGroupId}/replacement-group-log-details`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
