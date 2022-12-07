@@ -13,7 +13,7 @@ import {
 import {
   openDialog,
   DeleteProductFormulation,
-  CreateProductFormulation,
+  CreateProductFormulation, 
   GetProductFormulations,
   UpdateProductFormulation,
 } from '../../slices';
@@ -166,7 +166,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             <span>{grp.formulationName}</span>
                           </div>
                         </td>
-                        <td scope="col">{grp.replacement}</td>
+                        <td scope="col">
+                          <div class="firstDiv">
+                            <label>Replacement Groups:</label>
+                            <span>{grp.replacement}</span>
+                          </div>
+                          <div class="firstDiv">
+                            <label>Additive Plant Replacements:</label>
+                            <span>{grp.replacement}</span>
+                          </div>
+                          <div class="firstDiv">
+                            <label>Non-replacement Additives:</label>
+                            <span>{grp.replacement}</span>
+                          </div>                          
+                        </td>
 
                         <td colSpan={2} scope="col" className="text-end">
                           <Link

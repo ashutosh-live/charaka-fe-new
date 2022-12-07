@@ -10,7 +10,7 @@ type Props = {
   filteredData: any;
   productId: number;
   currentEditGroup: any;
-  productAdditivePicklist: [];
+  productAdditivePicklist: []; 
   replacementGroupList: [];
 };
 export const setGroupIdsFunc = (currentEditGroup: any) => {
@@ -330,9 +330,12 @@ const AddProductFormulation = (props: Props) => {
           <tbody>
             {replacementGroupList && replacementGroupList.length > 0 && (
               <>
-                <tr>
-                  <td></td>
-                  <td colSpan={2}>Replacement Groups</td>
+                <tr>                  
+                  <td colSpan={3}>
+                    <div class="firstDiv">
+                      <label>Replacement Groups</label>                      
+                    </div>
+                  </td>
                 </tr>
                 {_.map(
                   replacementGroupList,
@@ -381,9 +384,12 @@ const AddProductFormulation = (props: Props) => {
             )}
             {filteredData && filteredData.length > 0 && (
               <>
-                <tr>
-                  <td></td>
-                  <td colSpan={2}>Replacements</td>
+                <tr>                  
+                  <td colSpan={3}>
+                    <div class="firstDiv">
+                      <label>Replacements</label>                      
+                    </div>
+                  </td>
                 </tr>
                 {_.map(filteredData, (replacement: any, index: number) => {
                   return (
@@ -441,8 +447,11 @@ const AddProductFormulation = (props: Props) => {
             {productAdditivePicklist && productAdditivePicklist.length > 0 && (
               <>
                 <tr>
-                  <td></td>
-                  <td colSpan={2}>Non-Replaced Ingredients</td>
+                  <td colSpan={3}>
+                    <div class="firstDiv">
+                      <label>Non-Replaced Ingredients</label>                      
+                    </div>
+                  </td>                  
                 </tr>
                 {_.map(
                   productAdditivePicklist,
