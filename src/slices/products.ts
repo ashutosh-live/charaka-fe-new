@@ -359,7 +359,7 @@ export const getProduct =
       dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(setReplacementGroupList(response.data?.replacementGroupList));
       dispatch(
-        setProductFormulationList(response.data?.productFormulationData)
+        setProductFormulationList(response.data?.productFormulationList)
       );
       dispatch(setDefaultReplacementGroupLog());
       dispatch(

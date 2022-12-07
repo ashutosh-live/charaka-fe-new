@@ -13,52 +13,93 @@ type Props = {
   productAdditivePicklist: [];
   replacementGroupList: [];
 };
-
-export const setGroupDataFunc = (currentEditGroup: any) => {
-  const formulationData: any = {};
-  console.log(currentEditGroup);
+export const setGroupIdsFunc = (currentEditGroup: any) => {
+  const groupIds: any = {};
   if (
     currentEditGroup &&
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      Object.assign(formulationData, {
-        [grp.additivesPlantReplacementId]: {
-          checked: true,
-          percent: grp.percentage,
-        },
-      });
+      if (grp.groupId && grp.groupId > 0) {
+        Object.assign(groupIds, {
+          [grp.groupId]: {
+            checked: true,
+            percent: grp.percentage,
+          },
+        });
+      }
     });
   }
-  return formulationData;
+  return groupIds;
 };
-
-export const setReplacementGroupDataFunc = (
-  currentEditGroup: any,
-  productAdditivePicklist: any
-) => {
-  const replacementGroupData: any = {};
+export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
+  const additivePlantReplacementIds: any = {};
   if (
     currentEditGroup &&
-    currentEditGroup.groupData &&
-    currentEditGroup.groupId > 0
+    currentEditGroup.formulationData &&
+    currentEditGroup.formulationId > 0
   ) {
-    replacementGroupData.groupId = currentEditGroup.groupId;
-    replacementGroupData.groupName = currentEditGroup.groupName;
-    replacementGroupData.groupData = setGroupDataFunc(currentEditGroup);
-    replacementGroupData.additives = [];
-    currentEditGroup.additives.length > 0 &&
-      currentEditGroup.additives.forEach((element: any) => {
-        const productAdditivePicklistIndex =
-          productAdditivePicklist &&
-          productAdditivePicklist.findIndex(
-            (item: any) => item.value === element
-          );
-        replacementGroupData.additives.push(
-          productAdditivePicklist[productAdditivePicklistIndex]
-        );
-      });
+    currentEditGroup.formulationData.map((grp: any) => {
+      if (
+        grp.additivePlantReplacementId &&
+        grp.additivePlantReplacementId > 0
+      ) {
+        Object.assign(additivePlantReplacementIds, {
+          [grp.additivePlantReplacementId]: {
+            checked: true,
+            percent: grp.percentage,
+          },
+        });
+      }
+    });
+  }
+  return additivePlantReplacementIds;
+};
+export const setAdditiveIdsFunc = (currentEditGroup: any) => {
+  const additiveIds: any = {};
+  if (
+    currentEditGroup &&
+    currentEditGroup.formulationData &&
+    currentEditGroup.formulationId > 0
+  ) {
+    currentEditGroup.formulationData.map((grp: any) => {
+      if (grp.additiveId && grp.additiveId > 0) {
+        Object.assign(additiveIds, {
+          [grp.additiveId]: {
+            checked: true,
+            percent: grp.percentage,
+          },
+        });
+      }
+    });
+  }
+  return additiveIds;
+};
+
+export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
+  const replacementGroupData: any = {
+    formulationId: 0,
+    formulationName: '',
+    formulationData: {
+      groupIds: {},
+      additivePlantReplacementIds: {},
+      additiveIds: {},
+    },
+  };
+  if (
+    currentEditGroup &&
+    currentEditGroup.formulationData &&
+    currentEditGroup.formulationId > 0
+  ) {
+    replacementGroupData.formulationId = currentEditGroup.formulationId;
+    replacementGroupData.formulationName = currentEditGroup.formulationName;
+    replacementGroupData.formulationData.groupIds =
+      setGroupIdsFunc(currentEditGroup);
+    replacementGroupData.formulationData.additivePlantReplacementIds =
+      setAdditivePlantReplacementIdsFunc(currentEditGroup);
+    replacementGroupData.formulationData.additiveIds =
+      setAdditiveIdsFunc(currentEditGroup);
   }
   return replacementGroupData;
 };
@@ -74,17 +115,26 @@ const AddProductFormulation = (props: Props) => {
     productAdditivePicklist,
     replacementGroupList,
   } = props;
-  const [formulationData, setFormulationData] = useState<any>(
-    setGroupDataFunc(currentEditGroup)
+
+  const [groupIdsData, setGroupIdsData] = useState<any>(
+    setGroupIdsFunc(currentEditGroup)
   );
+  const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
+    useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
+
+  const [additiveIds, setAdditiveIds] = useState<any>(
+    setAdditiveIdsFunc(currentEditGroup)
+  );
+
+  const formulationData = {
+    groupIds: groupIdsData,
+    additivePlantReplacementIds: additivePlantReplacementIds,
+    additiveIds: additiveIds,
+  };
   const [replacementGroupData, setReplacementGroupData] = useState(
-    setReplacementGroupDataFunc(currentEditGroup, productAdditivePicklist)
+    setReplacementGroupDataFunc(currentEditGroup)
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [activeTabPropId, setActiveTabPropId] = useState([]);
-  const [selectedAdditives, setSelectedAdditives] = useState(
-    replacementGroupData.additives
-  );
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -98,56 +148,113 @@ const AddProductFormulation = (props: Props) => {
   const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value: groupDataId } = event.currentTarget;
 
-    if (formulationData[groupDataId]) {
-      const { [groupDataId]: removeKey, ...updatedGroupData } = formulationData;
-      setFormulationData(updatedGroupData);
-      setReplacementGroupData({
-        ...replacementGroupData,
-        ['formulationData']: updatedGroupData,
-      });
-    } else {
-      const updatedArray = {
-        ...formulationData,
-        [groupDataId]: { checked: true, percent: 0 },
-      };
-      setFormulationData(updatedArray);
-      setReplacementGroupData({
-        ...replacementGroupData,
-        ['formulationData']: updatedArray,
-      });
-      setActiveTabPropId([...activeTabPropId, event.currentTarget.value]);
+    if (event.currentTarget.name === 'group_ids') {
+      if (groupIdsData[groupDataId]) {
+        const { [groupDataId]: removeKey, ...updatedGroupData } = groupIdsData;
+        setGroupIdsData(updatedGroupData);
+        formulationData.groupIds = updatedGroupData;
+      } else {
+        const updatedArray = {
+          ...groupIdsData,
+          [groupDataId]: { checked: true, percent: 0 },
+        };
+        setGroupIdsData(updatedArray);
+        formulationData.groupIds = updatedArray;
+      }
     }
+
+    if (event.currentTarget.name === 'additives_plant_replacement_ids') {
+      if (additivePlantReplacementIds[groupDataId]) {
+        const { [groupDataId]: removeKey, ...updatedGroupData } =
+          additivePlantReplacementIds;
+        setAdditivePlantReplacementIds(updatedGroupData);
+        formulationData.additivePlantReplacementIds = updatedGroupData;
+      } else {
+        const updatedArray = {
+          ...additivePlantReplacementIds,
+          [groupDataId]: { checked: true, percent: 0 },
+        };
+        setAdditivePlantReplacementIds(updatedArray);
+        formulationData.additivePlantReplacementIds = updatedArray;
+      }
+    }
+
+    if (event.currentTarget.name === 'additives_ids') {
+      if (additiveIds[groupDataId]) {
+        const { [groupDataId]: removeKey, ...updatedGroupData } = additiveIds;
+        setAdditiveIds(updatedGroupData);
+        formulationData.additiveIds = updatedGroupData;
+      } else {
+        const updatedArray = {
+          ...additiveIds,
+          [groupDataId]: { checked: true, percent: 0 },
+        };
+        setAdditiveIds(updatedArray);
+        formulationData.additiveIds = updatedArray;
+      }
+    }
+    setReplacementGroupData({
+      ...replacementGroupData,
+      ['formulationData']: formulationData,
+    });
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(event.currentTarget.id);
-    setFormulationData({
-      ...formulationData,
-      [event.currentTarget.name]: {
-        [event.currentTarget.id]: +event.currentTarget.name,
-        checked: true,
-        percent:
-          !isNaN(+event.currentTarget.value) &&
-          +event.currentTarget.value <= 100
-            ? +event.currentTarget.value
-            : formulationData[event.currentTarget.name].percent,
-      },
-    });
-    setReplacementGroupData({
-      ...replacementGroupData,
-      ['formulationData']: {
-        ...formulationData,
+    if (event.currentTarget.id === 'groupId') {
+      const updatedArray = {
+        ...groupIdsData,
         [event.currentTarget.name]: {
-          [event.currentTarget.id]: +event.currentTarget.name,
           checked: true,
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
               ? +event.currentTarget.value
-              : formulationData[event.currentTarget.name].percent,
+              : groupIdsData[event.currentTarget.name].percent,
         },
-      },
-    });
+      };
+      setGroupIdsData(updatedArray);
+      formulationData.groupIds = updatedArray;
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['formulationData']: formulationData,
+      });
+    } else if (event.currentTarget.id === 'additivesPlantReplacementId') {
+      const updatedArray = {
+        ...additivePlantReplacementIds,
+        [event.currentTarget.name]: {
+          checked: true,
+          percent:
+            !isNaN(+event.currentTarget.value) &&
+            +event.currentTarget.value <= 100
+              ? +event.currentTarget.value
+              : groupIdsData[event.currentTarget.name].percent,
+        },
+      };
+      setAdditivePlantReplacementIds(updatedArray);
+      formulationData.additivePlantReplacementIds = updatedArray;
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['formulationData']: formulationData,
+      });
+    } else if (event.currentTarget.id === 'additiveId') {
+      const updatedArray = {
+        ...additiveIds,
+        [event.currentTarget.name]: {
+          checked: true,
+          percent:
+            !isNaN(+event.currentTarget.value) &&
+            +event.currentTarget.value <= 100
+              ? +event.currentTarget.value
+              : groupIdsData[event.currentTarget.name].percent,
+        },
+      };
+      setAdditiveIds(updatedArray);
+      formulationData.additiveIds = updatedArray;
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['formulationData']: formulationData,
+      });
+    }
   };
 
   const handleSubmit = () => {
@@ -159,8 +266,8 @@ const AddProductFormulation = (props: Props) => {
       const updatedData = {
         ...replacementGroupData,
         ['productId']: productId,
-        ['additives']: selectedAdditives,
       };
+      console.log('*****');
       console.log(updatedData);
       setReplacementGroupData(updatedData);
       let totalPercentage = 0;
@@ -181,6 +288,7 @@ const AddProductFormulation = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
+  console.log(formulationData);
   return (
     <>
       <div>
@@ -234,10 +342,10 @@ const AddProductFormulation = (props: Props) => {
                         <td>
                           <input
                             type="checkbox"
-                            id="replacement_group_ids"
-                            name="replacement_group_ids"
+                            id="group_ids"
+                            name="group_ids"
                             value={replacement.groupId}
-                            checked={!!formulationData[replacement.groupId]}
+                            checked={!!groupIdsData[replacement.groupId]}
                             onChange={onChangeCheckBox}
                           />
                         </td>
@@ -253,19 +361,13 @@ const AddProductFormulation = (props: Props) => {
                         <td>
                           <input
                             type="text"
-                            key="groupId"
-                            //id={replacement.groupId}
                             id="groupId"
-                            className={
-                              activeTabPropId.includes(replacement.groupId)
-                                ? 'groupField-Input  hide-Input'
-                                : 'groupField-Input'
-                            }
+                            className="groupField-Input"
                             name={replacement.groupId}
-                            readOnly={!formulationData[replacement.groupId]}
+                            readOnly={!groupIdsData[replacement.groupId]}
                             value={
-                              formulationData[replacement.groupId]
-                                ? formulationData[replacement.groupId].percent
+                              groupIdsData[replacement.groupId]
+                                ? groupIdsData[replacement.groupId].percent
                                 : ''
                             }
                             onChange={onPercentChange}
@@ -293,7 +395,7 @@ const AddProductFormulation = (props: Props) => {
                           name="additives_plant_replacement_ids"
                           value={replacement.additives_plant_replacement_id}
                           checked={
-                            !!formulationData[
+                            !!additivePlantReplacementIds[
                               replacement.additives_plant_replacement_id
                             ]
                           }
@@ -302,32 +404,28 @@ const AddProductFormulation = (props: Props) => {
                       </td>
                       <td>
                         <div className="d-flex align-items-center">
-                          <span>{replacement.plantName}</span>
+                          <span>
+                            {replacement.plantName}
+                            {replacement.additives_plant_replacement_id}
+                          </span>
                         </div>
                       </td>
                       <td>
                         <input
                           type="text"
                           id="additivesPlantReplacementId"
-                          //id={replacement.additives_plant_replacement_id}
-                          className={
-                            activeTabPropId.includes(
-                              replacement.additives_plant_replacement_id
-                            )
-                              ? 'groupField-Input  hide-Input'
-                              : 'groupField-Input'
-                          }
+                          className="groupField-Input"
                           name={replacement.additives_plant_replacement_id}
                           readOnly={
-                            !formulationData[
+                            !additivePlantReplacementIds[
                               replacement.additives_plant_replacement_id
                             ]
                           }
                           value={
-                            formulationData[
+                            additivePlantReplacementIds[
                               replacement.additives_plant_replacement_id
                             ]
-                              ? formulationData[
+                              ? additivePlantReplacementIds[
                                   replacement.additives_plant_replacement_id
                                 ].percent
                               : ''
@@ -357,30 +455,28 @@ const AddProductFormulation = (props: Props) => {
                             id="additives_ids"
                             name="additives_ids"
                             value={replacement.value}
-                            checked={!!formulationData[replacement.value]}
+                            checked={!!additiveIds[replacement.value]}
                             onChange={onChangeCheckBox}
                           />
                         </td>
                         <td>
                           <div className="d-flex align-items-center">
-                            <span>{replacement.label}</span>
+                            <span>
+                              {replacement.label}
+                              {replacement.value}
+                            </span>
                           </div>
                         </td>
                         <td>
                           <input
                             type="text"
                             id="additiveId"
-                            //id={replacement.additives_ids}
-                            className={
-                              activeTabPropId.includes(replacement.value)
-                                ? 'groupField-Input  hide-Input'
-                                : 'groupField-Input'
-                            }
+                            className="groupField-Input"
                             name={replacement.value}
-                            readOnly={!formulationData[replacement.value]}
+                            readOnly={!additiveIds[replacement.value]}
                             value={
-                              formulationData[replacement.value]
-                                ? formulationData[replacement.value].percent
+                              additiveIds[replacement.value]
+                                ? additiveIds[replacement.value].percent
                                 : ''
                             }
                             onChange={onPercentChange}
