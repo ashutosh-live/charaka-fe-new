@@ -27,6 +27,7 @@ export interface ProductInterface {
   id: number;
   product_name: string;
   product_category_id: number;
+  food_category_id: number;
   user_id: number;
   description: string;
   status: number;
@@ -95,6 +96,7 @@ export interface NewProductInterface {
 export interface UpdateProductInterface {
   product_name: string;
   product_category_id: number | string | undefined;
+  food_category_id: number | string | undefined;
   product_description: string;
 }
 
@@ -315,6 +317,7 @@ export const updateProduct =
     callBack: (status: boolean, response: any) => void
   ) =>
   async (dispatch: AppDispatch) => {
+    console.log(params);
     const { status, ...response } = await ProductService.updateProduct(
       id,
       params

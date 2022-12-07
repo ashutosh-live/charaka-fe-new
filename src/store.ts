@@ -15,6 +15,7 @@ import additivesReducer from './slices/additives';
 import plantsReducer from './slices/plants';
 import localStorage from 'redux-persist/es/storage';
 import chatReducer from './slices/chat';
+import foodCategoryReducer from './slices/foodCategory';
 
 const persistConfig = {
   key: 'root',
@@ -29,6 +30,7 @@ const appReducer = combineReducers({
   dialog: dialogReducer,
   product: productReducer,
   productCategories: productCategoryReducer,
+  foodCategories: foodCategoryReducer,
   ingredients: ingredientsReducer,
   animation: animationReducer,
   searchReplacement: searchReplacementReducer,

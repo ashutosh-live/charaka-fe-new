@@ -759,9 +759,9 @@ interface MultiOptionProps {
 
 const MultiSelectOption = (props: MultiOptionProps) => {
   const { title, options, ...otherProps } = props;
-  // if (!(options && options.length > 0)) {
-  //   return null;
-  // }
+  if (!(options && options.length > 0)) {
+    return null;
+  }
 
   return (
     <>
