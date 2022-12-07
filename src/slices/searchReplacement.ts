@@ -113,6 +113,15 @@ export interface PlantNutrionalPropertyInterface {
 }
 
 export interface PlantPhysicochemicalPropertyInterface {
+  emulsion_stability: string;
+  hlb: string;
+  emulsion_ability: string;
+  water_holding_capacity: string;
+  oil_holding_capacity: string;
+  antioxidant_acitivity: string;
+  relative_sweetness: string;
+  glycemic_index: string;
+  zeta_potential: string;
   melting_freezing_point: string;
   boiling_point: string;
   pka: string;

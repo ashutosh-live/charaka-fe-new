@@ -69,29 +69,39 @@ interface ReplacementSuggestionSearchedBoxProps extends ReplacementRecordInterfa
 }
 const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBoxProps) => {
     const {
-    plant_id,
-    geo_area,
-    viscosity,
-    smell,
-    plant_name,
-    plant_form,
-    ph_value,
-    plant_part_names,
-    functionalities,
-    nutritional_score,
-    match_score,
-    hlb_score,
-    shelf_life_score,
-    sustainability_score,
-    additive_names,
-    plant_images,
-    flavour,
-    plant_extraction_id,
-    productAdditiveReplacementData,
-    addReplacementToList,
-    deleteReplacementToList,
-    encryptedProductId,
-    additives_plant_replacement_id,
+      plant_id,
+      geo_area,
+      viscosity,
+      smell,
+      plant_name,
+      plant_form,
+      ph_value,
+      plant_part_names,
+      functionalities,
+      nutritional_score,
+      match_score,
+      hlb_score,
+      emulsionCapacityValue,
+      emulsionStabilityValue,
+      freezingPointValue,
+      zetaPotentialValue,
+      whcValue,
+      ohcValue,
+      antioxidantActivityValue,
+      titrableAcidityValue,
+      relativeSweetnessValue,
+      glycemixIndexValue,
+      shelf_life_score,
+      sustainability_score,
+      additive_names,
+      plant_images,
+      flavour,
+      plant_extraction_id,
+      productAdditiveReplacementData,
+      addReplacementToList,
+      deleteReplacementToList,
+      encryptedProductId,
+      additives_plant_replacement_id,
     } = props;
 
     return (
@@ -207,29 +217,44 @@ const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBo
           </div>
         </div>
         <div className="contentRight">
-          <ul>
-            {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
-            <li>
-              <span>Viscosity</span>
-              {checkAvailable(viscosity)}
-            </li>
-            {/*<li><span>HLB Score</span>{checkAvailable(hlb_score)}</li>*/}
-            <li>
-              <span>Smell</span>
-              {checkAvailable(smell)}
-            </li>
-            <li>
-              <span>Flavour</span>
-              {checkAvailable(flavour)}
-            </li>
-            <li>
-              <span>pH</span>
-              {checkAvailable(ph_value)}
-            </li>
-            {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
-            {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
-            {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
-          </ul>
+        <ul>
+          {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
+          {["Thickener","Bulking agent"].includes(functionalities) && <li>
+            <span>Viscosity</span>
+            {checkAvailable(viscosity)}
+          </li>}
+          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
+          <li>
+            <span>pH</span>
+            {checkAvailable(ph_value)}
+          </li>}
+          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
+          <li>
+          <span>Freezing Point</span>
+          {checkAvailable(freezingPointValue)}
+        </li>}
+          {["Emulsifier"].includes(functionalities) &&<li><span>HLB</span>{checkAvailable(hlb_score)}</li>}
+          {["Emulsifier"].includes(functionalities) && <li><span>Zeta Potential</span>{checkAvailable(zetaPotentialValue)}</li>}
+          {["Thickener","Bulking agent", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>WHC</span>{checkAvailable(whcValue)}</li>}
+          {["Thickener","Bulking agent"].includes(functionalities) && <li><span>OHC</span>{checkAvailable(ohcValue)}</li>}
+          {["Emulsifier"].includes(functionalities) && <li><span>Emulsion Capacity</span>{checkAvailable(emulsionCapacityValue)}</li>}
+          {["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>Emulsion Stability</span>{checkAvailable(emulsionStabilityValue)}</li>}
+          {["Antioxidant"].includes(functionalities) && <li><span>Antioxidant Activity</span>{checkAvailable(antioxidantActivityValue)}</li>}
+          {["Acidity regulator"].includes(functionalities) && <li><span>Titrable Acidity</span>{checkAvailable(titrableAcidityValue)}</li>}
+          {["Sweetener"].includes(functionalities) && <li><span>Relative Sweetness</span>{checkAvailable(relativeSweetnessValue)}</li>}
+          {["Sweetener"].includes(functionalities) && <li><span>Glycemic Index</span>{checkAvailable(glycemixIndexValue)}</li>}
+          {/* <li>
+            <span>Smell</span>
+            {checkAvailable(smell)}
+          </li>
+          <li>
+            <span>Flavour</span>
+            {checkAvailable(flavour)}
+          </li> */}
+          {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
+          {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
+          {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
+        </ul>
         </div>
       </div>
     )
