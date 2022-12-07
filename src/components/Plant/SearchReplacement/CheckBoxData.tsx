@@ -3,6 +3,7 @@ import * as Images from '../../../assets/images';
 import React, { useEffect, useState } from 'react';
 import { IngredientInterface } from '../../../slices';
 import { Camelize } from '../../../helper';
+import { Tooltip } from '@mui/material';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -166,11 +167,15 @@ const SearchReplacementCheckBox = (props: any) => {
   const { ingredient, toggleCheckBox, checked } = props;
   return (
     <div className="searchTagBtn" key={ingredient.id}>
-      <span className="cursor-pointer text-capitalize mx-200Ellipsis">
-        {' '}
-        {Camelize(ingredient.additive_name ?? '')}
-        {/*<img src={Images.ShareIconSvg} className={"p-sm-1"}/>*/}
-      </span>
+      <Tooltip title={`${Camelize(ingredient.additive_name ?? '')}
+          ${ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}`}>
+        <span className="cursor-pointer text-capitalize mx-200Ellipsis">
+          {' '}
+          {Camelize(ingredient.additive_name ?? '')}
+          {ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}
+          {/*<img src={Images.ShareIconSvg} className={"p-sm-1"}/>*/}
+        </span>
+      </Tooltip>
       <input
         type="checkbox"
         className="btn-check"
