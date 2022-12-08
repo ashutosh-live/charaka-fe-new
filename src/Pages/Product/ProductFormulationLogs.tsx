@@ -93,6 +93,10 @@ export const ProductFormulationLogs = () => {
     (state) => state.searchReplacement.searchReplacementList
   );
 
+  const searchReplacementListData = useAppSelector(
+    (state) => state.searchReplacement.replacementGroupList
+  );
+
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -153,10 +157,10 @@ export const ProductFormulationLogs = () => {
 
   useEffect(() => {
     const newData = searchProductFormulationList;
-    let dataNotFound = true;
+    let dataNotFound = false;
     if (newData.length > 0) {
       newData.map((data: any) => {
-        if (data.groupId === productFormulationId) {
+        if (data.formulationId === productFormulationId) {
           dataNotFound = false;
           setState((prevState) => ({
             ...prevState,
@@ -168,15 +172,15 @@ export const ProductFormulationLogs = () => {
         }
       });
     }
-    // if (dataNotFound && productData) {
-    //   dispatch(
-    //     pushAlertMessage({
-    //       message: 'product.productReplacementAdditiveId',
-    //       type: 'error',
-    //     })
-    //   );
-    //   navigate('/', { replace: true });
-    // }
+    if (dataNotFound && productData) {
+      dispatch(
+        pushAlertMessage({
+          message: 'product.productReplacementAdditiveId',
+          type: 'error',
+        })
+      );
+      navigate('/', { replace: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchProductFormulationList]);
 
@@ -463,9 +467,10 @@ export const ProductFormulationLogs = () => {
     );
   };
   // console.log(searchProductFormulationList);
-  // console.log(replacementListData);
-  console.log('----****--', productFormulationLogData);
+
   const replacementData: any = FilterReplacementListData(replacementListData);
+  console.log(replacementData);
+  console.log(productFormulationData);
   return (
     <>
       <section className="main-section">
@@ -492,59 +497,16 @@ export const ProductFormulationLogs = () => {
               {productFormulationData && (
                 <>
                   <h4>
-                    Replacement Group - {productFormulationData.groupName}
+                    Formulation - {productFormulationData.formulationName}
                   </h4>
-                  <div className="smallBOx">
-                    <div className="prdcttext custom-3Col">
-                      {replacementData
-                        .reduce((acc, rData) => {
-                          const rgData = (
-                            productFormulationData?.groupData || []
-                          ).find(
-                            ({ additivesPlantReplacementId }) =>
-                              additivesPlantReplacementId ===
-                              rData.additives_plant_replacement_id
-                          );
 
-                          return rgData
-                            ? [...acc, { ...rData, ...rgData }]
-                            : acc;
-                        }, [])
-                        .map((data: any) => {
-                          return (
-                            <div
-                              className="smallBOx smallBOx-inner"
-                              key={data.additives_plant_replacement_id}
-                            >
-                              <div className="prdctImg">
-                                <S3PlantImage
-                                  image={data.plantImage}
-                                  src={Images.DefaultProduct}
-                                  alt=""
-                                />
-                              </div>
-                              <div className="prdcttext">
-                                <h6>{data.plantName}</h6>
-                                <span>
-                                  <strong>Part of Plant: </strong>
-                                  {data.plantParts ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Form: </strong>
-                                  {data.plantForm ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Functionalities: </strong>
-                                  {data.functionalities ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Percentage: </strong>
-                                  {`${data.percentage}%`}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
+                  <div className="smallBOx smallBOx-inner">
+                    <div className="prdcttext">
+                      <span>
+                        <strong>
+                          {productFormulationData.replacement ?? 'N/A'}
+                        </strong>
+                      </span>
                     </div>
                   </div>
                 </>
@@ -559,7 +521,7 @@ export const ProductFormulationLogs = () => {
                 <>
                   <div className="addTables">
                     <div className="form-outline mb-4 position-relative">
-                      <label>Comments</label>
+                      <label htmlFor="comments">Comments</label>
 
                       {!state.loading ? (
                         <TinyMCEEditor
@@ -603,7 +565,7 @@ export const ProductFormulationLogs = () => {
                     <div className="row docS">
                       {documentUploaded && (
                         <div className="col-sm-7">
-                          <label>Documents/Images</label>
+                          <label htmlFor="Documents">Documents/Images</label>
 
                           <UploadedDocumentView
                             existingDocuments={state.existingDocuments}
@@ -619,7 +581,9 @@ export const ProductFormulationLogs = () => {
                         <div className={'col-sm-5'}>
                           <div className="form-outline mb-4 position-relative">
                             {!documentUploaded && (
-                              <label>Documents/Images</label>
+                              <label htmlFor="Documents">
+                                Documents/Images
+                              </label>
                             )}
                             <div className="dragAndDrop w-100">
                               <FileUploader
@@ -721,7 +685,7 @@ export const ProductFormulationLogs = () => {
                     </div>
 
                     <ReadOnlyEditor value={state.comment} />
-                    <label>Documents/Images</label>
+                    <label htmlFor="Documents">Documents/Images</label>
                     {state.existingDocuments &&
                     state.existingDocuments.length ? (
                       <UploadedDocumentView
@@ -733,7 +697,7 @@ export const ProductFormulationLogs = () => {
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
 
-                    <label>Tags</label>
+                    <label htmlFor="tags">Tags</label>
 
                     {state.tags && state.tags.length ? (
                       <ul className="ulTags">

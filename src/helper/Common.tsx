@@ -399,9 +399,6 @@ export const FilterReplacementListData = (
             };
           }
           if (searchReplacementData.additives_plant_replacement.additive_name) {
-            console.log('******');
-            console.log(searchReplacementData);
-            console.log('******');
             extractionData = {
               ...extractionData,
               additive_name:
