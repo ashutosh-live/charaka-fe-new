@@ -113,7 +113,7 @@ export const S3ProductFormulationImage = (props: any) => {
     if (image.file.includes('https://') || image.file.includes('http://')) {
       src = image.file;
     } else {
-      src = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_replacement_group_log_id}/${image.file}`;
+      src = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`;
     }
   } else if (productFormulationId) {
     src = `${process.env.S3_BASE_URL}/products/images/${productFormulationId}/${src}`;
@@ -126,7 +126,6 @@ export const S3ProductFormulationImage = (props: any) => {
     />
   );
 };
-
 
 export const S3UserImage = (props: any) => {
   let { user, src, ...propsData } = props;

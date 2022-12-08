@@ -20,8 +20,6 @@ import {
   MessageAlertDiv,
   NavigateWithToaster,
   ProductFormulationImage,
-  ReplacementImage,
-  S3PlantImage,
   S3ProductFormulationImage,
 } from '../../helper';
 import * as Images from '../../assets/images';

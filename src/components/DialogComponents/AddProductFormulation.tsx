@@ -10,7 +10,7 @@ type Props = {
   filteredData: any;
   productId: number;
   currentEditGroup: any;
-  productAdditivePicklist: []; 
+  productAdditivePicklist: [];
   replacementGroupList: [];
 };
 export const setGroupIdsFunc = (currentEditGroup: any) => {
@@ -329,10 +329,10 @@ const AddProductFormulation = (props: Props) => {
           <tbody>
             {replacementGroupList && replacementGroupList.length > 0 && (
               <>
-                <tr>                  
+                <tr>
                   <td colSpan={3}>
-                    <div class="firstDiv">
-                      <label>Replacement Groups</label>                      
+                    <div className="firstDiv">
+                      <label htmlFor="test">Replacement Groups</label>
                     </div>
                   </td>
                 </tr>
@@ -383,10 +383,10 @@ const AddProductFormulation = (props: Props) => {
             )}
             {filteredData && filteredData.length > 0 && (
               <>
-                <tr>                  
+                <tr>
                   <td colSpan={3}>
-                    <div class="firstDiv">
-                      <label>Replacements</label>                      
+                    <div className="firstDiv">
+                      <label htmlFor="test">Replacements</label>
                     </div>
                   </td>
                 </tr>
@@ -444,10 +444,10 @@ const AddProductFormulation = (props: Props) => {
               <>
                 <tr>
                   <td colSpan={3}>
-                    <div class="firstDiv">
-                      <label>Non-Replaced Ingredients</label>                      
+                    <div className="firstDiv">
+                      <label htmlFor="test">Non-Replaced Ingredients</label>
                     </div>
-                  </td>                  
+                  </td>
                 </tr>
                 {_.map(
                   productAdditivePicklist,
