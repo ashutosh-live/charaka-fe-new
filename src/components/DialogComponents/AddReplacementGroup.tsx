@@ -174,14 +174,7 @@ const AddReplacementGroup = (props: Props) => {
       setErrorMessage('Group Name is required');
     }
   };
-  const handleSelectChange = (selectedOptions: any) => {
-    setSelectedAdditives(selectedOptions);
-    const updatedData = {
-      ...replacementGroupData,
-      ['additives']: selectedOptions,
-    };
-    setReplacementGroupData(updatedData);
-  };
+
   return (
     <>
       <div>
