@@ -8,6 +8,7 @@ import {
   GetReplacementGroupLogTags,
   ProductReplacementGroupLogsFileInterface,
   pushAlertMessage,
+  setDefaultReplacementGroupLog,
   startAnimation,
   stopAnimation,
   UpdateReplacementGroupLog,
@@ -109,15 +110,31 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   }, []);
 
   useEffect(() => {
-    setState((prevState) => ({
-      ...prevState,
-      replacementGroupLogId: replacementGroupLogData?.id
-        ? replacementGroupLogData.id
-        : null,
-    }));
-
+    const newData = searchReplacementListData;
+    let dataNotFound = true;
+    if (newData.length > 0) {
+      newData.map((data: any) => {
+        if (data.groupId === productReplacementGroupAdditiveId) {
+          dataNotFound = false;
+          setState((prevState) => ({
+            ...prevState,
+            replacementGroupData: data,
+          }));
+        }
+      });
+    }
+    if (dataNotFound && productData) {
+      dispatch(
+        pushAlertMessage({
+          message: 'product.productReplacementAdditiveId',
+          type: 'error',
+        })
+      );
+      navigate('/', { replace: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replacementGroupLogData]);
+  }, [searchReplacementListData]);
+
   useEffect(() => {
     if (replacementGroupLogData) {
       setState((prevState) => ({
@@ -127,7 +144,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
           : null,
       }));
     }
-    if (replacementGroupLogData && state.replacementGroupLogId) {
+    if (replacementGroupLogData && replacementGroupLogData?.id) {
       const {
         id,
         comment,
@@ -156,36 +173,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.replacementGroupLogId]);
-
-  useEffect(() => {
-    const newData = searchReplacementListData;
-    let dataNotFound = true;
-    if (newData.length > 0) {
-      newData.map((data: any) => {
-        if (data.groupId === productReplacementGroupAdditiveId) {
-          dataNotFound = false;
-          setState((prevState) => ({
-            ...prevState,
-            replacementGroupData: data,
-            replacementGroupLogId: replacementGroupLogData?.id
-              ? replacementGroupLogData.id
-              : null,
-          }));
-        }
-      });
-    }
-    if (dataNotFound && productData) {
-      dispatch(
-        pushAlertMessage({
-          message: 'product.productReplacementAdditiveId',
-          type: 'error',
-        })
-      );
-      navigate('/', { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchReplacementListData]);
+  }, [replacementGroupLogData]);
 
   if (isNaN(productId)) {
     return (
@@ -362,6 +350,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   };
 
   const navigateBack = () => {
+    dispatch(setDefaultReplacementGroupLog());
     if (windowHistory.state && windowHistory.state.idx > 0) {
       navigate(-1, { replace: true });
     } else {
