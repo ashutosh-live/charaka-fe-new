@@ -8,6 +8,7 @@ import {
   GetProductFormulationLogTags,
   ProductFormulationLogsFileInterface,
   pushAlertMessage,
+  setDefaultProductFormulationLog,
   startAnimation,
   stopAnimation,
   UpdateProductFormulationLog,
@@ -78,8 +79,8 @@ export const ProductFormulationLogs = () => {
   const searchProductFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const productFormulationLogData = useAppSelector(
-    (state) => state.searchReplacement.productFormulationLogData
+  const { productFormulationLogData } = useAppSelector(
+    (state) => state.searchReplacement
   );
   const productData = useAppSelector((state) => state.product.product);
 
@@ -87,13 +88,13 @@ export const ProductFormulationLogs = () => {
     (state) => state.product.productFormulationTags
   );
 
-  const replacementListData = useAppSelector(
-    (state) => state.searchReplacement.searchReplacementList
-  );
+  // const replacementListData = useAppSelector(
+  //   (state) => state.searchReplacement.searchReplacementList
+  // );
 
-  const searchReplacementListData = useAppSelector(
-    (state) => state.searchReplacement.replacementGroupList
-  );
+  // const searchReplacementListData = useAppSelector(
+  //   (state) => state.searchReplacement.replacementGroupList
+  // );
 
   useEffect(() => {
     async function GetData() {
@@ -107,15 +108,31 @@ export const ProductFormulationLogs = () => {
   }, []);
 
   useEffect(() => {
-    setState((prevState) => ({
-      ...prevState,
-      productFormulationLogId: productFormulationLogData?.id
-        ? productFormulationLogData.id
-        : null,
-    }));
-
+    const newData = searchProductFormulationList;
+    let dataNotFound = false;
+    if (newData.length > 0) {
+      newData.map((data: any) => {
+        if (data.formulationId === productFormulationId) {
+          dataNotFound = false;
+          setState((prevState) => ({
+            ...prevState,
+            productFormulationData: data,
+          }));
+        }
+      });
+    }
+    if (dataNotFound && productData) {
+      dispatch(
+        pushAlertMessage({
+          message: 'product.productReplacementAdditiveId',
+          type: 'error',
+        })
+      );
+      navigate('/', { replace: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productFormulationLogData]);
+  }, [searchProductFormulationList]);
+
   useEffect(() => {
     if (productFormulationLogData) {
       setState((prevState) => ({
@@ -125,7 +142,7 @@ export const ProductFormulationLogs = () => {
           : null,
       }));
     }
-    if (productFormulationLogData && state.productFormulationLogId) {
+    if (productFormulationLogData && productFormulationLogData?.id) {
       const {
         id,
         comment,
@@ -151,36 +168,7 @@ export const ProductFormulationLogs = () => {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.productFormulationLogId]);
-
-  useEffect(() => {
-    const newData = searchProductFormulationList;
-    let dataNotFound = false;
-    if (newData.length > 0) {
-      newData.map((data: any) => {
-        if (data.formulationId === productFormulationId) {
-          dataNotFound = false;
-          setState((prevState) => ({
-            ...prevState,
-            productFormulationData: data,
-            productFormulationLogId: productFormulationLogData?.id
-              ? productFormulationLogData.id
-              : null,
-          }));
-        }
-      });
-    }
-    if (dataNotFound && productData) {
-      dispatch(
-        pushAlertMessage({
-          message: 'product.productReplacementAdditiveId',
-          type: 'error',
-        })
-      );
-      navigate('/', { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchProductFormulationList]);
+  }, [productFormulationLogData]);
 
   if (isNaN(productId)) {
     return (
@@ -354,6 +342,7 @@ export const ProductFormulationLogs = () => {
   };
 
   const navigateBack = () => {
+    dispatch(setDefaultProductFormulationLog());
     if (windowHistory.state && windowHistory.state.idx > 0) {
       navigate(-1, { replace: true });
     } else {
@@ -466,9 +455,7 @@ export const ProductFormulationLogs = () => {
   };
   // console.log(searchProductFormulationList);
 
-  const replacementData: any = FilterReplacementListData(replacementListData);
-  console.log(replacementData);
-  console.log(productFormulationData);
+  //const replacementData: any = FilterReplacementListData(replacementListData);
   return (
     <>
       <section className="main-section">
