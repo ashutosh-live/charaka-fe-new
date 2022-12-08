@@ -179,7 +179,7 @@ export const AddProductFormulationLog = async (
   formData: FormData
 ) => {
   return API.post(
-    `products/${productId}/replacement-group-log-add/${productReplacementGroupId}`,
+    `products/${productId}/product-formulation-log-add/${productReplacementGroupId}`,
     formData
   )
     .then((response) => response.data)
@@ -194,7 +194,7 @@ export const UpdateProductFormulationLog = async (
   formData: FormData
 ) => {
   return API.put(
-    `products/${productId}/${productReplacementGroupId}/replacement-group-log-edit/${logId}`,
+    `products/${productId}/${productReplacementGroupId}/product-formulation-log-edit/${logId}`,
     formData
   )
     .then((response) => response.data)
@@ -207,7 +207,7 @@ export const GetProductFormulationLog = async (
   productReplacementGroupId: number
 ) => {
   return API.get(
-    `products/${productId}/${productReplacementGroupId}/replacement-group-log-details`
+    `products/${productId}/${productReplacementGroupId}/product-formulation-log-details`
   )
     .then((response) => response.data)
     .then(ReturnData)

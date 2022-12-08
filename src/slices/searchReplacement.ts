@@ -277,7 +277,7 @@ export interface ProductReplacementGroupLogInterface {
 export interface ProductFormulationLogInterface {
   id: number;
   user_product_id: number;
-  user_product_additive_replacement_group_id: number;
+  formulation_id: number;
   comment: string;
   status: number;
   created_at: string;
@@ -296,7 +296,7 @@ export interface ReplacementGroupLogInterface
   productReplacementGroupLogsTags: ProductReplacementGroupLogsTagInterface[];
 }
 
-export interface ProductionFormulationLogInterface
+export interface FormulationLogInterface
   extends ProductFormulationLogInterface {
   productFormulationLogsFiles: ProductFormulationLogsFileInterface[];
   productFormulationLogsTags: ProductFormulationLogsTagInterface[];
@@ -319,7 +319,7 @@ interface searchReplacementStateInterface {
   searchReplacementList: SearchReplacementListInterface[];
   replacementLogData: ReplacementLogInterface | null;
   replacementGroupLogData: ReplacementGroupLogInterface | null;
-  productFormulationLogData: ProductionFormulationLogInterface | null;
+  productFormulationLogData: FormulationLogInterface | null;
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
@@ -392,9 +392,10 @@ export const searchReplacementSlice = createSlice({
     },
     setProductFormulationLogData: (
       state,
-      action: PayloadAction<ProductFormulationLogInterface>
+      action: PayloadAction<FormulationLogInterface>
     ) => {
       state.productFormulationLogData = action.payload;
+      console.log(state.productFormulationLogData);
     },
     setReplacementDetail: (
       state,

@@ -13,7 +13,7 @@ import {
 import {
   openDialog,
   DeleteProductFormulation,
-  CreateProductFormulation, 
+  CreateProductFormulation,
   GetProductFormulations,
   UpdateProductFormulation,
 } from '../../slices';
@@ -167,23 +167,69 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                           </div>
                         </td>
                         <td scope="col">
-                          <div class="firstDiv">
-                            <label>Replacement Groups:</label>
+                          {grp.replacement}
+                          {/* {grp.formulationData.map((data, key) => {
+                            if (
+                              data.replacementGroupName != '' &&
+                              data.replacementGroupName != null
+                            ) {
+                              return (
+                                <div className="firstDiv">
+                                  <label htmlFor="replacementGrp">
+                                    Replacement Groups:
+                                  </label>
+                                  <span>{data.replacementGroupName}</span>
+                                </div>
+                              );
+                            } else if (
+                              data.replacementGroupName != '' &&
+                              data.replacementGroupName != null
+                            ) {
+                              return (
+                                <div className="firstDiv">
+                                  <label htmlFor="replacementGrp">
+                                    Replacements:
+                                  </label>
+                                  <span>{data.plantReplacementName}</span>
+                                </div>
+                              );
+                            } else if (
+                              data.additiveName != '' &&
+                              data.additiveName != null
+                            ) {
+                              return (
+                                <div className="firstDiv">
+                                  <label htmlFor="replacementGrp">
+                                    Non-replacement Additives:
+                                  </label>
+                                  <span>{data.additiveName}</span>
+                                </div>
+                              );
+                            }
+                          })} */}
+                          {/* <div className="firstDiv">
+                            <label htmlFor="replacementGrp">
+                              Replacement Groups:
+                            </label>
                             <span>{grp.replacement}</span>
                           </div>
-                          <div class="firstDiv">
-                            <label>Additive Plant Replacements:</label>
+                          <div className="firstDiv">
+                            <label htmlFor="replacementGrp">
+                              Additive Plant Replacements:
+                            </label>
                             <span>{grp.replacement}</span>
                           </div>
-                          <div class="firstDiv">
-                            <label>Non-replacement Additives:</label>
+                          <div className="firstDiv">
+                            <label htmlFor="replacementGrp">
+                              Non-replacement Additives:
+                            </label>
                             <span>{grp.replacement}</span>
-                          </div>                          
+                          </div> */}
                         </td>
 
                         <td colSpan={2} scope="col" className="text-end">
                           <Link
-                            to={`/productReplacementGroupLog/${encryptedProductId}/${grp.formulationId}`}
+                            to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
                             className="tableBtn smallIcon cursor-pointer"
                           >
                             <img src={Images.PlusGraySvg} alt="" />
