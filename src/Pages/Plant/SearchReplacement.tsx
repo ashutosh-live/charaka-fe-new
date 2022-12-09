@@ -692,7 +692,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />}
                 
-                {state.functionalities.includes("Acidity regulator") && <MultiSelectOption
+                {/* {state.functionalities.includes("Acidity regulator") && <MultiSelectOption
                   selected={state.titrableAcidity}
                   title={'Titrable Acidity'}
                   placeholder={'Select Titrable Acidity'}
@@ -700,7 +700,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.titrableAcidityOptions}
                   className="multi-form-select"
-                />}
+                />} */}
                 
                 {state.functionalities.includes("Sweetener") && <MultiSelectOption
                   selected={state.relativeSweetness}
