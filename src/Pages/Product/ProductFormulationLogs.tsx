@@ -21,6 +21,7 @@ import {
   MessageAlertDiv,
   NavigateWithToaster,
   ProductFormulationImage,
+  S3PlantImage,
   S3ProductFormulationImage,
 } from '../../helper';
 import * as Images from '../../assets/images';
@@ -79,22 +80,18 @@ export const ProductFormulationLogs = () => {
   const searchProductFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const { productFormulationLogData } = useAppSelector(
-    (state) => state.searchReplacement
-  );
+  const {
+    productFormulationLogData,
+    searchReplacementList,
+    replacementGroupList,
+  } = useAppSelector((state) => state.searchReplacement);
   const productData = useAppSelector((state) => state.product.product);
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
   );
 
-  // const replacementListData = useAppSelector(
-  //   (state) => state.searchReplacement.searchReplacementList
-  // );
-
-  // const searchReplacementListData = useAppSelector(
-  //   (state) => state.searchReplacement.replacementGroupList
-  // );
+  const replacementData: any = FilterReplacementListData(searchReplacementList);
 
   useEffect(() => {
     async function GetData() {
@@ -453,9 +450,10 @@ export const ProductFormulationLogs = () => {
       </div>
     );
   };
-  // console.log(searchProductFormulationList);
+  console.log(replacementData);
+  console.log(productFormulationData?.formulationData);
 
-  //const replacementData: any = FilterReplacementListData(replacementListData);
+  //
   return (
     <>
       <section className="main-section">
@@ -479,19 +477,142 @@ export const ProductFormulationLogs = () => {
             />
 
             <div className="additivesList addLOgs">
-              {productFormulationData && (
-                <>
+              {productFormulationData &&
+                productFormulationData.formulationName && (
                   <h4>
                     Formulation - {productFormulationData.formulationName}
                   </h4>
+                )}
+              {productFormulationData &&
+                productFormulationData.formulationData &&
+                productFormulationData.formulationData.map(
+                  (formulationDt: any) => {
+                    const groupIndex = replacementGroupList.findIndex(
+                      (item) => item.groupId === formulationDt.groupId
+                    );
 
-                  <div className="smallBOx smallBOx-inner">
-                    <div className="prdcttext">
-                      <span>
-                        <strong>
-                          {productFormulationData.replacement ?? 'N/A'}
-                        </strong>
-                      </span>
+                    const gData = replacementGroupList[groupIndex];
+
+                    return (
+                      groupIndex > -1 && (
+                        <>
+                          <h5>
+                            Replacements Group -{' '}
+                            {formulationDt.replacementGroupName}
+                          </h5>
+                          <div
+                            className="smallBOx smallBOx-inner"
+                            key={formulationDt.groupId}
+                          >
+                            <div className="prdcttext custom-3Col">
+                              {replacementData
+                                .reduce((acc, rData) => {
+                                  const rgData = (gData?.groupData || []).find(
+                                    ({ additivesPlantReplacementId }) =>
+                                      additivesPlantReplacementId ===
+                                      rData.additives_plant_replacement_id
+                                  );
+
+                                  return rgData
+                                    ? [...acc, { ...rData, ...rgData }]
+                                    : acc;
+                                }, [])
+                                .map((data, key) => (
+                                  <div
+                                    className="smallBOx smallBOx-inner"
+                                    key={key}
+                                  >
+                                    <div className="prdctImg">
+                                      <S3PlantImage
+                                        image={data.plantImage}
+                                        src={Images.DefaultProduct}
+                                        alt=""
+                                      />
+                                    </div>
+                                    <div className="prdcttext">
+                                      <h6>{data.plantName}</h6>
+                                      <span>
+                                        <strong>Part of Plant: </strong>
+                                        {data.plantParts ?? 'N/A'}
+                                      </span>
+                                      <span>
+                                        <strong>Form: </strong>
+                                        {data.plantForm ?? 'N/A'}
+                                      </span>
+                                      <span>
+                                        <strong>Functionalities: </strong>
+                                        {data.functionalities ?? 'N/A'}
+                                      </span>
+                                      <span>
+                                        <strong>Percentage: </strong>
+                                        {`${data.percentage}%`}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        </>
+                      )
+                    );
+                  }
+                )}
+
+              {productFormulationData && (
+                <>
+                  <h5>Replacements</h5>
+
+                  <div className="smallBOx">
+                    <div className="prdcttext custom-3Col">
+                      {replacementData
+                        .reduce((acc, rData) => {
+                          const rgData = (
+                            productFormulationData?.formulationData || []
+                          ).find(
+                            ({ additivePlantReplacementId }) =>
+                              additivePlantReplacementId ===
+                              rData.additives_plant_replacement_id
+                          );
+
+                          return rgData
+                            ? [...acc, { ...rData, ...rgData }]
+                            : acc;
+                        }, [])
+                        .map((data: any) => {
+                          return (
+                            <div
+                              className="smallBOx smallBOx-inner"
+                              key={data.additives_plant_replacement_id}
+                            >
+                              <div className="prdctImg">
+                                <S3PlantImage
+                                  image={data.plantImage}
+                                  src={Images.DefaultProduct}
+                                  alt=""
+                                />
+                              </div>
+                              <div className="prdcttext">
+                                <h6>{data.plantName}</h6>
+                                <span>
+                                  <strong>Part of Plant: </strong>
+                                  {data.plantParts ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Form: </strong>
+                                  {data.plantForm ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Functionalities: </strong>
+                                  {data.functionalities ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Percentage: </strong>
+                                  {`${data.percentage}%`}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
                     </div>
                   </div>
                 </>

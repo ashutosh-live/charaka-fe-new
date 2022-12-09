@@ -556,7 +556,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                 <>
                   <div className="addTables">
                     <div className="form-outline mb-4 position-relative">
-                      <label>Comments</label>
+                      <label htmlFor="comments">Comments</label>
 
                       {!state.loading ? (
                         <TinyMCEEditor
@@ -600,7 +600,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                     <div className="row docS">
                       {documentUploaded && (
                         <div className="col-sm-7">
-                          <label>Documents/Images</label>
+                          <label htmlFor="documents">Documents/Images</label>
 
                           <UploadedDocumentView
                             existingDocuments={state.existingDocuments}
@@ -718,7 +718,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                     </div>
 
                     <ReadOnlyEditor value={state.comment} />
-                    <label>Documents/Images</label>
+                    <label htmlFor="documents">Documents/Images</label>
                     {state.existingDocuments &&
                     state.existingDocuments.length ? (
                       <UploadedDocumentView
@@ -730,7 +730,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
 
-                    <label>Tags</label>
+                    <label htmlFor="tags">Tags</label>
 
                     {state.tags && state.tags.length ? (
                       <ul className="ulTags">
