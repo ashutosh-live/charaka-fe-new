@@ -646,11 +646,11 @@ export const ProductFormulationLogs = () => {
 
                                     <span>
                                       <strong>Food Category: </strong>
-                                      {data.foodCategoryName ?? 'N/A'}
+                                      {data.additiveFoodCategoryName ?? 'N/A'}
                                     </span>
                                     <span>
                                       <strong>Functionality: </strong>
-                                      {data.functionalityName ?? 'N/A'}
+                                      {data.additiveFunctionalityName ?? 'N/A'}
                                     </span>
                                     <span>
                                       <strong>Percentage: </strong>
