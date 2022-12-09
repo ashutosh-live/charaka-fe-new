@@ -450,6 +450,7 @@ export const ProductFormulationLogs = () => {
       </div>
     );
   };
+  console.log(productFormulationData);
   return (
     <>
       <section className="main-section">
@@ -475,12 +476,10 @@ export const ProductFormulationLogs = () => {
             <div className="additivesList addLOgs">
               {productFormulationData &&
                 productFormulationData.formulationName && (
-                  <h4>
-                    Formulation - {productFormulationData.formulationName}
-                  </h4>
+                  <h3>{productFormulationData.formulationName}</h3>
                 )}
               {productFormulationData &&
-                productFormulationData.formulationData &&
+                productFormulationData.isReplacementGroupExist &&
                 productFormulationData.formulationData.map(
                   (formulationDt: any) => {
                     const groupIndex = replacementGroupList.findIndex(
@@ -488,7 +487,6 @@ export const ProductFormulationLogs = () => {
                     );
 
                     const gData = replacementGroupList[groupIndex];
-
                     return (
                       groupIndex > -1 && (
                         <>
@@ -497,8 +495,11 @@ export const ProductFormulationLogs = () => {
                               <strong>Group Name :</strong>
                               <span>{formulationDt.replacementGroupName}</span>
                             </div>
-                            <div className="secHead"><strong>Percentage: </strong><span>11%</span></div>
-                          </div>  
+                            <div className="secHead">
+                              <strong>Percentage: </strong>
+                              <span>{formulationDt.percentage}%</span>
+                            </div>
+                          </div>
                           <div
                             className="smallBOx smallBOx-inner"
                             key={formulationDt.groupId}
@@ -557,90 +558,57 @@ export const ProductFormulationLogs = () => {
                   }
                 )}
 
-              {productFormulationData && (
-                <>
-                  <h5>Replacements</h5>
-
-                  <div className="smallBOx">
-                    <div className="prdcttext custom-3Col">
-                      {replacementData
-                        .reduce((acc, rData) => {
-                          const rgData = (
-                            productFormulationData?.formulationData || []
-                          ).find(
-                            ({ additivePlantReplacementId }) =>
-                              additivePlantReplacementId ===
-                              rData.additives_plant_replacement_id
-                          );
-
-                          return rgData
-                            ? [...acc, { ...rData, ...rgData }]
-                            : acc;
-                        }, [])
-                        .map((data: any) => {
-                          return (
-                            <div
-                              className="smallBOx smallBOx-inner"
-                              key={data.additives_plant_replacement_id}
-                            >
-                              <div className="prdctImg">
-                                <S3PlantImage
-                                  image={data.plantImage}
-                                  src={Images.DefaultProduct}
-                                  alt=""
-                                />
-                              </div>
-                              <div className="prdcttext">
-                                <h6>{data.plantName}</h6>
-                                <span>
-                                  <strong>Part of Plant: </strong>
-                                  {data.plantParts ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Form: </strong>
-                                  {data.plantForm ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Functionalities: </strong>
-                                  {data.functionalities ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Percentage: </strong>
-                                  {`${data.percentage}%`}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
+              {productFormulationData &&
+                productFormulationData.isReplacementExist && (
+                  <>
+                    <div className="heading-small-New">
+                      <div className="firstHead">
+                        <strong>Replacements :</strong>
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
 
-              {productFormulationData && (
-                <>
-                  <h5>Non-Replaced Indregients</h5>
+                    <div className="smallBOx">
+                      <div className="prdcttext custom-3Col">
+                        {replacementData
+                          .reduce((acc, rData) => {
+                            const rgData = (
+                              productFormulationData?.formulationData || []
+                            ).find(
+                              ({ additivePlantReplacementId }) =>
+                                additivePlantReplacementId ===
+                                rData.additives_plant_replacement_id
+                            );
 
-                  <div className="smallBOx">
-                    <div className="prdcttext custom-3Col">
-                      {productFormulationData.formulationData.map(
-                        (data: any) => {
-                          return (
-                            data.additiveId > 0 && (
+                            return rgData
+                              ? [...acc, { ...rData, ...rgData }]
+                              : acc;
+                          }, [])
+                          .map((data: any) => {
+                            return (
                               <div
                                 className="smallBOx smallBOx-inner"
-                                key={data.additiveId}
+                                key={data.additives_plant_replacement_id}
                               >
+                                <div className="prdctImg">
+                                  <S3PlantImage
+                                    image={data.plantImage}
+                                    src={Images.DefaultProduct}
+                                    alt=""
+                                  />
+                                </div>
                                 <div className="prdcttext">
-                                  <h6>{data.additiveName}</h6>
-
+                                  <h6>{data.plantName}</h6>
                                   <span>
-                                    <strong>Food Category: </strong>
-                                    {data.foodCategoryName ?? 'N/A'}
+                                    <strong>Part of Plant: </strong>
+                                    {data.plantParts ?? 'N/A'}
                                   </span>
                                   <span>
-                                    <strong>Functionality: </strong>
-                                    {data.functionalityName ?? 'N/A'}
+                                    <strong>Form: </strong>
+                                    {data.plantForm ?? 'N/A'}
+                                  </span>
+                                  <span>
+                                    <strong>Functionalities: </strong>
+                                    {data.functionalities ?? 'N/A'}
                                   </span>
                                   <span>
                                     <strong>Percentage: </strong>
@@ -648,14 +616,56 @@ export const ProductFormulationLogs = () => {
                                   </span>
                                 </div>
                               </div>
-                            )
-                          );
-                        }
-                      )}
+                            );
+                          })}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
+
+              {productFormulationData &&
+                productFormulationData.isNonReplacedAdditiveExist && (
+                  <>
+                    <div className="heading-small-New">
+                      <div className="firstHead">
+                        <strong>Non-Replaced Indregients :</strong>
+                      </div>
+                    </div>
+                    <div className="smallBOx">
+                      <div className="prdcttext custom-3Col">
+                        {productFormulationData.formulationData.map(
+                          (data: any) => {
+                            return (
+                              data.additiveId > 0 && (
+                                <div
+                                  className="smallBOx smallBOx-inner"
+                                  key={data.additiveId}
+                                >
+                                  <div className="prdcttext">
+                                    <h6>{data.additiveName}</h6>
+
+                                    <span>
+                                      <strong>Food Category: </strong>
+                                      {data.foodCategoryName ?? 'N/A'}
+                                    </span>
+                                    <span>
+                                      <strong>Functionality: </strong>
+                                      {data.functionalityName ?? 'N/A'}
+                                    </span>
+                                    <span>
+                                      <strong>Percentage: </strong>
+                                      {`${data.percentage}%`}
+                                    </span>
+                                  </div>
+                                </div>
+                              )
+                            );
+                          }
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
 
               <h4>
                 {state.productFormulationLogId && state.productFormulationData
