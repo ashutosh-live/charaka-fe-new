@@ -8,6 +8,7 @@ import {
   GetReplacementGroupLogTags,
   ProductReplacementGroupLogsFileInterface,
   pushAlertMessage,
+  setDefaultReplacementGroupLog,
   startAnimation,
   stopAnimation,
   UpdateReplacementGroupLog,
@@ -20,7 +21,6 @@ import {
   MessageAlertDiv,
   NavigateWithToaster,
   ReplacementGroupImage,
-  ReplacementImage,
   S3PlantImage,
   S3ReplacementGroupImage,
 } from '../../helper';
@@ -110,15 +110,31 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   }, []);
 
   useEffect(() => {
-    setState((prevState) => ({
-      ...prevState,
-      replacementGroupLogId: replacementGroupLogData?.id
-        ? replacementGroupLogData.id
-        : null,
-    }));
-
+    const newData = searchReplacementListData;
+    let dataNotFound = true;
+    if (newData.length > 0) {
+      newData.map((data: any) => {
+        if (data.groupId === productReplacementGroupAdditiveId) {
+          dataNotFound = false;
+          setState((prevState) => ({
+            ...prevState,
+            replacementGroupData: data,
+          }));
+        }
+      });
+    }
+    if (dataNotFound && productData) {
+      dispatch(
+        pushAlertMessage({
+          message: 'product.productReplacementAdditiveId',
+          type: 'error',
+        })
+      );
+      navigate('/', { replace: true });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replacementGroupLogData]);
+  }, [searchReplacementListData]);
+
   useEffect(() => {
     if (replacementGroupLogData) {
       setState((prevState) => ({
@@ -128,7 +144,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
           : null,
       }));
     }
-    if (replacementGroupLogData && state.replacementGroupLogId) {
+    if (replacementGroupLogData && replacementGroupLogData?.id) {
       const {
         id,
         comment,
@@ -157,36 +173,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.replacementGroupLogId]);
-
-  useEffect(() => {
-    const newData = searchReplacementListData;
-    let dataNotFound = true;
-    if (newData.length > 0) {
-      newData.map((data: any) => {
-        if (data.groupId === productReplacementGroupAdditiveId) {
-          dataNotFound = false;
-          setState((prevState) => ({
-            ...prevState,
-            replacementGroupData: data,
-            replacementGroupLogId: replacementGroupLogData?.id
-              ? replacementGroupLogData.id
-              : null,
-          }));
-        }
-      });
-    }
-    if (dataNotFound && productData) {
-      dispatch(
-        pushAlertMessage({
-          message: 'product.productReplacementAdditiveId',
-          type: 'error',
-        })
-      );
-      navigate('/', { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchReplacementListData]);
+  }, [replacementGroupLogData]);
 
   if (isNaN(productId)) {
     return (
@@ -363,6 +350,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   };
 
   const navigateBack = () => {
+    dispatch(setDefaultReplacementGroupLog());
     if (windowHistory.state && windowHistory.state.idx > 0) {
       navigate(-1, { replace: true });
     } else {
@@ -568,7 +556,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                 <>
                   <div className="addTables">
                     <div className="form-outline mb-4 position-relative">
-                      <label>Comments</label>
+                      <label htmlFor="comments">Comments</label>
 
                       {!state.loading ? (
                         <TinyMCEEditor
@@ -612,7 +600,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                     <div className="row docS">
                       {documentUploaded && (
                         <div className="col-sm-7">
-                          <label>Documents/Images</label>
+                          <label htmlFor="documents">Documents/Images</label>
 
                           <UploadedDocumentView
                             existingDocuments={state.existingDocuments}
@@ -730,7 +718,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                     </div>
 
                     <ReadOnlyEditor value={state.comment} />
-                    <label>Documents/Images</label>
+                    <label htmlFor="documents">Documents/Images</label>
                     {state.existingDocuments &&
                     state.existingDocuments.length ? (
                       <UploadedDocumentView
@@ -742,7 +730,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
 
-                    <label>Tags</label>
+                    <label htmlFor="tags">Tags</label>
 
                     {state.tags && state.tags.length ? (
                       <ul className="ulTags">

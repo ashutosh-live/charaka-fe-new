@@ -50,6 +50,28 @@ interface SearchReplacementState extends IObjectKeys {
   productCategory: string;
   functionalities: string[];
   functionalityOptions: string[];
+  emulsionCapacity: string[];
+  emulsionCapacityOptions: string[];
+  emulsionStability: string[];
+  emulsionStabilityOptions: string[];
+  hlb: string[];
+  hlbOptions: string[];
+  freezingPoint: string[];
+  freezingPointOptions: string[];
+  zetaPotential: string[];
+  zetaPotentialOptions: string[];
+  whc: string[];
+  whcOptions: string[];
+  ohc: string[];
+  ohcOptions: string[];
+  antioxidantActivity: string[];
+  antioxidantActivityOptions: string[];
+  titrableAcidity: string[];
+  titrableAcidityOptions: string[];
+  relativeSweetness: string[];
+  relativeSweetnessOptions: string[];
+  glycemixIndex: string[];
+  glycemixIndexOptions: string[];
   smell: string[];
   smellOptions: string[];
   flavour: string[];
@@ -93,6 +115,28 @@ export const SearchReplacement = () => {
     productCategory: '',
     functionalities: [],
     functionalityOptions: [],
+    emulsionCapacity: [],
+    emulsionCapacityOptions: [],
+    emulsionStability: [],
+    emulsionStabilityOptions: [],
+    hlb: [],
+    hlbOptions: [],
+    freezingPoint: [],
+    freezingPointOptions: [],
+    zetaPotential: [],
+    zetaPotentialOptions: [],
+    whc: [],
+    whcOptions: [],
+    ohc: [],
+    ohcOptions: [],
+    antioxidantActivity: [],
+    antioxidantActivityOptions: [],
+    titrableAcidity: [],
+    titrableAcidityOptions: [],
+    relativeSweetness: [],
+    relativeSweetnessOptions: [],
+    glycemixIndex: [],
+    glycemixIndexOptions: [],
     smell: [],
     smellOptions: [],
     flavour: [],
@@ -213,9 +257,40 @@ export const SearchReplacement = () => {
   }, [replacementData, suggestedReplacementData]);
 
   const setReplacementData = () => {
+    const smellOptionsArr = [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions];
+    const functionalityOptionsArr = [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions];
+    const viscosityOptionsArr = [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions];
+    const flavourOptionsArr = [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions];
+    const phOptionsArr = [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions];
+    const ohcOptionsArr = [...(ReplacementOptions(replacementData)).ohcOptions, ...SuggestedReplacementOptions(suggestedReplacementData).ohcOptions];
+    const whcOptionsArr = [...(ReplacementOptions(replacementData)).whcOptions, ...SuggestedReplacementOptions(suggestedReplacementData).whcOptions];
+    // const emulsionCapacityOptionsArr = [...(ReplacementOptions(replacementData)).emulsionCapacityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).emulsionCapacityOptions];
+    const emulsionStabilityOptionsArr = [...(ReplacementOptions(replacementData)).emulsionStabilityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).emulsionStabilityOptions];
+    const hlbOptionsArr = [...(ReplacementOptions(replacementData)).hlbOptions, ...SuggestedReplacementOptions(suggestedReplacementData).hlbOptions];
+    const freezingPointOptionsArr = [...(ReplacementOptions(replacementData)).freezingPointOptions, ...SuggestedReplacementOptions(suggestedReplacementData).freezingPointOptions];
+    const zetaPotentialOptionsArr = [...(ReplacementOptions(replacementData)).zetaPotentialOptions, ...SuggestedReplacementOptions(suggestedReplacementData).zetaPotentialOptions];
+    const antioxidantActivityOptionsArr = [...(ReplacementOptions(replacementData)).antioxidantActivityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).antioxidantActivityOptions];
+    // const titrableAcidityOptionsArr = [...(ReplacementOptions(replacementData)).titrableAcidityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).titrableAcidityOptions];
+    const relativeSweetnessOptionsArr = [...(ReplacementOptions(replacementData)).relativeSweetnessOptions, ...SuggestedReplacementOptions(suggestedReplacementData).relativeSweetnessOptions];
+    const glycemixIndexOptionsArr = [...(ReplacementOptions(replacementData)).glycemixIndexOptions, ...SuggestedReplacementOptions(suggestedReplacementData).glycemixIndexOptions];
     setState((prevState) => ({
       ...prevState,
-      smellOptions : [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions], viscosityOptions: [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions], functionalityOptions: [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions], flavourOptions: [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions], phOptions: [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions]
+      ohcOptions: [...ohcOptionsArr.filter((item, index) => ohcOptionsArr.indexOf(item) === index)],
+      whcOptions: [...whcOptionsArr.filter((item, index) => whcOptionsArr.indexOf(item) === index)],
+      // emulsionCapacityOptions: [...emulsionCapacityOptionsArr.filter((item, index) => emulsionCapacityOptionsArr.indexOf(item) === index)],
+      emulsionStabilityOptions: [...emulsionStabilityOptionsArr.filter((item, index) => emulsionStabilityOptionsArr.indexOf(item) === index)],
+      hlbOptions: [...hlbOptionsArr.filter((item, index) => hlbOptionsArr.indexOf(item) === index)],
+      freezingPointOptions: [...freezingPointOptionsArr.filter((item, index) => freezingPointOptionsArr.indexOf(item) === index)],
+      zetaPotentialOptions: [...zetaPotentialOptionsArr.filter((item, index) => zetaPotentialOptionsArr.indexOf(item) === index)],
+      antioxidantActivityOptions: [...antioxidantActivityOptionsArr.filter((item, index) => antioxidantActivityOptionsArr.indexOf(item) === index)],
+      // titrableAcidityOptions: [...titrableAcidityOptionsArr.filter((item, index) => titrableAcidityOptionsArr.indexOf(item) === index)],
+      relativeSweetnessOptions: [...relativeSweetnessOptionsArr.filter((item, index) => relativeSweetnessOptionsArr.indexOf(item) === index)],
+      glycemixIndexOptions: [...glycemixIndexOptionsArr.filter((item, index) => glycemixIndexOptionsArr.indexOf(item) === index)],
+      smellOptions : [...smellOptionsArr.filter((item, index) => smellOptionsArr.indexOf(item) === index)], 
+      viscosityOptions: [...viscosityOptionsArr.filter((item, index) => viscosityOptionsArr.indexOf(item) === index)], 
+      functionalityOptions: [...functionalityOptionsArr.filter((item, index) => functionalityOptionsArr.indexOf(item) === index)], 
+      flavourOptions: [...flavourOptionsArr.filter((item, index) => flavourOptionsArr.indexOf(item) === index)], 
+      phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)]
     }));
   };
 
@@ -304,29 +379,123 @@ export const SearchReplacement = () => {
     smellOptions: state.smell,
     viscosityOptions: state.viscosity,
     phOptions: state.ph_value,
+    emulsionCapacityOptions: state.emulsionCapacity,
+    emulsionStabilityOptions: state.emulsionStability,
+    hlbOptions: state.hlb,
+    freezingPointOptions: state.freezingPoint,
+    zetaPotentialOptions: state.zetaPotential,
+    whcOptions: state.whc,
+    ohcOptions: state.ohc,
+    antioxidantActivityOptions: state.antioxidantActivity,
+    titrableAcidityOptions: state.titrableAcidity,
+    relativeSweetnessOptions: state.relativeSweetness,
+    glycemixIndexOptions: state.glycemixIndex
   });
 
 const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
-      search: state.search,
-      functionalityOptions: state.functionalities,
-      flavourOptions: state.flavour,
-      smellOptions: state.smell,
-      viscosityOptions: state.viscosity,
-      phOptions: state.ph_value
+    search: state.search,
+    functionalityOptions: state.functionalities,
+    flavourOptions: state.flavour,
+    smellOptions: state.smell,
+    viscosityOptions: state.viscosity,
+    phOptions: state.ph_value,
+    emulsionCapacityOptions: state.emulsionCapacity,
+    emulsionStabilityOptions: state.emulsionStability,
+    hlbOptions: state.hlb,
+    freezingPointOptions: state.freezingPoint,
+    zetaPotentialOptions: state.zetaPotential,
+    whcOptions: state.whc,
+    ohcOptions: state.ohc,
+    antioxidantActivityOptions: state.antioxidantActivity,
+    titrableAcidityOptions: state.titrableAcidity,
+    relativeSweetnessOptions: state.relativeSweetness,
+    glycemixIndexOptions: state.glycemixIndex
   });
 
   let filterExist = false;
   if (state.functionalityOptions && state.functionalityOptions.length) {
     filterExist = true;
-  } else if (state.smellOptions && state.smellOptions.length) {
-    filterExist = true;
-  } else if (state.flavourOptions && state.flavourOptions.length) {
-    filterExist = true;
-  } else if (state.viscosityOptions && state.viscosityOptions.length) {
-    filterExist = true;
-  } else if (state.phOptions && state.phOptions.length) {
-    filterExist = true;
-  }
+    if(state.functionalities.includes("Emulsifier")){
+      if (state.emulsionCapacityOptions && state.emulsionCapacityOptions.length) {
+        filterExist = true;
+      } else if(state.emulsionStabilityOptions && state.emulsionStabilityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.hlbOptions && state.hlbOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      } else if(state.zetaPotentialOptions && state.zetaPotentialOptions.length) {
+        filterExist = true;
+      }
+    } else if(["Stabilizer", "Stabiliser"].some((val) => state.functionalities.includes(val))){
+      if (state.emulsionStabilityOptions && state.emulsionStabilityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Antioxidant")){
+      if (state.antioxidantActivityOptions && state.antioxidantActivityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Acidity regulator")){
+      if (state.titrableAcidityOptions && state.titrableAcidityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Thickener")){
+      if (state.viscosityOptions && state.viscosityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.ohcOptions && state.ohcOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Bulking agent")){
+      if (state.viscosityOptions && state.viscosityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.ohcOptions && state.ohcOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Sweetener")){
+      if (state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.relativeSweetnessOptions && state.relativeSweetnessOptions.length) {
+        filterExist = true;
+      } else if(state.glycemixIndexOptions && state.glycemixIndexOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    }
+  } 
+  // else if (state.smellOptions && state.smellOptions.length) {
+  //   filterExist = true;
+  // } else if (state.flavourOptions && state.flavourOptions.length) {
+  //   filterExist = true;
+  // } else if (state.viscosityOptions && state.viscosityOptions.length) {
+  //   filterExist = true;
+  // } else if (state.phOptions && state.phOptions.length) {
+  //   filterExist = true;
+  // }
 
   return (
     <>
@@ -403,7 +572,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />
 
-                <MultiSelectOption
+                {/* <MultiSelectOption
                   selected={state.smell}
                   title={'Smell'}
                   placeholder={'Select Smell'}
@@ -421,9 +590,9 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.flavourOptions}
                   className="multi-form-select"
-                />
+                /> */}
 
-                <MultiSelectOption
+                {(["Thickener","Bulking agent"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
                   selected={state.viscosity}
                   title={'Viscosity'}
                   placeholder={'Select Viscosity'}
@@ -431,9 +600,9 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.viscosityOptions}
                   className="multi-form-select"
-                />
+                />}
 
-                <MultiSelectOption
+                {(["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].some(value => state.functionalities.includes(value))) &&<MultiSelectOption
                   selected={state.ph_value}
                   title={'pH'}
                   placeholder={'Select pH'}
@@ -441,7 +610,117 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.phOptions}
                   className="multi-form-select"
-                />
+                />}
+
+                {(["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.freezingPoint}
+                  title={'Freezing Point'}
+                  placeholder={'Select Freezing Point'}
+                  name="freezingPoint"
+                  onChange={handleSelect}
+                  options={state.freezingPointOptions}
+                  className="multi-form-select"
+                />}
+
+              {(["Thickener","Bulking agent","Stabilizer", "Stabiliser"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.whc}
+                  title={'WHC'}
+                  placeholder={'Select WHC'}
+                  name="whc"
+                  onChange={handleSelect}
+                  options={state.whcOptions}
+                  className="multi-form-select"
+                />}
+
+              {(["Thickener","Bulking agent"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.ohc}
+                  title={'OHC'}
+                  placeholder={'Select OHC'}
+                  name="ohc"
+                  onChange={handleSelect}
+                  options={state.ohcOptions}
+                  className="multi-form-select"
+                />}
+
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.emulsionCapacity}
+                  title={'Emulsion Capacity'}
+                  placeholder={'Select Emulsion Capacity'}
+                  name="emulsionCapacity"
+                  onChange={handleSelect}
+                  options={state.emulsionCapacityOptions}
+                  className="multi-form-select"
+                />}
+
+                {(["Emulsifier","Stabilizer", "Stabiliser"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.emulsionStability}
+                  title={'Emulsion Stability'}
+                  placeholder={'Select Emulsion Stability'}
+                  name="emulsionStability"
+                  onChange={handleSelect}
+                  options={state.emulsionStabilityOptions}
+                  className="multi-form-select"
+                />}
+
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.hlb}
+                  title={'HLB'}
+                  placeholder={'Select HLB'}
+                  name="hlb"
+                  onChange={handleSelect}
+                  options={state.hlbOptions}
+                  className="multi-form-select"
+                />}
+
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.zetaPotential}
+                  title={'Zeta Potential'}
+                  placeholder={'Select Zeta Potential'}
+                  name="zetaPotential"
+                  onChange={handleSelect}
+                  options={state.zetaPotentialOptions}
+                  className="multi-form-select"
+                />}
+
+                {state.functionalities.includes("Antioxidant") && <MultiSelectOption
+                  selected={state.antioxidantActivity}
+                  title={'Antioxidant Activity'}
+                  placeholder={'Select Antioxidant Activity'}
+                  name="antioxidantActivity"
+                  onChange={handleSelect}
+                  options={state.antioxidantActivityOptions}
+                  className="multi-form-select"
+                />}
+                
+                {/* {state.functionalities.includes("Acidity regulator") && <MultiSelectOption
+                  selected={state.titrableAcidity}
+                  title={'Titrable Acidity'}
+                  placeholder={'Select Titrable Acidity'}
+                  name="titrableAcidity"
+                  onChange={handleSelect}
+                  options={state.titrableAcidityOptions}
+                  className="multi-form-select"
+                />} */}
+                
+                {state.functionalities.includes("Sweetener") && <MultiSelectOption
+                  selected={state.relativeSweetness}
+                  title={'Relative Sweetness'}
+                  placeholder={'Select Relative Sweetness'}
+                  name="relativeSweetness"
+                  onChange={handleSelect}
+                  options={state.relativeSweetnessOptions}
+                  className="multi-form-select"
+                />}
+                
+                {state.functionalities.includes("Sweetener") && <MultiSelectOption
+                  selected={state.glycemixIndex}
+                  title={'Glycemic Index'}
+                  placeholder={'Select Glycemic Index'}
+                  name="glycemixIndex"
+                  onChange={handleSelect}
+                  options={state.glycemixIndexOptions}
+                  className="multi-form-select"
+                />}
               </div>
             </div>
             <SearchedReplacements
@@ -453,15 +732,15 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
             />
-            <div className={""}>
-                           <SearchedReplacementsSuggestions 
-                               records={suggestedReplacementRecords}
-                               encryptedProductId={params.product_id}
-                               addReplacementToList={addReplacementToList}
-                               deleteReplacementToList={deleteReplacementToList}
-                               hideFilters={state.hideFilters && filterExist}
-                               toggleFilters={() => toggleValue("hideFilters")}
-                           />
+            <div>
+              <SearchedReplacementsSuggestions 
+                  records={suggestedReplacementRecords}
+                  encryptedProductId={params.product_id}
+                  addReplacementToList={addReplacementToList}
+                  deleteReplacementToList={deleteReplacementToList}
+                  hideFilters={state.hideFilters && filterExist}
+                  toggleFilters={() => toggleValue("hideFilters")}
+                />
                </div>
           </div>
         </div>

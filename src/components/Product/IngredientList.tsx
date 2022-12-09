@@ -163,9 +163,9 @@ export const IngredientList = (props: IngredientListProps) => {
   };
 
   const toggleAllSelected = () => {
-    const allIds = ingredients.map((i) => i.id);
+    const allIds = ingredients.filter(i => i.isExistInDB).map((i) => i.id);
     const selectedIngredient =
-      state.selectedIngredient.length === ingredients.length ? [] : allIds;
+      state.selectedIngredient.length === ingredients.filter(i => i.isExistInDB).length ? [] : allIds;
     setState((prevState) => ({
       ...prevState,
       selectedIngredient: selectedIngredient,
@@ -209,7 +209,7 @@ export const IngredientList = (props: IngredientListProps) => {
   const currentUserProduct =
     currentUser && currentUser.id === state.userProductId;
 
-  return (
+    return (
     <>
       <div className={className ?? ''}>
         <h4>{title}</h4>
@@ -237,14 +237,14 @@ export const IngredientList = (props: IngredientListProps) => {
                 <tr>
                   <th scope="col" className="ingredient-name">
                     <div className="form-check">
-                      {currentUserProduct && ingredients.length > 0 && (
+                      {currentUserProduct && ingredients.filter(i => i.isExistInDB).length > 0 && (
                         <input
                           className="form-check-input cursor-pointer"
                           type="checkbox"
                           id="flexCheckChecked"
                           checked={
                             state.selectedIngredient.length ===
-                            ingredients.length
+                            ingredients.filter(i => i.isExistInDB).length
                           }
                           onChange={() => toggleAllSelected()}
                         />
@@ -387,7 +387,7 @@ const RenderIngredient = (props: IngredientProps) => {
             <input
               className="form-check-input cursor-pointer"
               type="checkbox"
-              onChange={() => toggleCheckBox(id)}
+              onChange={() => {!isExistInDB ? {} : toggleCheckBox(id)}}
               checked={selectedIngredient.includes(id)}
             />
           )}

@@ -211,7 +211,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
               )}
             </tbody>
           </table>
-          {filteredData && filteredData.length > 9 && (
+          {replacementGroupList && replacementGroupList.length > 9 && (
             <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
               <button
                 className="btn-primary ms-3 mb-2"
