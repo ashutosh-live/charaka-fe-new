@@ -1385,7 +1385,34 @@ hr {
 .table tr:nth-child(odd) td {
   background: #f4f5f7;
 }
-
+.heading-small-New{
+  float:left;
+  width:100%;   
+  margin-bottom: 10px;
+}
+.heading-small-New .firstHead{
+  float:left;
+  width:100%;    
+  margin-bottom:0px; 
+}
+.heading-small-New .firstHead strong{
+  display: inline-block;
+  font-size: 14px;
+  margin-right: 10px;
+}
+.heading-small-New .firstHead span{
+  display:inline-block;
+  font-size:14px;  
+}
+.heading-small-New .secHead strong{
+  display: inline-block;
+  font-size: 14px;
+  margin-right: 10px;
+}
+.heading-small-New .secHead span{
+  display:inline-block;
+  font-size:14px;  
+}
 .red {
   color: rgba(251, 2, 2, 1);
 }

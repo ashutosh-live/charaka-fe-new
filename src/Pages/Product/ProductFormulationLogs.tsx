@@ -492,7 +492,13 @@ export const ProductFormulationLogs = () => {
                     return (
                       groupIndex > -1 && (
                         <>
-                          <h5>{formulationDt.replacementGroupName}</h5>
+                          <div className="heading-small-New">
+                            <div className="firstHead">
+                              <strong>Group Name :</strong>
+                              <span>{formulationDt.replacementGroupName}</span>
+                            </div>
+                            <div className="secHead"><strong>Percentage: </strong><span>11%</span></div>
+                          </div>  
                           <div
                             className="smallBOx smallBOx-inner"
                             key={formulationDt.groupId}
