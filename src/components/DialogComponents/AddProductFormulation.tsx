@@ -284,10 +284,9 @@ const AddProductFormulation = (props: Props) => {
           )
         : submit(updatedData);
     } else {
-      setErrorMessage('Formuation Name is required');
+      setErrorMessage('Formulation Name is required');
     }
   };
-  console.log(formulationData);
   return (
     <>
       <div>

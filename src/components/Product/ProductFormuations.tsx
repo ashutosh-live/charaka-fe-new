@@ -126,7 +126,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
   return (
     <>
-      <h4 className="mt-4">Product Formuations</h4>
+      <h4 className="mt-4">Product Formulations</h4>
       <div className="addTables">
         <div className="table-responsive">
           <table className="table withoutStrips">

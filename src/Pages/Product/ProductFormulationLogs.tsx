@@ -450,10 +450,6 @@ export const ProductFormulationLogs = () => {
       </div>
     );
   };
-  console.log(replacementData);
-  console.log(productFormulationData?.formulationData);
-
-  //
   return (
     <>
       <section className="main-section">
@@ -496,10 +492,7 @@ export const ProductFormulationLogs = () => {
                     return (
                       groupIndex > -1 && (
                         <>
-                          <h5>
-                            Replacements Group -{' '}
-                            {formulationDt.replacementGroupName}
-                          </h5>
+                          <h5>{formulationDt.replacementGroupName}</h5>
                           <div
                             className="smallBOx smallBOx-inner"
                             key={formulationDt.groupId}
@@ -617,6 +610,47 @@ export const ProductFormulationLogs = () => {
                   </div>
                 </>
               )}
+
+              {productFormulationData && (
+                <>
+                  <h5>Non-Replaced Indregients</h5>
+
+                  <div className="smallBOx">
+                    <div className="prdcttext custom-3Col">
+                      {productFormulationData.formulationData.map(
+                        (data: any) => {
+                          return (
+                            data.additiveId > 0 && (
+                              <div
+                                className="smallBOx smallBOx-inner"
+                                key={data.additiveId}
+                              >
+                                <div className="prdcttext">
+                                  <h6>{data.additiveName}</h6>
+
+                                  <span>
+                                    <strong>Food Category: </strong>
+                                    {data.foodCategoryName ?? 'N/A'}
+                                  </span>
+                                  <span>
+                                    <strong>Functionality: </strong>
+                                    {data.functionalityName ?? 'N/A'}
+                                  </span>
+                                  <span>
+                                    <strong>Percentage: </strong>
+                                    {`${data.percentage}%`}
+                                  </span>
+                                </div>
+                              </div>
+                            )
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+
               <h4>
                 {state.productFormulationLogId && state.productFormulationData
                   ? 'Edit Logs'
