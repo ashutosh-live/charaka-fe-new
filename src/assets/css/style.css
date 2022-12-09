@@ -1364,11 +1364,55 @@ hr {
   padding: 0.5rem 1rem;
   vertical-align: middle;
 }
-
+.addTables td .firstDiv{
+  display:block; 
+  margin-bottom: 5px;
+}
+.addTables td .firstDiv:last-child{
+  margin-bottom:0px;  
+}
+.addTables td .firstDiv label{
+  display: inline-block;
+  margin-right: 10px;
+  font-weight: 400;
+  color: #000;
+}
+.addTables td .firstDiv span{
+  display:inline-block;   
+  font-weight:400;  
+  color:#666666;
+}
 .table tr:nth-child(odd) td {
   background: #f4f5f7;
 }
-
+.heading-small-New{
+  float:left;
+  width:100%;   
+  margin-bottom: 10px;
+}
+.heading-small-New .firstHead{
+  float:left;
+  width:100%;    
+  margin-bottom:0px; 
+}
+.heading-small-New .firstHead strong{
+  display: inline-block;
+  font-size: 14px;
+  margin-right: 10px;
+}
+.heading-small-New .firstHead span{
+  display:inline-block;
+  font-size:14px;  
+}
+.heading-small-New .secHead strong{
+  display: inline-block;
+  font-size: 14px;
+  margin-right: 10px;
+}
+.heading-small-New .secHead span{
+  display:inline-block;
+  font-size:14px;  
+}
 .red {
   color: rgba(251, 2, 2, 1);
 }
@@ -2208,6 +2252,18 @@ span.addList:hover {
 }
 .addGroupTable .table tbody tr td {
   vertical-align: middle;
+}
+.addGroupTable .table tbody tr td .firstDiv{
+  display:block; 
+  margin-left: -7px;
+}
+.addGroupTable .table tbody tr td .firstDiv label{
+  display: inline-block;
+  margin-right: 0;
+  font-weight: 600;
+  background: #efefef;
+  padding:5px 15px;
+  border-radius: 15px; 
 }
 .addGroupTable .table tbody tr td:first-child input[type='checkbox'] {
   margin-top: 5px;

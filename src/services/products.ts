@@ -165,6 +165,12 @@ export const GetReplacementGroupLogTags = async (productId: number) => {
     .catch(ReturnError);
 };
 
+export const GetProductFormulationLogTags = async (productId: number) => {
+  return API.get(`/products/${productId}/replacement-log-tags`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const CreateReplacementGroups = async (
   productId: number,
   groupData: object
@@ -191,5 +197,30 @@ export const getFoodCategories = () => {
   return API.get(`/products/food-categories/list`)
     .then((response) => response.data)
     .then(ReturnData)
+    .catch(ReturnError);
+};
+export const CreateProductFormulation = async (
+  productId: number,
+  formulationData: object
+) => {
+  return API.post(
+    `/products/${productId}/create-product-formulation`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+export const updateProductFormulation = async (
+  productId: number | string,
+  formulationId: number | string,
+  formulationData: object
+) => {
+  return API.put(
+    `/products/${productId}/${formulationId}/update-product-formulation`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
     .catch(ReturnError);
 };

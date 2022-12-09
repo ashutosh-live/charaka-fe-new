@@ -12,11 +12,17 @@ export const GetSearchReplacementData = async (
     .catch(ReturnError);
 };
 
-export const GetSuggestedSearchReplacementData = async (productId: number, bodyParams: SearchReplacementPayloadInterface) => {
-    return API.post(`products/${productId}/search-plant-replacement-suggestion`, bodyParams)
-        .then((response) => response.data)
-        .then(ReturnData)
-        .catch(ReturnError);
+export const GetSuggestedSearchReplacementData = async (
+  productId: number,
+  bodyParams: SearchReplacementPayloadInterface
+) => {
+  return API.post(
+    `products/${productId}/search-plant-replacement-suggestion`,
+    bodyParams
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
 };
 
 export const AddReplacementToList = async (
@@ -144,6 +150,64 @@ export const GetReplacementGroupLog = async (
 ) => {
   return API.get(
     `products/${productId}/${productReplacementGroupId}/replacement-group-log-details`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const GetProductFormulations = async (productId: number) => {
+  return API.get(`products/${productId}/get-product-formulation`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const DeleteProductFormulations = async (
+  productId: number,
+  formulationId: number
+) => {
+  return API.delete(
+    `products/${productId}/delete-product-formulation/${formulationId}`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const AddProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  formData: FormData
+) => {
+  return API.post(
+    `products/${productId}/product-formulation-log-add/${productReplacementGroupId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const UpdateProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number,
+  logId: number,
+  formData: FormData
+) => {
+  return API.put(
+    `products/${productId}/${productReplacementGroupId}/product-formulation-log-edit/${logId}`,
+    formData
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const GetProductFormulationLog = async (
+  productId: number,
+  productReplacementGroupId: number
+) => {
+  return API.get(
+    `products/${productId}/${productReplacementGroupId}/product-formulation-log-details`
   )
     .then((response) => response.data)
     .then(ReturnData)
