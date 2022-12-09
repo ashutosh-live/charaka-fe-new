@@ -6,3 +6,4 @@ export * from './SharedProducts';
 export * from './ProductDetail';
 export * from './TrendingProducts';
 export * from './UploadLabel';
+export * from './ProductFormulationLogs';

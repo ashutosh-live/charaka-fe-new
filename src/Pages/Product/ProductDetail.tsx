@@ -15,6 +15,7 @@ import {
 import {
   IngredientList,
   ProductDetailComponent,
+  ProductFormuations,
   ReplacementGroups,
   SearchReplacementComponent,
 } from '../../components/Product';
@@ -181,6 +182,11 @@ export const ProductDetail = () => {
               />
 
               <ReplacementGroups
+                productId={productId}
+                encryptedProductId={params.product_id ?? ''}
+              />
+
+              <ProductFormuations
                 productId={productId}
                 encryptedProductId={params.product_id ?? ''}
               />
