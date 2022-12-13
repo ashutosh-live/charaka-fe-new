@@ -156,7 +156,7 @@ const AddReplacementGroup = (props: Props) => {
         ...replacementGroupData,
         ['productId']: productId,
         ['additives']: selectedAdditives,
-      }
+      };
       setReplacementGroupData(updatedData);
       let totalPercentage = 0;
       Object.entries(updatedData.groupData).forEach(([key, value]: any) => {
