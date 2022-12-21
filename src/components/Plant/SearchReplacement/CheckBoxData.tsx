@@ -129,7 +129,7 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
           !state.selectedMore &&
           IngredientData &&
           ingredients &&
-          IngredientData.length != ingredients.length && (
+          IngredientData.length != ingredients.filter(i => i.isExistInDB).length && (
             <button
               className="btn-primary searchBtn searchBtn1 padd50"
               onClick={() => toggleValue('selectedMore')}
@@ -165,6 +165,8 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
 
 const SearchReplacementCheckBox = (props: any) => {
   const { ingredient, toggleCheckBox, checked } = props;
+  if(ingredient && ingredient.isExistInDB){
+  
   return (
     <div className="searchTagBtn" key={ingredient.id}>
       <Tooltip title={`${Camelize(ingredient.additive_name ?? '')}
@@ -191,4 +193,7 @@ const SearchReplacementCheckBox = (props: any) => {
       </label>
     </div>
   );
+  }else{
+    return null;
+  }
 };
