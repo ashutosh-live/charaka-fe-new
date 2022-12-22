@@ -14,6 +14,7 @@ import {
   TrendingProducts,
   MySharedProducts,
   ProductAdditiveReplacementLogs,
+  ProductFormulationLogs,
 } from './Pages/Product';
 import {
   SearchReplacement,
@@ -48,6 +49,10 @@ const App = () => (
       <Route
         path="/productReplacementGroupLog/:productId/:productReplacementGroupAdditiveId"
         element={<ProductAdditiveReplacementGroupLogs />}
+      />
+      <Route
+        path="/productFormulationLog/:productId/:productFormulationId"
+        element={<ProductFormulationLogs />}
       />
       <Route
         path="/searchReplacement/:product_id"

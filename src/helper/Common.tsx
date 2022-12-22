@@ -107,6 +107,26 @@ export const S3ReplacementGroupImage = (props: any) => {
   );
 };
 
+export const S3ProductFormulationImage = (props: any) => {
+  let { image, productFormulationId, src, ...propsData } = props;
+  if (image && image.file) {
+    if (image.file.includes('https://') || image.file.includes('http://')) {
+      src = image.file;
+    } else {
+      src = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`;
+    }
+  } else if (productFormulationId) {
+    src = `${process.env.S3_BASE_URL}/products/images/${productFormulationId}/${src}`;
+  }
+  return (
+    <ReplacementImage
+      {...propsData}
+      src={src}
+      component={'replacement_image'}
+    />
+  );
+};
+
 export const S3UserImage = (props: any) => {
   let { user, src, ...propsData } = props;
   if (user) {
@@ -174,6 +194,14 @@ export const ReplacementGroupImage = (props: any) => {
   }
   return <img {...props} onError={addDefaultSrc} />;
 };
+
+export const ProductFormulationImage = (props: any) => {
+  function addDefaultSrc(event: any) {
+    event.target.src = Images.ImageFile;
+  }
+  return <img {...props} onError={addDefaultSrc} />;
+};
+
 export const PlantImage = (props: any) => {
   function addDefaultSrc(event: any) {
     event.target.src = Images.DefaultPlant;
@@ -370,9 +398,6 @@ export const FilterReplacementListData = (
             };
           }
           if (searchReplacementData.additives_plant_replacement.additive_name) {
-            console.log('******');
-            console.log(searchReplacementData);
-            console.log('******');
             extractionData = {
               ...extractionData,
               additive_name:
