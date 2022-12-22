@@ -6871,3 +6871,13 @@ label.disabled {
   position: sticky;
   top: 0;
 }
+.sticky_replacement_header {
+  position: sticky;
+  top: 90px;
+  z-index: 99;
+  margin-bottom: -55px;
+}
+.opacity-0 
+{
+  opacity: 0;
+}
