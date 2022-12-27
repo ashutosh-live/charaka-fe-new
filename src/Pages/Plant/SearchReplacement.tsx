@@ -723,6 +723,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                 />}
               </div>
             </div>
+      <div className="col searchRight">
             <SearchedReplacements
               hideFilters={state.hideFilters && filterExist}
               addReplacementToList={addReplacementToList}
@@ -732,7 +733,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
             />
-            <div>
               <SearchedReplacementsSuggestions 
                   records={suggestedReplacementRecords}
                   encryptedProductId={params.product_id}
@@ -741,7 +741,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   hideFilters={state.hideFilters && filterExist}
                   toggleFilters={() => toggleValue("hideFilters")}
                 />
-               </div>
+            </div>
           </div>
         </div>
       </section>

@@ -66,7 +66,6 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
   };
   return(
     <>
-      <div className="col searchRight">
       <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
           
           <div className="searchBoxNEw">
@@ -131,7 +130,6 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
             </div>
           </>
         )}
-      </div>
     </>
   );
   
