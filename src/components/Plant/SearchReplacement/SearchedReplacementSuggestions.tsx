@@ -29,7 +29,6 @@ export const SearchedReplacementsSuggestions = (props: SearchedReplacementsSugge
 
     return (
         <>
-            <div className="col searchRight" style={!(hideFilters) || (records.length === 0) ? { marginLeft: "330px", transition: "all 0.3s ease-in-out 0s" } : { marginLeft: 0 }}>
                 <div className="d-flex align-items-center mb-3 flex-wrap">
                     <h4 className=" col">
                         <div className="filterHeading">
@@ -57,7 +56,6 @@ export const SearchedReplacementsSuggestions = (props: SearchedReplacementsSugge
                         </div>
                     </>
                 }
-            </div>
         </>
     )
 }

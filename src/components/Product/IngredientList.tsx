@@ -383,11 +383,13 @@ const RenderIngredient = (props: IngredientProps) => {
     <tr>
       <td>
         <div className="form-check">
-          {currentUserProduct && (
+          {currentUserProduct && isExistInDB && (
             <input
               className="form-check-input cursor-pointer"
               type="checkbox"
-              onChange={() => {!isExistInDB ? {} : toggleCheckBox(id)}}
+              onChange={() => {
+                !isExistInDB ? {} : toggleCheckBox(id);
+              }}
               checked={selectedIngredient.includes(id)}
             />
           )}

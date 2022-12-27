@@ -64,10 +64,20 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     }
     search(searchValue);
   };
-
-  return (
+  return(
     <>
-      <div className="col searchRight">
+      <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
+          
+          <div className="searchBoxNEw">
+           
+            <Link
+              to={`/productDetail/${encryptedProductId}`}
+              className="btn-primary"
+            >
+              Continue to Analysis
+            </Link>
+          </div>
+        </div>
         <div className="d-flex align-items-center mb-3 flex-wrap">
           <h4 className=" col">
             <div className="filterHeading">
@@ -97,7 +107,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
             </form>
             <Link
               to={`/productDetail/${encryptedProductId}`}
-              className="btn-primary"
+              className="btn-primary opacity-0"
             >
               Continue to Analysis
             </Link>
@@ -120,9 +130,67 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
             </div>
           </>
         )}
-      </div>
     </>
   );
+  
+  // return (
+  //   <>
+  //     <div className="col searchRight">
+  //       <div className="d-flex align-items-center mb-3 flex-wrap">
+  //         <h4 className=" col">
+  //           <div className="filterHeading">
+  //             <span
+  //               className="cursor-pointer ToggleIcon"
+  //               style={{ display: hideFilters ? 'block' : 'none' }}
+  //               onClick={toggleFilters}
+  //               aria-hidden="true"
+  //             >
+  //               <img className="me-2" src={Images.ToggleIconSvg} alt="" />
+  //             </span>
+  //             Search Results ({records.length})
+  //           </div>
+  //         </h4>
+  //         <div className="searchBoxNEw">
+  //           <form className="search-replacement-form">
+  //             <input
+  //               type="text"
+  //               name="search"
+  //               value={searchValue}
+  //               onChange={searchData}
+  //               placeholder="Keyword Search"
+  //             />
+  //             <button className="background-transparent" onClick={handleSubmit}>
+  //               <img src={Images.SearchGreenSvg} className="search" alt="" />
+  //             </button>
+  //           </form>
+  //           <Link
+  //             to={`/productDetail/${encryptedProductId}`}
+  //             className="btn-primary"
+  //           >
+  //             Continue to Analysis
+  //           </Link>
+  //         </div>
+  //       </div>
+  //       {records && records.length > 0 ? (
+  //         _.map(records, (record: ReplacementRecordInterface, key: number) => (
+  //           <ReplacementSearchedBox
+  //             addReplacementToList={addReplacementToList}
+  //             encryptedProductId={encryptedProductId}
+  //             deleteReplacementToList={deleteReplacementToList}
+  //             {...record}
+  //             key={key}
+  //           />
+  //         ))
+  //       ) : (
+  //         <>
+  //           <div className="d-flex mt-5 d-flex justify-content-center align-items-center flex-wrap">
+  //             <h2 className="">No results found</h2>
+  //           </div>
+  //         </>
+  //       )}
+  //     </div>
+  //   </>
+  // );
 };
 
 interface ReplacementSearchedBoxProps extends ReplacementRecordInterface {

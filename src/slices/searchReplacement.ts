@@ -5,6 +5,106 @@ import { pushAlertMessage } from './alerts';
 import { closeDialog } from '../slices/dialog';
 
 // ------------- Search Replacement Interfaces Start -------------
+export interface PlantNewOrganolepticSensoryPropertyInterface {
+  color_appearance: string;
+  created_at: string;
+  created_by: number;
+  elasticity: string;
+  form_shape_size: string;
+  greasiness: string;
+  hardness: string;
+  id: number;
+  juiciness: string;
+  plant_extraction_id: number;
+  plant_id: number;
+  plasticity: string;
+  smell: string;
+  sound: string;
+  taste_purge_trap: string;
+  texture: string;
+  updated_at: string;
+  updated_by: number;
+}
+export interface PlantNewPhysicochemicalPropertyInterface {
+  id: number;
+  plant_id: number;
+  plant_extraction_id: number;
+  created_at: string;
+  created_by: number;
+  updated_at: string;
+  updated_by: number;
+  emulsion_stability: string;
+  hlb: string;
+  emulsion_ability: string;
+  water_holding_capacity: string;
+  oil_holding_capacity: string;
+  antioxidant_acitivity: string;
+  relative_sweetness: string;
+  glycemic_index: string;
+  zeta_potential: string;
+  melting_freezing_point: string;
+  boiling_point: string;
+  pka: string;
+  ph_maximum_concentration: string;
+  ec: string;
+  moisture: string;
+  coefficent_of_expansion: string;
+  porosity: string;
+  density: string;
+  flammability: string;
+  thermal_stability: string;
+  viscosity: string;
+  gelification_emulsification: string;
+  crystallization: string;
+  adhesive_strength: string;
+  cohesive_strength: string;
+  leavening_power: string;
+  mic_mlc_microbial: string;
+  oxidation: string;
+  compressive_strength: string;
+  tensile_strength: string;
+  shear_resistance: string;
+  impact: string;
+  others: string;
+}
+
+export interface PlantImagesNewInterface {
+  id: number;
+  plant_id: number;
+  file_name: string;
+  file_path: string;
+  default: number;
+  status: number;
+}
+
+export interface PlantNewInterface {
+  plant_id: number;
+  plant_name: string;
+  geo_area : string;
+  plantImages: PlantImagesNewInterface[];
+}
+
+export interface PlantExtractionsNewInterface {
+    id: number;
+    plant_id: number;
+    plant_part_id: number;
+    form_id: number;
+    status: number;
+}
+
+export interface PlantReplacementInterface {
+    id: number;
+    additive_id: number;
+    plant_functionality_id: number;
+    plantExtractions: PlantExtractionsNewInterface;
+    functionality_name: string;
+    plants_form_name: string;
+    plant_part_name: string;
+    plant: PlantNewInterface;
+    plantPhysicochemicalProperties: PlantNewPhysicochemicalPropertyInterface;
+    plantOrganolepticSensoryProperties: PlantNewOrganolepticSensoryPropertyInterface;
+}
+
 export interface PlantReplacementDetailInterface {
   id: number;
   additive_id: number;
@@ -14,11 +114,11 @@ export interface PlantReplacementDetailInterface {
   plantFunctionality: PlantFunctionalityInterface | null;
 }
 
-export interface PlantReplacementInterface
-  extends PlantReplacementDetailInterface {
-  productAdditive: ProductAdditiveInterface;
-  productAdditiveReplacements: ProductAdditiveReplacementInterface | null;
-}
+// export interface PlantReplacementInterface
+//   extends PlantReplacementDetailInterface {
+//   productAdditive: ProductAdditiveInterface;
+//   productAdditiveReplacements: ProductAdditiveReplacementInterface | null;
+// }
 
 export interface ProductAdditiveInterface {
   additive: UserProductAdditiveInterface;
