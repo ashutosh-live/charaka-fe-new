@@ -1,186 +1,296 @@
-import React, {useState, useEffect, useRef} from "react";
-import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  useLocation,
+  Navigate,
+  Outlet,
+  Link,
+  useNavigate,
+} from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { AUTH_STATUS, logout } from '../../slices';
+import { AUTH_STATUS, logout, openDialog } from '../../slices';
+import { closeSocketConnection } from '../../slices/chat';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
-import {Base64Image, S3UserImage} from "../../helper";
+import { Base64Image, S3UserImage } from '../../helper';
+import { CHAT_POP_UP } from '../DialogComponents';
 
 export const BaseLayout = () => {
-    const authStatus = useAppSelector((state) => state.auth.status);
-    const location = useLocation();
+  const authStatus = useAppSelector((state) => state.auth.status);
+  const location = useLocation();
 
-    if (authStatus === AUTH_STATUS.SUCCESS) {
-        // Redirect them to the /login page, but save the current location they were
-        // trying to go to when they were redirected. This allows us to send them
-        // along to that page after they login, which is a nicer user experience
-        // than dropping them off on the home page.
-        return <Navigate to="/" state={{from: location}} replace/>;
-    }
+  if (authStatus === AUTH_STATUS.SUCCESS) {
+    // Redirect them to the /login page, but save the current location they were
+    // trying to go to when they were redirected. This allows us to send them
+    // along to that page after they login, which is a nicer user experience
+    // than dropping them off on the home page.
+    return <Navigate to="/" state={{ from: location }} replace />;
+  }
 
-    return (
-        <>
-            <section className="login-page min-vh-100 position-relative">
-                <div className="overlay-section d-flex w-100 position-absolute top-0 end-0 start-0 bottom-0 flex-wrap">
-                    <div className="d-flex w-100 shapes--top">
-                        <div className="shape1"/>
-                        <div className="shape2"/>
-                        <div className="shape3"/>
-                    </div>
-                    <div className="d-flex  w-100 shapes--bottom">
-                        <div className="shape4">
-                            <img src={Images.LeafPng} alt={""} />
-                        </div>
-                        <div className="shape5 ">
-                            <img src={Images.ShapesSvg} alt={""} />
-                        </div>
-                    </div>
-                </div>
-                <div className="login-page-inner  min-vh-100 d-flex align-items-center ">
-                    <div className="container">
-                        <div className="row">
-                            <div className="col-md-6">
-                                <Link to={'/login'} className={`logo-white ${location.pathname === '/login' ? 'disabled' : ''}`}>
-                                    <img src={Images.CharakaWhiteLogo} alt="logo" className="charaka-logo" />
-                                </Link>
-                                <h1>The <span>Live Green Co</span> is a foodtech company, with the vision of
-                                    accelerating the world's transition to healthy and sustainable food using
-                                    proprietary technology.</h1>
-                            </div>
-                            <div className="col-md-6">
-                                <Outlet/>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <Footer/>
-            </section>
-        </>
-    )
-}
+  return (
+    <>
+      <section className="login-page min-vh-100 position-relative">
+        <div className="overlay-section d-flex w-100 position-absolute top-0 end-0 start-0 bottom-0 flex-wrap">
+          <div className="d-flex w-100 shapes--top">
+            <div className="shape1" />
+            <div className="shape2" />
+            <div className="shape3" />
+          </div>
+          <div className="d-flex  w-100 shapes--bottom">
+            <div className="shape4">
+              <img src={Images.LeafPng} alt={''} />
+            </div>
+            <div className="shape5 ">
+              <img src={Images.ShapesSvg} alt={''} />
+            </div>
+          </div>
+        </div>
+        <div className="login-page-inner  min-vh-100 d-flex align-items-center ">
+          <div className="container">
+            <div className="row">
+              <div className="col-md-6">
+                <Link
+                  to={'/login'}
+                  className={`logo-white ${
+                    location.pathname === '/login' ? 'disabled' : ''
+                  }`}
+                >
+                  <img
+                    src={Images.CharakaWhiteLogo}
+                    alt="logo"
+                    className="charaka-logo"
+                  />
+                </Link>
+                <h1>
+                  The <span>Live Green Co</span> is a foodtech company, with the
+                  vision of accelerating the world's transition to healthy and
+                  sustainable food using proprietary technology.
+                </h1>
+              </div>
+              <div className="col-md-6">
+                <Outlet />
+              </div>
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </section>
+    </>
+  );
+};
 
 export const PrivateLayout = () => {
-    const [buttonClick, toggleButton] = useState<boolean>(false);
-    const [userFullName, setUserFullName] = useState<string>("");
-    let buttonRef = useRef<HTMLButtonElement>();
-    const authStatus = useAppSelector((state) => state.auth.status);
-    const user = useAppSelector((state) => state.auth.userDetails);
-    const location = useLocation();
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
+  const [buttonClick, toggleButton] = useState<boolean>(false);
+  const [showChatPopUp, setShowChatPopUp] = useState(false);
+  const [userFullName, setUserFullName] = useState<string>('');
+  let buttonRef = useRef<HTMLButtonElement>();
+  const authStatus = useAppSelector((state) => state.auth.status);
+  const user = useAppSelector((state) => state.auth.userDetails);
+  const location = useLocation();
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-    useEffect(()=>{
-        if(user){
-            setUserFullName(`${user.firstName ?? ""} ${user.lastName ?? ""}`);
-        } else {
-            setUserFullName(``);
-        }
-    },[user])
-
-    if (authStatus === AUTH_STATUS.FAILED) {
-        // Redirect them to the /login page, but save the current location they were
-        // trying to go to when they were redirected. This allows us to send them
-        // along to that page after they login, which is a nicer user experience
-        // than dropping them off on the home page.
-        return <Navigate to="/login" state={{from: location}} replace/>;
+  useEffect(() => {
+    if (user) {
+      setUserFullName(`${user.firstName ?? ''} ${user.lastName ?? ''}`);
+    } else {
+      setUserFullName(``);
     }
+  }, [user]);
 
-    const logoutUser = (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-        event.preventDefault();
-        dispatch(logout());
-    }
+  if (authStatus === AUTH_STATUS.FAILED) {
+    // Redirect them to the /login page, but save the current location they were
+    // trying to go to when they were redirected. This allows us to send them
+    // along to that page after they login, which is a nicer user experience
+    // than dropping them off on the home page.
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
-    const handleButtonEvent = () =>{
+  const logoutUser = (
+    event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
+  ) => {
+    event.preventDefault();
+    dispatch(logout());
+  };
+
+  const handleButtonEvent = () => {
+    toggleButton(!buttonClick);
+  };
+
+  const handleButtonEventData = () => {
+    if (buttonClick && buttonRef) {
+      try {
+        buttonRef.current && buttonRef.current.click();
         toggleButton(!buttonClick);
+      } catch (e) {}
     }
+  };
 
-    const handleButtonEventData = () =>{
-        if(buttonClick && buttonRef){
-            try {
-                buttonRef.current && buttonRef.current.click();
-                toggleButton(!buttonClick);
-            } catch (e) {
-
-            }
-        }
-    }
-
-    return (
-        <>
-            <header className="header--charaka bg-white">
-                <nav className="navbar navbar-expand-lg navbar-light p-0">
-                    <div className="container-fluid">
-                        <Link to={'/'} className="navbar-brand p-0">
-                            <img src={Images.CharakaGreenLogo} alt="logo" className="charaka-logo" />
-                        </Link>
-                        <button className="navbar-toggler" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                                aria-expanded="false" aria-label="Toggle navigation"
-                                ref={buttonRef}
-                                onClick={handleButtonEvent}>
-                            <span className="navbar-toggler-icon" />
-                        </button>
-                        <div className="header-nav">
-                            <div className="collapse navbar-collapse" id="navbarSupportedContent">
-                                <ul className="navbar-nav me-auto mb-lg-0">
-                                    <li className="nav-item">
-                                        <Link to={"/addProduct"}
-                                              onClick={handleButtonEventData}
-                                              className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''}`}>
-                                            Add Product
-                                        </Link>
-                                    </li>
-                                    <li className="nav-item">
-                                        <Link to={"/products"}
-                                              onClick={handleButtonEventData}
-                                              className={`nav-link ${location.pathname === '/products' ? 'active' : ''}`}>
-                                            My Products
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="d-flex">
-                            <div className="dropdown text-end ms-auto">
-                                <Link className="d-block link-dark text-decoration-none dropdown-toggle"
-                                      data-bs-toggle="dropdown"
-                                      aria-expanded="false"
-                                      to={'#'}>
-                                    {
-                                        (user && user.profileImage) ?
-                                            <S3UserImage user={user} alt="" width="32" height="32"
-                                                         className="rounded-circle me-2 avatar-logo"/>
-                                            :
-                                            <img src={Images.DefaultAvatar} alt="" width="32" height="32"
-                                                 className="rounded-circle me-2 avatar-logo"/>
-                                    } <span className="user-fullname">{userFullName}</span>
-                                </Link>
-                                <ul className="dropdown-menu text-small dropdown-menu-end"
-                                    aria-labelledby="dropdownUser1">
-                                    <li><Link className="dropdown-item" to={'/editProfile'}>My Profile</Link></li>
-                                    <li><Link className="dropdown-item" to={'/changePassword'}>Change Password</Link></li>
-                                    <li><Link className="dropdown-item" to={'/login'} onClick={logoutUser}>Logout</Link></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-            </header>
-
-            <div className="main-layout-section">
-                <Outlet />
+  const openChatDialog = () => {
+    dispatch(
+      openDialog({
+        config: CHAT_POP_UP,
+        options: {
+          close: () => {
+            setShowChatPopUp(false);
+            dispatch(closeSocketConnection());
+          },
+        },
+      })
+    );
+  };
+  return (
+    <>
+      <header className="header--charaka bg-white">
+        <nav className="navbar navbar-expand-lg navbar-light p-0">
+          <div className="container-fluid">
+            <Link to={'/'} className="navbar-brand p-0">
+              <img
+                src={Images.CharakaGreenLogo}
+                alt="logo"
+                className="charaka-logo"
+              />
+            </Link>
+            <button
+              className="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+              ref={buttonRef}
+              onClick={handleButtonEvent}
+            >
+              <span className="navbar-toggler-icon" />
+            </button>
+            <div className="header-nav">
+              <div
+                className="collapse navbar-collapse"
+                id="navbarSupportedContent"
+              >
+                <ul className="navbar-nav me-auto mb-lg-0">
+                  <li className="nav-item">
+                    <Link
+                      to={'/addProduct'}
+                      onClick={handleButtonEventData}
+                      className={`nav-link ${
+                        location.pathname === '/addProduct' ? 'active' : ''
+                      }`}
+                    >
+                      Add Product
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link
+                      to={'/products'}
+                      onClick={handleButtonEventData}
+                      className={`nav-link ${
+                        location.pathname === '/products' ? 'active' : ''
+                      }`}
+                    >
+                      My Products
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
+            <div className="d-flex">
+              <div className="dropdown text-end ms-auto">
+                <Link
+                  className="d-block link-dark text-decoration-none dropdown-toggle"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  to={'#'}
+                >
+                  {user && user.profileImage ? (
+                    <S3UserImage
+                      user={user}
+                      alt=""
+                      width="32"
+                      height="32"
+                      className="rounded-circle me-2 avatar-logo"
+                    />
+                  ) : (
+                    <img
+                      src={Images.DefaultAvatar}
+                      alt=""
+                      width="32"
+                      height="32"
+                      className="rounded-circle me-2 avatar-logo"
+                    />
+                  )}{' '}
+                  <span className="user-fullname">{userFullName}</span>
+                </Link>
+                <ul
+                  className="dropdown-menu text-small dropdown-menu-end"
+                  aria-labelledby="dropdownUser1"
+                >
+                  <li>
+                    <Link className="dropdown-item" to={'/editProfile'}>
+                      My Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <Link className="dropdown-item" to={'/changePassword'}>
+                      Change Password
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      className="dropdown-item"
+                      to={'/login'}
+                      onClick={logoutUser}
+                    >
+                      Logout
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </header>
 
-            <footer>
-                <div className="container-fluid">
-                    <div className="row">
-                        <Copyright/>
-                        <div className="col-sm-6 text-end">
-                            <a href="#">Terms & Conditions</a> | <a href="#">Privacy Policy</a>
-                        </div>
-                    </div>
-                </div>
-            </footer>
-        </>
-    )
+      <div className="main-layout-section">
+        <Outlet />
+      </div>
+
+      <footer>
+        <div className="container-fluid">
+          <div className="row">
+            <Copyright />
+            <div className="col-sm-6 text-end">
+              <Link to="#">Terms & Conditions</Link> |{' '}
+              <Link to="#">Privacy Policy</Link>
+            </div>
+            <div className="chat-icon">
+              <img
+                src={Images.ChatIcon}
+                alt=""
+                className=""
+                aria-hidden="true"
+                onClick={() => openChatDialog()}
+              />
+            </div>
+          </div>
+        </div>
+      </footer>
+      {/* {showChatPopUp && (
+            dispatch(
+              openDialog({
+                config: CONFIRMATION_BOX,
+                options: {
+                  confirmationText: 'Are you sure you want to revoke this email?',
+                  submit: () => {},
+                  close: () => setShowChatPopUp(false),
+                },
+              })
+            );
+        <ChatPopUp
+          showChatPopUp={showChatPopUp}
+          handleClose={() => setShowChatPopUp(false)}
+        />
+      )} */}
+    </>
+  );
 };

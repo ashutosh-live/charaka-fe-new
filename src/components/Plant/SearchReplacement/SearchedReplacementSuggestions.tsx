@@ -1,0 +1,263 @@
+import * as Images from "../../../assets/images";
+import Slider from "react-slick";
+import React, { useState } from "react";
+import {encrypt, ReplacementRecordInterface, S3PlantImage} from "../../../helper";
+import _ from "lodash";
+import { Link } from "react-router-dom";
+import { PlantImageInterface } from "../../../slices";
+import {Tooltip} from "@mui/material";
+
+const sliderSetting = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    fade: true,
+    cssEase: 'linear'
+}
+
+interface SearchedReplacementsSuggestionsProps {
+    toggleFilters: VoidFunction;
+    hideFilters: boolean;
+    records: any[];
+    encryptedProductId: any;
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
+}
+
+export const SearchedReplacementsSuggestions = (props: SearchedReplacementsSuggestionsProps) => {
+    const { toggleFilters, hideFilters, records, encryptedProductId, addReplacementToList, deleteReplacementToList } = props;
+
+    return (
+        <>
+                <div className="d-flex align-items-center mb-3 flex-wrap">
+                    <h4 className=" col">
+                        <div className="filterHeading">
+                            <span className="cursor-pointer ToggleIcon"
+                                  style={{display: hideFilters ? "block" : "none"}} onClick={toggleFilters}>
+                                <img className="me-2" src={Images.ToggleIconSvg}/>
+                            </span>Replacement Suggestions ({records.length})
+                        </div>
+                    </h4>
+                </div>
+                {records && records.length > 0 ?
+                    _.map(records, (record: any, key: number) => (
+                        <ReplacementSuggestionSearchedBox {...record} key={key} 
+                        encryptedProductId={encryptedProductId}
+                        addReplacementToList={addReplacementToList}
+                        deleteReplacementToList={deleteReplacementToList}
+                        />
+                        ))
+                    :
+                    <>
+                        <div className="d-flex mt-5 d-flex justify-content-center align-items-center flex-wrap">
+                            <h2 className="">
+                                No results found
+                            </h2>
+                        </div>
+                    </>
+                }
+        </>
+    )
+}
+
+interface ReplacementSuggestionSearchedBoxProps extends ReplacementRecordInterface {
+    addReplacementToList: Function;
+    deleteReplacementToList: Function;
+    encryptedProductId: string;
+}
+const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBoxProps) => {
+    const {
+      plant_id,
+      geo_area,
+      viscosity,
+      smell,
+      plant_name,
+      plant_form,
+      ph_value,
+      plant_part_names,
+      functionalities,
+      nutritional_score,
+      match_score,
+      hlb_score,
+      emulsionCapacityValue,
+      emulsionStabilityValue,
+      freezingPointValue,
+      zetaPotentialValue,
+      whcValue,
+      ohcValue,
+      antioxidantActivityValue,
+      titrableAcidityValue,
+      relativeSweetnessValue,
+      glycemixIndexValue,
+      shelf_life_score,
+      sustainability_score,
+      additive_names,
+      plant_images,
+      flavour,
+      plant_extraction_id,
+      productAdditiveReplacementData,
+      addReplacementToList,
+      deleteReplacementToList,
+      encryptedProductId,
+      additives_plant_replacement_id,
+    } = props;
+
+    return (
+        <div className="SearchBox">
+        <div className="searchIMg">
+          <Slider {...sliderSetting} className="slider single-item">
+            {plant_images && plant_images.length > 0 ? (
+              _.map(
+                plant_images,
+                (plantImage: PlantImageInterface, key: number) => (
+                  <div key={key}>
+                    <Link
+                      target="_blank"
+                      to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
+                        additives_plant_replacement_id
+                      )}`}
+                    >
+                      <S3PlantImage image={plantImage} className="wh-160" />
+                    </Link>
+                    {plantImage?.file_name && (
+                      <div className="sliderOverlay">{plantImage?.file_name}</div>
+                    )}
+                  </div>
+                )
+              )
+            ) : (
+              <div>
+                <Link
+                  target="_blank"
+                  to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
+                    additives_plant_replacement_id
+                  )}`}
+                >
+                  <S3PlantImage src={Images.DefaultProduct} className="wh-160" />
+                </Link>
+              </div>
+            )}
+          </Slider>
+        </div>
+        <div className="searchContent">
+          <h6 className="d-flex flex-wrap align-items-start">
+            <div className="col">
+              <Link
+                target="_blank"
+                to={`/searchReplacement/${encryptedProductId}/detail/${encrypt(
+                  additives_plant_replacement_id
+                )}`}
+                className="set-default-color"
+              >
+                {checkAvailable(plant_name)}
+              </Link>
+            </div>
+            {productAdditiveReplacementData &&
+            productAdditiveReplacementData.additives_plant_replacement_id ===
+              additives_plant_replacement_id ? (
+              <>
+                <Tooltip title="Remove from List">
+                  <span
+                    className="addedInList cursor-pointer"
+                    onClick={() =>
+                      deleteReplacementToList(productAdditiveReplacementData.id)
+                    }
+                    aria-hidden="true"
+                  >
+                    <img
+                      className="me-2 added-in-list"
+                      src={Images.AddedOutline}
+                      alt=""
+                    />
+                    Added to list
+                  </span>
+                </Tooltip>
+              </>
+            ) : (
+              <>
+                <span
+                  className="addList cursor-pointer"
+                  onClick={() =>
+                    addReplacementToList(additives_plant_replacement_id)
+                  }
+                  aria-hidden="true"
+                >
+                  <img
+                    className="me-2"
+                    src={Images.PlusCircleOutlineSvg}
+                    alt=""
+                  />
+                  Add to list
+                </span>
+              </>
+            )}
+          </h6>
+  
+          <div className="catagoryText">
+            <span>Part of Plant:</span> {checkAvailable(plant_part_names)}
+          </div>
+          <div className="catagoryText">
+            <span>Form:</span> {checkAvailable(plant_form)}
+          </div>
+          <div className="catagoryText">
+            <span>Functionalities:</span> {checkAvailable(functionalities)}
+          </div>
+          <div className="catagoryText">
+            <span>Geo Location:</span> {checkAvailable(geo_area)}
+          </div>
+  
+          <div className="tagBOx">
+            {_.map(additive_names, (tag, key) => (
+              <span key={key} className="text-capitalize mx-200Ellipsis">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="contentRight">
+        <ul>
+          {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
+          {["Thickener","Bulking agent"].includes(functionalities) && <li>
+            <span>Viscosity</span>
+            {checkAvailable(viscosity)}
+          </li>}
+          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
+          <li>
+            <span>pH</span>
+            {checkAvailable(ph_value)}
+          </li>}
+          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
+          <li>
+          <span>Freezing Point</span>
+          {checkAvailable(freezingPointValue)}
+        </li>}
+          {["Emulsifier"].includes(functionalities) &&<li><span>HLB</span>{checkAvailable(hlb_score)}</li>}
+          {["Emulsifier"].includes(functionalities) && <li><span>Zeta Potential</span>{checkAvailable(zetaPotentialValue)}</li>}
+          {["Thickener","Bulking agent", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>WHC</span>{checkAvailable(whcValue)}</li>}
+          {["Thickener","Bulking agent"].includes(functionalities) && <li><span>OHC</span>{checkAvailable(ohcValue)}</li>}
+          {["Emulsifier"].includes(functionalities) && <li><span>Emulsion Capacity</span>{checkAvailable(emulsionCapacityValue)}</li>}
+          {["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>Emulsion Stability</span>{checkAvailable(emulsionStabilityValue)}</li>}
+          {["Antioxidant"].includes(functionalities) && <li><span>Antioxidant Activity</span>{checkAvailable(antioxidantActivityValue)}</li>}
+          {["Acidity regulator"].includes(functionalities) && <li><span>Titrable Acidity</span>{checkAvailable(titrableAcidityValue)}</li>}
+          {["Sweetener"].includes(functionalities) && <li><span>Relative Sweetness</span>{checkAvailable(relativeSweetnessValue)}</li>}
+          {["Sweetener"].includes(functionalities) && <li><span>Glycemic Index</span>{checkAvailable(glycemixIndexValue)}</li>}
+          {/* <li>
+            <span>Smell</span>
+            {checkAvailable(smell)}
+          </li>
+          <li>
+            <span>Flavour</span>
+            {checkAvailable(flavour)}
+          </li> */}
+          {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
+          {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
+          {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
+        </ul>
+        </div>
+      </div>
+    )
+}
+
+function checkAvailable(value: any){
+    return (value && value.length > 0 ? value : "N/A")
+}

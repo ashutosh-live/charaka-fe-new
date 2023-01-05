@@ -1,312 +1,445 @@
-import _ from "lodash";
+import _ from 'lodash';
 import {
-    closeDialog,
-    deleteIngredients,
-    saveIngredients,
-    IngredientInterface,
-    openDialog,
-    updateIngredients,
-    stopAnimation, startAnimation, UserDetailInterface
-} from "../../slices";
-import { ADD_INGREDIENTS, CONFIRMATION_BOX, EDIT_INGREDIENT } from "../DialogComponents";
-import { useAppDispatch, useAppSelector } from "../../hooks";
+  closeDialog,
+  deleteIngredients,
+  saveIngredients,
+  IngredientInterface,
+  openDialog,
+  updateIngredients,
+  stopAnimation,
+  startAnimation,
+  UserDetailInterface,
+} from '../../slices';
+import {
+  ADD_INGREDIENTS,
+  CONFIRMATION_BOX,
+  EDIT_INGREDIENT,
+} from '../DialogComponents';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
-import { Tooltip } from "@mui/material";
-import { useEffect, useState } from "react";
-import {Camelize, encrypt} from "../../helper";
-import { useNavigate } from "react-router-dom";
+import { Tooltip } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Camelize, encrypt } from '../../helper';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface IObjectKeys {
-    [key: string]: any;
+  [key: string]: any;
 }
 
 interface IngredientProps extends IngredientInterface {
-    currentUserProduct: boolean;
-    toggleCheckBox: (key: number) => void;
-    className?: string;
-    editIngredient: (id: number, ingredientName: string) => void;
-    deleteIngredient: (id: number, ingredientName: string) => void;
-    selectedIngredient: number[];
+  currentUserProduct: boolean;
+  toggleCheckBox: (key: number) => void;
+  className?: string;
+  editIngredient: (id: number, ingredientName: string) => void;
+  deleteIngredient: (id: number, ingredientName: string) => void;
+  selectedIngredient: number[];
 }
 
 interface IngredientListProps {
-    title: string;
-    className?: string | null;
-    productId: number;
-    searchAvailable?: boolean;
-    limit?: number | null;
+  title: string;
+  className?: string | null;
+  productId: number;
+  searchAvailable?: boolean;
+  limit?: number | null;
 }
 
-interface IngredientListInterface extends IObjectKeys{
-    selectedIngredient: number[];
-    showMore: boolean;
-    selectedIngredientError: string;
-    userProductId: null | number;
+interface IngredientListInterface extends IObjectKeys {
+  selectedIngredient: number[];
+  showMore: boolean;
+  selectedIngredientError: string;
+  userProductId: null | number;
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-    const { title, searchAvailable, productId, limit, className } = props;
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
-    const { ingredients } = useAppSelector((state) => state.ingredients);
-    const currentUser  = useAppSelector((state) => state.auth.userDetails);
-    const [state, setState] = useState<IngredientListInterface>({selectedIngredient: [], showMore: !!limit, selectedIngredientError: "", userProductId: null});
-    const productData = useAppSelector((state) => state.product.product);
+  const { title, searchAvailable, productId, limit, className } = props;
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { ingredients } = useAppSelector((state) => state.ingredients);
+  const currentUser = useAppSelector((state) => state.auth.userDetails);
+  const [state, setState] = useState<IngredientListInterface>({
+    selectedIngredient: [],
+    showMore: !!limit,
+    selectedIngredientError: '',
+    userProductId: null,
+  });
+  const productData = useAppSelector((state) => state.product.product);
 
-    useEffect(()=>{
-        if(ingredients && ingredients.length > 0){
-            const data = ingredients.map(i => i.id);
-            let selectedIngredient = data.filter(value => state.selectedIngredient.includes(value));
-            setState(prevState => ({...prevState, selectedIngredient: selectedIngredient}));
-        } else {
-            setState(prevState => ({...prevState, selectedIngredient: []}));
-        }
-    },[ingredients])
+  useEffect(() => {
+    if (ingredients && ingredients.length > 0) {
+      const data = ingredients.map((i) => i.id);
+      let selectedIngredient = data.filter((value) =>
+        state.selectedIngredient.includes(value)
+      );
+      setState((prevState) => ({
+        ...prevState,
+        selectedIngredient: selectedIngredient,
+      }));
+    } else {
+      setState((prevState) => ({ ...prevState, selectedIngredient: [] }));
+    }
+  }, [ingredients]);
 
-    useEffect(()=>{
-        setState(prevState => ({...prevState,userProductId: productData?.user_id}))
-    },[productData])
+  useEffect(() => {
+    setState((prevState) => ({
+      ...prevState,
+      userProductId: productData?.user_id,
+    }));
+  }, [productData]);
 
-    const openAddIngredientModal = () => {
-        dispatch(openDialog({
-            config: ADD_INGREDIENTS,
-            options: {
-                submit: async (tags: string[]) => {
-                    if (tags.length > 0) {
-                        let formData = new FormData();
-                        formData.append(`ingredients`, tags.join(","));
-                        formData.append("addIngredient", "true");
-                        await dispatch(saveIngredients(productId, formData, true))
-                        closeDialogBox();
-                    }
-                },
-                defaultTags: [],
-                existingTags: []
+  const openAddIngredientModal = () => {
+    dispatch(
+      openDialog({
+        config: ADD_INGREDIENTS,
+        options: {
+          submit: async (tags: string[]) => {
+            if (tags.length > 0) {
+              let formData = new FormData();
+              formData.append(`ingredients`, tags.join(','));
+              formData.append('addIngredient', 'true');
+              await dispatch(saveIngredients(productId, formData, true));
+              closeDialogBox();
             }
-        }));
-    }
+          },
+          defaultTags: [],
+          existingTags: [],
+        },
+      })
+    );
+  };
 
-    const openDeleteIngredientModal = (id: number, name: string) => {
-        dispatch(openDialog({
-            config: CONFIRMATION_BOX,
-            options: {
-                confirmationText: `Are you sure you want to delete Ingredient (${name})?`,
-                submit: async () => {
-                    closeDialogBox()
-                    await dispatch(startAnimation());
-                    await dispatch(deleteIngredients(productId,id))
-                    await dispatch(stopAnimation());
-                }
-            }
-        }));
-    }
+  const openDeleteIngredientModal = (id: number, name: string) => {
+    dispatch(
+      openDialog({
+        config: CONFIRMATION_BOX,
+        options: {
+          confirmationText: `Are you sure you want to delete Ingredient (${name})?`,
+          submit: async () => {
+            closeDialogBox();
+            await dispatch(startAnimation());
+            await dispatch(deleteIngredients(productId, id));
+            await dispatch(stopAnimation());
+          },
+        },
+      })
+    );
+  };
 
-    const openEditIngredientModal = (id: number, ingredientName: string) => {
-        dispatch(openDialog({
-            config: EDIT_INGREDIENT,
-            options: {
-                ingredientName: ingredientName,
-                existingTags: ingredients.map(obj => obj.additive_name.toLowerCase()),
-                submit: async (name: string) => {
-                    await dispatch(updateIngredients({additive_name: name, id, productId: productId}))
-                    closeDialogBox()
-                }
-            }
-        }));
-    }
+  const openEditIngredientModal = (id: number, ingredientName: string) => {
+    dispatch(
+      openDialog({
+        config: EDIT_INGREDIENT,
+        options: {
+          ingredientName: ingredientName,
+          existingTags: ingredients.map((obj) =>
+            obj.additive_name.toLowerCase()
+          ),
+          submit: async (name: string) => {
+            await dispatch(
+              updateIngredients({
+                additive_name: name,
+                id,
+                productId: productId,
+              })
+            );
+            closeDialogBox();
+          },
+        },
+      })
+    );
+  };
 
-    const toggleSelectedIngredient = (id: number) =>{
-        let { selectedIngredient } =  state;
-        const included = selectedIngredient.includes(id);
-        setState(prevState => ({...prevState, selectedIngredient: included ? selectedIngredient.filter(obj=> obj != id) : [...selectedIngredient, id]}));
-        if(state.selectedIngredientError != ""){
-            setState(prevState => ({...prevState, selectedIngredientError: ""}));
-        }
+  const toggleSelectedIngredient = (id: number) => {
+    let { selectedIngredient } = state;
+    const included = selectedIngredient.includes(id);
+    setState((prevState) => ({
+      ...prevState,
+      selectedIngredient: included
+        ? selectedIngredient.filter((obj) => obj != id)
+        : [...selectedIngredient, id],
+    }));
+    if (state.selectedIngredientError != '') {
+      setState((prevState) => ({ ...prevState, selectedIngredientError: '' }));
     }
+  };
 
-    const toggleAllSelected = () => {
-        const allIds = ingredients.map(i => i.id);
-        const selectedIngredient = state.selectedIngredient.length === ingredients.length ? [] : allIds;
-        setState(prevState => ({...prevState, selectedIngredient: selectedIngredient}));
-        if(state.selectedIngredientError != ""){
-            setState(prevState => ({...prevState, selectedIngredientError: ""}));
-        }
+  const toggleAllSelected = () => {
+    const allIds = ingredients.filter(i => i.isExistInDB).map((i) => i.id);
+    const selectedIngredient =
+      state.selectedIngredient.length === ingredients.filter(i => i.isExistInDB).length ? [] : allIds;
+    setState((prevState) => ({
+      ...prevState,
+      selectedIngredient: selectedIngredient,
+    }));
+    if (state.selectedIngredientError != '') {
+      setState((prevState) => ({ ...prevState, selectedIngredientError: '' }));
     }
+  };
 
-    const closeDialogBox = () => {
-        dispatch(closeDialog());
+  const closeDialogBox = () => {
+    dispatch(closeDialog());
+  };
+
+  const toggleValue = (name: string) => {
+    setState((prevState) => ({ ...prevState, [name]: !state[name] }));
+  };
+
+  const searchReplacement = () => {
+    if (state.selectedIngredient.length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        selectedIngredientError: 'ingredient.selectedFailed',
+      }));
+    } else {
+      navigate(
+        `/searchReplacement/${encrypt(
+          productId
+        )}?selected=${state.selectedIngredient.join(',')}`
+      );
     }
+  };
 
-    const toggleValue = (name: string) => {
-        setState(prevState => ({...prevState, [name]: !state[name]}));
-    }
+  const totalIngredient = (ingredients && ingredients.length) ?? 0;
+  let ingredientData: IngredientInterface[] = ingredients;
+  if (limit) {
+    ingredientData =
+      ingredients &&
+      (state.showMore ? ingredients.slice(0, limit) : ingredients);
+  }
 
-    const searchReplacement = () =>{
-        if(state.selectedIngredient.length === 0){
-            setState(prevState => ({...prevState, selectedIngredientError: "ingredient.selectedFailed"}));
-        } else {
-            navigate(`/searchReplacement/${encrypt(productId)}?selected=${state.selectedIngredient.join(",")}`)
-        }
-    }
-
-    const totalIngredient = (ingredients && ingredients.length) ?? 0;
-    let ingredientData: IngredientInterface[] = ingredients;
-    if(limit){
-        ingredientData = ingredients && (state.showMore ? ingredients.slice(0, limit) : ingredients);
-    }
-
-    const currentUserProduct = (currentUser && currentUser.id === state.userProductId);
+  const currentUserProduct =
+    currentUser && currentUser.id === state.userProductId;
 
     return (
-        <>
-            <div className={className ?? ""} >
-                <h4>{title}</h4>
+    <>
+      <div className={className ?? ''}>
+        <h4>{title}</h4>
 
-                <div className="addTables">
-                    <div className="table-responsive">
-                        <table className="table table-striped">
-                            <thead>
-                            <tr>
-                                <th scope="col" className="ingredient-name">
-                                    <div className="form-check">
-                                        {
-                                            currentUserProduct && ingredients.length > 0 &&
-                                            <input className="form-check-input cursor-pointer"
-                                                   type="checkbox"
-                                                   id="flexCheckChecked"
-                                                   checked={state.selectedIngredient.length === ingredients.length}
-                                                   onChange={() => toggleAllSelected()}/>
-                                        }
-                                        <label className="form-check-label"
-                                               htmlFor="flexCheckChecked">
-                                            Ingredients
-                                        </label>
-                                    </div>
-                                </th>
-                                <th scope="col" className="mw-100px">E-Number</th>
-                                <th scope="col" className="mw-120px">Food Category</th>
-                                <th scope="col" className="mw-120px">Functionality</th>
-                                {
-                                    currentUserProduct &&
-                                    <th scope="col" className="text-end mw-170px">
-                                        <Tooltip title="Add More Ingredients">
-                                            <a className="addADDItive cursor-pointer" onClick={()=> openAddIngredientModal()}>
-                                                <img className="me-2" src={Images.PlusGreenSvg} />
-                                                Add Ingredients
-                                            </a>
-                                        </Tooltip>
-                                    </th>
-                                }
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {
-                                ingredientData && ingredientData.length > 0 ? _.map(ingredientData, (ingredient: IngredientInterface, index: number) =>
-                                        <RenderIngredient key={index}
-                                                          currentUserProduct={currentUserProduct}
-                                                          selectedIngredient={state.selectedIngredient}
-                                                          toggleCheckBox={toggleSelectedIngredient}
-                                                          deleteIngredient={openDeleteIngredientModal}
-                                                          editIngredient={openEditIngredientModal}
-                                                          {...ingredient}/>)
-                                    :
-                                    <>
-                                        <tr/>
-                                        <tr className={"w-100 background-transparent"}>
-                                            <th colSpan={currentUserProduct ? 5 : 4} >
-                                                <div className={"d-flex mt-2 justify-content-center align-items-center flex-wrap"}>
-                                                    No Ingredient Present.
-                                                </div>
-                                            </th>
-                                        </tr>
-                                    </>
+        <div className="addTables">
+          <div className="table-responsive">
+            <table className="table table-striped">
+              <thead>
+                {currentUserProduct && (
+                  <tr>
+                    <td>
+                      <Tooltip title="Add More Ingredients">
+                        <a
+                          className="addADDItive cursor-pointer"
+                          onClick={() => openAddIngredientModal()}
+                        >
+                          <img className="me-2" src={Images.PlusGreenSvg} />
+                          Add Ingredients
+                        </a>
+                      </Tooltip>
+                    </td>
+                  </tr>
+                )}
 
-                            }
-                            </tbody>
-                        </table>
+                <tr>
+                  <th scope="col" className="ingredient-name">
+                    <div className="form-check">
+                      {currentUserProduct && ingredients.filter(i => i.isExistInDB).length > 0 && (
+                        <input
+                          className="form-check-input cursor-pointer"
+                          type="checkbox"
+                          id="flexCheckChecked"
+                          checked={
+                            state.selectedIngredient.length ===
+                            ingredients.filter(i => i.isExistInDB).length
+                          }
+                          onChange={() => toggleAllSelected()}
+                        />
+                      )}
+                      <label
+                        className="form-check-label"
+                        htmlFor="flexCheckChecked"
+                      >
+                        Ingredients
+                      </label>
                     </div>
-                </div>
-            </div>
-            <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
-                {
-                    totalIngredient > 0 &&
-                    <>
-                        {
-                            (state.showMore && limit && totalIngredient > limit) ?
-                                <>
-                                    <button className="btn-primary ms-3" onClick={()=> toggleValue('showMore')}>Show More</button>
-                                </>
-                                :
-                                <>
-                                    {(!!limit && totalIngredient && totalIngredient > limit) && <button className="btn-outline ms-3 mb-2" onClick={()=> toggleValue('showMore')}>Cancel</button>}
-                                    {searchAvailable && currentUserProduct &&
-                                    <>
-                                        {
-                                            !(state.selectedIngredient.length > 0) ?
-                                                <Tooltip title={"Select atleast one ingredient from list"}>
-                                                        <span className="btn-primary ms-3 mb-2 gray-disabled">
-                                                            Search Plant Replacement
-                                                        </span>
-                                                </Tooltip>
-                                                :
-                                                <button className="btn-primary ms-3 mb-2"
-                                                        onClick={searchReplacement}>
-                                                    Search Plant Replacement
-                                                </button>
-                                        }
-                                    </>
-                                    }
-                                </>
-                        }
-                    </>
-                }
-            </div>
-        </>
-    )
-}
+                  </th>
+                  <th scope="col" className="mw-100px">
+                    E-Number
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Food Category
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Functionality
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Ultraprocessed
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Animal Based
+                  </th>
+                  <th scope="col" className="mw-120px">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ingredientData && ingredientData.length > 0 ? (
+                  _.map(
+                    ingredientData,
+                    (ingredient: IngredientInterface, index: number) => (
+                      <RenderIngredient
+                        key={index}
+                        currentUserProduct={currentUserProduct}
+                        selectedIngredient={state.selectedIngredient}
+                        toggleCheckBox={toggleSelectedIngredient}
+                        deleteIngredient={openDeleteIngredientModal}
+                        editIngredient={openEditIngredientModal}
+                        {...ingredient}
+                      />
+                    )
+                  )
+                ) : (
+                  <>
+                    <tr />
+                    <tr className={'w-100 background-transparent'}>
+                      <th colSpan={currentUserProduct ? 5 : 4}>
+                        <div
+                          className={
+                            'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                          }
+                        >
+                          No Ingredient Present.
+                        </div>
+                      </th>
+                    </tr>
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
+        {totalIngredient > 0 && (
+          <>
+            {state.showMore && limit && totalIngredient > limit ? (
+              <>
+                <button
+                  className="btn-primary ms-3"
+                  onClick={() => toggleValue('showMore')}
+                >
+                  Show More
+                </button>
+              </>
+            ) : (
+              <>
+                {!!limit && totalIngredient && totalIngredient > limit && (
+                  <button
+                    className="btn-outline ms-3 mb-2"
+                    onClick={() => toggleValue('showMore')}
+                  >
+                    Cancel
+                  </button>
+                )}
+                {searchAvailable && currentUserProduct && (
+                  <>
+                    {!(state.selectedIngredient.length > 0) ? (
+                      <Tooltip
+                        title={'Select atleast one ingredient from list'}
+                      >
+                        <span className="btn-primary ms-3 mb-2 gray-disabled">
+                          Search Plant Replacement
+                        </span>
+                      </Tooltip>
+                    ) : (
+                      <button
+                        className="btn-primary ms-3 mb-2"
+                        onClick={searchReplacement}
+                      >
+                        Search Plant Replacement
+                      </button>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </>
+  );
+};
 
-
-const RenderIngredient = (props: IngredientProps) =>{
-    const { currentUserProduct, id, additive_name, isExistInDB, functionalities, additive, toggleCheckBox, className,  editIngredient, deleteIngredient,    selectedIngredient }  = props;
-    return(
-        <tr>
-            <td>
-                <div className="form-check">
-                    {
-                        currentUserProduct &&
-                        <input className="form-check-input cursor-pointer"
-                               type="checkbox"
-                               onChange={() => toggleCheckBox(id)}
-                               checked={selectedIngredient.includes(id)}/>
-                    }
-                    <label className={`align-items-center d-flex form-check-label ${className ?? ''} ${!isExistInDB ? 'orange' : ""}`}>
-                        <span className="text-capitalize ingredient-name-span">{additive_name.toLowerCase()}</span>
-                        {!isExistInDB &&
-                        <Tooltip title="Not available in our database">
-                            <i className="ms-2 fa-solid fa-circle-info align-items-center" />
-                        </Tooltip>}
-                    </label>
-                </div>
-            </td>
-            <td>{additive?.enumber}</td>
-            <td>{additive?.food_category?.name}</td>
-            <td>{functionalities && functionalities.map(func => func.name).join(", ")}</td>
-            {
-                currentUserProduct &&
-                <td className="text-end">
-                    <Tooltip title="Edit Ingredients">
-                        <a className="tableBtn cursor-pointer">
-                            <img src={Images.EditSvg} onClick={()=> editIngredient(id, additive_name)}/>
-                        </a>
-                    </Tooltip>
-                    <Tooltip title="Delete Ingredients">
-                        <a className="tableBtn cursor-pointer">
-                            <img src={Images.DeleteBlackSvg} onClick={()=> deleteIngredient(id, Camelize(additive_name))}/>
-                        </a>
-                    </Tooltip>
-
-                </td>
-            }
-        </tr>
-    )
-}
+const RenderIngredient = (props: IngredientProps) => {
+  const {
+    currentUserProduct,
+    id,
+    additive_name,
+    isExistInDB,
+    functionalities,
+    additive,
+    toggleCheckBox,
+    className,
+    editIngredient,
+    deleteIngredient,
+    selectedIngredient,
+  } = props;
+  return (
+    <tr>
+      <td>
+        <div className="form-check">
+          {currentUserProduct && isExistInDB && (
+            <input
+              className="form-check-input cursor-pointer"
+              type="checkbox"
+              onChange={() => {
+                !isExistInDB ? {} : toggleCheckBox(id);
+              }}
+              checked={selectedIngredient.includes(id)}
+            />
+          )}
+          <label
+            className={`align-items-center d-flex form-check-label ${
+              className ?? ''
+            } ${!isExistInDB ? 'orange' : ''}`}
+          >
+            <span className="text-capitalize ingredient-name-span">
+              {additive_name.toLowerCase()}
+            </span>
+            {!isExistInDB && (
+              <Tooltip title="Not available in our database">
+                <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+              </Tooltip>
+            )}
+          </label>
+        </div>
+      </td>
+      <td>{additive?.enumber}</td>
+      <td>{additive?.food_category?.name}</td>
+      <td>
+        {functionalities && functionalities.map((func) => func.name).join(', ')}
+      </td>
+      <td>{additive?.is_ultraprocessed ? 'Yes' : 'No'}</td>
+      <td>{additive?.is_animal_based ? 'Yes' : 'No'}</td>
+      {currentUserProduct && (
+        <td>
+          <Tooltip title="Edit Ingredients">
+            <Link className="tableBtn cursor-pointer" to="">
+              <img
+                src={Images.EditSvg}
+                onClick={() => editIngredient(id, additive_name)}
+                alt=""
+                aria-hidden="true"
+              />
+            </Link>
+          </Tooltip>
+          <Tooltip title="Delete Ingredients">
+            <Link className="tableBtn cursor-pointer" to="">
+              <img
+                src={Images.DeleteBlackSvg}
+                onClick={() => deleteIngredient(id, Camelize(additive_name))}
+                aria-hidden="true"
+                alt=""
+              />
+            </Link>
+          </Tooltip>
+        </td>
+      )}
+    </tr>
+  );
+};

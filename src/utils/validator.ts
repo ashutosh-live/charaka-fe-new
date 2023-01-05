@@ -5,7 +5,8 @@ export function validateEmail(email: string) {
 }
 
 export function validatePassword(password: string) {
-  const passwordRegex = /^(?=.*\d)(?=.*[@$.!%*#?&])(?=.*[a-zA-Z])[a-zA-Z\d@$.!%*#?&]{6,}$/;
+  const passwordRegex =
+    /^(?=.*\d)(?=.*[@$.!%*#?&])(?=.*[a-zA-Z])[a-zA-Z\d@$.!%*#?&]{6,}$/;
   return passwordRegex.test(password);
 }
 

@@ -1,393 +1,774 @@
-import React, {useEffect, useState} from "react";
-import * as Images from "../../assets/images";
-import {SearchedReplacements, CheckBoxData} from "../../components/Plant";
-import Select, { MultipleSelect, ReactMultiSelectInterface } from "../../components/Select";
+import React, { useEffect, useState } from 'react';
+import * as Images from '../../assets/images';
+import { SearchedReplacements, CheckBoxData } from '../../components/Plant';
+import Select, {
+  MultipleSelect,
+  ReactMultiSelectInterface,
+} from '../../components/Select';
 import {
-    getProduct,
-    getProductCategories,
-    getSearchReplacementData,
-    openDialog,
-    closeDialog,
-    saveIngredients,
-    startAnimation,
-    stopAnimation,
-    IngredientInterface,
-    setDefaultSearchReplacementData,
-    AddReplacementToList,
-    DeleteReplacementToList, pushAlertMessage,
-} from "../../slices";
-import { useAppDispatch, useAppSelector } from "../../hooks";
-import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
+  getProduct,
+  getProductCategories,
+  getSearchReplacementData,
+  openDialog,
+  closeDialog,
+  saveIngredients,
+  startAnimation,
+  stopAnimation,
+  IngredientInterface,
+  setDefaultSearchReplacementData,
+  AddReplacementToList,
+  DeleteReplacementToList,
+  pushAlertMessage,
+  getSuggestedSearchReplacementData
+} from '../../slices';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
 import {
-    decryptNumber, GetCategoryName, GetFilteredReplacements, NavigateWithToaster, ReplacementOptions
-} from "../../helper";
-import { ADD_INGREDIENTS } from "../../components/DialogComponents";
-import _ from "lodash";
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import {
+  decryptNumber,
+  GetCategoryName,
+  GetFilteredReplacements,
+  GetSuggestedFilteredReplacementsData,
+  NavigateWithToaster,
+  ReplacementOptions,
+  SuggestedReplacementOptions
+} from '../../helper';
+import { ADD_INGREDIENTS } from '../../components/DialogComponents';
+import _ from 'lodash';
 
 interface IObjectKeys {
-    [key: string]: any;
+  [key: string]: any;
 }
 
 interface SearchReplacementState extends IObjectKeys {
-    productName: string;
-    productCategory: string;
-    functionalities: string[];
-    functionalityOptions: string[];
-    smell: string[];
-    smellOptions: string[];
-    flavour: string[];
-    flavourOptions: string[];
-    viscosity: string[];
-    viscosityOptions: string[];
-    ph_value: string[];
-    phOptions: string[];
-    selectedIngredients: number[];
-    hideFilters: boolean;
-    search: string;
-    searchedIds: number[];
-    ingredientData: IngredientInterface[];
+  productName: string;
+  productCategory: string;
+  functionalities: string[];
+  functionalityOptions: string[];
+  emulsionCapacity: string[];
+  emulsionCapacityOptions: string[];
+  emulsionStability: string[];
+  emulsionStabilityOptions: string[];
+  hlb: string[];
+  hlbOptions: string[];
+  freezingPoint: string[];
+  freezingPointOptions: string[];
+  zetaPotential: string[];
+  zetaPotentialOptions: string[];
+  whc: string[];
+  whcOptions: string[];
+  ohc: string[];
+  ohcOptions: string[];
+  antioxidantActivity: string[];
+  antioxidantActivityOptions: string[];
+  titrableAcidity: string[];
+  titrableAcidityOptions: string[];
+  relativeSweetness: string[];
+  relativeSweetnessOptions: string[];
+  glycemixIndex: string[];
+  glycemixIndexOptions: string[];
+  smell: string[];
+  smellOptions: string[];
+  flavour: string[];
+  flavourOptions: string[];
+  viscosity: string[];
+  viscosityOptions: string[];
+  ph_value: string[];
+  phOptions: string[];
+  selectedIngredients: number[];
+  hideFilters: boolean;
+  search: string;
+  searchedIds: number[];
+  ingredientData: IngredientInterface[];
 }
 
 export const SearchReplacement = () => {
-    const dispatch = useAppDispatch();
-    const params = useParams();
-    const navigate = useNavigate();
-    const productId = decryptNumber(params.product_id);
-    if(isNaN(productId)){
-        return(<NavigateWithToaster  message={"product.invalidId"} type={'error'} to={'/'} replace={true}/>);
+  const dispatch = useAppDispatch();
+  const params = useParams();
+  const navigate = useNavigate();
+  const productId = decryptNumber(params.product_id);
+  if (isNaN(productId)) {
+    return (
+      <NavigateWithToaster
+        message={'product.invalidId'}
+        type={'error'}
+        to={'/'}
+        replace={true}
+      />
+    );
+  }
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  let selectedIds = [] as number[],
+    selectedData = searchParams && searchParams.get('selected');
+  if (selectedData) {
+    selectedIds = selectedData.split(',').map((id: string) => parseInt(id));
+  }
+
+  const [state, setState] = useState<SearchReplacementState>({
+    productName: '',
+    productCategory: '',
+    functionalities: [],
+    functionalityOptions: [],
+    emulsionCapacity: [],
+    emulsionCapacityOptions: [],
+    emulsionStability: [],
+    emulsionStabilityOptions: [],
+    hlb: [],
+    hlbOptions: [],
+    freezingPoint: [],
+    freezingPointOptions: [],
+    zetaPotential: [],
+    zetaPotentialOptions: [],
+    whc: [],
+    whcOptions: [],
+    ohc: [],
+    ohcOptions: [],
+    antioxidantActivity: [],
+    antioxidantActivityOptions: [],
+    titrableAcidity: [],
+    titrableAcidityOptions: [],
+    relativeSweetness: [],
+    relativeSweetnessOptions: [],
+    glycemixIndex: [],
+    glycemixIndexOptions: [],
+    smell: [],
+    smellOptions: [],
+    flavour: [],
+    flavourOptions: [],
+    viscosity: [],
+    viscosityOptions: [],
+    ph_value: [],
+    phOptions: [],
+    selectedIngredients: selectedIds,
+    hideFilters: false,
+    search: '',
+    searchedIds: [],
+    ingredientData: [],
+  });
+
+  const currentUser = useAppSelector((state) => state.auth.userDetails);
+  const productData = useAppSelector((state) => state.product.product);
+  const productCategories = useAppSelector(
+    (state) => state.productCategories.data
+  );
+  const { ingredients } = useAppSelector((state) => state.ingredients);
+  const { count: totalRecords, rows: replacementData } = useAppSelector(
+    (state) => state.searchReplacement.searchReplacements
+  );
+  const { count: totalSuggestedRecords, rows: suggestedReplacementData } = useAppSelector((state) => state.searchReplacement.suggestedSearchReplacements);
+
+  useEffect(() => {
+    async function GetData(id: number) {
+      await dispatch(setDefaultSearchReplacementData());
+      await dispatch(startAnimation());
+      await dispatch(getProductCategories());
+      await dispatch(getProduct(id, navigateToDashboard));
+      await dispatch(stopAnimation());
     }
 
-    const [searchParams, setSearchParams] = useSearchParams();
-    let selectedIds = [] as number[], selectedData = searchParams && searchParams.get('selected');
-    if (selectedData) {
-        selectedIds = selectedData.split(",").map((id: string) => parseInt(id));
+    if (productId) {
+      GetData(productId);
+    } else {
+      navigateToDashboard();
     }
+  }, [productId]);
 
-    const [state, setState] = useState<SearchReplacementState>({
-        productName: "",
-        productCategory: "",
-        functionalities: [],
-        functionalityOptions: [],
-        smell: [],
-        smellOptions: [],
-        flavour: [],
-        flavourOptions: [],
-        viscosity: [],
-        viscosityOptions: [],
-        ph_value: [],
-        phOptions: [],
-        selectedIngredients: selectedIds,
-        hideFilters: false,
-        search: "",
-        searchedIds: [],
-        ingredientData: []
-    });
+  useEffect(() => {
+    if (productData && productData.id === productId) {
+      if (currentUser && currentUser.id !== productData.user_id) {
+        dispatch(
+          pushAlertMessage({ type: 'error', message: 'permission.denied' })
+        );
+        navigate('/', { replace: true });
+      }
+    }
+  }, [productData]);
 
-    const currentUser  = useAppSelector((state) => state.auth.userDetails);
-    const productData = useAppSelector((state) => state.product.product);
-    const productCategories = useAppSelector((state) => state.productCategories.data);
-    const { ingredients } = useAppSelector((state) => state.ingredients);
-    const { count: totalRecords, rows: replacementData } = useAppSelector((state) => state.searchReplacement.searchReplacements);
+  useEffect(() => {
+    setState((prevState) => ({ ...prevState, ingredientData: ingredients }));
+  }, [ingredients, suggestedReplacementData]);
 
+  useEffect(() => {
+    async function GetData() {
+      await dispatch(startAnimation());
+      await GetReplacementFromApi(state.selectedIngredients);
+      await dispatch(stopAnimation());
+    }
+    GetData();
+  }, [state.ingredientData || state.selectedIngredients]);
 
-    useEffect(() => {
-        async function GetData(id: number) {
-            await dispatch(setDefaultSearchReplacementData());
-            await dispatch(startAnimation());
-            await dispatch(getProductCategories());
-            await dispatch(getProduct(id, navigateToDashboard));
-            await dispatch(stopAnimation());
+  const GetReplacementFromApi = async (
+    selectedIngredients: number[] = state.selectedIngredients,
+    ingredients: IngredientInterface[] = state.ingredientData
+  ) => {
+    let additivesIds: number[] = [];
+    ingredients &&
+      ingredients.map(({ additive_id, id }) => {
+        if (selectedIngredients.includes(id) && additive_id) {
+          additivesIds.push(additive_id);
         }
+      });
+    additivesIds = _.uniq(additivesIds);
+    if (
+      state.searchedIds &&
+      additivesIds &&
+      !_.isEqual(state.searchedIds.sort(), additivesIds.sort())
+    ) {
+      if (additivesIds.length > 0) {
+        await dispatch(
+          getSearchReplacementData(productId, { additivesId: additivesIds })
+        );
+        await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
+      } else {
+        await dispatch(setDefaultSearchReplacementData());
+      }
+      setState((prevState) => ({ ...prevState, searchedIds: additivesIds }));
+    }
+  };
 
-        if (productId) {
-            GetData(productId);
-        } else {
-            navigateToDashboard();
-        }
-    }, [productId]);
+  const addReplacementToList = async (extractionId: number) => {
+    await dispatch(startAnimation());
+    await dispatch(AddReplacementToList(productId, extractionId));
+    await dispatch(stopAnimation());
+  };
 
-    useEffect(() => {
-        if (productData && productData.id === productId) {
-            if(currentUser && currentUser.id !== productData.user_id){
-                dispatch(pushAlertMessage({type: "error", message: "permission.denied"}))
-                navigate('/', {replace: true});
+  const deleteReplacementToList = async (
+    plantAdditiveReplacementId: number
+  ) => {
+    await dispatch(startAnimation());
+    await dispatch(
+      DeleteReplacementToList(productId, plantAdditiveReplacementId)
+    );
+    await dispatch(stopAnimation());
+  };
+
+  const navigateToDashboard = () => {
+    navigate('/', { replace: true });
+  };
+
+  useEffect(() => {
+    setReplacementData();
+  }, [replacementData, suggestedReplacementData]);
+
+  const setReplacementData = () => {
+    const smellOptionsArr = [...(ReplacementOptions(replacementData)).smellOptions, ...SuggestedReplacementOptions(suggestedReplacementData).smellOptions];
+    const functionalityOptionsArr = [...(ReplacementOptions(replacementData)).functionalityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).functionalityOptions];
+    const viscosityOptionsArr = [...(ReplacementOptions(replacementData)).viscosityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).viscosityOptions];
+    const flavourOptionsArr = [...(ReplacementOptions(replacementData)).flavourOptions, ...SuggestedReplacementOptions(suggestedReplacementData).flavourOptions];
+    const phOptionsArr = [...(ReplacementOptions(replacementData)).phOptions, ...SuggestedReplacementOptions(suggestedReplacementData).phOptions];
+    const ohcOptionsArr = [...(ReplacementOptions(replacementData)).ohcOptions, ...SuggestedReplacementOptions(suggestedReplacementData).ohcOptions];
+    const whcOptionsArr = [...(ReplacementOptions(replacementData)).whcOptions, ...SuggestedReplacementOptions(suggestedReplacementData).whcOptions];
+    // const emulsionCapacityOptionsArr = [...(ReplacementOptions(replacementData)).emulsionCapacityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).emulsionCapacityOptions];
+    const emulsionStabilityOptionsArr = [...(ReplacementOptions(replacementData)).emulsionStabilityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).emulsionStabilityOptions];
+    const hlbOptionsArr = [...(ReplacementOptions(replacementData)).hlbOptions, ...SuggestedReplacementOptions(suggestedReplacementData).hlbOptions];
+    const freezingPointOptionsArr = [...(ReplacementOptions(replacementData)).freezingPointOptions, ...SuggestedReplacementOptions(suggestedReplacementData).freezingPointOptions];
+    const zetaPotentialOptionsArr = [...(ReplacementOptions(replacementData)).zetaPotentialOptions, ...SuggestedReplacementOptions(suggestedReplacementData).zetaPotentialOptions];
+    const antioxidantActivityOptionsArr = [...(ReplacementOptions(replacementData)).antioxidantActivityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).antioxidantActivityOptions];
+    // const titrableAcidityOptionsArr = [...(ReplacementOptions(replacementData)).titrableAcidityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).titrableAcidityOptions];
+    const relativeSweetnessOptionsArr = [...(ReplacementOptions(replacementData)).relativeSweetnessOptions, ...SuggestedReplacementOptions(suggestedReplacementData).relativeSweetnessOptions];
+    const glycemixIndexOptionsArr = [...(ReplacementOptions(replacementData)).glycemixIndexOptions, ...SuggestedReplacementOptions(suggestedReplacementData).glycemixIndexOptions];
+    setState((prevState) => ({
+      ...prevState,
+      ohcOptions: [...ohcOptionsArr.filter((item, index) => ohcOptionsArr.indexOf(item) === index)],
+      whcOptions: [...whcOptionsArr.filter((item, index) => whcOptionsArr.indexOf(item) === index)],
+      // emulsionCapacityOptions: [...emulsionCapacityOptionsArr.filter((item, index) => emulsionCapacityOptionsArr.indexOf(item) === index)],
+      emulsionStabilityOptions: [...emulsionStabilityOptionsArr.filter((item, index) => emulsionStabilityOptionsArr.indexOf(item) === index)],
+      hlbOptions: [...hlbOptionsArr.filter((item, index) => hlbOptionsArr.indexOf(item) === index)],
+      freezingPointOptions: [...freezingPointOptionsArr.filter((item, index) => freezingPointOptionsArr.indexOf(item) === index)],
+      zetaPotentialOptions: [...zetaPotentialOptionsArr.filter((item, index) => zetaPotentialOptionsArr.indexOf(item) === index)],
+      antioxidantActivityOptions: [...antioxidantActivityOptionsArr.filter((item, index) => antioxidantActivityOptionsArr.indexOf(item) === index)],
+      // titrableAcidityOptions: [...titrableAcidityOptionsArr.filter((item, index) => titrableAcidityOptionsArr.indexOf(item) === index)],
+      relativeSweetnessOptions: [...relativeSweetnessOptionsArr.filter((item, index) => relativeSweetnessOptionsArr.indexOf(item) === index)],
+      glycemixIndexOptions: [...glycemixIndexOptionsArr.filter((item, index) => glycemixIndexOptionsArr.indexOf(item) === index)],
+      smellOptions : [...smellOptionsArr.filter((item, index) => smellOptionsArr.indexOf(item) === index)], 
+      viscosityOptions: [...viscosityOptionsArr.filter((item, index) => viscosityOptionsArr.indexOf(item) === index)], 
+      functionalityOptions: [...functionalityOptionsArr.filter((item, index) => functionalityOptionsArr.indexOf(item) === index)], 
+      flavourOptions: [...flavourOptionsArr.filter((item, index) => flavourOptionsArr.indexOf(item) === index)], 
+      phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)]
+    }));
+  };
+
+  useEffect(() => {
+    setProductData();
+  }, [productData]);
+
+  const setProductData = () => {
+    if (productData) {
+      const { product_name, product_category_id } = productData;
+      setState((prevState) => ({
+        ...prevState,
+        productName: product_name,
+        productCategory: GetCategoryName(
+          product_category_id,
+          productCategories
+        ),
+      }));
+    }
+  };
+
+  const handleSelect = (e: ReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setState({ ...state, [name]: value });
+  };
+
+  const toggleValue = (name: any) => {
+    setState({ ...state, [name]: !state[name] });
+  };
+
+  const setIngredients = async (selected: number[]) => {
+    await setSearchParams({ selected: selected.join(',') });
+    await setState((prevProps) => ({
+      ...prevProps,
+      selectedIngredients: selected,
+    }));
+    await dispatch(startAnimation());
+    await GetReplacementFromApi(selected);
+    await dispatch(stopAnimation());
+  };
+
+  const searchByName = (search: string) => {
+    setState({ ...state, search: search });
+  };
+
+  const openAddIngredientModal = () => {
+    dispatch(
+      openDialog({
+        config: ADD_INGREDIENTS,
+        options: {
+          submit: async (tags: string[]) => {
+            if (tags.length > 0) {
+              let formData = new FormData();
+              formData.append(`ingredients`, tags.join(','));
+              formData.append('addIngredient', 'true');
+              await dispatch(startAnimation());
+              await dispatch(
+                saveIngredients(productId, formData, true, setNewIngredient)
+              );
+              await dispatch(stopAnimation());
+              closeDialogBox();
             }
-        }
-    }, [productData]);
+          },
+          defaultTags: [],
+          existingTags: [],
+        },
+      })
+    );
+  };
 
+  const setNewIngredient = (newIngredients: IngredientInterface[]) => {
+    const ids =
+      newIngredients &&
+      newIngredients.map((ingredient: IngredientInterface) => ingredient.id);
+    setIngredients([...state.selectedIngredients, ...ids]);
+  };
 
-    useEffect(() => {
-        setState(prevState => ({...prevState, ingredientData: ingredients}))
-    }, [ingredients]);
+  const closeDialogBox = () => {
+    dispatch(closeDialog());
+  };
 
-    useEffect(() => {
-        async function GetData() {
-            await dispatch(startAnimation());
-            await GetReplacementFromApi(state.selectedIngredients);
-            await dispatch(stopAnimation());
-        }
-        GetData();
-    }, [state.ingredientData || state.selectedIngredients]);
+  const replacementRecords = GetFilteredReplacements(replacementData, {
+    search: state.search,
+    functionalityOptions: state.functionalities,
+    flavourOptions: state.flavour,
+    smellOptions: state.smell,
+    viscosityOptions: state.viscosity,
+    phOptions: state.ph_value,
+    emulsionCapacityOptions: state.emulsionCapacity,
+    emulsionStabilityOptions: state.emulsionStability,
+    hlbOptions: state.hlb,
+    freezingPointOptions: state.freezingPoint,
+    zetaPotentialOptions: state.zetaPotential,
+    whcOptions: state.whc,
+    ohcOptions: state.ohc,
+    antioxidantActivityOptions: state.antioxidantActivity,
+    titrableAcidityOptions: state.titrableAcidity,
+    relativeSweetnessOptions: state.relativeSweetness,
+    glycemixIndexOptions: state.glycemixIndex
+  });
 
-    const GetReplacementFromApi = async (selectedIngredients: number[] = state.selectedIngredients, ingredients: IngredientInterface[] = state.ingredientData) =>{
-        let additivesIds: number[] = [];
-        ingredients && ingredients.map(({additive_id, id})=>{
-            if(selectedIngredients.includes(id) && additive_id){
-                additivesIds.push(additive_id);
-            }
-        });
-        additivesIds = _.uniq(additivesIds);
-        if(state.searchedIds && additivesIds && !(_.isEqual(state.searchedIds.sort(), additivesIds.sort()))){
-            if(additivesIds.length > 0){
-                await dispatch(getSearchReplacementData(productId,{additivesId: additivesIds}));
-            } else {
-                await dispatch(setDefaultSearchReplacementData());
-            }
-            setState(prevState => ({...prevState, searchedIds: additivesIds}));
-        }
+const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
+    search: state.search,
+    functionalityOptions: state.functionalities,
+    flavourOptions: state.flavour,
+    smellOptions: state.smell,
+    viscosityOptions: state.viscosity,
+    phOptions: state.ph_value,
+    emulsionCapacityOptions: state.emulsionCapacity,
+    emulsionStabilityOptions: state.emulsionStability,
+    hlbOptions: state.hlb,
+    freezingPointOptions: state.freezingPoint,
+    zetaPotentialOptions: state.zetaPotential,
+    whcOptions: state.whc,
+    ohcOptions: state.ohc,
+    antioxidantActivityOptions: state.antioxidantActivity,
+    titrableAcidityOptions: state.titrableAcidity,
+    relativeSweetnessOptions: state.relativeSweetness,
+    glycemixIndexOptions: state.glycemixIndex
+  });
+
+  let filterExist = false;
+  if (state.functionalityOptions && state.functionalityOptions.length) {
+    filterExist = true;
+    if(state.functionalities.includes("Emulsifier")){
+      if (state.emulsionCapacityOptions && state.emulsionCapacityOptions.length) {
+        filterExist = true;
+      } else if(state.emulsionStabilityOptions && state.emulsionStabilityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.hlbOptions && state.hlbOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      } else if(state.zetaPotentialOptions && state.zetaPotentialOptions.length) {
+        filterExist = true;
+      }
+    } else if(["Stabilizer", "Stabiliser"].some((val) => state.functionalities.includes(val))){
+      if (state.emulsionStabilityOptions && state.emulsionStabilityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Antioxidant")){
+      if (state.antioxidantActivityOptions && state.antioxidantActivityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Acidity regulator")){
+      if (state.titrableAcidityOptions && state.titrableAcidityOptions.length) {
+        filterExist = true;
+      } else if(state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Thickener")){
+      if (state.viscosityOptions && state.viscosityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.ohcOptions && state.ohcOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Bulking agent")){
+      if (state.viscosityOptions && state.viscosityOptions.length) {
+        filterExist = true;
+      } else if(state.whcOptions && state.whcOptions.length) {
+        filterExist = true;
+      } else if(state.ohcOptions && state.ohcOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
+    } else if(state.functionalities.includes("Sweetener")){
+      if (state.phOptions && state.phOptions.length) {
+        filterExist = true;
+      } else if(state.relativeSweetnessOptions && state.relativeSweetnessOptions.length) {
+        filterExist = true;
+      } else if(state.glycemixIndexOptions && state.glycemixIndexOptions.length) {
+        filterExist = true;
+      } else if(state.freezingPointOptions && state.freezingPointOptions.length) {
+        filterExist = true;
+      }
     }
+  } 
+  // else if (state.smellOptions && state.smellOptions.length) {
+  //   filterExist = true;
+  // } else if (state.flavourOptions && state.flavourOptions.length) {
+  //   filterExist = true;
+  // } else if (state.viscosityOptions && state.viscosityOptions.length) {
+  //   filterExist = true;
+  // } else if (state.phOptions && state.phOptions.length) {
+  //   filterExist = true;
+  // }
 
-    const addReplacementToList = async (extractionId: number) =>{
-        await dispatch(startAnimation());
-        await dispatch(AddReplacementToList(productId, extractionId));
-        await dispatch(stopAnimation());
-    }
+  return (
+    <>
+      <section className="search-banner searchBg">
+        <div className="container">
+          <div className="d-flex mb-4">
+            <Link
+              to={`/productDetail/${params.product_id}`}
+              className="backBtn"
+            >
+              <i className="fa-solid fa-angle-left me-2" /> Back
+            </Link>
+          </div>
+          <div className="searchHeading d-flex flex-wrap mb-3">
+            <div className="text-capitalize searchText">
+              {state.productName.toLowerCase()}
+            </div>
+            <span className="text-capitalize">
+              {state.productCategory.toLowerCase()}
+            </span>
+          </div>
 
-    const deleteReplacementToList = async (plantAdditiveReplacementId: number) =>{
-        await dispatch(startAnimation());
-        await dispatch(DeleteReplacementToList(productId, plantAdditiveReplacementId));
-        await dispatch(stopAnimation());
-    }
+          <CheckBoxData
+            selected={state.selectedIngredients}
+            ingredients={ingredients}
+            submit={setIngredients}
+          />
+          {/*<a href="edit-ingredients.html" className="btn-primary searchBtn searchBtn1 padd50">Show More</a>*/}
 
-    const navigateToDashboard = () => {
-        navigate('/', {replace: true});
-    }
+          <div className="row">
+            <div className="col-sm-12">
+              <div className="adIngredients">
+                <span
+                  className="addADDItive cursor-pointer"
+                  onClick={openAddIngredientModal}
+                >
+                  <img className="me-1" src={Images.PlusGreenSvg} />
+                  Add Ingredients
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    useEffect(() => {
-        setReplacementData();
-    }, [replacementData]);
+      <section className="searchResults">
+        <div className="container">
+          <div className="row">
+            <div
+              className={`col-sm-3 searchLeft ${
+                state.hideFilters ? 'visually-hidden' : ''
+              } ${filterExist ? '' : 'display-none'}`}
+            >
+              <div className="filterHeading">
+                <span
+                  className="filterToggle ToggleIcon cursor-pointer"
+                  onClick={() => toggleValue('hideFilters')}
+                >
+                  <img src={Images.LeftIconSvg} className="me-2" /> Filters
+                </span>
+                <span>
+                  <img src={Images.ToggleIconSvg} className="ms-2" />
+                </span>
+              </div>
 
+              <div className="searchCardBox">
+                <MultiSelectOption
+                  selected={state.functionalities}
+                  title={'Functionalities'}
+                  placeholder={'Select Functionalities'}
+                  name="functionalities"
+                  onChange={handleSelect}
+                  options={state.functionalityOptions}
+                  className="multi-form-select"
+                />
 
-    const setReplacementData = () => {
-        setState(prevState => ({...prevState, ...ReplacementOptions(replacementData)}));
-    }
+                {/* <MultiSelectOption
+                  selected={state.smell}
+                  title={'Smell'}
+                  placeholder={'Select Smell'}
+                  name="smell"
+                  onChange={handleSelect}
+                  options={state.smellOptions}
+                  className="multi-form-select"
+                />
 
-    useEffect(() => {
-        setProductData();
-    }, [productData]);
+                <MultiSelectOption
+                  selected={state.flavour}
+                  title={'Flavour'}
+                  placeholder={'Select Flavour'}
+                  name="flavour"
+                  onChange={handleSelect}
+                  options={state.flavourOptions}
+                  className="multi-form-select"
+                /> */}
 
-    const setProductData = () => {
-        if (productData) {
-            const {product_name, product_category_id} = productData;
-            setState(prevState => ({
-                ...prevState,
-                productName: product_name, productCategory: GetCategoryName(product_category_id, productCategories)
-            }));
-        }
-    }
+                {(["Thickener","Bulking agent"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.viscosity}
+                  title={'Viscosity'}
+                  placeholder={'Select Viscosity'}
+                  name="viscosity"
+                  onChange={handleSelect}
+                  options={state.viscosityOptions}
+                  className="multi-form-select"
+                />}
 
-    const handleSelect = (e: ReactMultiSelectInterface) => {
-        const {name, value} = e.target;
-        setState({...state, [name]: value});
-    }
+                {(["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].some(value => state.functionalities.includes(value))) &&<MultiSelectOption
+                  selected={state.ph_value}
+                  title={'pH'}
+                  placeholder={'Select pH'}
+                  name="ph_value"
+                  onChange={handleSelect}
+                  options={state.phOptions}
+                  className="multi-form-select"
+                />}
 
-    const toggleValue = (name: any) => {
-        setState({...state, [name]: !state[name]});
-    }
+                {(["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.freezingPoint}
+                  title={'Freezing Point'}
+                  placeholder={'Select Freezing Point'}
+                  name="freezingPoint"
+                  onChange={handleSelect}
+                  options={state.freezingPointOptions}
+                  className="multi-form-select"
+                />}
 
-    const setIngredients = async (selected: number[]) => {
-        await setSearchParams({selected: selected.join(",")});
-        await setState(prevProps => ({...prevProps, selectedIngredients: selected}));
-        await dispatch(startAnimation());
-        await GetReplacementFromApi(selected);
-        await dispatch(stopAnimation());
-    }
+              {(["Thickener","Bulking agent","Stabilizer", "Stabiliser"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.whc}
+                  title={'WHC'}
+                  placeholder={'Select WHC'}
+                  name="whc"
+                  onChange={handleSelect}
+                  options={state.whcOptions}
+                  className="multi-form-select"
+                />}
 
-    const searchByName = (search: string) =>{
-        setState({...state, search: search});
-    }
+              {(["Thickener","Bulking agent"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.ohc}
+                  title={'OHC'}
+                  placeholder={'Select OHC'}
+                  name="ohc"
+                  onChange={handleSelect}
+                  options={state.ohcOptions}
+                  className="multi-form-select"
+                />}
 
-    const openAddIngredientModal = () => {
-        dispatch(openDialog({
-            config: ADD_INGREDIENTS,
-            options: {
-                submit: async (tags: string[]) => {
-                    if (tags.length > 0) {
-                        let formData = new FormData();
-                        formData.append(`ingredients`, tags.join(","));
-                        formData.append("addIngredient", "true");
-                        await dispatch(startAnimation());
-                        await dispatch(saveIngredients(productId, formData, true, setNewIngredient));
-                        await dispatch(stopAnimation());
-                        closeDialogBox();
-                    }
-                },
-                defaultTags: [],
-                existingTags: []
-            }
-        }));
-    }
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.emulsionCapacity}
+                  title={'Emulsion Capacity'}
+                  placeholder={'Select Emulsion Capacity'}
+                  name="emulsionCapacity"
+                  onChange={handleSelect}
+                  options={state.emulsionCapacityOptions}
+                  className="multi-form-select"
+                />}
 
-    const setNewIngredient = (newIngredients: IngredientInterface[]) =>{
-        const ids = newIngredients && newIngredients.map((ingredient: IngredientInterface)=> ingredient.id);
-        setIngredients([...state.selectedIngredients,...ids]);
-    }
+                {(["Emulsifier","Stabilizer", "Stabiliser"].some(value => state.functionalities.includes(value))) && <MultiSelectOption
+                  selected={state.emulsionStability}
+                  title={'Emulsion Stability'}
+                  placeholder={'Select Emulsion Stability'}
+                  name="emulsionStability"
+                  onChange={handleSelect}
+                  options={state.emulsionStabilityOptions}
+                  className="multi-form-select"
+                />}
 
-    const closeDialogBox = () =>{
-        dispatch(closeDialog());
-    }
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.hlb}
+                  title={'HLB'}
+                  placeholder={'Select HLB'}
+                  name="hlb"
+                  onChange={handleSelect}
+                  options={state.hlbOptions}
+                  className="multi-form-select"
+                />}
 
+                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                  selected={state.zetaPotential}
+                  title={'Zeta Potential'}
+                  placeholder={'Select Zeta Potential'}
+                  name="zetaPotential"
+                  onChange={handleSelect}
+                  options={state.zetaPotentialOptions}
+                  className="multi-form-select"
+                />}
 
-    const replacementRecords = GetFilteredReplacements(replacementData, {
-        search: state.search,
-        functionalityOptions: state.functionalities,
-        flavourOptions: state.flavour,
-        smellOptions: state.smell,
-        viscosityOptions: state.viscosity,
-        phOptions: state.ph_value
-    });
-
-    let filterExist = false;
-    if(state.functionalityOptions && state.functionalityOptions.length){
-        filterExist = true
-    } else if(state.smellOptions && state.smellOptions.length){
-        filterExist = true
-    } else if(state.flavourOptions && state.flavourOptions.length){
-        filterExist = true
-    } else if(state.viscosityOptions && state.viscosityOptions.length){
-        filterExist = true
-    } else if(state.phOptions && state.phOptions.length){
-        filterExist = true
-    }
-
-    return(
-        <>
-            <section className="search-banner searchBg">
-                <div className="container">
-                    <div className="d-flex mb-4">
-                        <Link to={`/productDetail/${params.product_id}`} className="backBtn">
-                            <i className="fa-solid fa-angle-left me-2"/> Back
-                        </Link>
-                    </div>
-                    <div className="searchHeading d-flex flex-wrap mb-3">
-                        <div className="text-capitalize searchText">{state.productName.toLowerCase()}</div>
-                        <span className="text-capitalize">{state.productCategory.toLowerCase()}</span>
-                    </div>
-
-                    <CheckBoxData selected={state.selectedIngredients}
-                                  ingredients={ingredients}
-                                  submit={setIngredients}/>
-                    {/*<a href="edit-ingredients.html" className="btn-primary searchBtn searchBtn1 padd50">Show More</a>*/}
-
-
-                    <div className="row">
-                        <div className="col-sm-12">
-                            <div className="adIngredients">
-                                <span className="addADDItive cursor-pointer" onClick={openAddIngredientModal}>
-                                    <img className="me-1" src={Images.PlusGreenSvg}/>
-                                    Add Ingredients
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-            <section className="searchResults">
-                <div className="container">
-                    <div className="row">
-                        <div className={`col-sm-3 searchLeft ${state.hideFilters ? 'visually-hidden' : ''} ${filterExist ? '' : 'display-none'}`}>
-                            <div className="filterHeading">
-                                <span className="filterToggle ToggleIcon cursor-pointer"
-                                      onClick={() => toggleValue("hideFilters")}>
-                                    <img src={Images.LeftIconSvg} className="me-2"/> Filters
-                                </span>
-                                <span>
-                                    <img src={Images.ToggleIconSvg} className="ms-2"/>
-                                </span>
-                            </div>
-
-                            <div className="searchCardBox">
-                                <MultiSelectOption selected={state.functionalities}
-                                                   title={"Functionalities"}
-                                                   placeholder={"Select Functionalities"}
-                                                   name="functionalities"
-                                                   onChange={handleSelect}
-                                                   options={state.functionalityOptions}
-                                                   className="multi-form-select"/>
-
-
-                                <MultiSelectOption selected={state.smell}
-                                                   title={"Smell"}
-                                                   placeholder={"Select Smell"}
-                                                   name="smell"
-                                                   onChange={handleSelect}
-                                                   options={state.smellOptions}
-                                                   className="multi-form-select"/>
-
-                                <MultiSelectOption selected={state.flavour}
-                                                   title={"Flavour"}
-                                                   placeholder={"Select Flavour"}
-                                                   name="flavour"
-                                                   onChange={handleSelect}
-                                                   options={state.flavourOptions}
-                                                   className="multi-form-select"/>
-
-                                <MultiSelectOption selected={state.viscosity}
-                                                   title={"Viscosity"}
-                                                   placeholder={"Select Viscosity"}
-                                                   name="viscosity"
-                                                   onChange={handleSelect}
-                                                   options={state.viscosityOptions}
-                                                   className="multi-form-select"/>
-
-                                <MultiSelectOption selected={state.ph_value}
-                                                   title={"pH"}
-                                                   placeholder={"Select pH"}
-                                                   name="ph_value"
-                                                   onChange={handleSelect}
-                                                   options={state.phOptions}
-                                                   className="multi-form-select"/>
-                            </div>
-                        </div>
-                        <SearchedReplacements hideFilters={state.hideFilters && filterExist}
-                                              addReplacementToList={addReplacementToList}
-                                              deleteReplacementToList={deleteReplacementToList}
-                                              records={replacementRecords}
-                                              search={searchByName}
-                                              encryptedProductId={params.product_id}
-                                              toggleFilters={() => toggleValue("hideFilters")}/>
-
-                    </div>
-                </div>
-            </section>
-        </>
-    )
-}
+                {state.functionalities.includes("Antioxidant") && <MultiSelectOption
+                  selected={state.antioxidantActivity}
+                  title={'Antioxidant Activity'}
+                  placeholder={'Select Antioxidant Activity'}
+                  name="antioxidantActivity"
+                  onChange={handleSelect}
+                  options={state.antioxidantActivityOptions}
+                  className="multi-form-select"
+                />}
+                
+                {/* {state.functionalities.includes("Acidity regulator") && <MultiSelectOption
+                  selected={state.titrableAcidity}
+                  title={'Titrable Acidity'}
+                  placeholder={'Select Titrable Acidity'}
+                  name="titrableAcidity"
+                  onChange={handleSelect}
+                  options={state.titrableAcidityOptions}
+                  className="multi-form-select"
+                />} */}
+                
+                {state.functionalities.includes("Sweetener") && <MultiSelectOption
+                  selected={state.relativeSweetness}
+                  title={'Relative Sweetness'}
+                  placeholder={'Select Relative Sweetness'}
+                  name="relativeSweetness"
+                  onChange={handleSelect}
+                  options={state.relativeSweetnessOptions}
+                  className="multi-form-select"
+                />}
+                
+                {state.functionalities.includes("Sweetener") && <MultiSelectOption
+                  selected={state.glycemixIndex}
+                  title={'Glycemic Index'}
+                  placeholder={'Select Glycemic Index'}
+                  name="glycemixIndex"
+                  onChange={handleSelect}
+                  options={state.glycemixIndexOptions}
+                  className="multi-form-select"
+                />}
+              </div>
+            </div>
+      <div className="col searchRight">
+            <SearchedReplacements
+              hideFilters={state.hideFilters && filterExist}
+              addReplacementToList={addReplacementToList}
+              deleteReplacementToList={deleteReplacementToList}
+              records={replacementRecords}
+              search={searchByName}
+              encryptedProductId={params.product_id}
+              toggleFilters={() => toggleValue('hideFilters')}
+            />
+              <SearchedReplacementsSuggestions 
+                  records={suggestedReplacementRecords}
+                  encryptedProductId={params.product_id}
+                  addReplacementToList={addReplacementToList}
+                  deleteReplacementToList={deleteReplacementToList}
+                  hideFilters={state.hideFilters && filterExist}
+                  toggleFilters={() => toggleValue("hideFilters")}
+                />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
 
 interface MultiOptionProps {
-    onChange: Function;
-    value: number[] | string[] | null;
-    options: number[] | string[] | null;
-    title: string;
-    classname?: string;
+  onChange: Function;
+  value: number[] | string[] | null;
+  options: number[] | string[] | null;
+  title: string;
+  classname?: string;
 }
 
-const MultiSelectOption = (props: MultiOptionProps) =>{
+const MultiSelectOption = (props: MultiOptionProps) => {
+  const { title, options, ...otherProps } = props;
+  if (!(options && options.length > 0)) {
+    return null;
+  }
 
-    const {title, options, ...otherProps} = props;
-    if(!(options && options.length > 0)){
-        return null;
-    }
-
-
-    return(
-        <>
-            <div className="form-outline mb-4 formInput">
-                <label className="form-label">{title}</label>
-                <MultipleSelect {...otherProps} options={options}/>
-            </div>
-        </>
-    )
-}
+  return (
+    <>
+      <div className="form-outline mb-4 formInput">
+        <label className="form-label">{title}</label>
+        <MultipleSelect {...otherProps} options={options} />
+      </div>
+    </>
+  );
+};

@@ -9,13 +9,13 @@ import { Provider } from 'react-redux';
 import { store } from './store';
 import App from './App';
 import theme from './theme';
-import Toaster from "./components/Toaster";
-import Animation from "./components/Animation";
-import DialogContainer from "./components/Dialog/DialogContainer";
-import "./assets/css/products.css";
+import Toaster from './components/Toaster';
+import Animation from './components/Animation';
+import DialogContainer from './components/Dialog/DialogContainer';
+import './assets/css/products.css';
 import './assets/css/toaster.css';
-import "./assets/css/style.css";
-import { ScrollToTop } from "./helper";
+import './assets/css/style.css';
+import { ScrollToTop } from './helper';
 const container = document.getElementById('root');
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const root = createRoot(container!);
@@ -28,11 +28,11 @@ root.render(
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <BrowserRouter>
-            <Toaster />
-            <App />
-            <Animation />
-            <ScrollToTop />
-            <DialogContainer />
+          <Toaster />
+          <App />
+          <Animation />
+          <ScrollToTop />
+          <DialogContainer />
         </BrowserRouter>
       </PersistGate>
     </Provider>

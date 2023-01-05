@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { RootState, AppDispatch } from '../store';
 import * as AuthService from '../services/auth';
-import { pushAlertMessage } from "./alerts";
+import { pushAlertMessage } from './alerts';
 
 export enum AUTH_STATUS {
   SUCCESS,
@@ -92,7 +92,10 @@ export const authSlice = createSlice({
       state.userDetails = null;
       state.status = AUTH_STATUS.FAILED;
     },
-    loginSucceeded: (state, action: PayloadAction<UserDetailInterface | null>) => {
+    loginSucceeded: (
+      state,
+      action: PayloadAction<UserDetailInterface | null>
+    ) => {
       state.userDetails = action.payload;
       state.status = AUTH_STATUS.SUCCESS;
     },
@@ -102,7 +105,10 @@ export const authSlice = createSlice({
       state.userDetails = null;
       state.status = AUTH_STATUS.INPROGRESS;
     },
-    forgotPasswordResult: (state, action: PayloadAction<Partial<AuthState>>) => {
+    forgotPasswordResult: (
+      state,
+      action: PayloadAction<Partial<AuthState>>
+    ) => {
       state.successMsg = action.payload.successMsg || '';
       state.errorMsg = action.payload.errorMsg || '';
       state.status = AUTH_STATUS.FAILED;
@@ -117,9 +123,12 @@ export const authSlice = createSlice({
       state.errorMsg = action.payload.errorMsg || '';
       state.status = AUTH_STATUS.FAILED;
     },
-    updateUserDetail: (state, action: PayloadAction<Partial<UserDetailPayload>>) => {
-      if(state.userDetails){
-        state.userDetails = {...state.userDetails, ...action.payload};
+    updateUserDetail: (
+      state,
+      action: PayloadAction<Partial<UserDetailPayload>>
+    ) => {
+      if (state.userDetails) {
+        state.userDetails = { ...state.userDetails, ...action.payload };
       }
     },
   },
@@ -136,13 +145,14 @@ export const {
   forgotPasswordResult,
   verifyOtpResult,
   resetPasswordResult,
-  updateUserDetail
+  updateUserDetail,
 } = authSlice.actions;
 
-
-export const login = (email: string, password: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+export const login =
+  (email: string, password: string, callback: VoidFunction) =>
+  async (dispatch: AppDispatch) => {
     dispatch(serviceInProgress());
-    const response = await AuthService.login({email, password});
+    const response = await AuthService.login({ email, password });
     if (!response.status) {
       // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
       dispatch(loginFailed(response.errorMsg));
@@ -150,65 +160,110 @@ export const login = (email: string, password: string, callback: VoidFunction) =
       dispatch(loginSucceeded(response.data));
       callback();
     }
-}
+  };
 
-export const forgotPassword = (email: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
-  dispatch(serviceInProgress());
-  const { status, ...response } = await AuthService.forgotPassword({email});
-  if (!status) {
-    // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
-    dispatch(forgotPasswordResult(response));
-  } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
-    dispatch(forgotPasswordResult(response));
-    callback();
-  }
-}
+export const forgotPassword =
+  (email: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
+    dispatch(serviceInProgress());
+    const { status, ...response } = await AuthService.forgotPassword({ email });
+    if (!status) {
+      // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+      dispatch(forgotPasswordResult(response));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.successMsg })
+      );
+      dispatch(forgotPasswordResult(response));
+      callback();
+    }
+  };
 
-export const verifyOtp = (email: string, otp: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
-  dispatch(serviceInProgress());
-  const { status, ...response} = await AuthService.verifyOtp({email, otp});
-  if (!status) {
-    // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
-    dispatch(verifyOtpResult(response));
-  } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
-    callback();
-  }
-}
+export const verifyOtp =
+  (email: string, otp: string, callback: VoidFunction) =>
+  async (dispatch: AppDispatch) => {
+    dispatch(serviceInProgress());
+    const { status, ...response } = await AuthService.verifyOtp({ email, otp });
+    if (!status) {
+      // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+      dispatch(verifyOtpResult(response));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.successMsg })
+      );
+      callback();
+    }
+  };
 
-export const resetPassword = (email: string, otp: string, newPassword: string, confirmPassword: string, callback: VoidFunction) => async (dispatch: AppDispatch) => {
-  dispatch(serviceInProgress());
-  const { status, ...response } = await AuthService.resetPassword({email, otp, newPassword, confirmPassword});
-  if (!status) {
-    // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
-    dispatch(resetPasswordResult(response));
-  } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.successMsg}));
-    callback();
-  }
-};
+export const resetPassword =
+  (
+    email: string,
+    otp: string,
+    newPassword: string,
+    confirmPassword: string,
+    callback: VoidFunction
+  ) =>
+  async (dispatch: AppDispatch) => {
+    dispatch(serviceInProgress());
+    const { status, ...response } = await AuthService.resetPassword({
+      email,
+      otp,
+      newPassword,
+      confirmPassword,
+    });
+    if (!status) {
+      // dispatch(pushAlertMessage({type: 'error', message: response.errorMsg}));
+      dispatch(resetPasswordResult(response));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.successMsg })
+      );
+      callback();
+    }
+  };
 
-export const changePassword = (params: ChangePasswordParams, callback: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
-  const { status, ...response } = await AuthService.changePassword(params);
-  if(!status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
-  } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.message}));
-  }
-  callback(status, response);
-}
+export const changePassword =
+  (
+    params: ChangePasswordParams,
+    callback: (status: boolean, response: any) => void
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await AuthService.changePassword(params);
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback(status, response);
+  };
 
-export const updateDetail = (params: FormData, callback: (status: boolean, response: any) => void) => async (dispatch: AppDispatch) => {
-  const { status, ...response } = await AuthService.updateDetail(params);
-  if(!status) {
-    dispatch(pushAlertMessage({type: 'error', message: response.message, skip: response.errors?.length > 0}));
-  } else {
-    dispatch(pushAlertMessage({type: 'success', message: response.message}));
-    dispatch(updateUserDetail(response.data));
-  }
-  callback(status, response);
-};
+export const updateDetail =
+  (params: FormData, callback: (status: boolean, response: any) => void) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await AuthService.updateDetail(params);
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(updateUserDetail(response.data));
+    }
+    callback(status, response);
+  };
 
 // Other code such as selectors can use the imported `RootState` type
 export const selectAuthStatus = (state: RootState) => state.auth.status;

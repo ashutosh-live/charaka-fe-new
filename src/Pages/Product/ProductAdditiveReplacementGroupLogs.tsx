@@ -1,0 +1,753 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import {
+  AddReplacementGroupLog,
+  getProductCategories,
+  GetReplacementGroupLog,
+  GetReplacementGroupLogTags,
+  ProductReplacementGroupLogsFileInterface,
+  pushAlertMessage,
+  setDefaultReplacementGroupLog,
+  startAnimation,
+  stopAnimation,
+  UpdateReplacementGroupLog,
+} from '../../slices';
+import { ProductDetailComponent } from '../../components/Product';
+import {
+  decrypt,
+  FilterReplacementListData,
+  LoaderButtonIcon,
+  MessageAlertDiv,
+  NavigateWithToaster,
+  ReplacementGroupImage,
+  S3PlantImage,
+  S3ReplacementGroupImage,
+} from '../../helper';
+import * as Images from '../../assets/images';
+import { FileUploader } from 'react-drag-drop-files';
+import _ from 'lodash';
+import TinyMCEEditor, { ReadOnlyEditor } from '../../components/Editor';
+import {
+  MultipleSelectTag,
+  ReactMultiSelectInterface,
+} from '../../components/Select';
+
+interface IObjectKeys {
+  [key: string]: any;
+}
+
+interface ProductAdditiveReplacementGroupStateInterface extends IObjectKeys {
+  loading: boolean;
+  comment: string;
+  commentError: string;
+  commentState: string;
+  tags: string[];
+  newDocuments: File[];
+  existingDocuments: ProductReplacementGroupLogsFileInterface[];
+  existingDocumentDeletedIds: number[];
+  documentsError: string;
+  editForm: boolean;
+  replacementGroupData: any;
+  replacementGroupLogId: null | number;
+}
+
+const DefaultProductAdditiveReplacementGroupState: ProductAdditiveReplacementGroupStateInterface =
+  {
+    loading: false,
+    comment: '',
+    commentError: '',
+    commentState: 'new',
+    tags: [],
+    newDocuments: [],
+    existingDocuments: [],
+    existingDocumentDeletedIds: [],
+    documentsError: '',
+    editForm: true,
+    replacementGroupLogId: null,
+    replacementGroupData: null,
+  };
+
+export const ProductAdditiveReplacementGroupLogs = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const params = useParams();
+  const productId = +decrypt(params.productId);
+  const productReplacementGroupAdditiveId =
+    +params.productReplacementGroupAdditiveId;
+  const windowHistory = window.history;
+  const [state, setState] =
+    useState<ProductAdditiveReplacementGroupStateInterface>(
+      DefaultProductAdditiveReplacementGroupState
+    );
+  const searchReplacementListData = useAppSelector(
+    (state) => state.searchReplacement.replacementGroupList
+  );
+  const replacementGroupLogData = useAppSelector(
+    (state) => state.searchReplacement.replacementGroupLogData
+  );
+  const productData = useAppSelector((state) => state.product.product);
+
+  const replacementTags = useAppSelector(
+    (state) => state.product.replacementGroupTags
+  );
+
+  const replacementListData = useAppSelector(
+    (state) => state.searchReplacement.searchReplacementList
+  );
+
+  useEffect(() => {
+    async function GetData() {
+      await dispatch(startAnimation());
+      await dispatch(getProductCategories());
+      await dispatch(
+        GetReplacementGroupLog(productId, productReplacementGroupAdditiveId)
+      );
+      await dispatch(GetReplacementGroupLogTags(productId));
+      await dispatch(stopAnimation());
+    }
+    GetData();
+  }, []);
+
+  useEffect(() => {
+    const newData = searchReplacementListData;
+    let dataNotFound = true;
+    if (newData.length > 0) {
+      newData.map((data: any) => {
+        if (data.groupId === productReplacementGroupAdditiveId) {
+          dataNotFound = false;
+          setState((prevState) => ({
+            ...prevState,
+            replacementGroupData: data,
+          }));
+        }
+      });
+    }
+    if (dataNotFound && productData) {
+      dispatch(
+        pushAlertMessage({
+          message: 'product.productReplacementAdditiveId',
+          type: 'error',
+        })
+      );
+      navigate('/', { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchReplacementListData]);
+
+  useEffect(() => {
+    if (replacementGroupLogData) {
+      setState((prevState) => ({
+        ...prevState,
+        replacementGroupLogId: replacementGroupLogData?.id
+          ? replacementGroupLogData.id
+          : null,
+      }));
+    }
+    if (replacementGroupLogData && replacementGroupLogData?.id) {
+      const {
+        id,
+        comment,
+        productReplacementGroupLogsFiles,
+        productReplacementGroupLogsTags,
+      } = replacementGroupLogData;
+      let tags: string[] = [];
+      if (
+        productReplacementGroupLogsTags &&
+        productReplacementGroupLogsTags.length > 0
+      ) {
+        tags = productReplacementGroupLogsTags.map((tag) => tag.tag);
+      }
+      setState((prevState) => ({
+        ...prevState,
+        comment,
+        existingDocuments: productReplacementGroupLogsFiles ?? [],
+        commentError: '',
+        commentState: 'existing',
+        tags,
+        newDocuments: [],
+        existingDocumentDeletedIds: [],
+        documentsError: '',
+        replacementGroupLogId: id,
+        editForm: false,
+      }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replacementGroupLogData]);
+
+  if (isNaN(productId)) {
+    return (
+      <NavigateWithToaster
+        message={'product.invalidId'}
+        type={'error'}
+        to={'/'}
+        replace={true}
+      />
+    );
+  }
+
+  if (isNaN(productReplacementGroupAdditiveId)) {
+    return (
+      <NavigateWithToaster
+        message={'product.productReplacementGroupAdditiveId'}
+        type={'error'}
+        to={'/'}
+        replace={true}
+      />
+    );
+  }
+  const handleCommentChange = (comment: any) => {
+    setState((prevState) => ({ ...prevState, comment: comment }));
+  };
+
+  const resetErrorMessage = () => {
+    setState((prevState) => ({ ...prevState, commentError: '' }));
+  };
+
+  const checkValidationError = () => {
+    let comment = state.comment;
+    comment = comment.replace(/\n/g, '');
+    comment = comment.split('<br>').join('');
+    comment = comment.split('&nbsp;').join('');
+    comment = comment.replace(/ style="[^"]*"/g, '');
+    comment = comment.split('<p></p>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<pre></pre>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<h1></h1>').join('');
+    comment = comment.split('<h2></h2>').join('');
+    comment = comment.split('<h3></h3>').join('');
+    comment = comment.split('<h4></h4>').join('');
+    comment = comment.split('<h5></h5>').join('');
+    comment = comment.split('<h6></h6>').join('');
+
+    let error = false;
+    if (comment.trim().length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        commentError: 'comment.required',
+      }));
+      error = true;
+    }
+    return error;
+  };
+
+  const toggleValue = (name: string) => {
+    setState((prevState) => ({ ...prevState, [name]: !state[name] }));
+  };
+
+  const changeEvent = (event: ReactMultiSelectInterface) => {
+    const { value } = event.target;
+    setState((prevProps) => ({ ...prevProps, tags: value }));
+  };
+
+  const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    if (!checkValidationError()) {
+      const {
+        tags,
+        comment,
+        newDocuments,
+        replacementGroupLogId,
+        existingDocumentDeletedIds,
+      } = state;
+      const formData = new FormData();
+      formData.append(`tags`, tags.join(','));
+      newDocuments &&
+        _.map(newDocuments, async (imageFile: File, index: number) => {
+          formData.append(`file${index + 1}`, imageFile);
+        });
+      formData.append('comment', comment);
+      if (existingDocumentDeletedIds.length) {
+        formData.append('fileIds', existingDocumentDeletedIds.join(','));
+      }
+      await setState((prevState) => ({ ...prevState, loading: true }));
+      if (replacementGroupLogId) {
+        await dispatch(
+          UpdateReplacementGroupLog(
+            productId,
+            productReplacementGroupAdditiveId,
+            replacementGroupLogId,
+            formData,
+            async () => {
+              await dispatch(
+                GetReplacementGroupLog(
+                  productId,
+                  productReplacementGroupAdditiveId
+                )
+              );
+              setState((prevState) => ({ ...prevState, editForm: false }));
+              scrollTo(0, 0);
+            }
+          )
+        );
+      } else {
+        await dispatch(
+          AddReplacementGroupLog(
+            productId,
+            productReplacementGroupAdditiveId,
+            formData,
+            async ({ id }: any) => {
+              scrollTo(0, 0);
+              setState((prevState) => ({
+                ...prevState,
+                editForm: false,
+                replacementGroupLogId: id,
+              }));
+            }
+          )
+        );
+      }
+      await setState((prevState) => ({ ...prevState, loading: false }));
+    }
+  };
+
+  const RemoveDocument = (key: number, newDocument?: boolean) => {
+    if (newDocument) {
+      const newDocuments = [
+        ...state.newDocuments
+          .slice(0, key)
+          .concat(...state.newDocuments.slice(key + 1)),
+      ];
+      setState((prevState) => ({
+        ...prevState,
+        newDocuments: newDocuments,
+        documentsError: '',
+      }));
+    } else {
+      const existingDocuments = [
+        ...state.existingDocuments
+          .slice(0, key)
+          .concat(...state.existingDocuments.slice(key + 1)),
+      ];
+      setState((prevState) => ({
+        ...prevState,
+        existingDocuments: existingDocuments,
+        existingDocumentDeletedIds: [...state.existingDocumentDeletedIds, key],
+      }));
+    }
+  };
+
+  const handleDocument = (files: File[]) => {
+    if (files && files.length > 0) {
+      const fileData = _.map(files, (file) => file);
+      const fixSizeExceeded = fileData.find((data) => data.size > 10 * 1024000);
+      if (fixSizeExceeded) {
+        dispatch(
+          pushAlertMessage({
+            message: 'documentUpload.exceedSizeLimit10mb',
+            type: 'error',
+          })
+        );
+        return;
+      }
+      setState((prevState) => ({
+        ...prevState,
+        newDocuments: [...prevState.newDocuments, ...fileData],
+        documentsError: '',
+      }));
+    }
+  };
+
+  const navigateBack = () => {
+    dispatch(setDefaultReplacementGroupLog());
+    if (windowHistory.state && windowHistory.state.idx > 0) {
+      navigate(-1, { replace: true });
+    } else {
+      navigate(`/productDetail/${params.productId}`, { replace: true });
+    }
+  };
+
+  const documentUploaded =
+    state.existingDocuments.length + state.newDocuments.length > 0;
+  const { replacementGroupData } = state;
+
+  interface UploadedDocumentViewPropInterface {
+    existingDocuments: ProductReplacementGroupLogsFileInterface[] | null;
+    newDocuments?: any[];
+    removeDocument: Function;
+    disabled: boolean;
+    deletedIds?: number[];
+  }
+
+  const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
+    const {
+      existingDocuments,
+      newDocuments,
+      removeDocument,
+      disabled,
+      deletedIds,
+    } = props;
+    return (
+      <>
+        <div className="docUpload">
+          {existingDocuments &&
+            existingDocuments.length > 0 &&
+            existingDocuments.map((file: any, key: number) => {
+              if (deletedIds && deletedIds.includes(file.id)) {
+                return null;
+              }
+              return (
+                <UploadedDocFile
+                  onDelete={() => removeDocument(file.id)}
+                  fileName={file.file}
+                  image={file}
+                  type={'existing'}
+                  key={key}
+                  disabled={disabled}
+                  fileType={file.file}
+                />
+              );
+            })}
+          {newDocuments &&
+            newDocuments.length > 0 &&
+            newDocuments.map((file: File, key: number) => (
+              <UploadedDocFile
+                onDelete={() => removeDocument(key, true)}
+                fileName={file.name}
+                type={'new'}
+                image={file}
+                key={key}
+                disabled={disabled}
+                fileType={file.type}
+              />
+            ))}
+        </div>
+      </>
+    );
+  };
+
+  const UploadedDocFile = (props: any) => {
+    let { onDelete, fileName, fileType, disabled, image, type } = props;
+    fileName = fileName;
+    disabled = disabled;
+    onDelete = onDelete;
+    image = image;
+    type = type;
+    fileType = fileType.split('/').join('.').split('.');
+    fileType = fileType[fileType.length - 1];
+    return (
+      <div className="docUploadInner">
+        <div className="docImg">
+          {!disabled && (
+            <button className="removeBox" onClick={onDelete}>
+              <img src={Images.CrossGraySvg} alt="" />
+            </button>
+          )}
+          {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+            <>
+              {type === 'existing' ? (
+                <S3ReplacementGroupImage
+                  image={image}
+                  src={Images.ImageFile}
+                  className="document-image"
+                />
+              ) : (
+                <ReplacementGroupImage
+                  src={image ? URL.createObjectURL(image) : ''}
+                  className="document-image"
+                />
+              )}
+            </>
+          ) : (
+            <img
+              src={fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+              className="document-image"
+              alt=""
+            />
+          )}
+        </div>
+        <span className="file-name">{fileName}</span>
+      </div>
+    );
+  };
+  // console.log(searchReplacementListData);
+  // console.log(replacementListData);
+  console.log('----****--', replacementGroupLogData);
+  const replacementData: any = FilterReplacementListData(replacementListData);
+  return (
+    <>
+      <section className="main-section">
+        <div className="container">
+          <div className="d-flex mb-4">
+            <Link
+              to="#"
+              className="backBtn hover-effect"
+              onClick={() => navigateBack()}
+            >
+              <i className="fa-solid fa-angle-left me-2" />
+              Back
+            </Link>
+          </div>
+          <div className="inner-section">
+            <ProductDetailComponent
+              disabled={state.loading}
+              encryptedProductId={params.productId ?? ''}
+              showButtons={false}
+              productId={productId}
+            />
+
+            <div className="additivesList addLOgs">
+              {replacementGroupData && (
+                <>
+                  <h4>Replacement Group - {replacementGroupData.groupName}</h4>
+                  <div className="smallBOx">
+                    <div className="prdcttext custom-3Col">
+                      {replacementData
+                        .reduce((acc, rData) => {
+                          const rgData = (
+                            replacementGroupData?.groupData || []
+                          ).find(
+                            ({ additivesPlantReplacementId }) =>
+                              additivesPlantReplacementId ===
+                              rData.additives_plant_replacement_id
+                          );
+
+                          return rgData
+                            ? [...acc, { ...rData, ...rgData }]
+                            : acc;
+                        }, [])
+                        .map((data: any) => {
+                          return (
+                            <div
+                              className="smallBOx smallBOx-inner"
+                              key={data.additives_plant_replacement_id}
+                            >
+                              <div className="prdctImg">
+                                <S3PlantImage
+                                  image={data.plantImage}
+                                  src={Images.DefaultProduct}
+                                  alt=""
+                                />
+                              </div>
+                              <div className="prdcttext">
+                                <h6>{data.plantName}</h6>
+                                <span>
+                                  <strong>Part of Plant: </strong>
+                                  {data.plantParts ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Form: </strong>
+                                  {data.plantForm ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Functionalities: </strong>
+                                  {data.functionalities ?? 'N/A'}
+                                </span>
+                                <span>
+                                  <strong>Percentage: </strong>
+                                  {`${data.percentage}%`}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </div>
+                </>
+              )}
+              <h4>
+                {state.replacementGroupLogId && state.replacementGroupData
+                  ? 'Edit Logs'
+                  : 'Add Logs'}
+              </h4>
+
+              {state.editForm ? (
+                <>
+                  <div className="addTables">
+                    <div className="form-outline mb-4 position-relative">
+                      <label htmlFor="comments">Comments</label>
+
+                      {!state.loading ? (
+                        <TinyMCEEditor
+                          value={state.comment}
+                          init={{
+                            height: 250,
+                            menubar: false,
+                            branding: false,
+                            setup: (editor: any) => {
+                              editor.on('focus', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                  element.style.borderColor = '#eee';
+                                }
+                              });
+                              editor.on('blur', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                  element.style.borderColor = 'red';
+                                }
+                              });
+                            },
+                          }}
+                          className={`error`}
+                          onFocus={resetErrorMessage}
+                          onBlur={checkValidationError}
+                          onEditorChange={handleCommentChange}
+                        />
+                      ) : (
+                        <>
+                          <ReadOnlyEditor value={state.comment} />
+                        </>
+                      )}
+
+                      <MessageAlertDiv
+                        message={state.commentError}
+                        type={'error'}
+                      />
+                    </div>
+
+                    <div className="row docS">
+                      {documentUploaded && (
+                        <div className="col-sm-7">
+                          <label htmlFor="documents">Documents/Images</label>
+
+                          <UploadedDocumentView
+                            existingDocuments={state.existingDocuments}
+                            newDocuments={state.newDocuments}
+                            disabled={state.loading}
+                            deletedIds={state.existingDocumentDeletedIds}
+                            removeDocument={RemoveDocument}
+                          />
+                        </div>
+                      )}
+
+                      {!state.loading && (
+                        <div className={'col-sm-5'}>
+                          <div className="form-outline mb-4 position-relative">
+                            {!documentUploaded && (
+                              <label>Documents/Images</label>
+                            )}
+                            <div className="dragAndDrop w-100">
+                              <FileUploader
+                                handleChange={handleDocument}
+                                name="file"
+                                multiple={true}
+                                className="form-control"
+                                id="formFile"
+                                types={[
+                                  'doc',
+                                  'docx',
+                                  'odt',
+                                  'pdf',
+                                  'rtf',
+                                  'txt',
+                                  'xls',
+                                  'xlsx',
+                                  'jpg',
+                                  'jpeg',
+                                  'png',
+                                  'webp',
+                                ]}
+                              >
+                                <label
+                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                  htmlFor="formFile"
+                                >
+                                  <img
+                                    className="dummy"
+                                    src={Images.DocumentCombo}
+                                    alt=""
+                                  />
+                                  <div>
+                                    <div className="mt-2">
+                                      Drag and drop documents or images
+                                    </div>
+                                    <div>
+                                      <span className="">
+                                        Extensions allowed are doc, docx, odt,
+                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png
+                                        and webp.
+                                      </span>
+                                    </div>
+                                  </div>
+                                </label>
+                              </FileUploader>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="form-outline mb-4 formInput">
+                      <label className="form-label" htmlFor="form2Example1">
+                        Tags
+                      </label>
+                      <div className="form-group Tag">
+                        <MultipleSelectTag
+                          disabled={state.loading}
+                          placeholder={'Add Tags'}
+                          name={'tag'}
+                          className={'multi-select-tag'}
+                          onChange={changeEvent}
+                          value={state.tags}
+                          options={replacementTags ?? []}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
+                      <button
+                        className="btn-primary ms-3"
+                        disabled={state.loading}
+                        onClick={handleSubmit}
+                      >
+                        {state.replacementGroupLogId ? 'Update' : 'Submit'}
+                        <LoaderButtonIcon loading={state.loading} />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="addTables addLogs">
+                    <div className="commentSec">
+                      Comments
+                      <span
+                        className="EditICOn cursor-pointer"
+                        onClick={() => toggleValue('editForm')}
+                        aria-hidden="true"
+                      >
+                        Edit
+                        <img
+                          src={Images.EditGreenSvg}
+                          className="edit-comment"
+                          alt=""
+                        />
+                      </span>
+                    </div>
+
+                    <ReadOnlyEditor value={state.comment} />
+                    <label htmlFor="documents">Documents/Images</label>
+                    {state.existingDocuments &&
+                    state.existingDocuments.length ? (
+                      <UploadedDocumentView
+                        existingDocuments={state.existingDocuments}
+                        disabled={true}
+                        removeDocument={RemoveDocument}
+                      />
+                    ) : (
+                      <div className={'mt-2 mb-4'}>No Document Available.</div>
+                    )}
+
+                    <label htmlFor="tags">Tags</label>
+
+                    {state.tags && state.tags.length ? (
+                      <ul className="ulTags">
+                        {state.tags.map((ingredient: string, key: number) => (
+                          <li key={key}>{ingredient}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className={'mt-2'}>No Tags Available.</div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};

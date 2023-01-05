@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
-import { pushAlertMessage } from ".";
+import { pushAlertMessage } from '.';
 import * as ProductService from '../services/products';
 
 export interface ProductCategoryInterface {
@@ -19,32 +19,31 @@ interface ProductCategoryState {
 
 // Define the initial state using that type
 const initialState: ProductCategoryState = {
-  data: []
+  data: [],
 };
 
 export const productCategorySlice = createSlice({
   name: 'productCategory',
   initialState,
   reducers: {
-    saveProductCategoryData: (state, action: PayloadAction<ProductCategoryInterface[]>) => {
+    saveProductCategoryData: (
+      state,
+      action: PayloadAction<ProductCategoryInterface[]>
+    ) => {
       state.data = action.payload;
-    }
+    },
   },
 });
 
-const {
-  saveProductCategoryData,
-} = productCategorySlice.actions;
-
+const { saveProductCategoryData } = productCategorySlice.actions;
 
 export const getProductCategories = () => async (dispatch: AppDispatch) => {
   const response = await ProductService.getProductCategories();
-  if(!response.status){
-    dispatch(pushAlertMessage({type: 'error', message: response.message}));
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     dispatch(saveProductCategoryData(response.data));
   }
-}
-
+};
 
 export default productCategorySlice.reducer;

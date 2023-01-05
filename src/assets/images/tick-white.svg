@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>tick-white</title>
+    <g id="Final-Desktop-Designs" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Icons" transform="translate(-285.000000, -100.000000)">
+            <g id="tick-white" transform="translate(285.000000, 100.000000)">
+                <rect id="Rectangle" x="0" y="0" width="24" height="24"></rect>
+                <g id="5208413_check_checklist_mark_icon" transform="translate(4.000000, 6.000000)" fill="#FFFFFF" fill-rule="nonzero">
+                    <path d="M4.996945,12 C4.64392649,11.9985297 4.30590924,11.8608711 4.05703211,11.6171958 L0.390705249,8.04888483 C-0.130235083,7.54187135 -0.130235083,6.71984009 0.390705249,6.21282662 C0.911645582,5.70581315 1.75625674,5.70581315 2.27719707,6.21282662 L5.00361105,8.86635244 L13.7228029,0.380260092 C14.2437433,-0.126753369 15.0883544,-0.126753363 15.6092948,0.380260105 C16.1302351,0.887273574 16.1302351,1.70930482 15.6092948,2.2163183 L5.94352394,11.6236837 C5.69192215,11.8665708 5.35131614,12.0019723 4.996945,12 Z" id="Path"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
