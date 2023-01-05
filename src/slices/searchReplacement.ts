@@ -101,6 +101,7 @@ export interface PlantReplacementInterface {
     plants_form_name: string;
     plant_part_name: string;
     plant: PlantNewInterface;
+    productAdditive: ProductAdditiveInterface;
     plantPhysicochemicalProperties: PlantNewPhysicochemicalPropertyInterface;
     plantOrganolepticSensoryProperties: PlantNewOrganolepticSensoryPropertyInterface;
 }
@@ -504,7 +505,6 @@ export const searchReplacementSlice = createSlice({
       action: PayloadAction<FormulationLogInterface>
     ) => {
       state.productFormulationLogData = action.payload;
-      console.log(state.productFormulationLogData);
     },
     setReplacementDetail: (
       state,
@@ -897,7 +897,6 @@ export const GetProductFormulations =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       callback && callback();
     } else {
-      console.log(response.data);
       dispatch(setProductFormulationList(response.data));
     }
   };

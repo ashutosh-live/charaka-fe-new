@@ -410,7 +410,7 @@ export function GetFilteredReplacements(
         plant_images: PlantImageInterface[] = [],
         flavour: string = '';
 
-      const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name } = record;
+      const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive } = record;
 
       if (functionality_name) {
         functionalityName = functionality_name;
@@ -422,9 +422,10 @@ export function GetFilteredReplacements(
         plant_images = (plant && plant.plantImages) ?? [];
       }
 
-      // if (productAdditive && productAdditive.additive_name) {
-      //   additive_names = [productAdditive.additive_name];
-      // }
+      if (productAdditive && productAdditive.additive_name) {
+        additive_names = [productAdditive.additive_name];
+      }
+
       if(plants_form_name){
         plant_form = plants_form_name;
       }
@@ -704,7 +705,7 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
         plant_images: PlantImageInterface[] = [],
         flavour: string = '';
 
-      const { functionality_name, plantExtractions, plant, plantPhysicochemicalProperties,plantOrganolepticSensoryProperties, plants_form_name, plant_part_name } = record;
+      const { functionality_name, plantExtractions, plant, plantPhysicochemicalProperties,plantOrganolepticSensoryProperties, plants_form_name, plant_part_name, productAdditive } = record;
 
       if (functionality_name) {
         functionalityName = functionality_name;
@@ -716,9 +717,10 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
         plant_images = (plant && plant.plantImages) ?? [];
       }
 
-      // if (productAdditive && productAdditive.additive_name) {
-      //   additive_names = [productAdditive.additive_name];
-      // }
+      if (productAdditive && productAdditive.additive_name) {
+        additive_names = [productAdditive.additive_name];
+      }
+      
       if(plants_form_name){
         plant_form = plants_form_name;
       }
