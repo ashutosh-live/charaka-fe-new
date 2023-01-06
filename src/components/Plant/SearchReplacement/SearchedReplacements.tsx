@@ -336,30 +336,30 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
       <div className="contentRight">
         <ul>
           {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
-          {["Thickener","Bulking agent"].includes(functionalities) && <li>
+          {checkAvailable(viscosity) !== "N/A" && ["Thickener","Bulking agent"].includes(functionalities) && <li>
             <span>Viscosity</span>
             {checkAvailable(viscosity)}
           </li>}
-          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
+          {checkAvailable(ph_value) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
           <li>
             <span>pH</span>
             {checkAvailable(ph_value)}
           </li>}
-          {["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
+          {checkAvailable(freezingPointValue) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
           <li>
           <span>Freezing Point</span>
           {checkAvailable(freezingPointValue)}
         </li>}
-          {["Emulsifier"].includes(functionalities) &&<li><span>HLB</span>{checkAvailable(hlb_score)}</li>}
-          {["Emulsifier"].includes(functionalities) && <li><span>Zeta Potential</span>{checkAvailable(zetaPotentialValue)}</li>}
-          {["Thickener","Bulking agent", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>WHC</span>{checkAvailable(whcValue)}</li>}
-          {["Thickener","Bulking agent"].includes(functionalities) && <li><span>OHC</span>{checkAvailable(ohcValue)}</li>}
-          {["Emulsifier"].includes(functionalities) && <li><span>Emulsion Capacity</span>{checkAvailable(emulsionCapacityValue)}</li>}
-          {["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>Emulsion Stability</span>{checkAvailable(emulsionStabilityValue)}</li>}
-          {["Antioxidant"].includes(functionalities) && <li><span>Antioxidant Activity</span>{checkAvailable(antioxidantActivityValue)}</li>}
+          {checkAvailable(hlb_score) !== "N/A" && ["Emulsifier"].includes(functionalities) &&<li><span>HLB</span>{checkAvailable(hlb_score)}</li>}
+          {checkAvailable(zetaPotentialValue) !== "N/A" && ["Emulsifier"].includes(functionalities) && <li><span>Zeta Potential</span>{checkAvailable(zetaPotentialValue)}</li>}
+          {checkAvailable(whcValue) !== "N/A" && ["Thickener","Bulking agent", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>WHC</span>{checkAvailable(whcValue)}</li>}
+          {checkAvailable(ohcValue) !== "N/A" && ["Thickener","Bulking agent"].includes(functionalities) && <li><span>OHC</span>{checkAvailable(ohcValue)}</li>}
+          {checkAvailable(emulsionCapacityValue) !== "N/A" && ["Emulsifier"].includes(functionalities) && <li><span>Emulsion Capacity</span>{checkAvailable(emulsionCapacityValue)}</li>}
+          {checkAvailable(emulsionStabilityValue) !== "N/A" && ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>Emulsion Stability</span>{checkAvailable(emulsionStabilityValue)}</li>}
+          {checkAvailable(antioxidantActivityValue) !== "N/A" && ["Antioxidant"].includes(functionalities) && <li><span>Antioxidant Activity</span>{checkAvailable(antioxidantActivityValue)}</li>}
           {/* {["Acidity regulator"].includes(functionalities) && <li><span>Titrable Acidity</span>{checkAvailable(titrableAcidityValue)}</li>} */}
-          {["Sweetener"].includes(functionalities) && <li><span>Relative Sweetness</span>{checkAvailable(relativeSweetnessValue)}</li>}
-          {["Sweetener"].includes(functionalities) && <li><span>Glycemic Index</span>{checkAvailable(glycemixIndexValue)}</li>}
+          {checkAvailable(relativeSweetnessValue) !== "N/A" && ["Sweetener"].includes(functionalities) && <li><span>Relative Sweetness</span>{checkAvailable(relativeSweetnessValue)}</li>}
+          {checkAvailable(glycemixIndexValue) !== "N/A" && ["Sweetener"].includes(functionalities) && <li><span>Glycemic Index</span>{checkAvailable(glycemixIndexValue)}</li>}
           {/* <li>
             <span>Smell</span>
             {checkAvailable(smell)}
