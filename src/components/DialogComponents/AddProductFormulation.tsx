@@ -269,12 +269,25 @@ const AddProductFormulation = (props: Props) => {
       };
       setReplacementGroupData(updatedData);
       let totalPercentage = 0;
+      //
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
-          totalPercentage = totalPercentage + value.percent;
+          Object.entries(value).length > 0 &&
+            Object.entries(value).forEach(([objKey, objValue]: any) => {
+              if (key == 'groupIds' && objKey != null) {
+                totalPercentage = totalPercentage + objValue.percent;
+              } else if (
+                key == 'additivePlantReplacementIds' &&
+                objKey != null
+              ) {
+                totalPercentage = totalPercentage + objValue.percent;
+              } else if (key == 'additiveIds' && objKey != null) {
+                totalPercentage = totalPercentage + objValue.percent;
+              }
+            });
         }
       );
-      totalPercentage <= 0 && totalPercentage > 100
+      totalPercentage <= 0 || totalPercentage > 100
         ? dispatch(
             pushAlertMessage({
               type: 'error',

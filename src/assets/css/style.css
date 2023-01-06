@@ -6858,14 +6858,14 @@ label.disabled {
 }
 .tableSticky-hideScroll {
   padding: 0px;
-  overflow-y: scroll;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  overflow-y: auto;
+  /* -ms-overflow-style: none;
+  scrollbar-width: none; */
 }
 
-.tableSticky-hideScroll::-webkit-scrollbar {
+/* .tableSticky-hideScroll::-webkit-scrollbar {
   display: none;
-}
+} */
 .tableSticky-hideScroll thead tr th {
   background: #fff;
   position: sticky;
