@@ -126,7 +126,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                         return(
                             <div className="col-sm-6 col-md-3 products" key={index}>
                                 <div className="slider-inner-product slider-inner my-product-screen">
-                                    <Link to={`/productDetail/${product.id}`}>
+                                    <Link to={`/productDetail/${encrypt(product.id)}`}>
                                         <S3ProductImage image={imageObject}
                                                         src={Images.DefaultProduct}
                                                         className="product-image" alt=""/>
