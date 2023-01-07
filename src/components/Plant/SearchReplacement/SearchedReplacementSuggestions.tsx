@@ -202,10 +202,6 @@ const ReplacementSuggestionSearchedBox = (props: ReplacementSuggestionSearchedBo
           <div className="catagoryText">
             <span>Functionalities:</span> {checkAvailable(functionalities)}
           </div>
-          <div className="catagoryText">
-            <span>Geo Location:</span> {checkAvailable(geo_area)}
-          </div>
-  
           <div className="tagBOx">
             {_.map(additive_names, (tag, key) => (
               <span key={key} className="text-capitalize mx-200Ellipsis">
