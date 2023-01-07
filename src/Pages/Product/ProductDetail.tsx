@@ -6,6 +6,7 @@ import {
   DeleteReplacementToList,
   getProduct,
   getProductCategories,
+  GetProductFormulations,
   openDialog,
   closeDialog,
   startAnimation,
@@ -75,6 +76,8 @@ export const ProductDetail = () => {
       await dispatch(getProductCategories());
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(stopAnimation());
     }
