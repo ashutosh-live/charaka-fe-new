@@ -7,6 +7,7 @@ import {
   getProduct,
   getProductCategories,
   GetProductFormulations,
+  GetPlantReplacementGroups,
   openDialog,
   closeDialog,
   startAnimation,
@@ -78,6 +79,8 @@ export const ProductDetail = () => {
         getProduct(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(stopAnimation());
     }
