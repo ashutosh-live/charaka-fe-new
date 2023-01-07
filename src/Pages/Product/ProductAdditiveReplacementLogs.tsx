@@ -5,6 +5,7 @@ import {
   AddReplacementLog,
   getProduct,
   getProductCategories,
+  GetProductFormulations,
   GetReplacementLog,
   GetReplacementLogTags,
   ProductReplacementLogsFileInterface,
@@ -119,6 +120,8 @@ export const ProductAdditiveReplacementLogs = () => {
       await dispatch(getProductCategories());
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(GetReplacementLogTags(productId));
       await dispatch(stopAnimation());
