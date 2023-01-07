@@ -8,6 +8,8 @@ import {
   deleteProductImage,
   getProduct,
   getProductCategories,
+  GetProductFormulations,
+  GetPlantReplacementGroups,
   ProductWithAdditivesState,
   pushAlertMessage,
   SetProductDefaultImage,
@@ -99,6 +101,10 @@ export const EditProduct = () => {
       await dispatch(getFoodCategories());
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(stopAnimation());
     }
