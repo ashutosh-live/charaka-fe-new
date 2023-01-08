@@ -383,7 +383,7 @@ const RenderIngredient = (props: IngredientProps) => {
     <tr>
       <td>
         <div className="form-check">
-          {currentUserProduct && isExistInDB && (
+          {currentUserProduct && isExistInDB && !additive?.is_ultraprocessed && (
             <input
               className="form-check-input cursor-pointer"
               type="checkbox"
