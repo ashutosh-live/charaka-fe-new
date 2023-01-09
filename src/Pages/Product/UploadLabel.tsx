@@ -6,6 +6,7 @@ import {
   closeDialog,
   saveIngredients,
   getProduct,
+  GetProductFormulations,
   getProductCategories,
   startAnimation,
   stopAnimation,
@@ -72,6 +73,8 @@ export const UploadLabel = () => {
       await dispatch(getProductCategories());
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(stopAnimation());
     }
