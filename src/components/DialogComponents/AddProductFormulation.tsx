@@ -57,16 +57,16 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
   return additivePlantReplacementIds;
 };
 export const setAdditiveIdsFunc = (currentEditGroup: any) => {
-  const additiveIds: any = {};
+  const userProductadditiveIds: any = {};
   if (
     currentEditGroup &&
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if (grp.additiveId && grp.additiveId > 0) {
-        Object.assign(additiveIds, {
-          [grp.additiveId]: {
+      if (grp.userProductadditiveIds && grp.additiveId > 0) {
+        Object.assign(userProductadditiveIds, {
+          [grp.userProductadditiveIds]: {
             checked: true,
             percent: grp.percentage,
           },
@@ -74,7 +74,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
       }
     });
   }
-  return additiveIds;
+  return userProductadditiveIds;
 };
 
 export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
@@ -84,7 +84,7 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
     formulationData: {
       groupIds: {},
       additivePlantReplacementIds: {},
-      additiveIds: {},
+      userProductadditiveIds: {},
     },
   };
   if (
@@ -98,7 +98,7 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
       setGroupIdsFunc(currentEditGroup);
     replacementGroupData.formulationData.additivePlantReplacementIds =
       setAdditivePlantReplacementIdsFunc(currentEditGroup);
-    replacementGroupData.formulationData.additiveIds =
+    replacementGroupData.formulationData.userProductadditiveIds =
       setAdditiveIdsFunc(currentEditGroup);
   }
   return replacementGroupData;
@@ -122,14 +122,14 @@ const AddProductFormulation = (props: Props) => {
   const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
     useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
 
-  const [additiveIds, setAdditiveIds] = useState<any>(
+  const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
 
   const formulationData = {
     groupIds: groupIdsData,
     additivePlantReplacementIds: additivePlantReplacementIds,
-    additiveIds: additiveIds,
+    userProductadditiveIds: userProductadditiveIds,
   };
   const [replacementGroupData, setReplacementGroupData] = useState(
     setReplacementGroupDataFunc(currentEditGroup)
@@ -179,18 +179,19 @@ const AddProductFormulation = (props: Props) => {
       }
     }
 
-    if (event.currentTarget.name === 'additives_ids') {
-      if (additiveIds[groupDataId]) {
-        const { [groupDataId]: removeKey, ...updatedGroupData } = additiveIds;
+    if (event.currentTarget.name === 'user_product_additives_ids') {
+      if (userProductadditiveIds[groupDataId]) {
+        const { [groupDataId]: removeKey, ...updatedGroupData } =
+          userProductadditiveIds;
         setAdditiveIds(updatedGroupData);
-        formulationData.additiveIds = updatedGroupData;
+        formulationData.userProductadditiveIds = updatedGroupData;
       } else {
         const updatedArray = {
-          ...additiveIds,
+          ...userProductadditiveIds,
           [groupDataId]: { checked: true, percent: 0 },
         };
         setAdditiveIds(updatedArray);
-        formulationData.additiveIds = updatedArray;
+        formulationData.userProductadditiveIds = updatedArray;
       }
     }
     setReplacementGroupData({
@@ -236,9 +237,9 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-    } else if (event.currentTarget.id === 'additiveId') {
+    } else if (event.currentTarget.id === 'userProductadditiveId') {
       const updatedArray = {
-        ...additiveIds,
+        ...userProductadditiveIds,
         [event.currentTarget.name]: {
           checked: true,
           percent:
@@ -249,7 +250,7 @@ const AddProductFormulation = (props: Props) => {
         },
       };
       setAdditiveIds(updatedArray);
-      formulationData.additiveIds = updatedArray;
+      formulationData.userProductadditiveIds = updatedArray;
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
@@ -281,7 +282,7 @@ const AddProductFormulation = (props: Props) => {
                 objKey != null
               ) {
                 totalPercentage = totalPercentage + objValue.percent;
-              } else if (key == 'additiveIds' && objKey != null) {
+              } else if (key == 'userProductadditiveIds' && objKey != null) {
                 totalPercentage = totalPercentage + objValue.percent;
               }
             });
@@ -469,10 +470,12 @@ const AddProductFormulation = (props: Props) => {
                         <td>
                           <input
                             type="checkbox"
-                            id="additives_ids"
-                            name="additives_ids"
+                            id="user_product_additives_ids"
+                            name="user_product_additives_ids"
                             value={replacement.value}
-                            checked={!!additiveIds[replacement.value]}
+                            checked={
+                              !!userProductadditiveIds[replacement.value]
+                            }
                             onChange={onChangeCheckBox}
                           />
                         </td>
@@ -484,13 +487,16 @@ const AddProductFormulation = (props: Props) => {
                         <td>
                           <input
                             type="text"
-                            id="additiveId"
+                            id="userProductadditiveId"
                             className="groupField-Input"
                             name={replacement.value}
-                            readOnly={!additiveIds[replacement.value]}
+                            readOnly={
+                              !userProductadditiveIds[replacement.value]
+                            }
                             value={
-                              additiveIds[replacement.value]
-                                ? additiveIds[replacement.value].percent
+                              userProductadditiveIds[replacement.value]
+                                ? userProductadditiveIds[replacement.value]
+                                    .percent
                                 : ''
                             }
                             onChange={onPercentChange}
