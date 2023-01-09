@@ -636,10 +636,10 @@ export const ProductFormulationLogs = () => {
                         {productFormulationData.formulationData.map(
                           (data: any) => {
                             return (
-                              data.additiveId > 0 && (
+                              data.userProductAdditiveIds > 0 && (
                                 <div
                                   className="smallBOx smallBOx-inner"
-                                  key={data.additiveId}
+                                  key={data.userProductAdditiveIds}
                                 >
                                   <div className="prdcttext">
                                     <h6>{data.additiveName}</h6>
