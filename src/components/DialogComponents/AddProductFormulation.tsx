@@ -64,9 +64,9 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if (grp.userProductadditiveId && grp.userProductadditiveId > 0) {
+      if (grp.userProductAdditiveIds && grp.userProductAdditiveIds > 0) {
         Object.assign(userProductadditiveIds, {
-          [grp.userProductadditiveId]: {
+          [grp.userProductAdditiveIds]: {
             checked: true,
             percent: grp.percentage,
           },
