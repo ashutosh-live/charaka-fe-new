@@ -4,6 +4,7 @@ import * as Images from '../../assets/images';
 import Select from 'react-select';
 import { pushAlertMessage } from '../../slices';
 import { useAppDispatch } from '../../hooks';
+import TinyMCEEditor from '../Editor';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -83,7 +84,8 @@ const AddReplacementGroup = (props: Props) => {
   const [selectedAdditives, setSelectedAdditives] = useState(
     replacementGroupData.additives
   );
-
+  const [nextStep, setNextStep] = useState(false);
+  const [state, setState] = useState({ comment: "", commentError: "" });
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -118,7 +120,6 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    //console.log(!isNaN(+event.currentTarget.value));
     setGroupData({
       ...groupData,
       [event.currentTarget.name]: {
@@ -146,7 +147,7 @@ const AddReplacementGroup = (props: Props) => {
     });
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = (event: any) => {
     if (
       replacementGroupData.groupName &&
       replacementGroupData.groupName != '' &&
@@ -162,18 +163,73 @@ const AddReplacementGroup = (props: Props) => {
       Object.entries(updatedData.groupData).forEach(([key, value]: any) => {
         totalPercentage = totalPercentage + value.percent;
       });
-      totalPercentage <= 0 || totalPercentage > 100
-        ? dispatch(
+      if(totalPercentage <= 0 || totalPercentage > 100){
+        dispatch(
             pushAlertMessage({
               type: 'error',
               message: 'Total percentage should be less than or equal to 100',
             })
           )
-        : submit(updatedData);
+      } else{
+        if(updatedData){
+          if(state.comment && !state.commentError){
+            const updatedDataWithComment = {
+              ...updatedData,
+              ["comment"]: state.comment
+            }
+              submit(updatedDataWithComment)
+          } else{ 
+            setNextStep(!nextStep);
+          }
+        }
+      }
     } else {
       setErrorMessage('Group Name is required');
     }
   };
+
+  const handleCommentChange = (comment: any) => {
+    setState((prevState) => ({ ...prevState, comment: comment }));
+  };
+
+  const resetErrorMessage = () => {
+    setState((prevState) => ({ ...prevState, commentError: '' }));
+  };
+
+  const checkValidationError = () => {
+    let comment = state.comment;
+    comment = comment.replace(/\n/g, '');
+    comment = comment.split('<br>').join('');
+    comment = comment.split('&nbsp;').join('');
+    comment = comment.replace(/ style="[^"]*"/g, '');
+    comment = comment.split('<p></p>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<pre></pre>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<h1></h1>').join('');
+    comment = comment.split('<h2></h2>').join('');
+    comment = comment.split('<h3></h3>').join('');
+    comment = comment.split('<h4></h4>').join('');
+    comment = comment.split('<h5></h5>').join('');
+    comment = comment.split('<h6></h6>').join('');
+
+    let error = false;
+    if (comment.trim().length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        commentError: 'comment.required',
+      }));
+      error = true;
+    } else if(comment.trim().length > 100) {
+      setState((prevState) => ({
+        ...prevState,
+        commentError: 'comment.length',
+      }));
+      error = true;
+    }
+    return error;
+  };
+
 
   return (
     <>
@@ -181,7 +237,43 @@ const AddReplacementGroup = (props: Props) => {
         <h4 className="d-flex align-items-center">
           <img src={Images.PlusCircleSvg} className="me-3 " alt="" /> {title}
         </h4>
-
+        </div>
+        {nextStep ? 
+        <div className='mt-3'>
+          <label className="form-label fmtBold">Add Log</label>
+          <TinyMCEEditor
+                          value={state.comment}
+                          init={{
+                            height: 250,
+                            menubar: false,
+                            branding: false,
+                            setup: (editor: any) => {
+                              editor.on('focus', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                  element.style.borderColor = '#eee';
+                                }
+                              });
+                              editor.on('blur', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                  element.style.borderColor = 'red';
+                                }
+                              });
+                            },
+                          }}
+                          className={`error`}
+                          onFocus={resetErrorMessage}
+                          onBlur={checkValidationError}
+                          onEditorChange={handleCommentChange}
+                        />
+                        <MessageAlertDiv
+                        message={state.commentError}
+                        type={'error'}
+                      />
+        </div>
+        :
+        <>
         <div className="form-outline formInput">
           <label className="form-label fmtBold" htmlFor="form2Example1">
             Group Name
@@ -221,7 +313,6 @@ const AddReplacementGroup = (props: Props) => {
               // })
             }
           </div> */}
-        </div>
       </div>
 
       <div className="table-responsive addGroupTable tableSticky-hideScroll">
@@ -239,7 +330,6 @@ const AddReplacementGroup = (props: Props) => {
             {filteredData && filteredData.length > 0 ? (
               <>
                 {_.map(filteredData, (replacement: any, index: number) => {
-                  console.log(replacement);
                   return (
                     <tr key={index}>
                       <td>
@@ -322,15 +412,26 @@ const AddReplacementGroup = (props: Props) => {
           </tbody>
         </table>
       </div>
+      </>}
 
       <div className="d-flex flex-wrap justify-content-end">
+        {nextStep ? 
         <button
+        type="button"
+        className="btn btn-primary ms-2"
+        onClick={handleSubmit}
+      >
+        Submit
+      </button>
+        :
+        <button
+        disabled={replacementGroupData && replacementGroupData?.groupName?.length > 0 && replacementGroupData?.groupData && Object.keys(replacementGroupData?.groupData)?.length > 0 ? false : true}
           type="button"
           className="btn btn-primary ms-2"
           onClick={handleSubmit}
         >
-          Submit
-        </button>
+          Next
+        </button>}
       </div>
     </>
   );

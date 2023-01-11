@@ -6881,3 +6881,11 @@ label.disabled {
 {
   opacity: 0;
 }
+
+.plus-icon{
+  height: 25px;
+}
+
+.feedback-icon{
+  height: 17px;
+}

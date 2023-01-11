@@ -398,7 +398,7 @@ const RenderIngredient = (props: IngredientProps) => {
               className ?? ''
             } ${!isExistInDB ? 'orange' : ''}`}
           >
-            <span className="text-capitalize ingredient-name-span">
+            <span className="text-capitalize ingredient-name-span"  style={additive?.is_animal_based && additive?.is_ultraprocessed ? {backgroundColor:'pink',padding:'5px',borderRadius:'5px'}:isExistInDB && !additive?.is_animal_based && isExistInDB && !additive?.is_ultraprocessed ? {backgroundColor:'black',color:'white',padding:'5px',borderRadius:'5px'}:!isExistInDB && !additive?.is_animal_based && !isExistInDB && !additive?.is_ultraprocessed ? {backgroundColor:'#5e8e22',color:'white',padding:'5px',borderRadius:'5px'}:additive?.is_animal_based && !additive?.is_ultraprocessed?{backgroundColor:'pink',padding:'5px',borderRadius:'5px'}: !additive?.is_animal_based && additive?.is_ultraprocessed?{backgroundColor:'#0096FF',padding:'5px',borderRadius:'5px'}: {backgroundColor:'#4CBB17',padding:'5px',borderRadius:'5px'}}>
               {additive_name.toLowerCase()}
             </span>
             {!isExistInDB && (

@@ -171,7 +171,7 @@ const SearchReplacementCheckBox = (props: any) => {
     <div className="searchTagBtn" key={ingredient.id}>
       <Tooltip title={`${Camelize(ingredient.additive_name ?? '')}
           ${ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}`}>
-        <span className="cursor-pointer text-capitalize mx-200Ellipsis">
+        <span className="cursor-pointer text-capitalize mx-200Ellipsis" style={ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed ? {backgroundColor:'pink',color:'white',padding:'5px',borderRadius:'5px'}:ingredient?.additive?.is_animal_based && !ingredient?.additive?.is_ultraprocessed?{backgroundColor:'pink',color:'white',padding:'5px',borderRadius:'5px'}: !ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed?{backgroundColor:'#0096FF',padding:'5px',borderRadius:'5px'}: {backgroundColor:'#4CBB17',padding:'5px',borderRadius:'5px'}}>
           {' '}
           {Camelize(ingredient.additive_name ?? '')}
           {ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}
