@@ -6889,3 +6889,25 @@ label.disabled {
 .feedback-icon{
   height: 17px;
 }
+.ingredient-list-pink {
+  background-color: pink;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-green {
+  background-color: #54de14;
+  color: black;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-black {
+  background-color: black;
+  color: white;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-blue {
+  background-color: #0096FF;
+  padding: 5px;
+  border-radius:5px;
+}
