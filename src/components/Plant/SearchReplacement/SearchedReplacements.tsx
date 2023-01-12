@@ -340,11 +340,19 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
             <span>Viscosity</span>
             {checkAvailable(viscosity)}
           </li>}
-          {checkAvailable(ph_value) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
+          {/* {checkAvailable(ph_value) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
           <li>
             <span>pH</span>
             {checkAvailable(ph_value)}
-          </li>}
+          </li>} */}
+          <li>
+            <span className='addTables1'>ph
+              <Tooltip title="applied tool-tip">
+                <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+              </Tooltip>
+            </span>
+            {checkAvailable(ph_value)}
+          </li>
           {checkAvailable(freezingPointValue) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
           <li>
           <span>Freezing Point</span>

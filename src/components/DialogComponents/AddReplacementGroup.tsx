@@ -242,7 +242,7 @@ const AddReplacementGroup = (props: Props) => {
         <div className='mt-3'>
           <label className="form-label fmtBold">Add Log</label>
           <TinyMCEEditor
-                          value={state.comment}
+                          value={state.comment==''?currentEditGroup.comment:state.comment}
                           init={{
                             height: 250,
                             menubar: false,
