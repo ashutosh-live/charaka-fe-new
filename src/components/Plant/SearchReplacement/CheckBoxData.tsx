@@ -166,19 +166,18 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
 const SearchReplacementCheckBox = (props: any) => {
   const { ingredient, toggleCheckBox, checked } = props;
   if(ingredient && ingredient.isExistInDB){
-  
   return (
     <div className="searchTagBtn" key={ingredient.id}>
       <Tooltip title={`${Camelize(ingredient.additive_name ?? '')}
           ${ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}`}>
         <span className= {`
-            ${isExistInDB ? 
-            ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ? 
+            ${ingredient.isExistInDB ? 
+            ((ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) || (ingredient?.additive?.is_animal_based && !ingredient?.additive?.is_ultraprocessed)) ? 
             "ingredient-list-pink":
-            (!additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            (!ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) ? 
             "ingredient-list-blue" :
             "ingredient-list-black" : 
-            !(additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            !(ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) ? 
             "ingredient-list-green": "ingredient-list-green"}
             cursor-pointer text-capitalize mx-200Ellipsis`}>
           {' '}

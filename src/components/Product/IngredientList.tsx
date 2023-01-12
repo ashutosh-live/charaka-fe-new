@@ -380,7 +380,6 @@ const RenderIngredient = (props: IngredientProps) => {
     selectedIngredient,
   } = props;
 
-  console.log(isExistInDB, !(additive?.is_animal_based && additive?.is_ultraprocessed))
   return (
     <tr>
       <td>
