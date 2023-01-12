@@ -1,8 +1,9 @@
 import { MessageAlertDiv } from '../../helper';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as Images from '../../assets/images';
 import { pushAlertMessage } from '../../slices';
 import { useAppDispatch } from '../../hooks';
+import TinyMCEEditor from '../Editor';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -135,6 +136,18 @@ const AddProductFormulation = (props: Props) => {
     setReplacementGroupDataFunc(currentEditGroup)
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [nextStep, setNextStep] = useState(false);
+  const [state, setState] = useState({ comment: "", commentError: "" });
+
+  useEffect(() => {
+    if (nextStep && 
+      currentEditGroup &&
+      currentEditGroup.formulationData &&
+      currentEditGroup.formulationId > 0
+    ) {
+      setState({...state, comment: currentEditGroup?.comment || "", commentError: ""});
+    }
+  }, [currentEditGroup, nextStep])
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -228,7 +241,7 @@ const AddProductFormulation = (props: Props) => {
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
               ? +event.currentTarget.value
-              : groupIdsData[event.currentTarget.name].percent,
+              : additivePlantReplacementIds[event.currentTarget.name].percent,
         },
       };
       setAdditivePlantReplacementIds(updatedArray);
@@ -246,7 +259,7 @@ const AddProductFormulation = (props: Props) => {
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
               ? +event.currentTarget.value
-              : groupIdsData[event.currentTarget.name].percent,
+              : userProductadditiveIds[event.currentTarget.name].percent,
         },
       };
       setAdditiveIds(updatedArray);
@@ -288,254 +301,345 @@ const AddProductFormulation = (props: Props) => {
             });
         }
       );
-      totalPercentage <= 0 || totalPercentage > 100
-        ? dispatch(
-            pushAlertMessage({
-              type: 'error',
-              message:
-                'Total percentage should be greater than 0 and less than or equal to 100',
-            })
-          )
-        : submit(updatedData);
+      if(totalPercentage <= 0 || totalPercentage > 100){
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Total percentage should be greater than 0 and less than or equal to 100',
+          })
+        )
+      } else{
+        if(updatedData){
+          if(state.comment && !state.commentError){
+            const updatedDataWithComment = {
+              ...updatedData,
+              ["comment"]: state.comment
+            }
+              submit(updatedDataWithComment)
+          } else{ 
+            setNextStep(!nextStep);
+          }
+        }
+      }
     } else {
       setErrorMessage('Formulation Name is required');
     }
   };
+  const handleCommentChange = (comment: any) => {
+    setState((prevState) => ({ ...prevState, comment: comment }));
+  };
+  const resetErrorMessage = () => {
+    setState((prevState) => ({ ...prevState, commentError: '' }));
+  };
+  const checkValidationError = () => {
+    let comment = state.comment;
+    comment = comment.replace(/\n/g, '');
+    comment = comment.split('<br>').join('');
+    comment = comment.split('&nbsp;').join('');
+    comment = comment.replace(/ style="[^"]*"/g, '');
+    comment = comment.split('<p></p>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<pre></pre>').join('');
+    comment = comment.split('<div></div>').join('');
+    comment = comment.split('<h1></h1>').join('');
+    comment = comment.split('<h2></h2>').join('');
+    comment = comment.split('<h3></h3>').join('');
+    comment = comment.split('<h4></h4>').join('');
+    comment = comment.split('<h5></h5>').join('');
+    comment = comment.split('<h6></h6>').join('');
+    let error = false;
+    if (comment.trim().length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        commentError: 'comment.required',
+      }));
+      error = true;
+    } else if (comment.trim().length > 100) {
+      setState((prevState) => ({
+        ...prevState,
+        commentError: 'comment.length',
+      }));
+      error = true;
+    }
+    return error;
+  };
+
   return (
     <>
       <div>
         <h4 className="d-flex align-items-center">
           <img src={Images.PlusCircleSvg} className="me-3 " alt="" /> {title}
         </h4>
-
-        <div className="form-outline formInput">
-          <label className="form-label fmtBold" htmlFor="form2Example1">
-            Formulation Name
-          </label>
-          <div className="formulationName">
-            <input
-              type="text"
-              id="formulationName"
-              name="formulationName"
-              className={
-                errorMessage ? ' groupField-Input error' : 'groupField-Input'
-              }
-              value={replacementGroupData.formulationName}
-              onChange={(e) => handleGroup(e)}
+      </div>
+      {
+        nextStep ?
+          <div className='my-3'>
+            <label className="form-label fmtBold">Add Log</label>
+            <TinyMCEEditor
+              value={state.comment}
+              init={{
+                height: 250,
+                menubar: false,
+                branding: false,
+                setup: (editor: any) => {
+                  editor.on('focus', function () {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = '#eee';
+                    }
+                  });
+                  editor.on('blur', function () {
+                    const element = editor.getContainer();
+                    if (element) {
+                      element.style.borderColor = 'red';
+                    }
+                  });
+                },
+              }}
+              className={`error`}
+              onFocus={resetErrorMessage}
+              onBlur={checkValidationError}
+              onEditorChange={handleCommentChange}
             />
-            <MessageAlertDiv message={errorMessage} type="error" />
+            <MessageAlertDiv
+              message={state.commentError}
+              type={'error'}
+            />
           </div>
-        </div>
-      </div>
+          :
+          <>
+          <div>
+            <div className="form-outline formInput">
+              <label className="form-label fmtBold" htmlFor="form2Example1">
+                Formulation Name
+              </label>
+              <div className="formulationName">
+                <input
+                  type="text"
+                  id="formulationName"
+                  name="formulationName"
+                  className={
+                    errorMessage ? ' groupField-Input error' : 'groupField-Input'
+                  }
+                  value={replacementGroupData.formulationName}
+                  onChange={(e) => handleGroup(e)}
+                />
+                <MessageAlertDiv message={errorMessage} type="error" />
+              </div>
+            </div>
+            </div>
 
-      <div className="table-responsive addGroupTable tableSticky-hideScroll">
-        <table className="table withoutStrips">
-          <thead>
-            <tr>
-              <th scope="col">Select</th>
-              <th scope="col">
-                Replacement Groups / Replacements / Non-Replaced Ingredients
-              </th>
-              <th scope="col">Percentage</th>
-            </tr>
-          </thead>
-          <tbody>
-            {replacementGroupList && replacementGroupList.length > 0 && (
-              <>
-                <tr>
-                  <td colSpan={3}>
-                    <div className="firstDiv">
-                      <label htmlFor="test">Replacement Groups</label>
-                    </div>
-                  </td>
-                </tr>
-                {_.map(
-                  replacementGroupList,
-                  (replacement: any, index: number) => {
-                    return (
-                      <tr key={index}>
-                        <td>
-                          <input
-                            type="checkbox"
-                            id="group_ids"
-                            name="group_ids"
-                            value={replacement.groupId}
-                            checked={!!groupIdsData[replacement.groupId]}
-                            onChange={onChangeCheckBox}
-                          />
-                        </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <span>
-                              {replacement.groupName}
-                              <br />
-                              {replacement.replacement}
-                            </span>
-                          </div>
-                        </td>
-                        <td>
-                          <input
-                            type="text"
-                            id="groupId"
-                            className="groupField-Input"
-                            name={replacement.groupId}
-                            readOnly={!groupIdsData[replacement.groupId]}
-                            value={
-                              groupIdsData[replacement.groupId]
-                                ? groupIdsData[replacement.groupId].percent
-                                : ''
-                            }
-                            onChange={onPercentChange}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  }
-                )}
-              </>
-            )}
-            {filteredData && filteredData.length > 0 && (
-              <>
-                <tr>
-                  <td colSpan={3}>
-                    <div className="firstDiv">
-                      <label htmlFor="test">Replacements</label>
-                    </div>
-                  </td>
-                </tr>
-                {_.map(filteredData, (replacement: any, index: number) => {
-                  return (
-                    <tr key={index}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          id="additives_plant_replacement_ids"
-                          name="additives_plant_replacement_ids"
-                          value={replacement.additives_plant_replacement_id}
-                          checked={
-                            !!additivePlantReplacementIds[
-                              replacement.additives_plant_replacement_id
-                            ]
-                          }
-                          onChange={onChangeCheckBox}
-                        />
-                      </td>
-                      <td>
-                        <div className="d-flex align-items-center">
-                          <span>{replacement.plantName}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          id="additivesPlantReplacementId"
-                          className="groupField-Input"
-                          name={replacement.additives_plant_replacement_id}
-                          readOnly={
-                            !additivePlantReplacementIds[
-                              replacement.additives_plant_replacement_id
-                            ]
-                          }
-                          value={
-                            additivePlantReplacementIds[
-                              replacement.additives_plant_replacement_id
-                            ]
-                              ? additivePlantReplacementIds[
-                                  replacement.additives_plant_replacement_id
-                                ].percent
-                              : ''
-                          }
-                          onChange={onPercentChange}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </>
-            )}
-            {productAdditivePicklist && productAdditivePicklist.length > 0 && (
-              <>
-                <tr>
-                  <td colSpan={3}>
-                    <div className="firstDiv">
-                      <label htmlFor="test">Non-Replaced Ingredients</label>
-                    </div>
-                  </td>
-                </tr>
-                {_.map(
-                  productAdditivePicklist,
-                  (replacement: any, index: number) => {
-                    return (
-                      <tr key={index}>
-                        <td>
-                          <input
-                            type="checkbox"
-                            id="user_product_additives_ids"
-                            name="user_product_additives_ids"
-                            value={replacement.value}
-                            checked={
-                              !!userProductadditiveIds[replacement.value]
-                            }
-                            onChange={onChangeCheckBox}
-                          />
-                        </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <span>{replacement.label}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <input
-                            type="text"
-                            id="userProductadditiveId"
-                            className="groupField-Input"
-                            name={replacement.value}
-                            readOnly={
-                              !userProductadditiveIds[replacement.value]
-                            }
-                            value={
-                              userProductadditiveIds[replacement.value]
-                                ? userProductadditiveIds[replacement.value]
-                                    .percent
-                                : ''
-                            }
-                            onChange={onPercentChange}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  }
-                )}
-              </>
-            )}
-            {!replacementGroupList &&
-              !filteredData &&
-              !productAdditivePicklist && (
-                <>
+            <div className="table-responsive addGroupTable tableSticky-hideScroll">
+              <table className="table withoutStrips">
+                <thead>
                   <tr>
-                    <td colSpan={6}>
-                      <div
-                        className={
-                          'd-flex mt-2 justify-content-center align-items-center flex-wrap'
-                        }
-                      >
-                        No Record Present
-                      </div>
-                    </td>
+                    <th scope="col">Select</th>
+                    <th scope="col">
+                      Replacement Groups / Replacements / Non-Replaced Ingredients
+                    </th>
+                    <th scope="col">Percentage</th>
                   </tr>
-                </>
-              )}
-          </tbody>
-        </table>
-      </div>
+                </thead>
+                <tbody>
+                  {replacementGroupList && replacementGroupList.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Replacement Groups</label>
+                          </div>
+                        </td>
+                      </tr>
+                      {_.map(
+                        replacementGroupList,
+                        (replacement: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  id="group_ids"
+                                  name="group_ids"
+                                  value={replacement.groupId}
+                                  checked={!!groupIdsData[replacement.groupId]}
+                                  onChange={onChangeCheckBox}
+                                />
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>
+                                    {replacement.groupName}
+                                    <br />
+                                    {replacement.replacement}
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                <input
+                                  type="text"
+                                  id="groupId"
+                                  className="groupField-Input"
+                                  name={replacement.groupId}
+                                  readOnly={!groupIdsData[replacement.groupId]}
+                                  value={
+                                    groupIdsData[replacement.groupId]
+                                      ? groupIdsData[replacement.groupId].percent
+                                      : ''
+                                  }
+                                  onChange={onPercentChange}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
+                  {filteredData && filteredData.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Replacements</label>
+                          </div>
+                        </td>
+                      </tr>
+                      {_.map(filteredData, (replacement: any, index: number) => {
+                        return (
+                          <tr key={index}>
+                            <td>
+                              <input
+                                type="checkbox"
+                                id="additives_plant_replacement_ids"
+                                name="additives_plant_replacement_ids"
+                                value={replacement.additives_plant_replacement_id}
+                                checked={
+                                  !!additivePlantReplacementIds[
+                                  replacement.additives_plant_replacement_id
+                                  ]
+                                }
+                                onChange={onChangeCheckBox}
+                              />
+                            </td>
+                            <td>
+                              <div className="d-flex align-items-center">
+                                <span>{replacement.plantName}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <input
+                                type="text"
+                                id="additivesPlantReplacementId"
+                                className="groupField-Input"
+                                name={replacement.additives_plant_replacement_id}
+                                readOnly={
+                                  !additivePlantReplacementIds[
+                                  replacement.additives_plant_replacement_id
+                                  ]
+                                }
+                                value={
+                                  additivePlantReplacementIds[
+                                    replacement.additives_plant_replacement_id
+                                  ]
+                                    ? additivePlantReplacementIds[
+                                      replacement.additives_plant_replacement_id
+                                    ].percent
+                                    : ''
+                                }
+                                onChange={onPercentChange}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  )}
+                  {productAdditivePicklist && productAdditivePicklist.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Non-Replaced Ingredients</label>
+                          </div>
+                        </td>
+                      </tr>
+                      {_.map(
+                        productAdditivePicklist,
+                        (replacement: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  id="user_product_additives_ids"
+                                  name="user_product_additives_ids"
+                                  value={replacement.value}
+                                  checked={
+                                    !!userProductadditiveIds[replacement.value]
+                                  }
+                                  onChange={onChangeCheckBox}
+                                />
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>{replacement.label}</span>
+                                </div>
+                              </td>
+                              <td>
+                                <input
+                                  type="text"
+                                  id="userProductadditiveId"
+                                  className="groupField-Input"
+                                  name={replacement.value}
+                                  readOnly={
+                                    !userProductadditiveIds[replacement.value]
+                                  }
+                                  value={
+                                    userProductadditiveIds[replacement.value]
+                                      ? userProductadditiveIds[replacement.value]
+                                        .percent
+                                      : ''
+                                  }
+                                  onChange={onPercentChange}
+                                />
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
+                  {!replacementGroupList &&
+                    !filteredData &&
+                    !productAdditivePicklist && (
+                      <>
+                        <tr>
+                          <td colSpan={6}>
+                            <div
+                              className={
+                                'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                              }
+                            >
+                              No Record Present
+                            </div>
+                          </td>
+                        </tr>
+                      </>
+                    )}
+                </tbody>
+              </table>
+            </div>
+          </>}
 
       <div className="d-flex flex-wrap justify-content-end">
         <button
+        disabled={replacementGroupData && replacementGroupData?.formulationName?.length > 0 && formulationData && (Object.keys(formulationData?.additivePlantReplacementIds)?.length > 0 || Object.keys(formulationData?.groupIds)?.length > 0 || Object.keys(formulationData?.userProductadditiveIds)?.length > 0) ? false : true}
           type="button"
           className="btn btn-primary ms-2"
           onClick={handleSubmit}
         >
-          Submit
+          {nextStep ? "Submit" : "Next"}
         </button>
       </div>
     </>

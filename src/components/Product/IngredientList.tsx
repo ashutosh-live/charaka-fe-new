@@ -279,10 +279,12 @@ export const IngredientList = (props: IngredientListProps) => {
               </thead>
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
-                  _.map(
-                    ingredientData,
-                    (ingredient: IngredientInterface, index: number) => (
-                      <RenderIngredient
+                    _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
+                      if(["Milk", "Cream", "Butter", "Cow"].includes(ingredient.additive_name)){
+                        ingredient = {...ingredient,
+                          additive:{...ingredient?.additive, is_animal_based: 1}
+                        }
+                        return <RenderIngredient
                         key={index}
                         currentUserProduct={currentUserProduct}
                         selectedIngredient={state.selectedIngredient}
@@ -291,13 +293,24 @@ export const IngredientList = (props: IngredientListProps) => {
                         editIngredient={openEditIngredientModal}
                         {...ingredient}
                       />
-                    )
+                      } else {
+                        return <RenderIngredient
+                        key={index}
+                        currentUserProduct={currentUserProduct}
+                        selectedIngredient={state.selectedIngredient}
+                        toggleCheckBox={toggleSelectedIngredient}
+                        deleteIngredient={openDeleteIngredientModal}
+                        editIngredient={openEditIngredientModal}
+                        {...ingredient}
+                      />
+                      }
+                    }
                   )
                 ) : (
                   <>
                     <tr />
                     <tr className={'w-100 background-transparent'}>
-                      <th colSpan={currentUserProduct ? 5 : 4}>
+                      <th colSpan={currentUserProduct ? 8 : 7}>
                         <div
                           className={
                             'd-flex mt-2 justify-content-center align-items-center flex-wrap'
