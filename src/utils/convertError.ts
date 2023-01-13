@@ -67,7 +67,7 @@ const errors = {
   'plantReplacementId.invalidId': `Replacement does not exist.`,
   'product.productReplacementAdditiveId': `Product Replacement does not exist.`,
   'comment.required': 'Comment is required.',
-  'comment.length': 'Comment Length cannot be more than 100 words.',
+  'comment.length': 'Comment cannot be less than 100 words.',
   'Invalid Product Id': 'Product does not exist.',
   'permission.denied': `You don't have permission.`,
 };
