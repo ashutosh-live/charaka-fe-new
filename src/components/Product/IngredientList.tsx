@@ -54,6 +54,7 @@ export const IngredientList = (props: IngredientListProps) => {
   const { title, searchAvailable, productId, limit, className } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const animalBasedKeywords = ["Milk", "Cream", "Butter", "Cow"];
   const { ingredients } = useAppSelector((state) => state.ingredients);
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const [state, setState] = useState<IngredientListInterface>({
@@ -280,7 +281,7 @@ export const IngredientList = (props: IngredientListProps) => {
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
                     _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
-                      if(["Milk", "Cream", "Butter", "Cow"].includes(ingredient.additive_name)){
+                      if(animalBasedKeywords.includes(ingredient.additive_name)){
                         ingredient = {...ingredient,
                           additive:{...ingredient?.additive, is_animal_based: 1}
                         }
