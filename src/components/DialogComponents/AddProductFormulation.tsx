@@ -317,8 +317,16 @@ const AddProductFormulation = (props: Props) => {
               ["comment"]: state.comment
             }
               submit(updatedDataWithComment)
-          } else{ 
+          } else if(!nextStep){ 
             setNextStep(!nextStep);
+          } else {
+            dispatch(
+              pushAlertMessage({
+                type: 'error',
+                message:
+                  'Log is required.',
+              })
+            )
           }
         }
       }
@@ -355,7 +363,7 @@ const AddProductFormulation = (props: Props) => {
         commentError: 'comment.required',
       }));
       error = true;
-    } else if (comment.trim().length > 100) {
+    } else if (comment.trim().length < 100) {
       setState((prevState) => ({
         ...prevState,
         commentError: 'comment.length',
