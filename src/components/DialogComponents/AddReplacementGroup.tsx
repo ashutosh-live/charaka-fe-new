@@ -1,5 +1,5 @@
-import { MessageAlertDiv } from '../../helper';
-import React, { useState } from 'react';
+import { EditorConfig, EditorTagsCheck, MessageAlertDiv } from '../../helper';
+import React, { useState, useEffect } from 'react';
 import * as Images from '../../assets/images';
 import Select from 'react-select';
 import { pushAlertMessage } from '../../slices';
@@ -86,6 +86,16 @@ const AddReplacementGroup = (props: Props) => {
   );
   const [nextStep, setNextStep] = useState(false);
   const [state, setState] = useState({ comment: "", commentError: "" });
+  
+  useEffect(() => {
+    if (nextStep && 
+      currentEditGroup &&
+      currentEditGroup.comment
+    ) {
+      setState({...state, comment: currentEditGroup?.comment || "", commentError: ""});
+    }
+  }, [currentEditGroup, nextStep])
+
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -204,22 +214,7 @@ const AddReplacementGroup = (props: Props) => {
   };
 
   const checkValidationError = () => {
-    let comment = state.comment;
-    comment = comment.replace(/\n/g, '');
-    comment = comment.split('<br>').join('');
-    comment = comment.split('&nbsp;').join('');
-    comment = comment.replace(/ style="[^"]*"/g, '');
-    comment = comment.split('<p></p>').join('');
-    comment = comment.split('<div></div>').join('');
-    comment = comment.split('<pre></pre>').join('');
-    comment = comment.split('<div></div>').join('');
-    comment = comment.split('<h1></h1>').join('');
-    comment = comment.split('<h2></h2>').join('');
-    comment = comment.split('<h3></h3>').join('');
-    comment = comment.split('<h4></h4>').join('');
-    comment = comment.split('<h5></h5>').join('');
-    comment = comment.split('<h6></h6>').join('');
-
+    const comment = EditorTagsCheck(state.comment);
     let error = false;
     if (comment.trim().length === 0) {
       setState((prevState) => ({
@@ -237,7 +232,6 @@ const AddReplacementGroup = (props: Props) => {
     return error;
   };
 
-
   return (
     <>
       <div>
@@ -249,35 +243,17 @@ const AddReplacementGroup = (props: Props) => {
         <div className='mt-3'>
           <label className="form-label fmtBold">Add Log</label>
           <TinyMCEEditor
-                          value={state.comment==''?currentEditGroup.comment:state.comment}
-                          init={{
-                            height: 250,
-                            menubar: false,
-                            branding: false,
-                            setup: (editor: any) => {
-                              editor.on('focus', function (e: any) {
-                                const element = editor.getContainer();
-                                if (element) {
-                                  element.style.borderColor = '#eee';
-                                }
-                              });
-                              editor.on('blur', function (e: any) {
-                                const element = editor.getContainer();
-                                if (element) {
-                                  element.style.borderColor = 'red';
-                                }
-                              });
-                            },
-                          }}
-                          className={`error`}
-                          onFocus={resetErrorMessage}
-                          onBlur={checkValidationError}
-                          onEditorChange={handleCommentChange}
-                        />
-                        <MessageAlertDiv
-                        message={state.commentError}
-                        type={'error'}
-                      />
+            value={state.comment}
+            init={EditorConfig}
+            className={`error`}
+            onFocus={resetErrorMessage}
+            onBlur={checkValidationError}
+            onEditorChange={handleCommentChange}
+          />
+          <MessageAlertDiv
+            message={state.commentError}
+            type={'error'}
+          />
         </div>
         :
         <>
