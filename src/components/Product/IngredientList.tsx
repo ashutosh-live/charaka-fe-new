@@ -21,7 +21,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
 import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { Camelize, encrypt } from '../../helper';
+import { Camelize, encrypt, matchWords } from '../../helper';
 import { Link, useNavigate } from 'react-router-dom';
 
 interface IObjectKeys {
@@ -299,7 +299,7 @@ export const IngredientList = (props: IngredientListProps) => {
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
                     _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
-                      if(animalBasedKeywords.includes(ingredient.additive_name)){
+                      if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
                         ingredient = {...ingredient,
                           additive:{...ingredient?.additive, is_animal_based: 1}
                         }
@@ -321,6 +321,7 @@ export const IngredientList = (props: IngredientListProps) => {
                         toggleCheckBox={toggleSelectedIngredient}
                         deleteIngredient={openDeleteIngredientModal}
                         editIngredient={openEditIngredientModal}
+                        handleFeedbackModel={handleFeedbackModel}
                         {...ingredient}
                       />
                       }
