@@ -463,7 +463,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   };
   // console.log(searchReplacementListData);
   // console.log(replacementListData);
-  console.log('----****--', replacementGroupLogData);
+  // console.log('----****--', replacementGroupLogData);
   const replacementData: any = FilterReplacementListData(replacementListData);
   return (
     <>
