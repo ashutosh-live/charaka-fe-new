@@ -248,9 +248,6 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                   >
                     <S3PlantImage image={plantImage} className="wh-160" />
                   </div>
-                  {/* {plantImage?.file_name && (
-                    <div className="sliderOverlay">{plantImage?.file_name}</div>
-                  )} */}
                 </div>
               )
             )

@@ -6898,3 +6898,25 @@ label.disabled {
   color: rgba(17, 27, 38, 0.26);
   font-size: 14px;
 }
+.ingredient-list-pink {
+  background-color: pink;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-green {
+  background-color: #5e8e22;
+  color: white;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-black {
+  background-color: black;
+  color: white;
+  padding: 5px;
+  border-radius:5px;
+}
+.ingredient-list-blue {
+  background-color: #0096FF;
+  padding: 5px;
+  border-radius:5px;
+}

@@ -166,12 +166,20 @@ export const CheckBoxData = (props: CheckBoxDataProps) => {
 const SearchReplacementCheckBox = (props: any) => {
   const { ingredient, toggleCheckBox, checked } = props;
   if(ingredient && ingredient.isExistInDB){
-  
   return (
     <div className="searchTagBtn" key={ingredient.id}>
       <Tooltip title={`${Camelize(ingredient.additive_name ?? '')}
           ${ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}`}>
-        <span className="cursor-pointer text-capitalize mx-200Ellipsis" style={ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed ? {backgroundColor:'pink',color:'white',padding:'5px',borderRadius:'5px'}:ingredient?.additive?.is_animal_based && !ingredient?.additive?.is_ultraprocessed?{backgroundColor:'pink',color:'white',padding:'5px',borderRadius:'5px'}: !ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed?{backgroundColor:'#0096FF',padding:'5px',borderRadius:'5px'}: {backgroundColor:'#4CBB17',padding:'5px',borderRadius:'5px'}}>
+        <span className= {`
+            ${ingredient.isExistInDB ? 
+            ((ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) || (ingredient?.additive?.is_animal_based && !ingredient?.additive?.is_ultraprocessed)) ? 
+            "ingredient-list-pink":
+            (!ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) ? 
+            "ingredient-list-blue" :
+            "ingredient-list-black" : 
+            !(ingredient?.additive?.is_animal_based && ingredient?.additive?.is_ultraprocessed) ? 
+            "ingredient-list-green": "ingredient-list-green"}
+            cursor-pointer text-capitalize mx-200Ellipsis`}>
           {' '}
           {Camelize(ingredient.additive_name ?? '')}
           {ingredient.functionalities.length > 0 && _.map(ingredient.functionalities, (val, index) => index === ingredient.functionalities.length - 1 ? `(${val.name})` : `(${val.name},)` )}
