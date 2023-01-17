@@ -379,6 +379,7 @@ const RenderIngredient = (props: IngredientProps) => {
     deleteIngredient,
     selectedIngredient,
   } = props;
+
   return (
     <tr>
       <td>
@@ -398,7 +399,16 @@ const RenderIngredient = (props: IngredientProps) => {
               className ?? ''
             } ${!isExistInDB ? 'orange' : ''}`}
           >
-            <span className="text-capitalize ingredient-name-span">
+            <span className={`
+            ${isExistInDB ? 
+            ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ? 
+            "ingredient-list-pink":
+            (!additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-blue" :
+            "ingredient-list-black" : 
+            !(additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-green": "ingredient-list-green"}
+            text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
             </span>
             {!isExistInDB && (
