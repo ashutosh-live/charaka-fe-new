@@ -3,6 +3,7 @@ import {
   closeDialog,
   deleteIngredients,
   saveIngredients,
+  saveFeedback,
   IngredientInterface,
   openDialog,
   updateIngredients,
@@ -11,6 +12,7 @@ import {
   UserDetailInterface,
 } from '../../slices';
 import {
+  ADD_FEEDBACK,
   ADD_INGREDIENTS,
   CONFIRMATION_BOX,
   EDIT_INGREDIENT,
@@ -33,6 +35,7 @@ interface IngredientProps extends IngredientInterface {
   editIngredient: (id: number, ingredientName: string) => void;
   deleteIngredient: (id: number, ingredientName: string) => void;
   selectedIngredient: number[];
+  handleFeedbackModel: (ingredientName: string) => void;
 }
 
 interface IngredientListProps {
@@ -199,6 +202,21 @@ export const IngredientList = (props: IngredientListProps) => {
     }
   };
 
+  const handleFeedbackModel = (ingredientName: string)=>{
+    dispatch(
+      openDialog({
+        config: ADD_FEEDBACK,
+        options: {
+          ingredientName: ingredientName,
+          submit: async (data: any) => {
+             await dispatch(saveFeedback(data))
+             closeDialogBox();
+          }
+        },
+      })
+    );
+  }
+
   const totalIngredient = (ingredients && ingredients.length) ?? 0;
   let ingredientData: IngredientInterface[] = ingredients;
   if (limit) {
@@ -292,6 +310,7 @@ export const IngredientList = (props: IngredientListProps) => {
                         toggleCheckBox={toggleSelectedIngredient}
                         deleteIngredient={openDeleteIngredientModal}
                         editIngredient={openEditIngredientModal}
+                        handleFeedbackModel={handleFeedbackModel}
                         {...ingredient}
                       />
                       } else {
@@ -392,6 +411,7 @@ const RenderIngredient = (props: IngredientProps) => {
     editIngredient,
     deleteIngredient,
     selectedIngredient,
+    handleFeedbackModel,
   } = props;
 
   return (
@@ -438,7 +458,16 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
-      <td>{additive?.is_ultraprocessed ? 'Yes' : 'No'}</td>
+      <td>
+        <div className='d-flex align-items-center'>{additive?.is_ultraprocessed ? 'Yes' : 'No'}
+      {
+        (additive?.is_ultraprocessed && additive?.utraprocessed_reason) ?
+        <Tooltip title={additive?.utraprocessed_reason||''}>
+        <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+        </Tooltip> :''
+      }
+      </div>
+      </td>
       <td>{additive?.is_animal_based ? 'Yes' : 'No'}</td>
       {currentUserProduct && (
         <td>
@@ -457,6 +486,17 @@ const RenderIngredient = (props: IngredientProps) => {
               <img
                 src={Images.DeleteBlackSvg}
                 onClick={() => deleteIngredient(id, Camelize(additive_name))}
+                aria-hidden="true"
+                alt=""
+              />
+            </Link>
+          </Tooltip>
+          <Tooltip title="Send Feedback">
+            <Link className="tableBtn cursor-pointer" to="">
+              <img
+                className='feedback-icon'
+                src={Images.FeedbackIcon}
+                onClick={() => handleFeedbackModel(additive_name)}
                 aria-hidden="true"
                 alt=""
               />

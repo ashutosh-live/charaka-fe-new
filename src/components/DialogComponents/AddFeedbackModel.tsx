@@ -6,25 +6,24 @@ import {
   decryptNumber,
 } from '../../helper';
 type Props = {
-  submit: () => void;
+  ingredientName: string;
+  submit: (data: any) => void;
   close: () => void;
   title: string;
 
 };
 
 const AddFeedbackModel = (props: Props) => {
-  const { submit, title } = props;
+  const { submit, title, ingredientName } = props;
   const [feedback, setFeedback] = useState<string>('');
-
+  const [ingredientname, setIngredientname] = useState<string>(ingredientName);
 const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
     const {
       target: { value },
     } = event;
     setFeedback(value);
   };
-
-const params = useParams();
-const productId = decryptNumber(params.product_id);
+const productData = useAppSelector((state) => state.product.product);
 const user = useAppSelector((state) => state.auth.userDetails);
 const handleSubmit = (
     event:
@@ -34,10 +33,11 @@ const handleSubmit = (
     event.preventDefault();
     const data = {
         "comment":feedback,
-        "ingredientName":'',
+        "ingredientName": ingredientname,
         "email":user.email,
-        "productId": productId
+        "productId": productData.id
     }
+       submit(data)
   };
   
   return (
@@ -46,7 +46,7 @@ const handleSubmit = (
         <img src={Images.PlusCircleSvg} className="me-2 plus-icon " alt="" /> {title}
       </h4>
 
-      <form className="mt-4" onSubmit={handleSubmit}>
+      <form className="mt-4">
         <div className="form-outline mb-4 formInput">
           <div className="form-group Tag">
           <textarea className='w-100'

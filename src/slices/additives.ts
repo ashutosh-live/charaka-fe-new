@@ -24,6 +24,7 @@ export interface AdditiveInterface {
   foodCategory: FoodCategoryInterface | null;
   is_ultraprocessed: boolean;
   is_animal_based: boolean;
+  utraprocessed_reason:string | null;
 }
 
 interface FoodCategoryInterface {

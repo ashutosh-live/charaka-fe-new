@@ -6889,6 +6889,15 @@ label.disabled {
 .feedback-icon{
   height: 17px;
 }
+
+.addTables1 .fa-circle-info:hover {
+  color: #5e8e22;
+}
+
+.addTables1 .fa-circle-info {
+  color: rgba(17, 27, 38, 0.26);
+  font-size: 14px;
+}
 .ingredient-list-pink {
   background-color: pink;
   padding: 5px;
