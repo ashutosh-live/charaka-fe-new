@@ -6899,24 +6899,22 @@ label.disabled {
   font-size: 14px;
 }
 .ingredient-list-pink {
-  background-color: pink;
+  color: pink;
   padding: 5px;
   border-radius:5px;
 }
 .ingredient-list-green {
-  background-color: #5e8e22;
-  color: white;
+  color: #5e8e22;
   padding: 5px;
   border-radius:5px;
 }
 .ingredient-list-black {
-  background-color: black;
-  color: white;
+  color: black;
   padding: 5px;
   border-radius:5px;
 }
 .ingredient-list-blue {
-  background-color: #0096FF;
+  color: #0096FF;
   padding: 5px;
   border-radius:5px;
 }
