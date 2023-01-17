@@ -54,6 +54,7 @@ export const IngredientList = (props: IngredientListProps) => {
   const { title, searchAvailable, productId, limit, className } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const animalBasedKeywords = ["Milk", "Cream", "Butter", "Cow"];
   const { ingredients } = useAppSelector((state) => state.ingredients);
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const [state, setState] = useState<IngredientListInterface>({
@@ -279,10 +280,12 @@ export const IngredientList = (props: IngredientListProps) => {
               </thead>
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
-                  _.map(
-                    ingredientData,
-                    (ingredient: IngredientInterface, index: number) => (
-                      <RenderIngredient
+                    _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
+                      if(animalBasedKeywords.includes(ingredient.additive_name)){
+                        ingredient = {...ingredient,
+                          additive:{...ingredient?.additive, is_animal_based: 1}
+                        }
+                        return <RenderIngredient
                         key={index}
                         currentUserProduct={currentUserProduct}
                         selectedIngredient={state.selectedIngredient}
@@ -291,13 +294,24 @@ export const IngredientList = (props: IngredientListProps) => {
                         editIngredient={openEditIngredientModal}
                         {...ingredient}
                       />
-                    )
+                      } else {
+                        return <RenderIngredient
+                        key={index}
+                        currentUserProduct={currentUserProduct}
+                        selectedIngredient={state.selectedIngredient}
+                        toggleCheckBox={toggleSelectedIngredient}
+                        deleteIngredient={openDeleteIngredientModal}
+                        editIngredient={openEditIngredientModal}
+                        {...ingredient}
+                      />
+                      }
+                    }
                   )
                 ) : (
                   <>
                     <tr />
                     <tr className={'w-100 background-transparent'}>
-                      <th colSpan={currentUserProduct ? 5 : 4}>
+                      <th colSpan={currentUserProduct ? 8 : 7}>
                         <div
                           className={
                             'd-flex mt-2 justify-content-center align-items-center flex-wrap'
@@ -379,6 +393,7 @@ const RenderIngredient = (props: IngredientProps) => {
     deleteIngredient,
     selectedIngredient,
   } = props;
+
   return (
     <tr>
       <td>
@@ -398,7 +413,16 @@ const RenderIngredient = (props: IngredientProps) => {
               className ?? ''
             } ${!isExistInDB ? 'orange' : ''}`}
           >
-            <span className="text-capitalize ingredient-name-span">
+            <span className={`
+            ${isExistInDB ? 
+            ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ? 
+            "ingredient-list-pink":
+            (!additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-blue" :
+            "ingredient-list-black" : 
+            !(additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-green": "ingredient-list-green"}
+            text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
             </span>
             {!isExistInDB && (

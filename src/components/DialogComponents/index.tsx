@@ -7,6 +7,7 @@ import ImageCropper from './ImageCropper';
 import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
 import AddProductFormulation from './AddProductFormulation';
+import AddFeedbackModel from './AddFeedbackModel';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -71,4 +72,10 @@ export const EDIT_PRODUCT_FORMULATION = {
   title: 'Edit Product Formulation',
   component: AddProductFormulation,
   className: 'addReplacementGroup-container',
+};
+
+export const ADD_FEEDBACK = {
+  component: AddFeedbackModel,
+  title: 'Add Feedback',
+  className: 'max500',
 };
