@@ -428,9 +428,12 @@ const CommonView = (props: CommonViewInterface) => {
                 <li>
                     <span className='addTables1'>
                         {title}
-                        <TooltipData functionality={functionality} params={params} value={value}/>
                     </span>
+                    
+                    <span className='addTables1'>
                     {checkAvailable(value)}
+                    <TooltipData functionality={functionality} params={params} value={value}/>
+                    </span>
                 </li>
         )
     }
