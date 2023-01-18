@@ -5,6 +5,7 @@ import { BaseLayout, PrivateLayout } from './components/Layout';
 import { Dashboard } from './Pages/Dashboard';
 import { NotFound } from './Pages/NotFound';
 import { LogIn, ForgotPassword, ResetPassword, VerifyOtp } from './Pages/Auth';
+import { Support } from './Pages/Support';
 import {
   AddProduct,
   EditProduct,
@@ -84,6 +85,10 @@ const App = () => (
       {/* Additive Route Start*/}
       <Route path="/plants" element={<Plants />} />
       {/* Additive Route End*/}
+
+      {/* Support Route Start*/}
+      <Route path="/support" element={<Support />} />
+      {/* Support Route End*/}
 
       <Route path="*" element={<NotFound />} />
     </Route>

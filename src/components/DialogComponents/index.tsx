@@ -8,6 +8,7 @@ import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
 import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
+import AddTicketModel from './AddTicketModel'
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -77,5 +78,11 @@ export const EDIT_PRODUCT_FORMULATION = {
 export const ADD_FEEDBACK = {
   component: AddFeedbackModel,
   title: 'Add Feedback',
+  className: 'max500',
+};
+
+export const ADD_TICKET = {
+  component: AddTicketModel,
+  title: 'Add Ticket',
   className: 'max500',
 };

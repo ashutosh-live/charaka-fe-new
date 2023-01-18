@@ -191,6 +191,17 @@ export const PrivateLayout = () => {
                       My Products
                     </Link>
                   </li>
+                  <li className="nav-item">
+                    <Link
+                      to={'/support'}
+                      onClick={handleButtonEventData}
+                      className={`nav-link ${
+                        location.pathname === '/support' ? 'active' : ''
+                      }`}
+                    >
+                      Support
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
