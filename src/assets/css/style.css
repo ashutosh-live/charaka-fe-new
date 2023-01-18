@@ -6899,7 +6899,7 @@ label.disabled {
   font-size: 14px;
 }
 .ingredient-list-pink {
-  color: pink;
+  color: #e97b8e;
   padding: 5px;
   border-radius:5px;
 }
@@ -6914,7 +6914,7 @@ label.disabled {
   border-radius:5px;
 }
 .ingredient-list-blue {
-  color: #0096FF;
+  color: #045a97;
   padding: 5px;
   border-radius:5px;
 }
