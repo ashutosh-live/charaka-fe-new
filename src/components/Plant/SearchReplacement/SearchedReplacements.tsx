@@ -6,7 +6,7 @@ import {
   ReplacementRecordInterface,
   S3PlantImage,
 } from '../../../helper';
-import _ from 'lodash';
+import _, { isNaN } from 'lodash';
 import { Link } from 'react-router-dom';
 import { PlantImageInterface } from '../../../slices';
 import { Tooltip } from '@mui/material';
@@ -248,9 +248,6 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                   >
                     <S3PlantImage image={plantImage} className="wh-160" />
                   </div>
-                  {plantImage?.file_name && (
-                    <div className="sliderOverlay">{plantImage?.file_name}</div>
-                  )}
                 </div>
               )
             )
@@ -335,47 +332,129 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
       </div>
       <div className="contentRight">
         <ul>
-          {/*<li><span>Match Score</span>{checkAvailable(match_score)}</li>*/}
-          {checkAvailable(viscosity) !== "N/A" && ["Thickener","Bulking agent"].includes(functionalities) && <li>
-            <span>Viscosity</span>
-            {checkAvailable(viscosity)}
-          </li>}
-          {checkAvailable(ph_value) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Sweetener"].includes(functionalities) && 
-          <li>
-            <span>pH</span>
-            {checkAvailable(ph_value)}
-          </li>}
-          {checkAvailable(freezingPointValue) !== "N/A" && ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionalities) &&
-          <li>
-          <span>Freezing Point</span>
-          {checkAvailable(freezingPointValue)}
-        </li>}
-          {checkAvailable(hlb_score) !== "N/A" && ["Emulsifier"].includes(functionalities) &&<li><span>HLB</span>{checkAvailable(hlb_score)}</li>}
-          {checkAvailable(zetaPotentialValue) !== "N/A" && ["Emulsifier"].includes(functionalities) && <li><span>Zeta Potential</span>{checkAvailable(zetaPotentialValue)}</li>}
-          {checkAvailable(whcValue) !== "N/A" && ["Thickener","Bulking agent", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>WHC</span>{checkAvailable(whcValue)}</li>}
-          {checkAvailable(ohcValue) !== "N/A" && ["Thickener","Bulking agent"].includes(functionalities) && <li><span>OHC</span>{checkAvailable(ohcValue)}</li>}
-          {checkAvailable(emulsionCapacityValue) !== "N/A" && ["Emulsifier"].includes(functionalities) && <li><span>Emulsion Capacity</span>{checkAvailable(emulsionCapacityValue)}</li>}
-          {checkAvailable(emulsionStabilityValue) !== "N/A" && ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionalities) && <li><span>Emulsion Stability</span>{checkAvailable(emulsionStabilityValue)}</li>}
-          {checkAvailable(antioxidantActivityValue) !== "N/A" && ["Antioxidant"].includes(functionalities) && <li><span>Antioxidant Activity</span>{checkAvailable(antioxidantActivityValue)}</li>}
-          {/* {["Acidity regulator"].includes(functionalities) && <li><span>Titrable Acidity</span>{checkAvailable(titrableAcidityValue)}</li>} */}
-          {checkAvailable(relativeSweetnessValue) !== "N/A" && ["Sweetener"].includes(functionalities) && <li><span>Relative Sweetness</span>{checkAvailable(relativeSweetnessValue)}</li>}
-          {checkAvailable(glycemixIndexValue) !== "N/A" && ["Sweetener"].includes(functionalities) && <li><span>Glycemic Index</span>{checkAvailable(glycemixIndexValue)}</li>}
-          {/* <li>
-            <span>Smell</span>
-            {checkAvailable(smell)}
-          </li>
-          <li>
-            <span>Flavour</span>
-            {checkAvailable(flavour)}
-          </li> */}
-          {/*<li><span>Nutritional Score</span>{checkAvailable(nutritional_score)}</li>*/}
-          {/*<li><span>Shelf Life Score</span>{checkAvailable(shelf_life_score)}</li>*/}
-          {/*<li><span>Sustainability Score</span>{checkAvailable(sustainability_score)}</li>*/}
-        </ul>
-      </div>
-    </div>
-  );
+
+        <CommonView value={viscosity}
+                                title={'Viscosity'}
+                                params={'viscosity'}
+                                functionalities={["Thickener", "Bulking agent"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={ph_value}
+                                title={'pH'}
+                                params={'pH'}
+                                functionalities={["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Acidity regulator", "Sweetener"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={freezingPointValue}
+                                title={'Freezing Point'}
+                                params={'freezingPoint'}
+                                functionalities={["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Acidity regulator", "Thickener", "Bulking agent", "Sweetener"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={hlb_score}
+                                title={'HLB'}
+                                params={'hlb'}
+                                functionalities={["Emulsifier"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={zetaPotentialValue}
+                                title={'Zeta Potential'}
+                                params={'zetaPotential'}
+                                functionalities={["Emulsifier"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={whcValue}
+                                title={'WHC'}
+                                params={'whc'}
+                                functionalities={["Thickener", "Bulking agent", "Stabilizer", "Stabiliser"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={ohcValue}
+                                title={'OHC'}
+                                params={'ohc'}
+                                functionalities={["Thickener", "Bulking agent"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={emulsionCapacityValue}
+                                title={'Emulsion Capacity'}
+                                params={'emulsionCapacity'}
+                                functionalities={["Emulsifier"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={emulsionStabilityValue}
+                                title={'Emulsion Stability'}
+                                params={'emulsionStability'}
+                                functionalities={["Emulsifier", "Stabilizer", "Stabiliser"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={antioxidantActivityValue}
+                                title={'Antioxidant Activity'}
+                                params={'emulsionStability'}
+                                functionalities={["Antioxidant"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={relativeSweetnessValue}
+                                title={'Relative Sweetness'}
+                                params={'relativeSweetness'}
+                                functionalities={["Sweetener"]}
+                                functionality={functionalities}/>
+
+                    <CommonView value={glycemixIndexValue}
+                                title={'Glycemic Index'}
+                                params={'glycemixIndex'}
+                                functionalities={["Sweetener"]}
+                                functionality={functionalities}/>
+
+                </ul>
+            </div>
+        </div>
+    );
 };
+
+
+interface CommonViewInterface {
+    title: string;
+    params: string;
+    value: number;
+    functionality: string;
+    functionalities: string[];
+}
+
+
+const CommonView = (props: CommonViewInterface) => {
+    const {title, params, value, functionality, functionalities} = props;
+    if (checkAvailable(value) !== "N/A" && functionalities.includes(functionality)) {
+        return (
+                <li>
+                    <span className='addTables1'>
+                        {title}
+                        <TooltipData functionality={functionality} params={params} value={value}/>
+                    </span>
+                    {checkAvailable(value)}
+                </li>
+        )
+    }
+    return null;
+}
+
+interface TooltipDataInterface {
+    params: string;
+    value: number;
+    functionality: string;
+}
+
+const TooltipData = (props: TooltipDataInterface) => {
+    const {params, value, functionality} = props;
+    const range = checkRange(params, value, functionality);
+    if (range) {
+        return (
+            <Tooltip title={range}>
+                <i className="ms-2 fa-solid fa-circle-info align-items-center"/>
+            </Tooltip>
+        )
+    }
+    return null;
+}
 
 function checkAvailable(value: any) {
   if(typeof(value) === "number"){
@@ -383,4 +462,83 @@ function checkAvailable(value: any) {
   }else{
     return value && value.length > 0 ? value : 'N/A';
   }
+}
+function checkRange(param: string, value: any, functionality: string) {
+  let data = null;
+  switch (param) {
+      case "viscosity": {
+          data ||= (functionality === "Thickener" && check_in_range(value, [40, 400]));
+          data ||= (functionality === "Bulking agent" && check_in_range(value, [1.57, 2]));
+          break;
+      }
+      case "pH": {
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && check_in_range(value, [3.5, 7])
+          data ||= functionality === "Acidity regulator" && check_in_range(value, [4.5, 6.5])
+          break;
+      }
+      case "freezingPoint": {
+          data ||= ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionality) && check_in_range(value,[-25,-40])
+          break;
+      }
+      case "hlb": {
+          data ||= functionality === "Emulsifier" && check_in_range(value,[8,18])
+          break;
+      }
+      case "zetaPotential": {
+          data ||= functionality === "Emulsifier" && check_in_range(value,[-12,-50])
+          break;
+      }
+      case "whc": {
+          data ||= ["Stabilizer", "Stabiliser","Thickener"].includes(functionality) && check_in_range(value,[35,1024])
+          data ||= functionality === "Bulking agent" && check_in_range(value,[0,495])
+          break;
+      }
+      case "ohc": {
+          data ||= functionality === "Thickener" && check_in_range(value,[114,214.66])
+          break;
+      }
+      case "emulsionCapacity": {
+          data ||= functionality === "Emulsifier" && check_in_range(value,[40,70])
+          break;
+      }
+      case "emulsionStability": {
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionality) && check_in_range(value,[40,90])
+          break;
+      }
+      case "antioxidantActivity": {
+          data ||= ["Antioxidant"].includes(functionality) && check_in_range(value,[10.6,60])
+          break;
+      }
+      case "relativeSweetness": {
+          data ||= ["Sweetener"].includes(functionality) && check_in_range(value,[16,173])
+          break;
+      }
+      case "glycemixIndex": {
+          data ||= ["Sweetener"].includes(functionality) && check_in_range(value,[1,69])
+          break;
+      }
+      default: {
+          data = "";
+      }
+  }
+  return (data);
+}
+
+function parseFloatNumber(value: any) {
+  if (["string", "number"].includes(typeof (value))) {
+      const numberValue = parseFloat(value);
+      if (!(isNaN(numberValue) || numberValue.toString() != value.toString())) {
+          return (numberValue);
+      }
+  }
+  return NaN;
+}
+
+function check_in_range(value: number, range: number[]) {
+  const startRange = range[0] < 0 ? range[0] + 1: range[0];
+  const endRange = range[1] < 0 ? range[1]: range[1] + 0.01;
+  if (!(_.inRange(parseFloatNumber(value), startRange, endRange))) {
+      return `range (${range[0]}) - (${range[1]})`
+  }
+  return null;
 }

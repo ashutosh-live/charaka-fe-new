@@ -413,3 +413,54 @@ export const FilterReplacementListData = (
 
   return data;
 };
+
+export const EditorTagsCheck = (commentState: string) => {
+  let comment = commentState;
+  comment = comment.replace(/\n/g, '');
+  comment = comment.split('<br>').join('');
+  comment = comment.split('&nbsp;').join('');
+  comment = comment.replace(/ style="[^"]*"/g, '');
+  comment = comment.split('<p></p>').join('');
+  comment = comment.split('<div></div>').join('');
+  comment = comment.split('<pre></pre>').join('');
+  comment = comment.split('<div></div>').join('');
+  comment = comment.split('<h1></h1>').join('');
+  comment = comment.split('<h2></h2>').join('');
+  comment = comment.split('<h3></h3>').join('');
+  comment = comment.split('<h4></h4>').join('');
+  comment = comment.split('<h5></h5>').join('');
+  comment = comment.split('<h6></h6>').join('');
+  return comment;
+};
+
+export const EditorConfig = {
+  height: 250,
+  menubar: false,
+  branding: false,
+  setup: (editor: any) => {
+    editor.on('focus', function () {
+      const element = editor.getContainer();
+      if (element) {
+        element.style.borderColor = '#eee';
+      }
+    });
+    editor.on('blur', function () {
+      const element = editor.getContainer();
+      if (element) {
+        element.style.borderColor = 'red';
+      }
+    });
+  },
+};
+
+export function matchWords(subject: any, words: any) {
+  var regexMetachars = /[(){[*+?.\\^$|]/g;
+
+  for (var i = 0; i < words.length; i++) {
+      words[i] = words[i].replace(regexMetachars, "\\$&");
+  }
+
+  var regex = new RegExp("\\b(?:" + words.join("|") + ")\\b", "gi");
+
+  return subject.match(regex) || [];
+}

@@ -97,6 +97,7 @@ import GroupChatIconHover from './groupChat-icon-hover.png';
 import GroupChatIcon from './groupChat-1-Icon.jpg';
 import TickIcon from './tick-icon.png';
 import CameraIcon from './camera_icon.png';
+import FeedbackIcon from './feedback.png'
 
 export {
   ArrowDownSvg,
@@ -198,4 +199,5 @@ export {
   GroupChatIcon,
   TickIcon,
   CameraIcon,
+  FeedbackIcon,
 };

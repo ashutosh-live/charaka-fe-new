@@ -32,3 +32,9 @@ export const deleteIngredient = (productId: number, ingredientId: number) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const saveFeedback = (data:any) => {
+   return API.post(`/products/add-feedback`,data).then((response)=> response.data)
+   .then(ReturnData)
+   .catch(ReturnError);
+};

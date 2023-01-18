@@ -145,6 +145,26 @@ export const saveIngredients =
     }
   };
 
+
+  export const saveFeedback =
+  (
+    data:any
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response = await IngredientService.saveFeedback(
+     data,
+    );
+    if (!response.status){
+      dispatch(pushAlertMessage({type: 'error', message: response.message}));
+    }else{
+      dispatch(
+        pushAlertMessage({ message: response && response.message , type: 'success' })
+      );
+      return true
+    }
+  };
+
+
 export const updateIngredients =
   (updateIngredientsData: EditIngredientInterface) =>
   async (dispatch: AppDispatch) => {

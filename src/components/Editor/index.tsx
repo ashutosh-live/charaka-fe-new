@@ -17,7 +17,7 @@ export const ReadOnlyEditor = (props: any) => {
         statusbar: false,
         toolbar: false,
         branding: false,
-        resize: false,
+        xresize: false,
         readonly: true,
         selector: 'textarea', // change this value according to your HTML
         plugins: 'autoresize',

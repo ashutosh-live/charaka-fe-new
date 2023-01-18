@@ -3,6 +3,7 @@ import {
   closeDialog,
   deleteIngredients,
   saveIngredients,
+  saveFeedback,
   IngredientInterface,
   openDialog,
   updateIngredients,
@@ -11,6 +12,7 @@ import {
   UserDetailInterface,
 } from '../../slices';
 import {
+  ADD_FEEDBACK,
   ADD_INGREDIENTS,
   CONFIRMATION_BOX,
   EDIT_INGREDIENT,
@@ -19,7 +21,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import * as Images from '../../assets/images';
 import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { Camelize, encrypt } from '../../helper';
+import { Camelize, encrypt, matchWords } from '../../helper';
 import { Link, useNavigate } from 'react-router-dom';
 
 interface IObjectKeys {
@@ -33,6 +35,7 @@ interface IngredientProps extends IngredientInterface {
   editIngredient: (id: number, ingredientName: string) => void;
   deleteIngredient: (id: number, ingredientName: string) => void;
   selectedIngredient: number[];
+  handleFeedbackModel: (ingredientName: string) => void;
 }
 
 interface IngredientListProps {
@@ -54,6 +57,7 @@ export const IngredientList = (props: IngredientListProps) => {
   const { title, searchAvailable, productId, limit, className } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const animalBasedKeywords = ["Milk", "Cream", "Butter", "Cow"];
   const { ingredients } = useAppSelector((state) => state.ingredients);
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const [state, setState] = useState<IngredientListInterface>({
@@ -198,6 +202,21 @@ export const IngredientList = (props: IngredientListProps) => {
     }
   };
 
+  const handleFeedbackModel = (ingredientName: string)=>{
+    dispatch(
+      openDialog({
+        config: ADD_FEEDBACK,
+        options: {
+          ingredientName: ingredientName,
+          submit: async (data: any) => {
+             await dispatch(saveFeedback(data))
+             closeDialogBox();
+          }
+        },
+      })
+    );
+  }
+
   const totalIngredient = (ingredients && ingredients.length) ?? 0;
   let ingredientData: IngredientInterface[] = ingredients;
   if (limit) {
@@ -279,25 +298,40 @@ export const IngredientList = (props: IngredientListProps) => {
               </thead>
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
-                  _.map(
-                    ingredientData,
-                    (ingredient: IngredientInterface, index: number) => (
-                      <RenderIngredient
+                    _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
+                      if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
+                        ingredient = {...ingredient,
+                          additive:{...ingredient?.additive, is_animal_based: 1}
+                        }
+                        return <RenderIngredient
                         key={index}
                         currentUserProduct={currentUserProduct}
                         selectedIngredient={state.selectedIngredient}
                         toggleCheckBox={toggleSelectedIngredient}
                         deleteIngredient={openDeleteIngredientModal}
                         editIngredient={openEditIngredientModal}
+                        handleFeedbackModel={handleFeedbackModel}
                         {...ingredient}
                       />
-                    )
+                      } else {
+                        return <RenderIngredient
+                        key={index}
+                        currentUserProduct={currentUserProduct}
+                        selectedIngredient={state.selectedIngredient}
+                        toggleCheckBox={toggleSelectedIngredient}
+                        deleteIngredient={openDeleteIngredientModal}
+                        editIngredient={openEditIngredientModal}
+                        handleFeedbackModel={handleFeedbackModel}
+                        {...ingredient}
+                      />
+                      }
+                    }
                   )
                 ) : (
                   <>
                     <tr />
                     <tr className={'w-100 background-transparent'}>
-                      <th colSpan={currentUserProduct ? 5 : 4}>
+                      <th colSpan={currentUserProduct ? 8 : 7}>
                         <div
                           className={
                             'd-flex mt-2 justify-content-center align-items-center flex-wrap'
@@ -378,7 +412,9 @@ const RenderIngredient = (props: IngredientProps) => {
     editIngredient,
     deleteIngredient,
     selectedIngredient,
+    handleFeedbackModel,
   } = props;
+
   return (
     <tr>
       <td>
@@ -398,7 +434,16 @@ const RenderIngredient = (props: IngredientProps) => {
               className ?? ''
             } ${!isExistInDB ? 'orange' : ''}`}
           >
-            <span className="text-capitalize ingredient-name-span">
+            <span className={`
+            ${isExistInDB ? 
+            ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ? 
+            "ingredient-list-pink":
+            (!additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-blue" :
+            "ingredient-list-black" : 
+            !(additive?.is_animal_based && additive?.is_ultraprocessed) ? 
+            "ingredient-list-green": "ingredient-list-green"}
+            text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
             </span>
             {!isExistInDB && (
@@ -414,7 +459,16 @@ const RenderIngredient = (props: IngredientProps) => {
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>
-      <td>{additive?.is_ultraprocessed ? 'Yes' : 'No'}</td>
+      <td>
+        <div className='d-flex align-items-center'>{additive?.is_ultraprocessed ? 'Yes' : 'No'}
+      {
+        (additive?.is_ultraprocessed && additive?.utraprocessed_reason) ?
+        <Tooltip title={additive?.utraprocessed_reason||''}>
+        <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+        </Tooltip> :''
+      }
+      </div>
+      </td>
       <td>{additive?.is_animal_based ? 'Yes' : 'No'}</td>
       {currentUserProduct && (
         <td>
@@ -433,6 +487,17 @@ const RenderIngredient = (props: IngredientProps) => {
               <img
                 src={Images.DeleteBlackSvg}
                 onClick={() => deleteIngredient(id, Camelize(additive_name))}
+                aria-hidden="true"
+                alt=""
+              />
+            </Link>
+          </Tooltip>
+          <Tooltip title="Send Feedback">
+            <Link className="tableBtn cursor-pointer" to="">
+              <img
+                className='feedback-icon'
+                src={Images.FeedbackIcon}
+                onClick={() => handleFeedbackModel(additive_name)}
                 aria-hidden="true"
                 alt=""
               />
