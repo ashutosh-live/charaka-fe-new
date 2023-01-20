@@ -16,13 +16,29 @@ type Props = {
 
 const AddTicketModel = (props: Props) => {
   const { submit, title, ingredientName } = props;
-  const [ingredientname, setIngredientname] = useState<string>(ingredientName);
+
+  const [image, setImage] = useState('')
+  const [products, setProducts] = useState('');
+  const [state, setState] = useState({
+      title:'',
+      description:'',
+  });
+ 
+
 const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
     const {
-      target: { value },
+      target: { name,value },
     } = event;
-   console.log("value",value)
-  };
+   setState({
+    ...state,
+    [name]: value,
+  });
+};
+
+  function onFileChange(e) {
+    setImage(e.target.files)
+  }
+
 const productData = useAppSelector((state) => state.product.product);
 const user = useAppSelector((state) => state.auth.userDetails);
 const handleSubmit = (
@@ -31,11 +47,14 @@ const handleSubmit = (
       | React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    submit(state)
   };
   
   const options = [
     { value: 'chocolate', label: 'Chocolate' },
-  ]
+    { value: 'strawberry', label: 'Strawberry' },
+    { value: 'vanilla', label: 'Vanilla' },
+  ];
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -49,10 +68,10 @@ const handleSubmit = (
             Products
             </label>  
             <Select
-              name="additives"
               options={options}
-              onChange={()=>{}}
-              value={options}
+              onChange={setProducts}
+              defaultValue={products}
+              value={products}
             />
          </div>   
         </div>
@@ -63,16 +82,11 @@ const handleSubmit = (
           </label>
           <input
             type="text"
-            placeholder="Enter Product Label Name"
             className='form-control'
-            name="product_name"
+            name="title"
             required={true}
             maxLength={50}
-            // disabled={state.loading}
-            // onFocus={resetErrorMessage}
-            // onBlur={checkValidation}
-            // onChange={handleChange}
-            // value={state.product_name}
+            onChange={()=>changeEvent(event)}
             />
             {/* <MessageAlertDiv
               message={state.product_name_error}
@@ -86,6 +100,7 @@ const handleSubmit = (
            Description
           </label>  
           <textarea className='w-100'
+          name="description"
           onChange={()=>changeEvent(event)}
           />
         </div>
@@ -96,7 +111,7 @@ const handleSubmit = (
           <label className="form-label w-100" htmlFor="form2Example1">
            Document
           </label> 
-          <input type="file"/>
+          <input type="file" onChange={onFileChange} name='image'/>
         </div>
         </div>
 

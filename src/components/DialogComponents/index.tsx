@@ -9,6 +9,7 @@ import AddReplacementGroup from './AddReplacementGroup';
 import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
 import AddTicketModel from './AddTicketModel'
+import ViewSupportModel from './ViewSupportModel'
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -84,5 +85,11 @@ export const ADD_FEEDBACK = {
 export const ADD_TICKET = {
   component: AddTicketModel,
   title: 'Add Ticket',
+  className: 'max500',
+};
+
+export const VIEW_SUPPORT_MODEL = {
+  component: ViewSupportModel,
+  title: 'View Ticket',
   className: 'max500',
 };
