@@ -27,8 +27,8 @@ export const Support = () => {
             config: ADD_TICKET,
             options: {             
               submit: async(data:any)=>{
-                // addTicket(data)
-              await dispatch(addTicket(data))
+                // await addTicket(data)
+               await dispatch(()=>addTicket(data))
               }
             },
           })

@@ -19,7 +19,6 @@ export const supportSlice = createSlice({
             state,
             action: PayloadAction<supportStateInterface>
           ) => {
-           console.log("action-payload",action.payload)
            state.data = action.payload || []
           }
     },
@@ -31,16 +30,15 @@ export const {
 
 export const addTicket =(data:any) =>
 {
-    console.log("data",data)
+    console.log("data is here",data)
   async (dispatch: AppDispatch) => {
-    const response: any = await supportService(
+    const { status, ...response} : any = await supportService(
         data
     );
-    console.log("response is here :-",response)
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      dispatch(addSupport(response.data));
+       dispatch(addSupport(response.data));
     }}
 };
 

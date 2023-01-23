@@ -45,6 +45,7 @@ const handleSubmit = (
       | React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+    console.log(state.comment)
   };
   return (
     <>
@@ -81,10 +82,10 @@ const handleSubmit = (
       <div className="form-outline ms-4 formInput">
           <input
             type="text"
-            className='form-control'
-            name="title"
-            required={true}
-            maxLength={50}
+            className = 'form-control'
+            name = "comment"
+            required = {true}
+            maxLength = {50}       
             onChange={()=>changeEvent(event)}
             />
             {/* <MessageAlertDiv
