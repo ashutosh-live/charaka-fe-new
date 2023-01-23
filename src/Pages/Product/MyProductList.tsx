@@ -6,7 +6,7 @@ import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import {Camelize, encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
-
+import {DecodeEntities} from '../../helper'
 export const MyProductList = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
@@ -135,7 +135,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                         <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
                                             <img src={Images.DeleteSvg} alt=""/>
                                         </button>
-                                        <p className="text-capitalize">{product.product_name.toLowerCase()}</p>
+                                        <p className="text-capitalize">{DecodeEntities(product.product_name).toLowerCase()}</p>
                                         <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                                     </div>
                                 </div>

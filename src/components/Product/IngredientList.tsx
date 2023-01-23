@@ -299,10 +299,21 @@ export const IngredientList = (props: IngredientListProps) => {
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
                     _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
-                      if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
-                        ingredient = {...ingredient,
-                          additive:{...ingredient?.additive, is_animal_based: 1}
-                        }
+                      // if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
+                      //   ingredient = {...ingredient,
+                      //     additive:{...ingredient?.additive, is_animal_based: 1}
+                      //   }
+                      //   return <RenderIngredient
+                      //   key={index}
+                      //   currentUserProduct={currentUserProduct}
+                      //   selectedIngredient={state.selectedIngredient}
+                      //   toggleCheckBox={toggleSelectedIngredient}
+                      //   deleteIngredient={openDeleteIngredientModal}
+                      //   editIngredient={openEditIngredientModal}
+                      //   handleFeedbackModel={handleFeedbackModel}
+                      //   {...ingredient}
+                      // />
+                      // } else {
                         return <RenderIngredient
                         key={index}
                         currentUserProduct={currentUserProduct}
@@ -313,18 +324,7 @@ export const IngredientList = (props: IngredientListProps) => {
                         handleFeedbackModel={handleFeedbackModel}
                         {...ingredient}
                       />
-                      } else {
-                        return <RenderIngredient
-                        key={index}
-                        currentUserProduct={currentUserProduct}
-                        selectedIngredient={state.selectedIngredient}
-                        toggleCheckBox={toggleSelectedIngredient}
-                        deleteIngredient={openDeleteIngredientModal}
-                        editIngredient={openEditIngredientModal}
-                        handleFeedbackModel={handleFeedbackModel}
-                        {...ingredient}
-                      />
-                      }
+                      // }
                     }
                   )
                 ) : (
