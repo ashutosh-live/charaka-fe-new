@@ -482,7 +482,7 @@ function checkRange(param: string, value: any, functionality: string) {
       }
       case "pH": {
           data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && check_in_range(param, value, [3.5, 7])
-          data ||= functionality === "Acidity regulator" && check_in_range(param, value, [4.5, 5.5])
+          data ||= functionality === "Acidity regulator" && check_in_range(param, value, [4.5, 6.5])
           break;
       }
       case "freezingPoint": {
@@ -543,7 +543,7 @@ function checkIncOrDecValue(param: string, value: any, functionality: string) {
       }
       case "pH": {
           data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && checkUpOrDownValue(value, [3.5, 7])
-          data ||= functionality === "Acidity regulator" && checkUpOrDownValue(value, [4.5, 5.5])
+          data ||= functionality === "Acidity regulator" && checkUpOrDownValue(value, [4.5, 6.5])
           break;
       }
       case "freezingPoint": {
