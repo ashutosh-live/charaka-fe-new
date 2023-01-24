@@ -4,6 +4,7 @@ import {encrypt, GetCategoryName, S3ProductImage} from "../../helper";
 import * as Images from '../../assets/images';
 import { Link } from "react-router-dom";
 import React from "react";
+import {DecodeEntities} from '../../helper'
 
 interface Props {
     products: ProductInterface[];
@@ -29,7 +30,7 @@ export const ProductSwiper = (props: Props) => {
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
-                                <p>{product.product_name.toLowerCase()}</p>
+                                <p>{DecodeEntities(product.product_name).toLowerCase()}</p>
                                 <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                             </div>
                         </Link>
