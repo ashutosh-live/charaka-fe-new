@@ -2,10 +2,10 @@ import * as Images from '../../assets/images';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import Select from 'react-select';
 import {
   decryptNumber,
 } from '../../helper';
+import Select, {ReactSelectInterface} from '../Select';
 type Props = {
   ingredientName: string;
   submit: (data: any) => void;
@@ -16,28 +16,29 @@ type Props = {
 
 const AddTicketModel = (props: Props) => {
   const { submit, title, ingredientName } = props;
-
-  const [image, setImage] = useState('')
-  const [products, setProducts] = useState('');
   const [state, setState] = useState({
-      title:'',
-      description:'',
+      title : "",
+      title_error : "",
+      description : "",
+      description_error : "",
+      productId : "",
+      productId_error : "",
+      image : "",
+      image_error : ""
   });
  
 
-const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const {
-      target: { name,value },
-    } = event;
-   setState({
-    ...state,
+
+
+const changeEvent = (e: ReactSelectInterface) => {
+  const { name, value } = e.target;
+  setState((prevState) => ({
+    ...prevState,
     [name]: value,
-  });
+    [`${name}_error`]: '',
+  }));
 };
 
-  function onFileChange(e) {
-    setImage(e.target.files)
-  }
 
 const productData = useAppSelector((state) => state.product.product);
 const user = useAppSelector((state) => state.auth.userDetails);
@@ -50,11 +51,7 @@ const handleSubmit = (
     submit(state)
   };
   
-  const options = [
-    { value: 'chocolate', label: 'Chocolate' },
-    { value: 'strawberry', label: 'Strawberry' },
-    { value: 'vanilla', label: 'Vanilla' },
-  ];
+
   return (
     <>
       <h4 className="d-flex align-items-center">
@@ -68,11 +65,24 @@ const handleSubmit = (
             Products
             </label>  
             <Select
-              options={options}
-              onChange={setProducts}
-              defaultValue={products}
-              value={products}
-            />
+            className='single-form-select'
+                          value={state.productId}
+                          placeholder={'Select Product'}
+                          name="productId"
+                          onChange={changeEvent}
+                          required={true}
+                          // disabled={state.loading}
+                          options={[{label: "product", value: "product"}]}
+                          // onFocus={() =>
+                          //   resetSelectError('product_category_id')
+                          // }
+                          // onBlur={() =>
+                          //   checkSelectValidation('product_category_id')
+                          // }
+                          // className={`single-form-select ${
+                          //   state.product_category_id_error ? 'error' : ''
+                          // }`}
+           />
          </div>   
         </div>
 
@@ -86,7 +96,7 @@ const handleSubmit = (
             name="title"
             required={true}
             maxLength={50}
-            onChange={()=>changeEvent(event)}
+            onChange={changeEvent}
             />
             {/* <MessageAlertDiv
               message={state.product_name_error}
@@ -101,7 +111,7 @@ const handleSubmit = (
           </label>  
           <textarea className='w-100'
           name="description"
-          onChange={()=>changeEvent(event)}
+          onChange={changeEvent}
           />
         </div>
         </div>     
@@ -111,7 +121,7 @@ const handleSubmit = (
           <label className="form-label w-100" htmlFor="form2Example1">
            Document
           </label> 
-          <input type="file" onChange={onFileChange} name='image'/>
+          <input type="file" onChange={changeEvent} name='image'/>
         </div>
         </div>
 

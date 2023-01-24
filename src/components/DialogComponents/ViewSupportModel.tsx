@@ -2,7 +2,7 @@ import * as Images from '../../assets/images';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import Select from 'react-select';
+import Select, {ReactSelectInterface} from '../Select';
 import {
   decryptNumber,
 } from '../../helper';
@@ -21,18 +21,18 @@ const ViewSupportModel = (props: Props) => {
 
   const [state, setState] = useState({
       comment:'',
+      comment_error: ''
   });
  
 
 
-const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const {
-      target: { name,value },
-    } = event;
-   setState({
-    ...state,
-    [name]: value,
-  });
+  const changeEvent = (e: ReactSelectInterface) => {
+    const { name, value } = e.target;
+    setState((prevState) => ({
+      ...prevState,
+      [name]: value,
+      [`${name}_error`]: '',
+    }));
   };
 
 
@@ -45,7 +45,7 @@ const handleSubmit = (
       | React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
-    console.log(state.comment)
+    submit(state)
   };
   return (
     <>
@@ -86,7 +86,7 @@ const handleSubmit = (
             name = "comment"
             required = {true}
             maxLength = {50}       
-            onChange={()=>changeEvent(event)}
+            onChange={changeEvent}
             />
             {/* <MessageAlertDiv
               message={state.product_name_error}

@@ -1,7 +1,7 @@
 import React from 'react'
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
-  addTicket
+  addTicket,addComments
 } from "../../slices";
 
 import {
@@ -35,6 +35,22 @@ export const Support = () => {
         );
       }
 
+      const viewSupportModel = (event:any,id:number) => {
+        event.preventDefault()
+        const viewData = data.filter((item)=>{return item.id===id})
+        dispatch(
+          openDialog({
+            config: VIEW_SUPPORT_MODEL,
+            options: {
+              submit: async(data:string)=>{
+                await dispatch(()=>{addComments(data)})
+              },
+              data:viewData[0],
+              id:id
+            }
+          })
+        )
+      }  
 
 
       const data = [
@@ -110,19 +126,7 @@ export const Support = () => {
       },
     ]
 
-    const viewSupportModel = (event,id) => {
-      event.preventDefault()
-      const viewData = data.filter((item)=>{return item.id===id})
-      dispatch(
-        openDialog({
-          config: VIEW_SUPPORT_MODEL,
-          options: {
-            data:viewData[0],
-            id:id
-          }
-        })
-      )
-    }  
+
   return (
     <>
     <section className="main-section">
