@@ -27,7 +27,7 @@ export const supportSlice = createSlice({
           ) => {
           state.data = action.payload || []
         },
-        listTickets: (
+        listTicket: (
             state,
             action: PayloadAction<supportStateInterface>
             ) => {
@@ -39,6 +39,7 @@ export const supportSlice = createSlice({
 export const {
     addSupport,
     addComment,
+    listTicket,
 } = supportSlice.actions;
 
 export const addTicket =(data:any) =>
@@ -69,16 +70,14 @@ export const addComments =(data:string) =>
     }}
 };
 
-export const listTickets =(data:any) =>
+export const listTickets =() =>
 {
   async (dispatch: AppDispatch) => {
-    const { status, ...response} : any = await Support.AddComments(
-        data
-    );
+    const response  = await Support.getListTickets();
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-       dispatch(addComment(response.data));
+       dispatch(listTicket(response.data));
     }}
 };
 

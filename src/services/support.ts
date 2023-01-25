@@ -19,12 +19,9 @@ export const supportService = async (
    };
  
 
-   export const listTickets = async (
-    data:any
-   ) => {
-     console.log("service data :-",data)
-     // return API.post(`products/${productId}/search-replacements`, bodyParams)
-     //   .then((response) => response.data)
-     //   .then(ReturnData)
-     //   .catch(ReturnError);
+   export const getListTickets = () => {
+    //  return API.get()
+    //   .then((response) => response.data)
+    //   .then(ReturnData)
+    //   .catch(ReturnError);
    };
