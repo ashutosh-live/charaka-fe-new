@@ -18,9 +18,9 @@ type Props = {
 
 const ViewSupportModel = (props: Props) => {
   const {id, data, submit, title, ingredientName } = props;
-
+  const [comments, setComments] = useState([]);
   const [state, setState] = useState({
-      comment:'',
+      comment:'This is nice!',
       comment_error: ''
   });
  
@@ -45,7 +45,11 @@ const handleSubmit = (
       | React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
-    submit(state)
+    // submit(state)
+    let arr = [];
+    arr.push({id: Math.random(), comment: state.comment, name: "ABHISHEK", created_at: Date.now()});
+    setComments([...comments, ...arr]);
+    
   };
   return (
     <>
@@ -63,14 +67,18 @@ const handleSubmit = (
           <h3 className='fw-bold fs-6 mb-3'>Comments</h3>
           <div className='comment_box'>
           {/* loop box */}
-              <div className="comment_list"> 
+          {comments.length ? comments.map((data, index) => {
+            return (
+              <div className="comment_list" key={index}> 
                 <div className={"d-flex flex-wrap text-muted fs-small"}>
-                    <p className='mb-0'>{"Abhishek"}</p>
+                    <p className='mb-0'>{data.name}</p>
                     <p className='ms-2 mb-0'>{"|"}</p>
-                    <p className='ms-2 mb-0'>{"Tue, 21 June, 2023, 5 pm"}</p>
+                    <p className='ms-2 mb-0'>{data.created_at}</p>
                 </div>
-                <p className='fw-normal text-break'>{"this is the test comment"}</p>
+                <p className='fw-normal text-break'>{data.comment}</p>
               </div>
+            )
+          }): <p className='text-muted'>{'No Comments'}</p>}
           </div>
         </div>
       </div>
