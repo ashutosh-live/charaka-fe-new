@@ -54,27 +54,22 @@ const handleSubmit = (
       </h4>
 
       <div className='px-3 py-2'>
-        <div className='d-flex flex-grow-1 justify-content-between text-capitalize fw-bold'>
-            <div>
-              <p className='fs-6'>{data.title}</p>
-            </div>
-            <div>
-              <p className='fs-normal bg-black text-capitalize'>{"pending"}</p>
-            </div>
+        <div className='d-flex flex-grow-1 justify-content-between text-capitalize mb-1'>
+              <h3 className='fw-bold fs-6 m-0'>{data.title}</h3>
+              <p className='fs-normal text-capitalize m-0 '>{"pending"}</p>
         </div>
+          <p className='fw-normal text-muted text-break'>{data.description}</p>
         <div>
-          <p className='fw-normal text-break'>{data.description}</p>
-        </div>
-        <div>
-          <h6 className='fw-bold mb-3'>Comments</h6>
-          <div>
-              <div className={"d-flex flex-wrap text-muted fs-small"}>
-                  <p>{"Abhishek"}</p>
-                  <p className='ms-2'>{"|"}</p>
-                  <p className='ms-2'>{"Tue, 21 June, 2023, 5 pm"}</p>
-              </div>
-              <div>
-                <span>{"this is the test comment"}</span>
+          <h3 className='fw-bold fs-6 mb-3'>Comments</h3>
+          <div className='comment_box'>
+          {/* loop box */}
+              <div className="comment_list"> 
+                <div className={"d-flex flex-wrap text-muted fs-small"}>
+                    <p className='mb-0'>{"Abhishek"}</p>
+                    <p className='ms-2 mb-0'>{"|"}</p>
+                    <p className='ms-2 mb-0'>{"Tue, 21 June, 2023, 5 pm"}</p>
+                </div>
+                <p className='fw-normal text-break'>{"this is the test comment"}</p>
               </div>
           </div>
         </div>

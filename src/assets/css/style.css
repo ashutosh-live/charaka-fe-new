@@ -912,40 +912,40 @@ footer a {
 
 .formInput label.form-label {
   font-weight: 700;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 14px;
+  /* line-height: 22px; */
   color: #4f4f4f;
 }
 
 .formInput input.form-control,
 .formInput .form-select {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
-  border-radius: 250px;
+  border-radius: 6px;
   background: transparent;
-  height: 50px;
+  height: 45px;
   box-shadow: none !important;
-  padding: 0 20px;
+  padding: 0 15px;
 }
 
 .formInput .form-select.error {
-  border: 2px solid red !important;
+  border: 1px solid red !important;
 }
 
 .formInput input.form-control::placeholder,
 .formInput .form-select,
 .formInput textarea::placeholder {
   font-weight: 400;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 14px;
+  /* line-height: 22px; */
   color: #4f4f4f;
   font-family: 'PT Sans';
 }
 
 .formInput textarea {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   box-shadow: none !important;
   padding: 15px;
@@ -3381,8 +3381,8 @@ th.mw-170px {
 .single-form-select .css-14el2xx-placeholder,
 .multi-form-select .css-14el2xx-placeholder {
   font-weight: 400;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 14px;
+  /* line-height: 22px; */
   color: #4f4f4f;
   font-family: 'PT Sans';
 }
@@ -3393,21 +3393,21 @@ th.mw-170px {
 .multi-select-tag .css-1pahdxg-control,
 .multi-form-select .css-1s2u09g-control,
 .multi-form-select .css-1pahdxg-control {
-  border-radius: 50px !important;
+  border-radius: 6px !important;
   font-weight: 400 !important;
-  font-size: 16px !important;
-  line-height: 22px !important;
-  border: 2px solid #bdbdbd !important;
+  font-size: 14px !important;
+  /* line-height: 22px !important; */
+  border: 1px solid #bdbdbd !important;
   box-sizing: border-box;
   background: transparent;
-  min-height: 50px !important;
+  min-height: 45px !important;
   box-shadow: none !important;
   padding: 0 0 0 5px;
 }
 
 .multi-form-select .css-1s2u09g-control,
 .multi-form-select .css-1pahdxg-control {
-  border-radius: 25px !important;
+  border-radius: 6px !important;
   padding: 0 0 0 5px;
 }
 
@@ -3415,18 +3415,18 @@ th.mw-170px {
 .single-form-select.error .css-1pahdxg-control,
 .multi-form-select.error .css-1s2u09g-control,
 .multi-form-select.error .css-1pahdxg-control {
-  border: 2px solid red !important;
+  border: 1px solid red !important;
 }
 
 .multi-form-select .css-1rhbuit-multiValue,
 .multi-select-tag .css-1rhbuit-multiValue {
-  border-radius: 25px !important;
+  border-radius: 6px !important;
   padding-left: 2px;
 }
 
 .multi-form-select .css-xb97g8,
 .multi-select-tag .css-xb97g8 {
-  border-radius: 25px !important;
+  border-radius: 6px !important;
 }
 
 .multi-form-select .css-1gtu0rj-indicatorContainer,
@@ -3465,13 +3465,13 @@ th.mw-170px {
 }
 
 .form-control.phone-input {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
-  border-radius: 250px;
+  border-radius: 6px;
   background: transparent;
-  height: 50px;
+  height: 45px;
   box-shadow: none !important;
-  padding: 0 20px;
+  padding: 0 15px;
 }
 
 .phone-input.disabled .PhoneInputCountrySelectArrow {
@@ -6917,4 +6917,25 @@ label.disabled {
   color: #0096FF;
   padding: 5px;
   border-radius:5px;
+}
+.comment_box .comment_list {
+  border-bottom: 1px solid #ededed;
+  padding: 8px 0;
+}
+.comment_box .comment_list:first-child {
+  padding-top: 0;
+}
+.comment_box .comment_list:last-child {
+  padding-bottom: 0;
+  border: none;
+}
+.comment_box {
+  max-height: 227px;
+  overflow: auto;
+}
+.pending-status{
+  color: #cfb80d;
+}
+.resolved-status{
+  color: #5c8c30;
 }

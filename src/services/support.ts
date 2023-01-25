@@ -19,7 +19,7 @@ export const supportService = async (
    };
  
 
-   export const getListTickets = () => {
+   export const getListTickets = async () => {
     //  return API.get()
     //   .then((response) => response.data)
     //   .then(ReturnData)

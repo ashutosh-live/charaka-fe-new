@@ -73,8 +73,8 @@ export const addComments =(data:string) =>
 export const listTickets =() =>
 {
   async (dispatch: AppDispatch) => {
-    const response  = await Support.getListTickets();
-    if (!response.status) {
+    const response : any  = await Support.getListTickets();
+    if (!response) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
        dispatch(listTicket(response.data));

@@ -1,7 +1,7 @@
-import React from 'react'
+import React,{useEffect} from 'react'
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
-  addTicket, addComments
+  addTicket, addComments, listTickets
 } from "../../slices";
 
 import {
@@ -51,6 +51,13 @@ export const Support = () => {
       })
     )
   }
+
+  useEffect(() => {
+    async function GetData() {
+      await dispatch(() => listTickets());    
+    }
+    GetData();
+  }, []);
 
 
   const data = [
