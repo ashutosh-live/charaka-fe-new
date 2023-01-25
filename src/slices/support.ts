@@ -42,7 +42,7 @@ export const {
     listTicket,
 } = supportSlice.actions;
 
-export const addTicket =(data:any) =>
+export const addTicket = async (data:any) =>
 {
     console.log("data in slice :-",data)
   async (dispatch: AppDispatch) => {
@@ -56,7 +56,7 @@ export const addTicket =(data:any) =>
     }}
 };
 
-export const addComments =(data:string) =>
+export const addComments = async (data:string) =>
 {
     console.log("data in slice :-",data)
   async (dispatch: AppDispatch) => {
@@ -70,7 +70,7 @@ export const addComments =(data:string) =>
     }}
 };
 
-export const listTickets =() =>
+export const listTickets = async () =>
 {
   async (dispatch: AppDispatch) => {
     const response : any  = await Support.getListTickets();

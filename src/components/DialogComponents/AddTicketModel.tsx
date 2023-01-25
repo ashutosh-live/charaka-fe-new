@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   decryptNumber,
 } from '../../helper';
-import Select, {ReactSelectInterface} from '../Select';
+import Select, { ReactSelectInterface } from '../Select';
 type Props = {
   ingredientName: string;
   submit: (data: any) => void;
@@ -17,32 +17,40 @@ type Props = {
 const AddTicketModel = (props: Props) => {
   const { submit, title, ingredientName } = props;
   const [state, setState] = useState({
-      title : "",
-      title_error : "",
-      description : "",
-      description_error : "",
-      productId : "",
-      productId_error : "",
-      image : "",
-      image_error : ""
+    title: "",
+    title_error: "",
+    description: "",
+    description_error: "",
+    productId: "",
+    productId_error: "",
+    image: "",
+    image_error: ""
   });
- 
 
 
 
-const changeEvent = (e: ReactSelectInterface) => {
-  const { name, value } = e.target;
-  setState((prevState) => ({
-    ...prevState,
-    [name]: value,
-    [`${name}_error`]: '',
-  }));
-};
+
+  const changeEvent = (e: ReactSelectInterface) => {
+    const { name, value, files } = e.target;
+    if (name == 'image') {
+      setState((prevState) => ({
+        ...prevState,
+        [name]: files[0],
+        [`${name}_error`]: '',
+      }));
+    } else {
+      setState((prevState) => ({
+        ...prevState,
+        [name]: value,
+        [`${name}_error`]: '',
+      }));
+    }
+  };
 
 
-const productData = useAppSelector((state) => state.product.product);
-const user = useAppSelector((state) => state.auth.userDetails);
-const handleSubmit = (
+  const productData = useAppSelector((state) => state.product.product);
+  const user = useAppSelector((state) => state.auth.userDetails);
+  const handleSubmit = (
     event:
       | React.MouseEvent<HTMLButtonElement>
       | React.FormEvent<HTMLFormElement>
@@ -50,7 +58,7 @@ const handleSubmit = (
     event.preventDefault();
     submit(state)
   };
-  
+
 
   return (
     <>
@@ -62,28 +70,28 @@ const handleSubmit = (
         <div className="form-outline mb-4 formInput">
           <div className="form-group Tag">
             <label className="form-label" htmlFor="form2Example1">
-            Products
-            </label>  
+              Products
+            </label>
             <Select
-            className='single-form-select'
-                          value={state.productId}
-                          placeholder={'Select Product'}
-                          name="productId"
-                          onChange={changeEvent}
-                          required={true}
-                          // disabled={state.loading}
-                          options={[{label: "product", value: "product"}]}
-                          // onFocus={() =>
-                          //   resetSelectError('product_category_id')
-                          // }
-                          // onBlur={() =>
-                          //   checkSelectValidation('product_category_id')
-                          // }
-                          // className={`single-form-select ${
-                          //   state.product_category_id_error ? 'error' : ''
-                          // }`}
-           />
-         </div>   
+              className='single-form-select'
+              value={state.productId}
+              placeholder={'Select Product'}
+              name="productId"
+              onChange={changeEvent}
+              required={true}
+              // disabled={state.loading}
+              options={[{ label: "product", value: "product" }]}
+            // onFocus={() =>
+            //   resetSelectError('product_category_id')
+            // }
+            // onBlur={() =>
+            //   checkSelectValidation('product_category_id')
+            // }
+            // className={`single-form-select ${
+            //   state.product_category_id_error ? 'error' : ''
+            // }`}
+            />
+          </div>
         </div>
 
         <div className="form-outline mb-4 formInput">
@@ -97,32 +105,32 @@ const handleSubmit = (
             required={true}
             maxLength={50}
             onChange={changeEvent}
-            />
-            {/* <MessageAlertDiv
+          />
+          {/* <MessageAlertDiv
               message={state.product_name_error}
               type={'error'}
             /> */}
-        </div>  
+        </div>
 
         <div className="form-outline mb-4 formInput">
           <div className="form-group Tag">
-          <label className="form-label w-100" htmlFor="form2Example1">
-           Description
-          </label>  
-          <textarea className='w-100'
-          name="description"
-          onChange={changeEvent}
-          />
+            <label className="form-label w-100" htmlFor="form2Example1">
+              Description
+            </label>
+            <textarea className='w-100'
+              name="description"
+              onChange={changeEvent}
+            />
+          </div>
         </div>
-        </div>     
 
         <div className="form-outline mb-4 formInput">
           <div className="form-group Tag">
-          <label className="form-label w-100" htmlFor="form2Example1">
-           Document
-          </label> 
-          <input type="file" onChange={changeEvent} name='image'/>
-        </div>
+            <label className="form-label w-100" htmlFor="form2Example1">
+              Document
+            </label>
+            <input type="file" onChange={changeEvent} name='image' />
+          </div>
         </div>
 
       </form>

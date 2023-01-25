@@ -42,8 +42,8 @@ export const Support = () => {
       openDialog({
         config: VIEW_SUPPORT_MODEL,
         options: {
-          submit: async (data: string) => {
-            await dispatch(() => { addComments(data) })
+          submit: async (data: any) => {
+            await dispatch(() =>  addComments(data) )
           },
           data: viewData[0],
           id: id

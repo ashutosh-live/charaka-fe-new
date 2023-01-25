@@ -8,7 +8,7 @@ type OptionType = {
 };
 
 export interface ReactSelectInterface {
-  target: { name: string | null; value: number | string | null };
+  target: { name: string | null; value: number | string | null; files: any | null; };
 }
 
 type Props = {
