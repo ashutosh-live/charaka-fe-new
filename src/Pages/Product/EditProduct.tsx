@@ -22,6 +22,7 @@ import {
 import * as Images from '../../assets/images';
 import {
   Base64Image,
+  DecodeEntities,
   decryptNumber,
   GetCategoryOption,
   GetFoodCategoryOption,
@@ -165,7 +166,7 @@ export const EditProduct = () => {
         }
       });
     return {
-      product_name: product_name,
+      product_name: DecodeEntities(product_name),
       product_category_id: product_category_id,
       food_category_id: food_category_id,
       product_description: description,
@@ -541,7 +542,6 @@ export const EditProduct = () => {
   }
 
   const { image_files, existing_images } = state;
-  console.log(state.food_category_id);
   return (
     <>
       <section className="main-section">

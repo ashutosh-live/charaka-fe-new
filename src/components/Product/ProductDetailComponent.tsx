@@ -21,7 +21,7 @@ import {
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from '../DialogComponents';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
-
+import {DecodeEntities} from '../../helper'
 const sliderSetting = {
   slidesToShow: 1,
   slidesToScroll: 1,
@@ -190,7 +190,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         </div>
 
         <div className="col-sm-9 productDetail">
-          <h4>{productName}</h4>
+          <h4>{DecodeEntities(productName)}</h4>
           <span>{productCategory}</span>
           <p>{productDescription}</p>
           {showButtons && currentUser && currentUser.id === userProductId && (

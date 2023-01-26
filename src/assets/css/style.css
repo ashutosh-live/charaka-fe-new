@@ -6876,6 +6876,8 @@ label.disabled {
   top: 90px;
   z-index: 99;
   margin-bottom: -55px;
+  margin-left: auto;
+  max-width: 235px;
 }
 .opacity-0 
 {
