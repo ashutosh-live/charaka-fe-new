@@ -50,6 +50,11 @@ const handleSubmit = (
     let arr = [];
     arr.push({id: Math.random(), comment: state.comment, name: "ABHISHEK", created_at: Date.now()});
     setComments([...comments, ...arr]);
+
+    if(state.comment !== ''){
+      setState({...state, comment:'', comment_error: ''})
+    }
+
     
   };
   return (
@@ -115,6 +120,7 @@ const handleSubmit = (
             type="text"
             className = 'form-control'
             name = "comment"
+            value={state.comment}
             required = {true}
             maxLength = {50}       
             onChange={changeEvent}
