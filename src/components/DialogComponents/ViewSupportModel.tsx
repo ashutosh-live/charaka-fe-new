@@ -6,6 +6,7 @@ import Select, {ReactSelectInterface} from '../Select';
 import {
   decryptNumber,
 } from '../../helper';
+import moment from 'moment';
 type Props = {
   ingredientName: string;
   submit: (data: any) => void;
@@ -73,7 +74,7 @@ const handleSubmit = (
                 <div className={"d-flex flex-wrap text-muted fs-small"}>
                     <p className='mb-0'>{data.name}</p>
                     <p className='ms-2 mb-0'>{"|"}</p>
-                    <p className='ms-2 mb-0'>{data.created_at}</p>
+                    <p className='ms-2 mb-0'>{moment(data.created_at).format('MMMM Do YYYY, h:mm:ss a')}</p>
                 </div>
                 <p className='fw-normal text-break'>{data.comment}</p>
               </div>
