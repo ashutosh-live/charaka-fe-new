@@ -44,7 +44,6 @@ export const {
 
 export const addTicket = async (data:any) =>
 {
-    console.log("data in slice :-",data)
   async (dispatch: AppDispatch) => {
     const { status, ...response} : any = await Support.supportService(
         data
@@ -58,7 +57,6 @@ export const addTicket = async (data:any) =>
 
 export const addComments = async (data:string) =>
 {
-    console.log("data in slice :-",data)
   async (dispatch: AppDispatch) => {
     const { status, ...response} : any = await Support.AddComments(
         data
