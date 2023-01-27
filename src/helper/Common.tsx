@@ -465,7 +465,7 @@ export function matchWords(subject: any, words: any) {
   return subject.match(regex) || [];
 }
 
-const DecodeEntities = (function() {
+export const DecodeEntities = (function() {
   const element = document.createElement('div');
   function decodeHTMLEntities (str:any) {
     if(str && typeof str === 'string') {    
@@ -479,4 +479,46 @@ const DecodeEntities = (function() {
   }
   return decodeHTMLEntities;
 })();
-export {DecodeEntities}
+
+export const functionalityRangeParams = {
+  viscosity : {
+   thickener : [40, 400],
+   bulkingAgent : [1.57, 2]
+  },
+  ph : {
+    Emulsi_Stab_Anti_Sweet : [3.5, 7],
+    Acidity_Regulator : [4.5, 6.5]
+  },
+  freezingPoint:{
+    Emulsi_Stab_Anti__Acid_Thickener_Bulk : [-25,-40]
+  },
+  hlb : {
+    Emul : [8,18]
+  },
+  zetaPotential : {
+    Emul : [-12,-50]
+  },
+  whc : {
+    Stab_Thic : [35,1024],
+    Bulk_agent : [0,495]
+  },
+  ohc : {
+    Thickener : [114,214.66]
+  },
+  emulsionCapacity :{
+    Emulsifier : [40,70]
+  },
+  emulsionStability : {
+    Emul_Stab : [40,90]
+  },
+  antioxidantActivity : {
+    Antioxidant : [10.6,60]
+  },
+  relativeSweetness : {
+    Sweetener : [16,173]
+  },
+  glycemixIndex : {
+    Sweetener : [1,69]
+  }
+}
+
