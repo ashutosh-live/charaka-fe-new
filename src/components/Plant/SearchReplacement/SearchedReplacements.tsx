@@ -621,11 +621,11 @@ function checkUpOrDownValue(value: number, range: number[]) {
 
   if (_.lt(value, startRange)) {
       return (<span>
-      <img className="ms-2 mb-1" style={{height:'15px'}} src={Images.ChevronDown} alt="" />
+      <img className="ms-2 mb-1" height={15} src={Images.ChevronDown} alt="" />
       </span>)
   }else if(_.gt(value, endRange)){
     return (<span>
-      <img className="ms-2 mb-1" style={{height:'15px'}} src={Images.ChevronUp} alt="" />
+      <img className="ms-2 mb-1" height={15} src={Images.ChevronUp} alt="" />
       </span>)
   }
   return null;

@@ -487,7 +487,7 @@ export const functionalityRangeParams = {
   },
   ph : {
     Emulsi_Stab_Anti_Sweet : [3.5, 7],
-    Acidity_Regulator : [4.5, 6.5]
+    Acidity_Regulator : [4.5, 5.5]
   },
   freezingPoint:{
     Emulsi_Stab_Anti__Acid_Thickener_Bulk : [-25,-40]
