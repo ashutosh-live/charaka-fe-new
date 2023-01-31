@@ -431,14 +431,12 @@ const CommonView = (props: CommonViewInterface) => {
                     <span className='addTables1'>
                         {title}
                     </span>
-                    
-                    {
-                      checkUpOrDownValue && checkUpOrDownValue
-                    }              
-                    
                     <span className='addTables1'>
                     {checkAvailable(value)}
                     <TooltipData functionality={functionality} params={params} value={value}/>
+                    {
+                      checkUpOrDownValue && checkUpOrDownValue
+                    }
                     </span>
                 </li>
         )
@@ -622,12 +620,12 @@ function checkUpOrDownValue(value: number, range: number[]) {
   console.log("ranges :-", value,startRange,endRange)
 
   if (_.lt(value, startRange)) {
-      return (<span className='addTables1'>
-      <img className="me-2" style={{height:'15px'}} src={Images.ChevronDown} alt="" />
+      return (<span>
+      <img className="ms-2 mb-1" style={{height:'15px'}} src={Images.ChevronDown} alt="" />
       </span>)
   }else if(_.gt(value, endRange)){
-    return (<span className='addTables1'>
-      <img className="me-2" style={{height:'15px'}} src={Images.ChevronUp} alt="" />
+    return (<span>
+      <img className="ms-2 mb-1" style={{height:'15px'}} src={Images.ChevronUp} alt="" />
       </span>)
   }
   return null;
