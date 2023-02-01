@@ -346,6 +346,8 @@ export const SearchReplacement = () => {
               let formData = new FormData();
               formData.append(`ingredients`, tags.join(','));
               formData.append('addIngredient', 'true');
+              formData.append('app_name', 'charaka');
+              formData.append('flag_name', 'additivePlantReplacementTagging');
               await dispatch(startAnimation());
               await dispatch(
                 saveIngredients(productId, formData, true, setNewIngredient)

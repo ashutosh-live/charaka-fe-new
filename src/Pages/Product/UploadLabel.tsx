@@ -23,7 +23,7 @@ import {
   ManualIngredient,
 } from '../../components/Product';
 import * as Images from '../../assets/images';
-import { decryptNumber, NavigateWithToaster } from '../../helper';
+import { decryptNumber, fetchProjectSettings, NavigateWithToaster } from '../../helper';
 
 const LABEL_TYPE = {
   UPLOAD: 'UPLOAD',
@@ -66,7 +66,9 @@ export const UploadLabel = () => {
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
   const { ingredients } = useAppSelector((state) => state.ingredients);
-
+  const { projectSettings } = useAppSelector(
+    (state) => state.projectSettings
+  );
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -372,6 +374,7 @@ export const UploadLabel = () => {
                 className="additivesList"
                 searchAvailable={true}
                 productId={productId}
+                projectSettingsFlag={projectSettings.length ? fetchProjectSettings(projectSettings) : false}
               />
             )}
           </div>
