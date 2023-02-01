@@ -2,7 +2,7 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import * as Images from '../assets/images';
 import { convertError } from '../utils';
-import { PlantImageInterface, SearchReplacementListInterface } from '../slices';
+import { CharakaSettingsPayload, PlantImageInterface, SearchReplacementListInterface } from '../slices';
 import imageCompression from 'browser-image-compression';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
@@ -522,3 +522,15 @@ export const functionalityRangeParams = {
   }
 }
 
+export const fetchProjectSettings = (arr: CharakaSettingsPayload[]) => {
+  if (arr.length) {
+    const checkGlobalFlag: boolean = arr.filter((obj) => obj.flag_name == 'additivePlantReplacementTagging' && obj.flag_value == 1).length > 0;
+    console.log(checkGlobalFlag)
+    if(checkGlobalFlag){
+      return true;
+    }
+    return false;
+  } else {
+    return false;
+  }
+};

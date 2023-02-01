@@ -7,7 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { AUTH_STATUS, logout, openDialog } from '../../slices';
+import { AUTH_STATUS, getProjectSettings, logout, openDialog } from '../../slices';
 import { closeSocketConnection } from '../../slices/chat';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
@@ -79,6 +79,7 @@ export const BaseLayout = () => {
 };
 
 export const PrivateLayout = () => {
+  const appName :string = 'charaka'; 
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
   const [userFullName, setUserFullName] = useState<string>('');
@@ -88,6 +89,11 @@ export const PrivateLayout = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  useEffect(() => {
+   dispatch(getProjectSettings({appName}));
+
+  }, [])
 
   useEffect(() => {
     if (user) {
