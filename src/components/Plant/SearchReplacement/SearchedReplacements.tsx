@@ -39,7 +39,6 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     addReplacementToList,
     deleteReplacementToList,
   } = props;
-
   const [searchValue, setSearch] = useState<string>('');
   const [timeout, setTimeoutEvent] = useState<any>();
 
@@ -234,6 +233,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     deleteReplacementToList,
     encryptedProductId,
     additives_plant_replacement_id,
+    product_category_names,
+    food_category_names,
   } = props;
 
   return (
@@ -324,8 +325,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         </div>
 
         <div className="tagBOx">
-          {_.map(additive_names, (tag, key) => (
-            <span key={key} className="text-capitalize mx-200Ellipsis">
+          {(additive_names.length || product_category_names.length || food_category_names.length) && _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
+            <span key={key} className="text-capitalize mx-200Ellipsis me-2">
               {tag}
             </span>
           ))}
@@ -617,7 +618,6 @@ function check_in_range(key: string, value: number, range: number[]) {
 function checkUpOrDownValue(value: number, range: number[]) {
   const startRange = range[0] < 0 ? range[0] + 1: range[0];
   const endRange = range[1] < 0 ? range[1]: range[1] + 0.01;
-  console.log("ranges :-", value,startRange,endRange)
 
   if (_.lt(value, startRange)) {
       return (<span>
