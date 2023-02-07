@@ -525,7 +525,6 @@ export const functionalityRangeParams = {
 export const fetchProjectSettings = (arr: CharakaSettingsPayload[]) => {
   if (arr.length) {
     const checkGlobalFlag: boolean = arr.filter((obj) => obj.flag_name == 'additivePlantReplacementTagging' && obj.flag_value == 1).length > 0;
-    console.log(checkGlobalFlag)
     if(checkGlobalFlag){
       return true;
     }

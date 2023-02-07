@@ -32,10 +32,13 @@ import {
 } from 'react-router-dom';
 import {
   compare,
+  DecodeEntities,
   decryptNumber,
   fetchProjectSettings,
   GetCategoryName,
   GetFilteredReplacements,
+  getFoodCategoryId,
+  getProductCategoryId,
   GetSuggestedFilteredReplacementsData,
   NavigateWithToaster,
   ReplacementOptions,
@@ -176,7 +179,6 @@ export const SearchReplacement = () => {
   const { projectSettings } = useAppSelector(
     (state) => state.projectSettings
   );
-
   useEffect(() => {
     async function GetData(id: number) {
       await dispatch(setDefaultSearchReplacementData());
@@ -324,7 +326,8 @@ export const SearchReplacement = () => {
 
   const setProductData = () => {
     if (productData) {
-      const { product_name, product_category_id } = productData;
+      const { product_name, product_category_id,
+        food_category_id } = productData;
       setState((prevState) => ({
         ...prevState,
         productName: product_name,
@@ -333,6 +336,8 @@ export const SearchReplacement = () => {
           productCategories
         ),
       }));
+      getProductCategoryId(product_category_id);
+      getFoodCategoryId(food_category_id);
     }
   };
 
@@ -398,7 +403,7 @@ export const SearchReplacement = () => {
     dispatch(closeDialog());
   };
 
-  let replacementRecords = GetFilteredReplacements(replacementData, {
+  const replacementRecords = GetFilteredReplacements(replacementData, {
     search: state.search,
     functionalityOptions: state.functionalities,
     flavourOptions: state.flavour,
@@ -546,7 +551,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
           </div>
           <div className="searchHeading d-flex flex-wrap mb-3">
             <div className="text-capitalize searchText">
-              {state.productName.toLowerCase()}
+              {DecodeEntities(state.productName.toLowerCase())}
             </div>
             <span className="text-capitalize">
               {state.productCategory.toLowerCase()}

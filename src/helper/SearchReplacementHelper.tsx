@@ -374,16 +374,33 @@ export const SuggestedReplacementOptions = (replacementData: any) => {
     glycemixIndexOptions,
   };
 }
+let productCategoryId = 0,
+    foodCategoryId = 0;
 
-export function compare( a, b ) {
-  console.log(a, b)
-  // if ( a.last_nom < b.last_nom ){
-  //   return -1;
-  // }
-  // if ( a.last_nom > b.last_nom ){
-  //   return 1;
-  // }
-  // return 0;
+export function getProductCategoryId(id: number){
+  productCategoryId = id;
+  return productCategoryId;
+}
+
+export function getFoodCategoryId(id: number){
+  foodCategoryId = id;
+  return foodCategoryId;
+}
+
+export function sortByProductOrFoodCategory(a: PlantReplacementInterface, b: PlantReplacementInterface) {
+  let check = 0;
+  if(a?.additiveReplacementTags && a?.additiveReplacementTags.length){
+    for(let i = 0; i < a?.additiveReplacementTags?.length; i++){
+      if((a?.additiveReplacementTags[i]?.product_category === productCategoryId) || ( b?.additiveReplacementTags[i]?.product_category === productCategoryId)){
+        check = -1;
+      }else if((a?.additiveReplacementTags[i]?.food_category === foodCategoryId) || ( b?.additiveReplacementTags[i]?.food_category === foodCategoryId)){
+        check = -1;
+      }else {
+        check = 1;
+      }
+    }
+    return check;
+  }
 }
 
 export function GetFilteredReplacements(
@@ -412,9 +429,9 @@ export function GetFilteredReplacements(
     foodCategoryOptions,
   } = filters;
   let data: ReplacementRecordInterface[] = [];
-
-  records &&
-    _.map(records, (record: PlantReplacementInterface) => {
+  const recordSortedData = records && records.slice().sort(sortByProductOrFoodCategory);
+  recordSortedData &&
+    _.map(recordSortedData, (record: PlantReplacementInterface) => {
       let additives_plant_replacement_id: number = record.id,
         smellValue: string = '',
         viscosityValue: string = '',
@@ -475,7 +492,7 @@ export function GetFilteredReplacements(
         plant_part_names = plant_part_name;
       }
 
-      if(additiveReplacementTags.length > 0){
+      if(additiveReplacementTags && additiveReplacementTags.length > 0){
         additiveReplacementTags.map((obj) => {
           if(obj.productCategory){
             product_category_names.push(obj.productCategory.name);
