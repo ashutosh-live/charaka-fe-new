@@ -169,15 +169,15 @@ const AddReplacementGroup = (props: Props) => {
         ['additives']: selectedAdditives,
       };
       setReplacementGroupData(updatedData);
-      let totalPercentage = 0;
+      let totalPercentage = 0.0;
       Object.entries(updatedData.groupData).forEach(([key, value]: any) => {
-        totalPercentage = totalPercentage + value.percent;
+        totalPercentage = totalPercentage + Math.floor(value.percent);
       });
       if(totalPercentage <= 0 || totalPercentage > 100){
         dispatch(
             pushAlertMessage({
               type: 'error',
-              message: 'Total percentage should be less than or equal to 100',
+              message: 'Total percentage should be less than or equal to 100'+totalPercentage,
             })
           )
       } else{

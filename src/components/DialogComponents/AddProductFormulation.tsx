@@ -282,14 +282,14 @@ const AddProductFormulation = (props: Props) => {
         ['productId']: productId,
       };
       setReplacementGroupData(updatedData);
-      let totalPercentage = 0;
+      let totalPercentage = 0.0;
       //
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
           Object.entries(value).length > 0 &&
             Object.entries(value).forEach(([objKey, objValue]: any) => {
               if (key == 'groupIds' && objKey != null) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               } else if (
                 key == 'additivePlantReplacementIds' &&
                 objKey != null
