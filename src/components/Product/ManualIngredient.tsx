@@ -56,6 +56,8 @@ export const ManualIngredient = (props: ManualIngredientInterface) => {
             let formData = new FormData();
             formData.append(`ingredients`, state.ingredients.join(","))
             formData.append("addIngredient", addIngredient ? "true" : "false");
+            formData.append('app_name', 'charaka');
+            formData.append('flag_name', 'additivePlantReplacementTagging');
             await identifyIngredientFunc(formData, ()=>{
                 setState(prevState => ({...prevState, ingredientsCopy: state.ingredients}));
             });

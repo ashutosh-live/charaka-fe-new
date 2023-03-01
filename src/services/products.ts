@@ -15,7 +15,6 @@ export type ProductPayload = {
 };
 
 export const createProduct = (bodyParams: FormData) => {
-  console.log(bodyParams);
   return API.post('/products/add', bodyParams)
     .then((response) => response.data)
     .then(ReturnData)
@@ -23,7 +22,6 @@ export const createProduct = (bodyParams: FormData) => {
 };
 
 export const updateProduct = (id: number, params: UpdateProductInterface) => {
-  console.log(params);
   return API.put(`/products/edit/${id}`, params)
     .then((response) => response.data)
     .then(ReturnData)
@@ -33,7 +31,6 @@ export const updateProduct = (id: number, params: UpdateProductInterface) => {
 export const getProduct = (id: number) => {
   return API.get(`/products/detail/${id}`)
     .then((response) => {
-      //console.log(response);
       return response.data;
     })
     .then(ReturnData)
