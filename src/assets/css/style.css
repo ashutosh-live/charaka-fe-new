@@ -6920,3 +6920,44 @@ label.disabled {
   padding: 5px;
   border-radius:5px;
 }
+.table-responsive .table .custom-group-btn{
+  color: #5e8e22;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    text-transform: none;
+}
+.table-responsive .table .custom-group-btn:focus{
+  color: #5e8e22;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    text-transform: none;
+    outline: none;
+    box-shadow: none;
+}
+.table-responsive .table .custom-group-btn:disabled{
+  color: #6c7487bf;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    text-transform: none;
+    outline: none;
+    box-shadow: none;
+}
+
+
+.productGroup {
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+.replacementGroup {
+  max-width: 380px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block;
+}

@@ -177,6 +177,18 @@ export const CreateReplacementGroups = async (
     .then(ReturnSuccess)
     .catch(ReturnError);
 };
+
+export const AddDuplicateReplacementGroups = async (
+  productId: number,
+  groupIds: number[]
+) => {
+
+  return API.post(`/products/${productId}/create-duplicate-replacement-groups`,{groupIds})
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
 export const updateReplacementGroup = async (
   productId: number | string,
   groupId: number | string,
