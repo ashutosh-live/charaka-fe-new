@@ -222,7 +222,7 @@ const AddProductFormulation = (props: Props) => {
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
-              ? +event.currentTarget.value
+              ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].percent,
         },
       };
@@ -240,7 +240,7 @@ const AddProductFormulation = (props: Props) => {
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
-              ? +event.currentTarget.value
+              ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].percent,
         },
       };
