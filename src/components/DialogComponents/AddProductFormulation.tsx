@@ -294,9 +294,9 @@ const AddProductFormulation = (props: Props) => {
                 key == 'additivePlantReplacementIds' &&
                 objKey != null
               ) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               } else if (key == 'userProductadditiveIds' && objKey != null) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               }
             });
         }
@@ -306,7 +306,7 @@ const AddProductFormulation = (props: Props) => {
           pushAlertMessage({
             type: 'error',
             message:
-              'Total percentage should be greater than 0 and less than or equal to 100',
+              'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  '+totalPercentage,
           })
         )
       } else{
