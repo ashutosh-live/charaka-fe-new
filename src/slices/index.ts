@@ -9,4 +9,3 @@ export * from './searchReplacement';
 export * from './additives';
 export * from './ingredients';
 export * from './plants';
-export * from './projectSettings';

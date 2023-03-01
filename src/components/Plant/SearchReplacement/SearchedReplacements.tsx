@@ -3,7 +3,6 @@ import Slider from 'react-slick';
 import React, { useState } from 'react';
 import {
   encrypt,
-  functionalityRangeParams,
   ReplacementRecordInterface,
   S3PlantImage,
 } from '../../../helper';
@@ -39,6 +38,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     addReplacementToList,
     deleteReplacementToList,
   } = props;
+
   const [searchValue, setSearch] = useState<string>('');
   const [timeout, setTimeoutEvent] = useState<any>();
 
@@ -233,8 +233,6 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     deleteReplacementToList,
     encryptedProductId,
     additives_plant_replacement_id,
-    product_category_names,
-    food_category_names,
   } = props;
 
   return (
@@ -325,8 +323,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         </div>
 
         <div className="tagBOx">
-          {(additive_names.length || product_category_names.length || food_category_names.length) && _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
-            <span key={key} className="text-capitalize mx-200Ellipsis me-2">
+          {_.map(additive_names, (tag, key) => (
+            <span key={key} className="text-capitalize mx-200Ellipsis">
               {tag}
             </span>
           ))}
@@ -432,12 +430,14 @@ const CommonView = (props: CommonViewInterface) => {
                     <span className='addTables1'>
                         {title}
                     </span>
+                    
+                    {
+                      checkUpOrDownValue && checkUpOrDownValue
+                    }              
+                    
                     <span className='addTables1'>
                     {checkAvailable(value)}
                     <TooltipData functionality={functionality} params={params} value={value}/>
-                    {
-                      checkUpOrDownValue && checkUpOrDownValue
-                    }
                     </span>
                 </li>
         )
@@ -474,57 +474,56 @@ function checkAvailable(value: any) {
 
 function checkRange(param: string, value: any, functionality: string) {
   let data = null;
-   const {viscosity,ph,freezingPoint,hlb,zetaPotential,whc,ohc,emulsionCapacity,emulsionStability,antioxidantActivity,relativeSweetness,glycemixIndex} = functionalityRangeParams;
   switch (param) {
       case "viscosity": {
-          data ||= (functionality === "Thickener" && check_in_range(param, value, viscosity.thickener));
-          data ||= (functionality === "Bulking agent" && check_in_range(param, value, viscosity.bulkingAgent));
+          data ||= (functionality === "Thickener" && check_in_range(param, value, [40, 400]));
+          data ||= (functionality === "Bulking agent" && check_in_range(param, value, [1.57, 2]));
           break;
       }
       case "pH": {
-          data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && check_in_range(param, value, ph.Emulsi_Stab_Anti_Sweet)
-          data ||= functionality === "Acidity regulator" && check_in_range(param, value, ph.Acidity_Regulator)
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && check_in_range(param, value, [3.5, 7])
+          data ||= functionality === "Acidity regulator" && check_in_range(param, value, [4.5, 6.5])
           break;
       }
       case "freezingPoint": {
-          data ||= ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionality) && check_in_range(param, value,freezingPoint.Emulsi_Stab_Anti__Acid_Thickener_Bulk)
+          data ||= ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionality) && check_in_range(param, value,[-25,-40])
           break;
       }
       case "hlb": {
-          data ||= functionality === "Emulsifier" && check_in_range(param, value,hlb.Emul)
+          data ||= functionality === "Emulsifier" && check_in_range(param, value,[8,18])
           break;
       }
       case "zetaPotential": {
-          data ||= functionality === "Emulsifier" && check_in_range(param, value,zetaPotential.Emul)
+          data ||= functionality === "Emulsifier" && check_in_range(param, value,[-12,-50])
           break;
       }
       case "whc": {
-          data ||= ["Stabilizer", "Stabiliser","Thickener"].includes(functionality) && check_in_range(param, value,whc.Stab_Thic)
-          data ||= functionality === "Bulking agent" && check_in_range(param, value,whc.Bulk_agent)
+          data ||= ["Stabilizer", "Stabiliser","Thickener"].includes(functionality) && check_in_range(param, value,[35,1024])
+          data ||= functionality === "Bulking agent" && check_in_range(param, value,[0,495])
           break;
       }
       case "ohc": {
-          data ||= functionality === "Thickener" && check_in_range(param, value,ohc.Thickener)
+          data ||= functionality === "Thickener" && check_in_range(param, value,[114,214.66])
           break;
       }
       case "emulsionCapacity": {
-          data ||= functionality === "Emulsifier" && check_in_range(param, value,emulsionCapacity.Emulsifier)
+          data ||= functionality === "Emulsifier" && check_in_range(param, value,[40,70])
           break;
       }
       case "emulsionStability": {
-          data ||= ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionality) && check_in_range(param, value,emulsionStability.Emul_Stab)
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionality) && check_in_range(param, value,[40,90])
           break;
       }
       case "antioxidantActivity": {
-          data ||= ["Antioxidant"].includes(functionality) && check_in_range(param, value,antioxidantActivity.Antioxidant)
+          data ||= ["Antioxidant"].includes(functionality) && check_in_range(param, value,[10.6,60])
           break;
       }
       case "relativeSweetness": {
-          data ||= ["Sweetener"].includes(functionality) && check_in_range(param, value,relativeSweetness.Sweetener)
+          data ||= ["Sweetener"].includes(functionality) && check_in_range(param, value,[16,173])
           break;
       }
       case "glycemixIndex": {
-          data ||= ["Sweetener"].includes(functionality) && check_in_range(param, value,glycemixIndex.Sweetener)
+          data ||= ["Sweetener"].includes(functionality) && check_in_range(param, value,[1,69])
           break;
       }
       default: {
@@ -536,57 +535,56 @@ function checkRange(param: string, value: any, functionality: string) {
 
 function checkIncOrDecValue(param: string, value: any, functionality: string) {
   let data = null;
-  const {viscosity,ph,freezingPoint,hlb,zetaPotential,whc,ohc,emulsionCapacity,emulsionStability,antioxidantActivity,relativeSweetness,glycemixIndex} = functionalityRangeParams;
   switch (param) {
       case "viscosity": {
-          data ||= (functionality === "Thickener" && checkUpOrDownValue(value, viscosity.thickener));
-          data ||= (functionality === "Bulking agent" && checkUpOrDownValue(value, viscosity.bulkingAgent));
+          data ||= (functionality === "Thickener" && checkUpOrDownValue(value, [40, 400]));
+          data ||= (functionality === "Bulking agent" && checkUpOrDownValue(value, [1.57, 2]));
           break;
       }
       case "pH": {
-          data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && checkUpOrDownValue(value, ph.Emulsi_Stab_Anti_Sweet)
-          data ||= functionality === "Acidity regulator" && checkUpOrDownValue(value, ph.Acidity_Regulator)
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Sweetener"].includes(functionality) && checkUpOrDownValue(value, [3.5, 7])
+          data ||= functionality === "Acidity regulator" && checkUpOrDownValue(value, [4.5, 6.5])
           break;
       }
       case "freezingPoint": {
-          data ||= ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionality) && checkUpOrDownValue(value,freezingPoint.Emulsi_Stab_Anti__Acid_Thickener_Bulk)
+          data ||= ["Emulsifier","Stabilizer", "Stabiliser","Antioxidant","Acidity regulator","Thickener","Bulking agent","Sweetener"].includes(functionality) && checkUpOrDownValue(value,[-25,-40])
           break;
       }
       case "hlb": {
-          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,hlb.Emul)
+          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,[8,18])
           break;
       }
       case "zetaPotential": {
-          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,zetaPotential.Emul)
+          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,[-12,-50])
           break;
       }
       case "whc": {
-          data ||= ["Stabilizer", "Stabiliser","Thickener"].includes(functionality) && checkUpOrDownValue(value,whc.Stab_Thic)
-          data ||= functionality === "Bulking agent" && checkUpOrDownValue(value,whc.Bulk_agent)
+          data ||= ["Stabilizer", "Stabiliser","Thickener"].includes(functionality) && checkUpOrDownValue(value,[35,1024])
+          data ||= functionality === "Bulking agent" && checkUpOrDownValue(value,[0,495])
           break;
       }
       case "ohc": {
-          data ||= functionality === "Thickener" && checkUpOrDownValue(value,ohc.Thickener)
+          data ||= functionality === "Thickener" && checkUpOrDownValue(value,[114,214.66])
           break;
       }
       case "emulsionCapacity": {
-          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,emulsionCapacity.Emulsifier)
+          data ||= functionality === "Emulsifier" && checkUpOrDownValue(value,[40,70])
           break;
       }
       case "emulsionStability": {
-          data ||= ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionality) && checkUpOrDownValue(value,emulsionStability.Emul_Stab)
+          data ||= ["Emulsifier", "Stabilizer", "Stabiliser"].includes(functionality) && checkUpOrDownValue(value,[40,90])
           break;
       }
       case "antioxidantActivity": {
-          data ||= ["Antioxidant"].includes(functionality) && checkUpOrDownValue(value,antioxidantActivity.Antioxidant)
+          data ||= ["Antioxidant"].includes(functionality) && checkUpOrDownValue(value,[10.6,60])
           break;
       }
       case "relativeSweetness": {
-          data ||= ["Sweetener"].includes(functionality) && checkUpOrDownValue(value,relativeSweetness.Sweetener)
+          data ||= ["Sweetener"].includes(functionality) && checkUpOrDownValue(value,[16,173])
           break;
       }
       case "glycemixIndex": {
-          data ||= ["Sweetener"].includes(functionality) && checkUpOrDownValue(value,glycemixIndex.Sweetener)
+          data ||= ["Sweetener"].includes(functionality) && checkUpOrDownValue(value,[1,69])
           break;
       }
       default: {
@@ -618,14 +616,15 @@ function check_in_range(key: string, value: number, range: number[]) {
 function checkUpOrDownValue(value: number, range: number[]) {
   const startRange = range[0] < 0 ? range[0] + 1: range[0];
   const endRange = range[1] < 0 ? range[1]: range[1] + 0.01;
+  console.log("ranges :-", value,startRange,endRange)
 
   if (_.lt(value, startRange)) {
-      return (<span>
-      <img className="ms-2 mb-1" height={15} src={Images.ChevronDown} alt="" />
+      return (<span className='addTables1'>
+      <img className="me-2" style={{height:'15px'}} src={Images.ChevronDown} alt="" />
       </span>)
   }else if(_.gt(value, endRange)){
-    return (<span>
-      <img className="ms-2 mb-1" height={15} src={Images.ChevronUp} alt="" />
+    return (<span className='addTables1'>
+      <img className="me-2" style={{height:'15px'}} src={Images.ChevronUp} alt="" />
       </span>)
   }
   return null;

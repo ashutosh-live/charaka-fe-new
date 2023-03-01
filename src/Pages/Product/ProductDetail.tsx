@@ -23,7 +23,6 @@ import {
 } from '../../components/Product';
 import {
   decryptNumber,
-  fetchProjectSettings,
   MessageAlertDiv,
   NavigateWithToaster,
 } from '../../helper';
@@ -70,9 +69,6 @@ export const ProductDetail = () => {
   );
   const productComment = useAppSelector(
     (state) => state.product.productComment
-  );
-  const { projectSettings } = useAppSelector(
-    (state) => state.projectSettings
   );
 
   useEffect(() => {
@@ -184,7 +180,6 @@ export const ProductDetail = () => {
                 limit={10}
                 searchAvailable={true}
                 productId={productId}
-                projectSettingsFlag={projectSettings.length ? fetchProjectSettings(projectSettings) : false}
               />
 
               <SearchReplacementComponent

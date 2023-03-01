@@ -2,7 +2,7 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import * as Images from '../assets/images';
 import { convertError } from '../utils';
-import { CharakaSettingsPayload, PlantImageInterface, SearchReplacementListInterface } from '../slices';
+import { PlantImageInterface, SearchReplacementListInterface } from '../slices';
 import imageCompression from 'browser-image-compression';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
@@ -465,7 +465,7 @@ export function matchWords(subject: any, words: any) {
   return subject.match(regex) || [];
 }
 
-export const DecodeEntities = (function() {
+const DecodeEntities = (function() {
   const element = document.createElement('div');
   function decodeHTMLEntities (str:any) {
     if(str && typeof str === 'string') {    
@@ -479,57 +479,4 @@ export const DecodeEntities = (function() {
   }
   return decodeHTMLEntities;
 })();
-
-export const functionalityRangeParams = {
-  viscosity : {
-   thickener : [40, 400],
-   bulkingAgent : [1.57, 2]
-  },
-  ph : {
-    Emulsi_Stab_Anti_Sweet : [3.5, 7],
-    Acidity_Regulator : [4.5, 6.5]
-  },
-  freezingPoint:{
-    Emulsi_Stab_Anti__Acid_Thickener_Bulk : [-25,-40]
-  },
-  hlb : {
-    Emul : [8,18]
-  },
-  zetaPotential : {
-    Emul : [-12,-50]
-  },
-  whc : {
-    Stab_Thic : [35,1024],
-    Bulk_agent : [0,495]
-  },
-  ohc : {
-    Thickener : [114,214.66]
-  },
-  emulsionCapacity :{
-    Emulsifier : [40,70]
-  },
-  emulsionStability : {
-    Emul_Stab : [40,90]
-  },
-  antioxidantActivity : {
-    Antioxidant : [10.6,60]
-  },
-  relativeSweetness : {
-    Sweetener : [16,173]
-  },
-  glycemixIndex : {
-    Sweetener : [1,69]
-  }
-}
-
-export const fetchProjectSettings = (arr: CharakaSettingsPayload[]) => {
-  if (arr.length) {
-    const checkGlobalFlag: boolean = arr.filter((obj) => obj.flag_name == 'additivePlantReplacementTagging' && obj.flag_value == 1).length > 0;
-    if(checkGlobalFlag){
-      return true;
-    }
-    return false;
-  } else {
-    return false;
-  }
-};
+export {DecodeEntities}

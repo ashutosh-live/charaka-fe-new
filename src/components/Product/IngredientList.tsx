@@ -36,7 +36,6 @@ interface IngredientProps extends IngredientInterface {
   deleteIngredient: (id: number, ingredientName: string) => void;
   selectedIngredient: number[];
   handleFeedbackModel: (ingredientName: string) => void;
-  projectSettingsFlag: boolean;
 }
 
 interface IngredientListProps {
@@ -45,7 +44,6 @@ interface IngredientListProps {
   productId: number;
   searchAvailable?: boolean;
   limit?: number | null;
-  projectSettingsFlag: boolean;
 }
 
 interface IngredientListInterface extends IObjectKeys {
@@ -56,10 +54,10 @@ interface IngredientListInterface extends IObjectKeys {
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-  const { title, searchAvailable, productId, limit, className, projectSettingsFlag } = props;
+  const { title, searchAvailable, productId, limit, className } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const animalBasedKeywords: string[] = ["Milk", "Cream", "Butter", "Cow"];
+  const animalBasedKeywords = ["Milk", "Cream", "Butter", "Cow"];
   const { ingredients } = useAppSelector((state) => state.ingredients);
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const [state, setState] = useState<IngredientListInterface>({
@@ -102,8 +100,6 @@ export const IngredientList = (props: IngredientListProps) => {
               let formData = new FormData();
               formData.append(`ingredients`, tags.join(','));
               formData.append('addIngredient', 'true');
-              formData.append('app_name', 'charaka');
-              formData.append('flag_name', 'additivePlantReplacementTagging');
               await dispatch(saveIngredients(productId, formData, true));
               closeDialogBox();
             }
@@ -283,9 +279,9 @@ export const IngredientList = (props: IngredientListProps) => {
                   <th scope="col" className="mw-100px">
                     E-Number
                   </th>
-                  {!projectSettingsFlag && <th scope="col" className="mw-120px">
+                  <th scope="col" className="mw-120px">
                     Food Category
-                  </th>}
+                  </th>
                   <th scope="col" className="mw-120px">
                     Functionality
                   </th>
@@ -326,7 +322,6 @@ export const IngredientList = (props: IngredientListProps) => {
                         deleteIngredient={openDeleteIngredientModal}
                         editIngredient={openEditIngredientModal}
                         handleFeedbackModel={handleFeedbackModel}
-                        projectSettingsFlag={projectSettingsFlag}
                         {...ingredient}
                       />
                       // }
@@ -418,7 +413,6 @@ const RenderIngredient = (props: IngredientProps) => {
     deleteIngredient,
     selectedIngredient,
     handleFeedbackModel,
-    projectSettingsFlag,
   } = props;
 
   return (
@@ -461,7 +455,7 @@ const RenderIngredient = (props: IngredientProps) => {
         </div>
       </td>
       <td>{additive?.enumber}</td>
-      {!projectSettingsFlag && <td>{additive?.food_category?.name}</td>}
+      <td>{additive?.food_category?.name}</td>
       <td>
         {functionalities && functionalities.map((func) => func.name).join(', ')}
       </td>

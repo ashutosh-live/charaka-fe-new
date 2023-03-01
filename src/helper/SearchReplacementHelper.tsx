@@ -45,10 +45,6 @@ export interface ReplacementRecordInterface {
   plant_images: PlantImageInterface[];
   plant_extraction_id: number;
   productAdditiveReplacementData: ProductAdditiveReplacementInterface | null;
-  productCategoryValue: string;
-  foodCategoryValue: string;
-  product_category_names: string[];
-  food_category_names: string[];
 }
 
 export interface SelectedReplacementDetailInterface {
@@ -80,34 +76,16 @@ export const ReplacementOptions = (
     antioxidantActivityOptions: string[] = [],
     titrableAcidityOptions: string[] = [],
     relativeSweetnessOptions: string[] = [],
-    glycemixIndexOptions: string[] = [],
-    productCategoryOptions: string[] = [],
-    foodCategoryOptions: string[] = [];
+    glycemixIndexOptions: string[] = [];
 
   if (replacementData) {
     _.map(replacementData, (replacement: PlantReplacementInterface) => {
-      const { functionality_name, plantExtractions, plantPhysicochemicalProperties, plantOrganolepticSensoryProperties, additiveReplacementTags } = replacement;
+      const { functionality_name, plantExtractions, plantPhysicochemicalProperties, plantOrganolepticSensoryProperties } = replacement;
       // if (plantExtractions) {
       //   const {
       //     plantOrganolepticSensoryProperties,
       //     plantPhysicochemicalProperties,
       //   } = plantExtractions;
-        if(additiveReplacementTags && additiveReplacementTags.length > 0){
-          additiveReplacementTags.map((obj) => {
-            if(obj && obj.productCategory){
-              const { name } = obj.productCategory;
-              if(name && !productCategoryOptions.includes(name)){
-                productCategoryOptions.push(name)
-              }
-            }
-            if(obj && obj.foodCategory){
-              const { name } = obj.foodCategory;
-              if(name && !foodCategoryOptions.includes(name)){
-                foodCategoryOptions.push(name)
-              }
-            }
-          })
-        }
 
         if (plantOrganolepticSensoryProperties) {
           const { smell, taste_purge_trap } =
@@ -224,8 +202,6 @@ export const ReplacementOptions = (
     antioxidantActivityOptions,
     relativeSweetnessOptions,
     glycemixIndexOptions,
-    productCategoryOptions,
-    foodCategoryOptions,
   };
 };
 
@@ -374,34 +350,6 @@ export const SuggestedReplacementOptions = (replacementData: any) => {
     glycemixIndexOptions,
   };
 }
-let productCategoryId = 0,
-    foodCategoryId = 0;
-
-export function getProductCategoryId(id: number){
-  productCategoryId = id;
-  return productCategoryId;
-}
-
-export function getFoodCategoryId(id: number){
-  foodCategoryId = id;
-  return foodCategoryId;
-}
-
-export function sortByProductOrFoodCategory(a: PlantReplacementInterface, b: PlantReplacementInterface) {
-  let check = 0;
-  if(a?.additiveReplacementTags && a?.additiveReplacementTags.length){
-    for(let i = 0; i < a?.additiveReplacementTags?.length; i++){
-      if((a?.additiveReplacementTags[i]?.product_category === productCategoryId) || ( b?.additiveReplacementTags[i]?.product_category === productCategoryId)){
-        check = -1;
-      }else if((a?.additiveReplacementTags[i]?.food_category === foodCategoryId) || ( b?.additiveReplacementTags[i]?.food_category === foodCategoryId)){
-        check = -1;
-      }else {
-        check = 1;
-      }
-    }
-    return check;
-  }
-}
 
 export function GetFilteredReplacements(
   records: PlantReplacementInterface[],
@@ -424,14 +372,12 @@ export function GetFilteredReplacements(
     antioxidantActivityOptions,
     titrableAcidityOptions,
     relativeSweetnessOptions,
-    glycemixIndexOptions,
-    productCategoryOptions,
-    foodCategoryOptions,
+    glycemixIndexOptions
   } = filters;
   let data: ReplacementRecordInterface[] = [];
-  const recordSortedData = records && records.slice().sort(sortByProductOrFoodCategory);
-  recordSortedData &&
-    _.map(recordSortedData, (record: PlantReplacementInterface) => {
+
+  records &&
+    _.map(records, (record: PlantReplacementInterface) => {
       let additives_plant_replacement_id: number = record.id,
         smellValue: string = '',
         viscosityValue: string = '',
@@ -445,8 +391,6 @@ export function GetFilteredReplacements(
         titrableAcidityValue: string = '',
         relativeSweetnessValue: string = '',
         glycemixIndexValue: string = '',
-        productCategoryValue: string = '',
-        foodCategoryValue: string = '',
         functionalityName: string = 'N/A',
         push = true,
         plant_extraction_id: number = 0,
@@ -463,12 +407,10 @@ export function GetFilteredReplacements(
         shelf_life_score: string = '',
         sustainability_score: string = '',
         additive_names: string[] = [],
-        product_category_names: string[] = [],
-        food_category_names: string[] = [],
         plant_images: PlantImageInterface[] = [],
         flavour: string = '';
-        
-        const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
+
+      const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive } = record;
 
       if (functionality_name) {
         functionalityName = functionality_name;
@@ -490,19 +432,6 @@ export function GetFilteredReplacements(
 
       if(plant_part_name){
         plant_part_names = plant_part_name;
-      }
-
-      if(additiveReplacementTags && additiveReplacementTags.length > 0){
-        additiveReplacementTags.map((obj) => {
-          if(obj.productCategory){
-            product_category_names.push(obj.productCategory.name);
-          }
-          if(obj.foodCategory){
-            food_category_names.push(obj.foodCategory.name);
-          }
-        })
-        // productCategoryValue = (additiveReplacementTags && additiveReplacementTags.productCategory && additiveReplacementTags.productCategory.name) ?? "";
-        // foodCategoryValue = (additiveReplacementTags && additiveReplacementTags.foodCategory && additiveReplacementTags.foodCategory.name) ?? "";
       }
 
       if((plantPhysicochemicalProperties)){
@@ -682,20 +611,6 @@ export function GetFilteredReplacements(
         }
       }
 
-      if (productCategoryOptions && productCategoryOptions.length > 0) {
-        if (!(productCategoryOptions.filter((obj) => product_category_names.indexOf(obj) !== -1)).length) {
-          return;
-        }
-      }
-
-      if (foodCategoryOptions && foodCategoryOptions.length > 0) {
-        if (!(foodCategoryOptions.filter((obj) => food_category_names.indexOf(obj) !== -1)).length) {
-          return;
-        }
-      }
-
-      
-
       const recordData: ReplacementRecordInterface = {
         additives_plant_replacement_id,
         plant_extraction_id: plant_extraction_id,
@@ -726,10 +641,6 @@ export function GetFilteredReplacements(
         plant_images,
         flavour,
         productAdditiveReplacementData: productAdditiveReplacementData,
-        productCategoryValue,
-        foodCategoryValue,
-        product_category_names,
-        food_category_names,
       };
 
       data.push(recordData);
