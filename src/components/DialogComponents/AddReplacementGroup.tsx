@@ -137,7 +137,7 @@ const AddReplacementGroup = (props: Props) => {
         percent:
           !isNaN(+event.currentTarget.value) &&
           +event.currentTarget.value <= 100
-            ? +event.currentTarget.value
+            ? event.currentTarget.value
             : groupData[event.currentTarget.name].percent,
       },
     });
@@ -150,7 +150,7 @@ const AddReplacementGroup = (props: Props) => {
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
-              ? +event.currentTarget.value
+              ? event.currentTarget.value
               : groupData[event.currentTarget.name].percent,
         },
       },
