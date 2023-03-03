@@ -222,7 +222,7 @@ const AddProductFormulation = (props: Props) => {
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
-              ? +event.currentTarget.value
+              ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].percent,
         },
       };
@@ -240,7 +240,7 @@ const AddProductFormulation = (props: Props) => {
           percent:
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
-              ? +event.currentTarget.value
+              ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].percent,
         },
       };
@@ -282,21 +282,21 @@ const AddProductFormulation = (props: Props) => {
         ['productId']: productId,
       };
       setReplacementGroupData(updatedData);
-      let totalPercentage = 0;
+      let totalPercentage = 0.0;
       //
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
           Object.entries(value).length > 0 &&
             Object.entries(value).forEach(([objKey, objValue]: any) => {
               if (key == 'groupIds' && objKey != null) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               } else if (
                 key == 'additivePlantReplacementIds' &&
                 objKey != null
               ) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               } else if (key == 'userProductadditiveIds' && objKey != null) {
-                totalPercentage = totalPercentage + objValue.percent;
+                totalPercentage = totalPercentage + Math.floor(objValue.percent);
               }
             });
         }
@@ -306,7 +306,7 @@ const AddProductFormulation = (props: Props) => {
           pushAlertMessage({
             type: 'error',
             message:
-              'Total percentage should be greater than 0 and less than or equal to 100',
+              'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  '+totalPercentage,
           })
         )
       } else{
