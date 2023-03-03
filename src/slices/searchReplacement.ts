@@ -883,6 +883,29 @@ export const AddReplacementGroupLog =
     }
   };
 
+
+  export const AddDuplicateProductFormulation =
+  (
+    productId: number,
+    formulationIds: number[],
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.AddDuplicateProductFormulation(
+      productId,
+      formulationIds,
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      callback && callback(response);
+    }
+  };
+
+  
 export const UpdateReplacementGroupLog =
   (
     productId: number,

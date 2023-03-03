@@ -139,6 +139,20 @@ export const AddReplacementGroupLog = async (
     .catch(ReturnError);
 };
 
+export const AddDuplicateProductFormulation = async (
+  productId: number,
+  formulationIds: number[],
+) => {
+  return API.post(
+    `products/${productId}/create-duplicate-product-formulation`,
+    {formulationIds}
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+
 export const UpdateReplacementGroupLog = async (
   productId: number,
   productReplacementGroupId: number,

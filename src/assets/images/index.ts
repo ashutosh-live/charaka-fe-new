@@ -48,6 +48,7 @@ import UsersSvg from './users.svg';
 import StarGreenSvg from './starGreen.svg';
 import StarOutlineSvg from './starOutline.svg';
 import PlusGraySvg from './plusGray.svg';
+import PlusGrayGreen from './plusGrayGreen.svg'
 import DeleteGraySvg from './deleteGray.svg';
 import EditGreenSvg from './editGreen.svg';
 import CharakaWhiteLogo from './CharakaWhiteLogo.png';
@@ -101,6 +102,7 @@ import FeedbackIcon from './feedback.png'
 import ChevronUp from './chevronUp.png'
 import ChevronDown from './chevronDown.png'
 
+
 export {
   ArrowDownSvg,
   ArrowGreenSvg,
@@ -148,6 +150,7 @@ export {
   StarOutlineSvg,
   CloseImageRoundIcon,
   PlusGraySvg,
+  PlusGrayGreen,
   DeleteGraySvg,
   EditGreenSvg,
   DefaultAvatar,

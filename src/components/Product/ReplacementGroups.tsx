@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/scope */
 import * as Images from '../../assets/images';
 import _ from 'lodash';
-import { FilterReplacementListData } from '../../helper';
+import { FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
@@ -16,11 +16,20 @@ import {
   GetPlantReplacementGroups,
   DeletePlantReplacementGroup,
   UpdateReplacementGroup,
+  AddDuplicateReplacementGroups,
 } from '../../slices';
+import { Button } from '@mui/material';
 
 interface ReplacementGroupsProps {
   productId: number;
   encryptedProductId: string;
+}
+interface IObjectKeys {
+  [key: string]: any;
+}
+
+interface ReplacementGroupInterface extends IObjectKeys {
+  replacementGroupIds: number[];
 }
 
 export const ReplacementGroups = (props: ReplacementGroupsProps) => {
@@ -32,6 +41,10 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     groupData: {},
     groupName: '',
     groupId: '',
+  });
+  const [state, setState] = useState<ReplacementGroupInterface>({
+    replacementGroupIds: [],
+    loading: false,
   });
 
   const data = useAppSelector(
@@ -50,6 +63,14 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     const filteredData = FilterReplacementListData(data);
     setFilteredData(filteredData);
   }, [data]);
+
+  const startLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: true }));
+  };
+
+  const stopLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: false }));
+  };
 
   const openAddReplacementGroupModal = (
     configSettings: object,
@@ -89,7 +110,19 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
       })
     );
   };
+  const handleAddReplacement = () => {
+    const allIds = replacementGroupList.map((el: any) => el.groupId);
+    const replacementGroupIds =
+      state.replacementGroupIds.length ===
+      replacementGroupList.filter((el: any) => el.groupId).length
+        ? []
+        : allIds;
 
+    setState((prevState) => ({
+      ...prevState,
+      replacementGroupIds,
+    }));
+  };
   const handleEdit = (groupData: any) => {
     const clickedGroup = groupData;
     setCurrentEditGroup(clickedGroup);
@@ -104,6 +137,33 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     };
     setCurrentEditGroup(clickedGroup);
     openAddReplacementGroupModal(ADD_REPLACEMENT_GROUP, clickedGroup);
+  };
+  const handleReplacementAdd = (groupId: number) => {
+    const { replacementGroupIds } = state;
+    const included = replacementGroupIds.includes(groupId);
+
+    setState((prevState) => ({
+      ...prevState,
+      replacementGroupIds: included
+        ? replacementGroupIds.filter((obj) => obj != groupId)
+        : [...replacementGroupIds, groupId],
+    }));
+  };
+
+  const handleAddDuplicateGroup = async () => {
+    const groupIds = [...state.replacementGroupIds];
+    startLoading();
+    if (groupIds.length) {
+      await dispatch(
+        AddDuplicateReplacementGroups(productId, groupIds, (response: any) => {
+          if (!!response.status) {
+            dispatch(GetPlantReplacementGroups(productId))
+            stopLoading();
+             setState({replacementGroupIds:[]})
+          }
+        })
+      );
+    }
   };
 
   const handleDelete = (groupId: number, groupName: string) => {
@@ -124,94 +184,167 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
       <h4 className="mt-4">Replacement Groups</h4>
       <div className="addTables">
         <div className="table-responsive">
-          <table className="table withoutStrips">
-            <thead>
-              <tr>
-                <th scope="col">Group Name</th>
-                <th scope="col">Replacements</th>
-                <th scope="col" className="text-end mw-170px">
-                  <Link
-                    className="addADDItive cursor-pointer"
-                    to={''}
-                    onClick={handleAdd}
-                  >
-                    <img
-                      className="me-2"
-                      src={Images.PlusGreenSvg}
-                      alt={Images.PlusGreenSvg}
-                      aria-hidden={true}
-                      onClick={handleAdd}
-                    />
-                    Add Group
-                  </Link>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {replacementGroupList && replacementGroupList.length > 0 ? (
-                <>
-                  {_.map(replacementGroupList, (grp: any, index: number) => {
-                    if (!showAll && index > 9) {
-                      return null;
-                    }
-                    return (
-                      <tr key={index}>
-                        <td scope="col">
-                          <div className="d-flex align-items-center">
-                            <span>{grp.groupName}</span>
+          {state.loading ? (
+            <Loader loading={state.loading} />
+          ) : (
+            <>
+              <table className="table withoutStrips">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <div className='className="form-check"'>
+                        <input
+                          className="form-check-input cursor-pointer"
+                          type="checkbox"
+                          id="allReplacement"
+                          onChange={() => handleAddReplacement()}
+                        />
+                        <label
+                          className="form-check-label"
+                          htmlFor="allReplacement"
+                        >
+                          Group Name
+                        </label>
+                      </div>
+                    </th>
+                    <th scope="col">Replacements</th>
+                    <th scope="col" className="text-end mw-170px">
+                      <div className="d-flex justify-content-between align-items-end">
+                        <div>
+                          <Button
+                            className="custom-group-btn p-0 bg-none"
+                            disabled={!state.replacementGroupIds?.length}
+                            onClick={handleAddDuplicateGroup}
+                          >
+                            {state.replacementGroupIds?.length ? (
+                              <img
+                                className="me-2"
+                                src={Images.PlusGreenSvg}
+                                alt={Images.PlusGreenSvg}
+                                aria-hidden={true}
+                              />
+                            ) : (
+                              <img
+                                className="me-2"
+                                width={'13px'}
+                                src={Images.PlusGrayGreen}
+                                alt={Images.PlusGrayGreen}
+                                aria-hidden={true}
+                              />
+                            )}
+                            Add Duplicate Group
+                          </Button>
+                        </div>
+                        <Link
+                          className="addADDItive cursor-pointer"
+                          to={''}
+                          onClick={handleAdd}
+                        >
+                          <img
+                            className="me-2"
+                            src={Images.PlusGreenSvg}
+                            alt={Images.PlusGreenSvg}
+                            aria-hidden={true}
+                            onClick={handleAdd}
+                          />
+                          Add Group
+                        </Link>
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {replacementGroupList && replacementGroupList.length > 0 ? (
+                    <>
+                      {_.map(
+                        replacementGroupList,
+                        (grp: any, index: number) => {
+                          if (!showAll && index > 9) {
+                            return null;
+                          }
+                          return (
+                            <tr key={index}>
+                              <td scope="col">
+                                <div className="form-check">
+                                  <div className="d-flex align-items-center">
+                                    <input
+                                      className="form-check-input cursor-pointer"
+                                      type="checkbox"
+                                      id="groupReplacement"
+                                      onChange={() => {
+                                        handleReplacementAdd(grp.groupId);
+                                      }}
+                                      checked={state.replacementGroupIds.includes(
+                                        grp.groupId
+                                      )}
+                                    />
+                                    <label
+                                      className="form-check-label"
+                                      htmlFor="groupReplacements"
+                                    >
+                                      <span className="replacementGroup">{grp.groupName}</span>
+                                    </label>
+                                  </div>
+                                </div>
+                              </td>
+                              <td scope="col"><span className="replacementGroup">{grp.replacement}</span></td>
+
+                              <td colSpan={2} scope="col" className="text-end">
+                                <Link
+                                  to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
+                                  className="tableBtn smallIcon cursor-pointer"
+                                >
+                                  <img src={Images.PlusGraySvg} alt="" />
+                                </Link>
+                                {!(grp && grp?.is_from_FA) ? <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.EditSvg}
+                                    alt={Images.EditSvg}
+                                    aria-hidden={true}
+                                    onClick={() => handleEdit(grp)}
+                                  />
+                                </Link>:''}
+
+                                <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.DeleteBlackSvg}
+                                    alt={Images.DeleteBlackSvg}
+                                    aria-hidden={true}
+                                    onClick={() =>
+                                      handleDelete(grp.groupId, grp.groupName)
+                                    }
+                                  />
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <tr>
+                        <td colSpan={6}>
+                          <div
+                            className={
+                              'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                            }
+                          >
+                            No Record Present
                           </div>
                         </td>
-                        <td scope="col">{grp.replacement}</td>
-
-                        <td colSpan={2} scope="col" className="text-end">
-                          <Link
-                            to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
-                            className="tableBtn smallIcon cursor-pointer"
-                          >
-                            <img src={Images.PlusGraySvg} alt="" />
-                          </Link>
-                          <Link className="tableBtn cursor-pointer" to={''}>
-                            <img
-                              src={Images.EditSvg}
-                              alt={Images.EditSvg}
-                              aria-hidden={true}
-                              onClick={() => handleEdit(grp)}
-                            />
-                          </Link>
-
-                          <Link className="tableBtn cursor-pointer" to={''}>
-                            <img
-                              src={Images.DeleteBlackSvg}
-                              alt={Images.DeleteBlackSvg}
-                              aria-hidden={true}
-                              onClick={() =>
-                                handleDelete(grp.groupId, grp.groupName)
-                              }
-                            />
-                          </Link>
-                        </td>
                       </tr>
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-                  <tr>
-                    <td colSpan={6}>
-                      <div
-                        className={
-                          'd-flex mt-2 justify-content-center align-items-center flex-wrap'
-                        }
-                      >
-                        No Record Present
-                      </div>
-                    </td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
-          {replacementGroupList && replacementGroupList.length > 9 && (
+                    </>
+                  )}
+                </tbody>
+              </table>
+              {replacementGroupList && replacementGroupList.length > 9 && (
             <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
               <button
                 className="btn-primary ms-3 mb-2"
@@ -220,6 +353,8 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                 {showAll ? 'Show Less' : 'Show More'}
               </button>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
