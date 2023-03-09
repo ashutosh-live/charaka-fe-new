@@ -104,6 +104,24 @@ export interface PlantReplacementInterface {
     productAdditive: ProductAdditiveInterface;
     plantPhysicochemicalProperties: PlantNewPhysicochemicalPropertyInterface;
     plantOrganolepticSensoryProperties: PlantNewOrganolepticSensoryPropertyInterface;
+    additiveReplacementTags: AdditivePlantReplacementTagDataInterface[];
+}
+
+export interface AdditivePlantReplacementTagDataInterface {
+  id: number;
+  additive_id: number | null;
+  additive_plant_replacement_id: number | null;
+  additive_group_replacement_id: number | null;
+  product_category: number | null;
+  food_category: number | null;
+  productCategory: AdditivePlantReplacementTagCategoryInterface | null;
+  foodCategory: AdditivePlantReplacementTagCategoryInterface | null;
+}
+
+export interface AdditivePlantReplacementTagCategoryInterface {
+  id: number;
+  name: string;
+  status: number;
 }
 
 export interface PlantReplacementDetailInterface {
@@ -650,6 +668,21 @@ export const getSearchReplacementData =
     }
   };
 
+export const getSearchReplacementTagsData =
+  (productId: number, params: SearchReplacementPayloadInterface) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.GetSearchReplacementTagsData(
+        productId,
+        params
+      );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(setReplacementData(response.data));
+    }
+  };
+
 export const getSuggestedSearchReplacementData =
   (productId: number, params: SearchReplacementPayloadInterface) =>
   async (dispatch: AppDispatch) => {
@@ -850,6 +883,29 @@ export const AddReplacementGroupLog =
     }
   };
 
+
+  export const AddDuplicateProductFormulation =
+  (
+    productId: number,
+    formulationIds: number[],
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.AddDuplicateProductFormulation(
+      productId,
+      formulationIds,
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      callback && callback(response);
+    }
+  };
+
+  
 export const UpdateReplacementGroupLog =
   (
     productId: number,

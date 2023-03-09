@@ -12,6 +12,16 @@ export const GetSearchReplacementData = async (
     .catch(ReturnError);
 };
 
+export const GetSearchReplacementTagsData = async (
+  productId: number,
+  bodyParams: SearchReplacementPayloadInterface
+) => {
+  return API.post(`products/${productId}/search-replacements-with-tags`, bodyParams)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
 export const GetSuggestedSearchReplacementData = async (
   productId: number,
   bodyParams: SearchReplacementPayloadInterface
@@ -128,6 +138,20 @@ export const AddReplacementGroupLog = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const AddDuplicateProductFormulation = async (
+  productId: number,
+  formulationIds: number[],
+) => {
+  return API.post(
+    `products/${productId}/create-duplicate-product-formulation`,
+    {formulationIds}
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
 
 export const UpdateReplacementGroupLog = async (
   productId: number,

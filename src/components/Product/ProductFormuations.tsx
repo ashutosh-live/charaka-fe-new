@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/scope */
 import * as Images from '../../assets/images';
 import _ from 'lodash';
-import { FilterReplacementListData } from '../../helper';
+import { FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
@@ -16,11 +16,20 @@ import {
   CreateProductFormulation,
   GetProductFormulations,
   UpdateProductFormulation,
+  AddDuplicateProductFormulation,
 } from '../../slices';
+import { Button } from '@mui/material';
 
 interface ReplacementGroupsProps {
   productId: number;
   encryptedProductId: string;
+}
+interface IObjectKeys {
+  [key: string]: any;
+}
+
+interface ProductFormationInterface extends IObjectKeys {
+  productFormuationGroupIds: number[];
 }
 
 export const ProductFormuations = (props: ReplacementGroupsProps) => {
@@ -32,6 +41,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     formulationData: {},
     formulationName: '',
     formulationId: '',
+  });
+  const [state, setState] = useState<ProductFormationInterface>({
+    productFormuationGroupIds: [],
+    loading: false,
   });
 
   const data = useAppSelector(
@@ -45,15 +58,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const replacementGroupList = useAppSelector(
     (state) => state.searchReplacement.replacementGroupList
   );
-
   const productAdditivePicklist = useAppSelector(
     (state) => state.searchReplacement.productAdditivePicklist
   );
+  const startLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: true }));
+  };
 
-  useEffect(() => {
-    const filteredData = FilterReplacementListData(data);
-    setFilteredData(filteredData);
-  }, [data]);
+  const stopLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: false }));
+  };
 
   const openAddProductFormulationModal = (
     configSettings: object,
@@ -94,6 +108,29 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       })
     );
   };
+  const handleProduct = (formulationId: number) => {
+    const { productFormuationGroupIds } = state;
+    const included = productFormuationGroupIds.includes(formulationId);
+    setState((prevState) => ({
+      ...prevState,
+      productFormuationGroupIds: included
+        ? productFormuationGroupIds.filter((obj) => obj != formulationId)
+        : [...productFormuationGroupIds, formulationId],
+    }));
+  };
+  const handleAllProduct = () => {
+    const allIds = productFormulationList.map((el: any) => el.formulationId);
+    const productFormuationGroupIds =
+      state.productFormuationGroupIds.length ===
+      productFormulationList.filter((el: any) => el.formulationId).length
+        ? []
+        : allIds;
+
+    setState((prevState) => ({
+      ...prevState,
+      productFormuationGroupIds,
+    }));
+  };
 
   const handleEdit = (formulationData: any) => {
     const clickedGroup = formulationData;
@@ -110,7 +147,25 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setEditFormulation(clickedGroup);
     openAddProductFormulationModal(ADD_PRODUCT_FORMULATION, clickedGroup);
   };
-
+  const handleDuplicateGroup = async () => {
+    const formulationIds = [...state.productFormuationGroupIds];
+    startLoading();
+    if (formulationIds.length) {
+      await dispatch(
+        AddDuplicateProductFormulation(
+          productId,
+          formulationIds,
+          (response: any) => {
+            if (!!response.status) {
+              dispatch(GetProductFormulations(productId));
+              setState({ productFormuationGroupIds: [] });
+              stopLoading();
+            }
+          }
+        )
+      );
+    }
+  };
   const handleDelete = (formulationId: number, formulationName: string) => {
     dispatch(
       openDialog({
@@ -129,46 +184,118 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       <h4 className="mt-4">Product Formulations</h4>
       <div className="addTables">
         <div className="table-responsive">
-          <table className="table withoutStrips">
-            <thead>
-              <tr>
-                <th scope="col">Formulation Name</th>
-                <th scope="col">Replacements</th>
-                <th scope="col" className="text-end mw-170px">
-                  <Link
-                    className="addADDItive cursor-pointer"
-                    to={''}
-                    onClick={handleAdd}
-                  >
-                    <img
-                      className="me-2"
-                      src={Images.PlusGreenSvg}
-                      alt={Images.PlusGreenSvg}
-                      aria-hidden={true}
-                      onClick={handleAdd}
-                    />
-                    Add Formulation
-                  </Link>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {productFormulationList && productFormulationList.length > 0 ? (
-                <>
-                  {_.map(productFormulationList, (grp: any, index: number) => {
-                    if (!showAll && index > 9) {
-                      return null;
-                    }
-                    return (
-                      <tr key={index}>
-                        <td scope="col">
-                          <div className="d-flex align-items-center">
-                            <span>{grp.formulationName}</span>
-                          </div>
-                        </td>
-                        <td scope="col">
-                          {grp.replacement}
-                          {/* {grp.formulationData.map((data, key) => {
+          {state.loading ? (
+            <Loader loading={state.loading} />
+          ) : (
+            <>
+              <table className="table withoutStrips">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <div className='className="form-check"'>
+                        <input
+                          className="form-check-input cursor-pointer"
+                          type="checkbox"
+                          id="allProductFormulation"
+                          onChange={() => handleAllProduct()}
+                        />
+                        <label
+                          className="form-check-label"
+                          htmlFor="allProductFormulation"
+                        >
+                          Formulation Name
+                        </label>
+                      </div>
+                    </th>
+                    <th scope="col">Replacements</th>
+
+                    <th scope="col" className="text-end mw-170px">
+                      <div className="d-flex justify-content-between align-items-end">
+                        <div>
+                          <Button
+                            className="custom-group-btn p-0 bg-none"
+                            disabled={!state.productFormuationGroupIds?.length}
+                            onClick={handleDuplicateGroup}
+                          >
+                            {state.productFormuationGroupIds?.length ? (
+                              <img
+                                className="me-2"
+                                src={Images.PlusGreenSvg}
+                                alt={Images.PlusGreenSvg}
+                                aria-hidden={true}
+                              />
+                            ) : (
+                              <img
+                                className="me-2"
+                                width={'13px'}
+                                src={Images.PlusGrayGreen}
+                                alt={Images.PlusGrayGreen}
+                                aria-hidden={true}
+                              />
+                            )}
+                            Add Duplicate Formulation
+                          </Button>
+                        </div>
+                        <Link
+                          className="addADDItive cursor-pointer"
+                          to={''}
+                          onClick={handleAdd}
+                        >
+                          <img
+                            className="me-2"
+                            src={Images.PlusGreenSvg}
+                            alt={Images.PlusGreenSvg}
+                            aria-hidden={true}
+                            onClick={handleAdd}
+                          />
+                          Add Formulation
+                        </Link>
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productFormulationList &&
+                  productFormulationList.length > 0 ? (
+                    <>
+                      {_.map(
+                        productFormulationList,
+                        (grp: any, index: number) => {
+                          if (!showAll && index > 9) {
+                            return null;
+                          }
+                          return (
+                            <tr key={index}>
+                              <td scope="col">
+                                <div className="form-check">
+                                  <div className="d-flex align-items-center">
+                                    <input
+                                      className="form-check-input cursor-pointer"
+                                      type="checkbox"
+                                      id="productReplacement"
+                                      onChange={() =>
+                                        handleProduct(grp.formulationId)
+                                      }
+                                      checked={state.productFormuationGroupIds.includes(
+                                        grp.formulationId
+                                      )}
+                                    />
+                                    <label
+                                      className="form-check-label"
+                                      htmlFor="productReplacements"
+                                    >
+                                      <span className="productGroup">
+                                        {grp.formulationName}
+                                      </span>
+                                    </label>
+                                  </div>
+                                </div>
+                              </td>
+                              <td scope="col">
+                                <span className="productGroup">
+                                  {grp.replacement}
+                                </span>
+                                {/* {grp.formulationData.map((data, key) => {
                             if (
                               data.replacementGroupName != '' &&
                               data.replacementGroupName != null
@@ -207,7 +334,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                               );
                             }
                           })} */}
-                          {/* <div className="firstDiv">
+                                {/* <div className="firstDiv">
                             <label htmlFor="replacementGrp">
                               Replacement Groups:
                             </label>
@@ -225,68 +352,77 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </label>
                             <span>{grp.replacement}</span>
                           </div> */}
-                        </td>
+                              </td>
 
-                        <td colSpan={2} scope="col" className="text-end">
-                          <Link
-                            to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
-                            className="tableBtn smallIcon cursor-pointer"
+                              <td colSpan={2} scope="col" className="text-end">
+                                <Link
+                                  to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
+                                  className="tableBtn smallIcon cursor-pointer"
+                                >
+                                  <img src={Images.PlusGraySvg} alt="" />
+                                </Link>
+                                <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.EditSvg}
+                                    alt={Images.EditSvg}
+                                    aria-hidden={true}
+                                    onClick={() => handleEdit(grp)}
+                                  />
+                                </Link>
+
+                                <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.DeleteBlackSvg}
+                                    alt={Images.DeleteBlackSvg}
+                                    aria-hidden={true}
+                                    onClick={() =>
+                                      handleDelete(
+                                        grp.formulationId,
+                                        grp.formulationName
+                                      )
+                                    }
+                                  />
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <tr>
+                        <td colSpan={6}>
+                          <div
+                            className={
+                              'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                            }
                           >
-                            <img src={Images.PlusGraySvg} alt="" />
-                          </Link>
-                          <Link className="tableBtn cursor-pointer" to={''}>
-                            <img
-                              src={Images.EditSvg}
-                              alt={Images.EditSvg}
-                              aria-hidden={true}
-                              onClick={() => handleEdit(grp)}
-                            />
-                          </Link>
-
-                          <Link className="tableBtn cursor-pointer" to={''}>
-                            <img
-                              src={Images.DeleteBlackSvg}
-                              alt={Images.DeleteBlackSvg}
-                              aria-hidden={true}
-                              onClick={() =>
-                                handleDelete(
-                                  grp.formulationId,
-                                  grp.formulationName
-                                )
-                              }
-                            />
-                          </Link>
+                            No Record Present
+                          </div>
                         </td>
                       </tr>
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-                  <tr>
-                    <td colSpan={6}>
-                      <div
-                        className={
-                          'd-flex mt-2 justify-content-center align-items-center flex-wrap'
-                        }
-                      >
-                        No Record Present
-                      </div>
-                    </td>
-                  </tr>
-                </>
+                    </>
+                  )}
+                </tbody>
+              </table>
+              {productFormulationList && productFormulationList.length > 9 && (
+                <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
+                  <button
+                    className="btn-primary ms-3 mb-2"
+                    onClick={() => toggleShowAll(!showAll)}
+                  >
+                    {showAll ? 'Show Less' : 'Show More'}
+                  </button>
+                </div>
               )}
-            </tbody>
-          </table>
-          {productFormulationList && productFormulationList.length > 9 && (
-            <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
-              <button
-                className="btn-primary ms-3 mb-2"
-                onClick={() => toggleShowAll(!showAll)}
-              >
-                {showAll ? 'Show Less' : 'Show More'}
-              </button>
-            </div>
+            </>
           )}
         </div>
       </div>

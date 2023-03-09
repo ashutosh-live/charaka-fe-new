@@ -115,6 +115,8 @@ export const UploadImage = (props: UploadImageInterface) => {
         }
         formData.append(`ingredients`, ingredients.join(","));
         formData.append("addIngredient", "false");
+        formData.append('app_name', 'charaka');
+        formData.append('flag_name', 'additivePlantReplacementTagging');
         await identifyIngredientFunc(formData);
         await setState(prevState => ({...prevState, loading: false, imageChanged: false, ocrData: [] }));
     }

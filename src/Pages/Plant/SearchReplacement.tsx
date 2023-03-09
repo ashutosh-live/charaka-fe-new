@@ -19,7 +19,8 @@ import {
   AddReplacementToList,
   DeleteReplacementToList,
   pushAlertMessage,
-  getSuggestedSearchReplacementData
+  getSuggestedSearchReplacementData,
+  getSearchReplacementTagsData
 } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
@@ -30,9 +31,14 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import {
+  compare,
+  DecodeEntities,
   decryptNumber,
+  fetchProjectSettings,
   GetCategoryName,
   GetFilteredReplacements,
+  getFoodCategoryId,
+  getProductCategoryId,
   GetSuggestedFilteredReplacementsData,
   NavigateWithToaster,
   ReplacementOptions,
@@ -85,6 +91,10 @@ interface SearchReplacementState extends IObjectKeys {
   search: string;
   searchedIds: number[];
   ingredientData: IngredientInterface[];
+  productCategoryOptions: string[];
+  product_category: string[];
+  food_category: string[];
+  foodCategoryOptions: string[];
 }
 
 export const SearchReplacement = () => {
@@ -150,6 +160,10 @@ export const SearchReplacement = () => {
     search: '',
     searchedIds: [],
     ingredientData: [],
+    productCategoryOptions: [],
+    product_category: [],
+    food_category: [],
+    foodCategoryOptions: [],
   });
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
@@ -162,7 +176,9 @@ export const SearchReplacement = () => {
     (state) => state.searchReplacement.searchReplacements
   );
   const { count: totalSuggestedRecords, rows: suggestedReplacementData } = useAppSelector((state) => state.searchReplacement.suggestedSearchReplacements);
-
+  const { projectSettings } = useAppSelector(
+    (state) => state.projectSettings
+  );
   useEffect(() => {
     async function GetData(id: number) {
       await dispatch(setDefaultSearchReplacementData());
@@ -221,9 +237,15 @@ export const SearchReplacement = () => {
       !_.isEqual(state.searchedIds.sort(), additivesIds.sort())
     ) {
       if (additivesIds.length > 0) {
-        await dispatch(
-          getSearchReplacementData(productId, { additivesId: additivesIds })
-        );
+        if(projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) {
+          await dispatch(
+            getSearchReplacementTagsData(productId, { additivesId: additivesIds })
+          );
+        } else {
+          await dispatch(
+            getSearchReplacementData(productId, { additivesId: additivesIds })
+          );
+        }
         await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
       } else {
         await dispatch(setDefaultSearchReplacementData());
@@ -273,6 +295,8 @@ export const SearchReplacement = () => {
     // const titrableAcidityOptionsArr = [...(ReplacementOptions(replacementData)).titrableAcidityOptions, ...SuggestedReplacementOptions(suggestedReplacementData).titrableAcidityOptions];
     const relativeSweetnessOptionsArr = [...(ReplacementOptions(replacementData)).relativeSweetnessOptions, ...SuggestedReplacementOptions(suggestedReplacementData).relativeSweetnessOptions];
     const glycemixIndexOptionsArr = [...(ReplacementOptions(replacementData)).glycemixIndexOptions, ...SuggestedReplacementOptions(suggestedReplacementData).glycemixIndexOptions];
+    const productCategoryOptionsArr = [...(ReplacementOptions(replacementData).productCategoryOptions)]
+    const foodCategoryOptionsArr = [...(ReplacementOptions(replacementData).foodCategoryOptions)]
     setState((prevState) => ({
       ...prevState,
       ohcOptions: [...ohcOptionsArr.filter((item, index) => ohcOptionsArr.indexOf(item) === index)],
@@ -290,7 +314,9 @@ export const SearchReplacement = () => {
       viscosityOptions: [...viscosityOptionsArr.filter((item, index) => viscosityOptionsArr.indexOf(item) === index)], 
       functionalityOptions: [...functionalityOptionsArr.filter((item, index) => functionalityOptionsArr.indexOf(item) === index)], 
       flavourOptions: [...flavourOptionsArr.filter((item, index) => flavourOptionsArr.indexOf(item) === index)], 
-      phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)]
+      phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)],
+      productCategoryOptions: [...productCategoryOptionsArr.filter((item, index) => productCategoryOptionsArr.indexOf(item) === index)],
+      foodCategoryOptions: [...foodCategoryOptionsArr.filter((item, index) => foodCategoryOptionsArr.indexOf(item) === index)]
     }));
   };
 
@@ -300,7 +326,8 @@ export const SearchReplacement = () => {
 
   const setProductData = () => {
     if (productData) {
-      const { product_name, product_category_id } = productData;
+      const { product_name, product_category_id,
+        food_category_id } = productData;
       setState((prevState) => ({
         ...prevState,
         productName: product_name,
@@ -309,6 +336,8 @@ export const SearchReplacement = () => {
           productCategories
         ),
       }));
+      getProductCategoryId(product_category_id);
+      getFoodCategoryId(food_category_id);
     }
   };
 
@@ -346,6 +375,8 @@ export const SearchReplacement = () => {
               let formData = new FormData();
               formData.append(`ingredients`, tags.join(','));
               formData.append('addIngredient', 'true');
+              formData.append('app_name', 'charaka');
+              formData.append('flag_name', 'additivePlantReplacementTagging');
               await dispatch(startAnimation());
               await dispatch(
                 saveIngredients(productId, formData, true, setNewIngredient)
@@ -389,8 +420,11 @@ export const SearchReplacement = () => {
     antioxidantActivityOptions: state.antioxidantActivity,
     titrableAcidityOptions: state.titrableAcidity,
     relativeSweetnessOptions: state.relativeSweetness,
-    glycemixIndexOptions: state.glycemixIndex
+    glycemixIndexOptions: state.glycemixIndex,
+    productCategoryOptions: state.product_category,
+    foodCategoryOptions: state.food_category,
   });
+
 
 const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
     search: state.search,
@@ -486,7 +520,13 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
         filterExist = true;
       }
     }
-  } 
+  }
+  if (state.productCategoryOptions && state.productCategoryOptions.length) {
+    filterExist = true;
+  }
+  if (state.foodCategoryOptions && state.foodCategoryOptions.length) {
+    filterExist = true;
+  }
   // else if (state.smellOptions && state.smellOptions.length) {
   //   filterExist = true;
   // } else if (state.flavourOptions && state.flavourOptions.length) {
@@ -511,7 +551,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
           </div>
           <div className="searchHeading d-flex flex-wrap mb-3">
             <div className="text-capitalize searchText">
-              {state.productName.toLowerCase()}
+              {DecodeEntities(state.productName.toLowerCase())}
             </div>
             <span className="text-capitalize">
               {state.productCategory.toLowerCase()}
@@ -721,6 +761,26 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   options={state.glycemixIndexOptions}
                   className="multi-form-select"
                 />}
+
+                <MultiSelectOption
+                  selected={state.product_category}
+                  title={'Product Category'}
+                  placeholder={'Select Product Category'}
+                  name="product_category"
+                  onChange={handleSelect}
+                  options={state.productCategoryOptions}
+                  className="multi-form-select"
+                />
+
+                <MultiSelectOption
+                  selected={state.food_category}
+                  title={'Food Category'}
+                  placeholder={'Select Food Category'}
+                  name="food_category"
+                  onChange={handleSelect}
+                  options={state.foodCategoryOptions}
+                  className="multi-form-select"
+                />
               </div>
             </div>
       <div className="col searchRight">
