@@ -21,6 +21,7 @@ const errors = {
   'product.updated': 'Product data updated successfully.',
   'product.deleted': 'Product deleted successfully.',
   'product_name.required': 'Product Label Name is required.',
+  'product_team_lead_user_id.required': 'Product Team Lead is required.',
   'product_category_id.required': 'Product Category is required.',
   'food_category_id.required': 'Food Category is required.',
   'product_description.required': 'Product Description is required.',

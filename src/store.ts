@@ -17,6 +17,7 @@ import localStorage from 'redux-persist/es/storage';
 import chatReducer from './slices/chat';
 import foodCategoryReducer from './slices/foodCategory';
 import projectSettingsReducer from './slices/projectSettings';
+import productTeamMemberReducer from './slices/productTeamMembers';
 
 const persistConfig = {
   key: 'root',
@@ -39,6 +40,7 @@ const appReducer = combineReducers({
   plants: plantsReducer,
   chat: chatReducer,
   projectSettings: projectSettingsReducer,
+  productTeamMembers: productTeamMemberReducer
 });
 
 const rootReducer = (state: any, action: AnyAction) => {

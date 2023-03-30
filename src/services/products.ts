@@ -233,3 +233,49 @@ export const updateProductFormulation = async (
     .then(ReturnSuccess)
     .catch(ReturnError);
 };
+
+export const getProductTeamMembers = () => {
+  return API.get(`/products/team-members`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const getUsers = () => {
+  return API.post(`/users/get-users-list`, {limit: 100})
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getProductTeamMembersByProductId = (productId: number) => {
+  return API.get(`/products/team-members?product_id=${productId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getProductTeamMembersRoles = () => {
+  return API.get(`/products/team-member-roles`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const createTeamMembers = (body: any) => {
+  return API.post('/products/add-team-members', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const updateTeamMember = (body: any) => {
+  return API.put('/products/edit-team-member', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const deleteTeamMember = (id: number) => {
+  return API.delete(`/products/delete-team-member?teamMemberId=${id}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
