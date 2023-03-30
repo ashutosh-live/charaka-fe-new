@@ -4,6 +4,10 @@
     border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
 }
 
+.hand {
+    cursor: pointer;
+}
+
 /* Tooltip text */
 .default-image-label .default-image-label-text {
     visibility: hidden;
