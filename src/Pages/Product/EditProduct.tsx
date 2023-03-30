@@ -33,6 +33,7 @@ import {
 } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
+import { createTeamMembers, deleteTeamMember, getProductTeamMembersByProductId, getTeamMemberRoles, getUsers, productTeamMemberLeadRoleId, updateTeamMember } from '../../slices/productTeamMembers';
 
 interface DefaultImageInterface {
   type: string;
@@ -47,6 +48,7 @@ interface productDataInterfaceType {
   existing_images: UserProductPhotosInterface[];
   image_files: File[];
   defaultImage: DefaultImageInterface;
+
 }
 
 interface productStateType extends productDataInterfaceType {
@@ -59,6 +61,13 @@ interface productStateType extends productDataInterfaceType {
   loading: boolean;
   defaultImage: DefaultImageInterface;
   defaultImageId: undefined | number;
+  product_team_lead_user_id: number,
+  product_team_lead_user_id_error: string,
+  product_team_lead_id: number
+}
+
+interface teamMemberStateType {
+  roleId: number, userId: number, id: number
 }
 
 export const EditProduct = () => {
@@ -85,7 +94,12 @@ export const EditProduct = () => {
     product_description: '',
     product_description_error: '',
     loading: false,
+    product_team_lead_user_id: 0,
+    product_team_lead_user_id_error: '',
+    product_team_lead_id: 0
   });
+  const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
+  const [teamMemberError, setTeamMemberError] = useState('');
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
@@ -95,6 +109,12 @@ export const EditProduct = () => {
   const foodCategories = useAppSelector((state) => state.foodCategories.data);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
+
+  const teamMemberRoles = useAppSelector((state) => state.productTeamMembers.roles);
+  const productTeamMembers = useAppSelector((state) => state.productTeamMembers.data);
+  const productTeamMemberData = useAppSelector((state) => state.productTeamMembers.teamMemberData);
+  const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
+  const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -107,6 +127,9 @@ export const EditProduct = () => {
       );
       await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
       );
+      await dispatch(getTeamMemberRoles());
+      await dispatch(getUsers());
+      await dispatch(getProductTeamMembersByProductId(productId));
       await dispatch(stopAnimation());
     }
 
@@ -119,6 +142,21 @@ export const EditProduct = () => {
       setProductData();
     }
   }, [productData]);
+
+  useEffect(() => {
+    if(productTeamMemberData && productTeamMemberData.length) {
+      const data = [...productTeamMemberData];
+      // check for the lead
+      const leadIndex = data.findIndex((val: any) => val.team_member_role_id === productTeamMemberLeadRoleId)
+      if(leadIndex !== -1) {
+        const [lead] = data.splice(leadIndex, 1);
+        setState((prevState) => ({ ...prevState, product_team_lead_user_id: lead.user_id, product_team_lead_id: lead.id }));
+      }
+      setTeamMembers(data.map(val => {
+        return {roleId: val.team_member_role_id, userId: val.user_id, id: val.id}
+      }))
+    }
+  }, [productTeamMemberData])
 
   if (isNaN(productId)) {
     return (
@@ -133,15 +171,15 @@ export const EditProduct = () => {
 
   const setProductData = () => {
     if (productData) {
-      if (currentUser && currentUser.id !== productData.user_id) {
-        dispatch(
-          pushAlertMessage({
-            type: 'error',
-            message: "You don't have permission to edit this product.",
-          })
-        );
-        navigate('/', { replace: true });
-      }
+      // if (currentUser && currentUser.id !== productData.user_id) {
+      //   dispatch(
+      //     pushAlertMessage({
+      //       type: 'error',
+      //       message: "You don't have permission to edit this product.",
+      //     })
+      //   );
+      //   navigate('/', { replace: true });
+      // }
       const productStateData: productDataInterfaceType =
         getProductStateData(productData);
       setState((prevState) => ({ ...prevState, ...productStateData }));
@@ -216,6 +254,89 @@ export const EditProduct = () => {
     event.target.files = null;
   };
 
+  const addTeamMember = () => {
+    setTeamMembers([...teamMembers, {roleId: 0, userId: 0, id: 0}]);
+  }
+
+  const deleteSelectedTeamMember = async(index: number) => {
+    // persist changes
+    const cloned = [...teamMembers]
+    const deleteFromLocal = () => {
+      cloned.splice(index, 1);
+      setTeamMembers(cloned);
+      if(!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+        setTeamMemberError('')
+      }
+    }
+    if(cloned[index].id === 0) {
+      return deleteFromLocal();
+    }
+    await dispatch(startAnimation());
+    dispatch(deleteTeamMember(cloned[index].id, async() => {
+      deleteFromLocal();
+      await dispatch(stopAnimation());
+    }))
+  }
+
+  const handleSelectTeam = async (e: ReactSelectInterface, index: number, field: string) => {
+    const { value } = e.target;
+    const cloned = [...teamMembers];
+    setTeamMemberError('')
+    const item = cloned[index];
+    const oneValueAvailable = field === 'userId' && item.roleId || item.userId && field === 'roleId'
+    if(oneValueAvailable) {
+      // check for duplicacy
+      let duplicate = null;
+      if(field === 'userId' && item.roleId) {
+        duplicate = cloned.find(val => val.roleId === item.roleId && val.userId === value)
+      } else {
+        duplicate = cloned.find(val => val.userId === item.userId && val.roleId === value)
+      }
+      if(duplicate) {
+        return setTeamMemberError('The entry already exists');
+      }
+    }
+    await dispatch(startAnimation());
+    if(item.id) {
+      // update
+      dispatch(updateTeamMember({id: item.id, user_id: item.userId, team_member_role_id: item.roleId, [field === 'roleId' ? 'team_member_role_id' : 'user_id']: value}, async() => {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setTeamMembers(cloned);
+        await dispatch(stopAnimation());
+      }))
+    } else {
+      // if item ready for retain
+      if(oneValueAvailable) {
+        const teamData = {
+          teamMembers: [
+            {team_member_role_id: item.roleId || value, user_id: item.userId || value}
+          ],
+          user_product_id: productId
+        }
+        dispatch(createTeamMembers(teamData, async(status, response) => {
+          if(status) {
+            cloned[index] = {
+              ...cloned[index],
+              id: response.data[0].id,
+              [field]: value,
+            }
+          }
+          setTeamMembers(cloned);
+          await dispatch(stopAnimation());
+        }))
+      } else {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setTeamMembers(cloned);
+        await dispatch(stopAnimation());
+      }
+    }
+  }
   const removeImage = (key: number, defaultImage: boolean) => {
     const image_files = [
       ...state.image_files
@@ -295,6 +416,15 @@ export const EditProduct = () => {
     }
   };
 
+  const checkSelectValidation = (name: string) => {
+    if (!state[name] || state[name] === '') {
+      setState((prevState) => ({
+        ...prevState,
+        [`${name}_error`]: `${name}.required`,
+      }));
+    }
+  };
+
   const resetErrorMessage = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -316,6 +446,7 @@ export const EditProduct = () => {
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault();
+
     await UpdateData('productDetail');
   };
 
@@ -328,11 +459,27 @@ export const EditProduct = () => {
 
   const UpdateData = async (redirectTo: string) => {
     if (!validate() || !productId) return null;
-
     const ImageDataChanged = ValidateImageDataChanged(),
       ProductDataChanged = validateChanges(),
       DefaultImageChanged = validateDefaultImageChange();
-
+      
+      if(state.product_team_lead_id)
+      {
+        await dispatch(
+        updateTeamMember({id: state.product_team_lead_id, user_id: state.product_team_lead_user_id, team_member_role_id: 1}, () => {
+      }))} else {
+        const teamData = {
+          teamMembers: [
+              {
+                team_member_role_id: productTeamMemberLeadRoleId,
+                user_id: state.product_team_lead_user_id
+              },
+          ],
+          user_product_id: productId
+        }
+        await (dispatch(createTeamMembers(teamData, (status, response) => {
+        })))
+      }
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
       if (DefaultImageChanged) {
         startLoading();
@@ -395,7 +542,6 @@ export const EditProduct = () => {
           );
         }
       }
-
       if (ProductDataChanged) {
         const {
           product_name,
@@ -414,7 +560,7 @@ export const EditProduct = () => {
           updateProduct(
             productId,
             paramsData,
-            (status: boolean, response: any) => {
+            async(status: boolean, response: any) => {
               if (!status) {
                 response.errors &&
                   _.map(response.errors, (error) => {
@@ -494,7 +640,9 @@ export const EditProduct = () => {
       food_category_id_error: '',
       product_description_error: '',
       image_files_error: '',
+      product_team_lead_user_id_error: ''
     }));
+    setTeamMemberError('');
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -528,6 +676,17 @@ export const EditProduct = () => {
         ...prevState,
         image_files_error: 'imageFile.required',
       }));
+      error = true;
+    }
+    if (!state.product_team_lead_user_id) {
+      setState((prevState) => ({
+        ...prevState,
+        product_team_lead_user_id_error: 'product_team_lead_user_id.required',
+      }));
+      error = true;
+    }
+    if(teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+      setTeamMemberError('Please select team members')
       error = true;
     }
     return !error;
@@ -845,6 +1004,89 @@ export const EditProduct = () => {
                           message={state.food_category_id_error}
                           type={'error'}
                         />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Lead
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_team_lead_user_id}
+                          placeholder={'Select Product Lead'}
+                          name="product_team_lead_user_id"
+                          onChange={handleSelect}
+                          onBlur={() => checkSelectValidation('product_team_lead_user_id')}
+                          required={true}
+                          disabled={state.loading}
+                          options={productTeamMembersOptions}
+                          onFocus={resetErrorMessage}
+                          className={`single-form-select ${
+                            state.product_team_lead_user_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_team_lead_user_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Team Members
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {teamMembers.map((val, index) => {
+                          return <div className="row mb-2">
+                            <div className="col-sm-5">
+
+                          <Select
+                            value={val.roleId}
+                            placeholder={'Select Role'}
+                            name="product_team_member_role"
+                            onChange={(e) => handleSelectTeam(e, index, 'roleId')}
+                            required={true}
+                            disabled={state.loading}
+                            options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
+                            className={`single-form-select ${
+                              state.food_category_id_error ? 'error' : ''
+                            }`}
+                          />
+                            </div>
+                            <div className="col-sm-5">
+
+                          <Select
+                            value={val.userId}
+                            placeholder={'Select Member'}
+                            name="product_team_member"
+                            onChange={(e) => handleSelectTeam(e, index, 'userId')}
+                            required={true}
+                            disabled={state.loading}
+                            options={productTeamMembersOptions}
+                            className={`single-form-select ${
+                              state.food_category_id_error ? 'error' : ''
+                            }`}
+                            />
+                            </div>
+                            <div className="col-sm-2">
+                            <i className="fa fa-trash mt-3 hand" onClick={() => deleteSelectedTeamMember(index)} aria-hidden="true"></i>
+                            </div>
+                          </div>
+                        })}
+                        {teamMemberError && 
+                        <MessageAlertDiv
+                        message={teamMemberError}
+                        type={'error'}
+                      />}
+                      <br />
+                      <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => !val.roleId || !val.userId)}>
+                        Add <i className="fa-solid fa-plus"></i>
+                        </button>
                       </div>
                     </div>
 
