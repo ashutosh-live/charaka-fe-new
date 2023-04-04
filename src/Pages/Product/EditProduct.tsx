@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Select, { ReactSelectInterface } from '../../components/Select';
-import _ from 'lodash';
+import _, { clone } from 'lodash';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
@@ -34,6 +34,7 @@ import {
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import { createTeamMembers, deleteTeamMember, getProductTeamMembersByProductId, getTeamMemberRoles, getUsers, productTeamMemberLeadRoleId, updateTeamMember } from '../../slices/productTeamMembers';
+import { createKPI, getKPIByProductId, getProductKpi, productPrimaryKPIID, updateKPI } from '../../slices/productKpis';
 
 interface DefaultImageInterface {
   type: string;
@@ -70,6 +71,11 @@ interface teamMemberStateType {
   roleId: number, userId: number, id: number
 }
 
+
+interface kpiStateType {
+  kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number
+}
+let distinctUntilChange = null
 export const EditProduct = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -100,7 +106,7 @@ export const EditProduct = () => {
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
   const [teamMemberError, setTeamMemberError] = useState('');
-
+  const [kpis, setKPIs] = useState<kpiStateType[]>([])
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
   const productCategories = useAppSelector(
@@ -113,8 +119,15 @@ export const EditProduct = () => {
   const teamMemberRoles = useAppSelector((state) => state.productTeamMembers.roles);
   const productTeamMembers = useAppSelector((state) => state.productTeamMembers.data);
   const productTeamMemberData = useAppSelector((state) => state.productTeamMembers.teamMemberData);
+
+
+  const kpiListing = useAppSelector((state) => state.productKpis.kpiListing);
+  const productKPI = useAppSelector((state) => state.productKpis.productKpiData);
+
   const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
+  const productKPIListingOptions = GetCategoryOption(kpiListing);
+  const [kpiError, setKpiError] = useState('');
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -130,6 +143,8 @@ export const EditProduct = () => {
       await dispatch(getTeamMemberRoles());
       await dispatch(getUsers());
       await dispatch(getProductTeamMembersByProductId(productId));
+      await dispatch(getKPIByProductId(productId))
+      await dispatch(getProductKpi())
       await dispatch(stopAnimation());
     }
 
@@ -158,6 +173,16 @@ export const EditProduct = () => {
     }
   }, [productTeamMemberData])
 
+  useEffect(() => {
+    if(productKPI && productKPI.length) {
+      const data = [...productKPI];
+      // check for the lead
+      setKPIs(data.map(val => {
+        return {kpiLevel: val.kpi_level, kpiListingId: val.user_product_kpi_lookup_id, kpiValue: val.kpi_value, id: val.id, isQuantify: val.productKPIDetails.is_quantify}
+      }))
+    }
+  }, [productKPI])
+
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster
@@ -168,6 +193,42 @@ export const EditProduct = () => {
       />
     );
   }
+
+  const addKPI = () => {
+    setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '', id: 0 }]);
+  }
+
+  // const handleSelectKPI = (e: ReactSelectInterface, index: number, field: string) => {
+  //   const { value } = e.target;
+  //   const cloned = [...kpis];
+  //   setKpiError('')
+  //   // if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
+  //   //   // check for duplicacy
+  //   //   let duplicate = null;
+  //   //   if (field === 'userId' && cloned[index].roleId) {
+  //   //     duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
+  //   //   } else {
+  //   //     duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
+  //   //   }
+  //   //   if (duplicate) {
+  //   //     return setTeamMemberError('The entry already exists');
+  //   //   }
+  //   // }
+  //   if (field === 'kpiListingId') {
+  //     const listed = kpiListing.find((val: any) => val.id === value)
+  //     if (listed && !listed.is_quantify) {
+  //       cloned[index] = {
+  //         ...cloned[index],
+  //         kpiValue: ''
+  //       }
+  //     }
+  //   }
+  //   cloned[index] = {
+  //     ...cloned[index],
+  //     [field]: value
+  //   }
+  //   setKPIs(cloned);
+  // }
 
   const setProductData = () => {
     if (productData) {
@@ -337,6 +398,93 @@ export const EditProduct = () => {
       }
     }
   }
+
+  const handleSelectKPI = async (e: ReactSelectInterface, index: number, field: string) => {
+    const { value } = e.target;
+    const cloned = [...kpis];
+    setKpiError('')
+    const item = cloned[index];
+    let requireKPIValue = null;
+    if(field === 'kpiListingId') {
+      const listed = kpiListing.find((val: any) => val.id === value)
+      requireKPIValue = listed.is_quantify
+      if(requireKPIValue) {
+        cloned[index] = {
+          ...cloned[index],
+          isQuantify:1,
+          [field]: value
+        }
+        setKPIs(cloned);
+        return
+      } else {
+        cloned[index] = {
+          ...cloned[index],
+          isQuantify: 0,
+          [field]: value
+        }
+        setKPIs(cloned);
+      }
+    } 
+    if(!requireKPIValue) {
+      item['kpiValue'] = '';
+    } else {
+      item['isQuantify'] = 1
+    }
+    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!item.kpiValue :  true) : true
+    if(field === 'kpiLevel' && (!item.kpiListingId || !(requireKPIValue ? !!item.kpiValue : true))) {
+      cloned[index] = {
+        ...cloned[index],
+        [field]: value
+      }
+      setKPIs(cloned);
+      return
+    }
+    await dispatch(startAnimation());
+    if(item.id && item.kpiListingId && (requireKPIValue ? !!item.kpiValue :  true)) {
+      // update
+      dispatch(updateKPI({id: item.id, user_product_id: productId, user_product_kpi_lookup_id: item.kpiListingId, kpi_level: item.kpiLevel, kpi_value: item.kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setKPIs(cloned);
+        await dispatch(stopAnimation());
+      }))
+    } else {
+      // if item ready for retain
+      if(oneValueAvailable) {
+        const teamData = {
+          kpi: [
+            {
+              "user_product_kpi_lookup_id": item.kpiListingId,
+              "kpi_level": item.kpiLevel,
+              "kpi_value": item.kpiValue
+            }
+          ],
+          user_product_id: productId
+        }
+        dispatch(createKPI(teamData, async(status, response) => {
+          if(status) {
+            cloned[index] = {
+              ...cloned[index],
+              id: response.data[0].id,
+              [field]: value,
+            }
+          }
+          setKPIs(cloned);
+          await dispatch(stopAnimation());
+        }))
+      } 
+      else {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setKPIs(cloned);
+        await dispatch(stopAnimation());
+      }
+    }
+  }
   const removeImage = (key: number, defaultImage: boolean) => {
     const image_files = [
       ...state.image_files
@@ -394,6 +542,35 @@ export const EditProduct = () => {
       [`${name}_error`]: '',
     }));
   };
+
+  const debounceKPIValue = (e, index) => {
+    e.persist()
+    const value = e.target.value
+    const cloned = [...kpis];
+    cloned[index] = {
+      ...cloned[index],
+      kpiValue: value
+    }
+    setKPIs(cloned)
+    if(value === '') {return} 
+    if(distinctUntilChange) {
+      clearTimeout(distinctUntilChange)
+      distinctUntilChange = null;
+    }
+    distinctUntilChange = setTimeout(() => {
+      handleSelectKPI(e, index, 'kpiValue')
+      distinctUntilChange = null;
+    }, 900)
+  }
+  const renderKPIValueField = (value: kpiStateType, index: number) => {
+    const listed = kpis[index]
+    if (listed && listed.isQuantify) {
+      return <div className="col-md-4">
+
+        <input value={value.kpiValue} style={{ width: '100%' }} placeholder="KPI value" type="text" name="kpiValue" onChange={(e) => debounceKPIValue(e, index)} />
+      </div>
+    }
+  }
 
   const handleSelect = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
@@ -643,6 +820,7 @@ export const EditProduct = () => {
       product_team_lead_user_id_error: ''
     }));
     setTeamMemberError('');
+    setKpiError('')
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -688,6 +866,23 @@ export const EditProduct = () => {
     if(teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
       setTeamMemberError('Please select team members')
       error = true;
+    }
+    const primary = kpis.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
+    if(!primary) {
+      setKpiError('Please select atleast one primary kpi')
+      error = true;
+    }
+    if (kpis.some((val: kpiStateType) => (!val.kpiListingId))) {
+      setKpiError('Please select kpis')
+      error = true;
+    }
+    for (let i = 0; i < kpis.length; i++) {
+      const listed = kpiListing.find((val: any) => val.id === kpis[i].kpiListingId)
+      if (listed && listed.is_quantify && !kpis[i].kpiValue) {
+        setKpiError('Please enter value for all quantified kpis')
+        error = true;
+        break;
+      }
     }
     return !error;
   };
@@ -1086,6 +1281,72 @@ export const EditProduct = () => {
                       <br />
                       <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => !val.roleId || !val.userId)}>
                         Add <i className="fa-solid fa-plus"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product KPIs
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {kpis.map((val, index) => {
+                          return <div className="row mb-2">
+                            <div className="col-md-3">
+
+                              <Select
+                                value={val.kpiLevel}
+                                placeholder={'Select KPI'}
+                                name="kpi_level"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiLevel')}
+                                required={true}
+                                disabled={state.loading}
+                                options={[
+                                  {
+                                    label: 'Primary',
+                                    value: 0
+                                  },
+                                  {
+                                    label: 'Secondary',
+                                    value: 1
+                                  },
+                                  {
+                                    label: 'Ternary',
+                                    value: 2
+                                  }
+                                ]}
+                              />
+                            </div>
+
+                            <div className="col-md-3">
+                              <Select
+                                value={val.kpiListingId}
+                                placeholder={'Select KPI'}
+                                name="kpi"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiListingId')}
+                                required={true}
+                                disabled={state.loading}
+                                options={productKPIListingOptions}
+                              />
+                            </div>
+                            {
+                              renderKPIValueField(val, index)
+                            }
+                            {/* <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
+                            </div> */}
+                          </div>
+                        })}
+                        {kpiError &&
+                          <MessageAlertDiv
+                            message={kpiError}
+                            type={'error'}
+                          />}
+                        <br />
+                        <button onClick={addKPI} type="button">
+                          Add <i className="fa-solid fa-plus"></i>
                         </button>
                       </div>
                     </div>

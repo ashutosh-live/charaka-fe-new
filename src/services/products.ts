@@ -241,7 +241,7 @@ export const getProductTeamMembers = () => {
     .catch(ReturnError);
 };
 export const getUsers = () => {
-  return API.post(`/users/get-users-list`, {limit: 100})
+  return API.post(`/users/get-users-list`, {limit: 100, currentStatus: 1})
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
@@ -267,8 +267,22 @@ export const createTeamMembers = (body: any) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const createKPI = (body: any) => {
+  return API.post('/products/add-product-kpi', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const updateTeamMember = (body: any) => {
   return API.put('/products/edit-team-member', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const updateKPI = (body: any) => {
+  return API.put('/products/edit-product-kpi', body)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
@@ -279,3 +293,19 @@ export const deleteTeamMember = (id: number) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const getProductKPI = () => {
+  return API.get(`/products/kpi-listing`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+
+export const getKPIByProductId = (productId: number) => {
+  return API.get(`/products/kpi/${productId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
