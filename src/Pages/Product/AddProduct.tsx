@@ -20,6 +20,7 @@ import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import { useNavigate } from 'react-router-dom';
 import { createTeamMembers, getProductTeamMembers, getTeamMemberRoles, getUsers, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
+import { createKPI, getProductKpi, productPrimaryKPIID } from '../../slices/productKpis';
 
 interface productStateType {
   image_files: File[];
@@ -34,12 +35,16 @@ interface productStateType {
   product_description_error: string;
   loading: boolean;
   defaultImage: number;
-  teamMembers: {roleId: number, userId: number}[],
+  teamMembers: { roleId: number, userId: number }[],
   product_team_lead_user_id: number,
   product_team_lead_user_id_error: string
 }
 interface teamMemberStateType {
   roleId: number, userId: number
+}
+
+interface kpiStateType {
+  kpiLevel: number, kpiListingId: number, kpiValue: string | null
 }
 
 
@@ -61,9 +66,12 @@ export const AddProduct = () => {
     product_description_error: '',
     loading: false,
     product_team_lead_user_id: 0,
-    product_team_lead_user_id_error: ''
+    product_team_lead_user_id_error: '',
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
+  const [kpis, setKPIs] = useState<kpiStateType[]>([])
+  const [kpiError, setKpiError] = useState('');
+  // const [kpiListing, setKpiListing] = useState<{id: number, name: string, is_quantify: number}>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   useEffect(() => {
     async function GetData() {
@@ -71,6 +79,7 @@ export const AddProduct = () => {
       await dispatch(getFoodCategories());
       await dispatch(getTeamMemberRoles());
       await dispatch(getUsers());
+      await dispatch(getProductKpi());
     }
     GetData();
   }, []);
@@ -84,6 +93,9 @@ export const AddProduct = () => {
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
+
+  const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
+  const productKPIOptions = GetCategoryOption(productKPIs);
 
   const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
@@ -124,16 +136,29 @@ export const AddProduct = () => {
   };
 
   const addTeamMember = () => {
-    setTeamMembers([...teamMembers, {roleId: 0, userId: 0}]);
+    setTeamMembers([...teamMembers, { roleId: 0, userId: 0 }]);
+  }
+
+  const addKPI = () => {
+    setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '' }]);
   }
 
   const deleteTeamMember = (index: number) => {
     const cloned = [...teamMembers]
     cloned.splice(index, 1);
     setTeamMembers(cloned);
-    if(!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+    if (!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
       setTeamMemberError('')
     }
+  }
+
+  const deleteKPI = (index: number) => {
+    const cloned = [...kpis]
+    cloned.splice(index, 1);
+    setKPIs(cloned);
+    // if (!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+    //   setKpiError('')
+    // }
   }
 
   const removeImage = (key: number) => {
@@ -171,15 +196,15 @@ export const AddProduct = () => {
     const { value } = e.target;
     const cloned = [...teamMembers];
     setTeamMemberError('')
-    if(field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
+    if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
       // check for duplicacy
       let duplicate = null;
-      if(field === 'userId' && cloned[index].roleId) {
+      if (field === 'userId' && cloned[index].roleId) {
         duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
       } else {
         duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
       }
-      if(duplicate) {
+      if (duplicate) {
         return setTeamMemberError('The entry already exists');
       }
     }
@@ -190,6 +215,47 @@ export const AddProduct = () => {
     setTeamMembers(cloned);
   }
 
+  const handleSelectKPI = (e: ReactSelectInterface, index: number, field: string) => {
+    const { value } = e.target;
+    const cloned = [...kpis];
+    setKpiError('')
+    // if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
+    //   // check for duplicacy
+    //   let duplicate = null;
+    //   if (field === 'userId' && cloned[index].roleId) {
+    //     duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
+    //   } else {
+    //     duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
+    //   }
+    //   if (duplicate) {
+    //     return setTeamMemberError('The entry already exists');
+    //   }
+    // }
+    if (field === 'kpiListingId') {
+      const listed = productKPIs.find((val: any) => val.id === value)
+      if (listed && !listed.is_quantify) {
+        cloned[index] = {
+          ...cloned[index],
+          kpiValue: ''
+        }
+      }
+    }
+    cloned[index] = {
+      ...cloned[index],
+      [field]: value
+    }
+    setKPIs(cloned);
+  }
+
+  const renderKPIValueField = (value: kpiStateType, index: number) => {
+    const listed = productKPIs.find((val: any) => val.id === value.kpiListingId)
+    if (listed && listed.is_quantify) {
+      return <div className="col-md-4">
+
+        <input value={value.kpiValue} style={{ width: '100%' }} placeholder="KPI value" type="text" name="kpiValue" onChange={(e) => handleSelectKPI(e, index, 'kpiValue')} />
+      </div>
+    }
+  }
   const checkValidation = (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -263,18 +329,26 @@ export const AddProduct = () => {
             // now save the teams
             const teamData = {
               teamMembers: [
-                  {
-                    team_member_role_id: productTeamMemberLeadRoleId,
-                    user_id: state.product_team_lead_user_id
-                  },
-                  ...teamMembers.map((val: teamMemberStateType) => {
-                    return {team_member_role_id: val.roleId, user_id: val.userId}
-                  })
+                {
+                  team_member_role_id: productTeamMemberLeadRoleId,
+                  user_id: state.product_team_lead_user_id
+                },
+                ...teamMembers.map((val: teamMemberStateType) => {
+                  return { team_member_role_id: val.roleId, user_id: val.userId }
+                })
               ],
               user_product_id: response.data.id
             }
-            await (dispatch(createTeamMembers(teamData, (status, response) => {
-              navigate(`/uploadLabel/${encryptId}`);
+            await (dispatch(createTeamMembers(teamData, async (status, memResponse) => {
+              const kpiData = {
+                kpi: kpis.map((val: kpiStateType) => {
+                  return { user_product_kpi_lookup_id: val.kpiListingId, kpi_level: val.kpiLevel, kpi_value: val.kpiValue }
+                }),
+                user_product_id: response.data.id
+              }
+              await (dispatch(createKPI(kpiData, (status, kpiResponse) => {
+                navigate(`/uploadLabel/${encryptId}`);
+              })))
             })))
           }
         })
@@ -299,6 +373,7 @@ export const AddProduct = () => {
       product_team_lead_user_id_error: ''
     }));
     setTeamMemberError('')
+    setKpiError('')
     if (state.product_name.trim() === '') {
       setState((prevState) => ({
         ...prevState,
@@ -341,10 +416,28 @@ export const AddProduct = () => {
       }));
       error = true;
     }
-    if(teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+    if (teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
       setTeamMemberError('Please select team members')
       error = true;
     }
+    const primary = kpis.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
+    if(!primary) {
+      setKpiError('Please select atleast one primary kpi')
+      error = true;
+    }
+    if (kpis.some((val: kpiStateType) => (!val.kpiListingId))) {
+      setKpiError('Please select kpis')
+      error = true;
+    }
+    for (let i = 0; i < kpis.length; i++) {
+      const listed = productKPIs.find((val: any) => val.id === kpis[i].kpiListingId)
+      if (listed && listed.is_quantify && !kpis[i].kpiValue) {
+        setKpiError('Please enter value for all quantified kpis')
+        error = true;
+        break;
+      }
+    }
+
     return !error;
   };
 
@@ -374,9 +467,8 @@ export const AddProduct = () => {
                   {!(image_files && image_files.length !== 0) ? (
                     <>
                       <label
-                        className={`multipleUpload uploadSec ${
-                          state.image_files_error ? 'error' : ''
-                        } uploadBtn1 cursor-pointer`}
+                        className={`multipleUpload uploadSec ${state.image_files_error ? 'error' : ''
+                          } uploadBtn1 cursor-pointer`}
                         htmlFor="formFile"
                       >
                         <img className="dummy" src={Images.DummySvg} alt="" />
@@ -484,9 +576,8 @@ export const AddProduct = () => {
                         <input
                           type="text"
                           placeholder="Enter Product Label Name"
-                          className={`form-control ${
-                            state.product_name_error ? 'error' : ''
-                          }`}
+                          className={`form-control ${state.product_name_error ? 'error' : ''
+                            }`}
                           name="product_name"
                           required={true}
                           maxLength={50}
@@ -522,9 +613,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('product_category_id')
                           }
-                          className={`single-form-select ${
-                            state.product_category_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.product_category_id_error}
@@ -550,9 +640,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('food_category_id')
                           }
-                          className={`single-form-select ${
-                            state.food_category_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.food_category_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.food_category_id_error}
@@ -565,7 +654,7 @@ export const AddProduct = () => {
                     <div className="col-sm-6">
                       <div className="form-outline mb-4 formInput">
                         <label className="form-label" htmlFor="form2Example1">
-                          Product Lead
+                          Team Lead
                           <b className="text-danger m-lg-1">*</b>
                         </label>
                         <Select
@@ -580,9 +669,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('product_team_lead_user_id')
                           }
-                          className={`single-form-select ${
-                            state.product_team_lead_user_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.product_team_lead_user_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.product_team_lead_user_id_error}
@@ -602,48 +690,113 @@ export const AddProduct = () => {
                           return <div className="row mb-2">
                             <div className="col-md-5">
 
-                          <Select
-                            value={val.roleId}
-                            placeholder={'Select Role'}
-                            name="product_team_member_role"
-                            onChange={(e) => handleSelectTeam(e, index, 'roleId')}
-                            required={true}
-                            disabled={state.loading}
-                            options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
-                            className={`single-form-select ${
-                              state.food_category_id_error ? 'error' : ''
-                            }`}
-                            />
+                              <Select
+                                value={val.roleId}
+                                placeholder={'Select Role'}
+                                name="product_team_member_role"
+                                onChange={(e) => handleSelectTeam(e, index, 'roleId')}
+                                required={true}
+                                disabled={state.loading}
+                                options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
+                                className={`single-form-select ${state.food_category_id_error ? 'error' : ''
+                                  }`}
+                              />
                             </div>
                             <div className="col-md-5">
 
-                          <Select
-                            value={val.userId}
-                            placeholder={'Select Member'}
-                            name="product_team_member"
-                            onChange={(e) => handleSelectTeam(e, index, 'userId')}
-                            required={true}
-                            disabled={state.loading}
-                            options={productTeamMembersOptions}
-                            className={`single-form-select ${
-                              state.food_category_id_error ? 'error' : ''
-                            }`}
-                            />
+                              <Select
+                                value={val.userId}
+                                placeholder={'Select Member'}
+                                name="product_team_member"
+                                onChange={(e) => handleSelectTeam(e, index, 'userId')}
+                                required={true}
+                                disabled={state.loading}
+                                options={productTeamMembersOptions}
+                                className={`single-form-select ${state.food_category_id_error ? 'error' : ''
+                                  }`}
+                              />
                             </div>
                             <div className="col-md-2">
 
-                          <i className="fa fa-trash mt-3 hand" onClick={() => deleteTeamMember(index)} aria-hidden="true"></i>
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteTeamMember(index)} aria-hidden="true"></i>
                             </div>
                           </div>
                         })}
-                        {teamMemberError && 
-                        <MessageAlertDiv
-                        message={teamMemberError}
-                        type={'error'}
-                      />}
+                        {teamMemberError &&
+                          <MessageAlertDiv
+                            message={teamMemberError}
+                            type={'error'}
+                          />}
                         <br />
                         <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
-                        Add <i className="fa-solid fa-plus"></i>
+                          Add <i className="fa-solid fa-plus"></i>
+                        </button>
+                      </div>
+                    </div>
+
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product KPIs
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {kpis.map((val, index) => {
+                          return <div className="row mb-2">
+                            <div className="col-md-3">
+
+                              <Select
+                                value={val.kpiLevel}
+                                placeholder={'Select KPI'}
+                                name="kpi_level"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiLevel')}
+                                required={true}
+                                disabled={state.loading}
+                                options={[
+                                  {
+                                    label: 'Primary',
+                                    value: 0
+                                  },
+                                  {
+                                    label: 'Secondary',
+                                    value: 1
+                                  },
+                                  {
+                                    label: 'Ternary',
+                                    value: 2
+                                  }
+                                ]}
+                              />
+                            </div>
+
+                            <div className="col-md-3">
+                              <Select
+                                value={val.kpiListingId}
+                                placeholder={'Select KPI'}
+                                name="kpi"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiListingId')}
+                                required={true}
+                                disabled={state.loading}
+                                options={productKPIOptions}
+                              />
+                            </div>
+                            {
+                              renderKPIValueField(val, index)
+                            }
+                            <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
+                            </div>
+                          </div>
+                        })}
+                        {kpiError &&
+                          <MessageAlertDiv
+                            message={kpiError}
+                            type={'error'}
+                          />}
+                        <br />
+                        <button onClick={addKPI} type="button">
+                          Add <i className="fa-solid fa-plus"></i>
                         </button>
                       </div>
                     </div>
@@ -656,9 +809,8 @@ export const AddProduct = () => {
                         </label>
                         <textarea
                           name="product_description"
-                          className={`form-control ${
-                            state.product_description_error ? 'error' : ''
-                          }`}
+                          className={`form-control ${state.product_description_error ? 'error' : ''
+                            }`}
                           placeholder="Add Description"
                           onChange={handleChange}
                           disabled={state.loading}

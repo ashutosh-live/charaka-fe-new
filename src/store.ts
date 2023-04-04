@@ -18,6 +18,7 @@ import chatReducer from './slices/chat';
 import foodCategoryReducer from './slices/foodCategory';
 import projectSettingsReducer from './slices/projectSettings';
 import productTeamMemberReducer from './slices/productTeamMembers';
+import productKPIReducer from './slices/productKpis';
 
 const persistConfig = {
   key: 'root',
@@ -40,7 +41,8 @@ const appReducer = combineReducers({
   plants: plantsReducer,
   chat: chatReducer,
   projectSettings: projectSettingsReducer,
-  productTeamMembers: productTeamMemberReducer
+  productTeamMembers: productTeamMemberReducer,
+  productKpis: productKPIReducer,
 });
 
 const rootReducer = (state: any, action: AnyAction) => {
