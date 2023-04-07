@@ -6855,6 +6855,7 @@ label.disabled {
   display: flex;
   flex-direction: column;
   max-height: 87vh;
+  overflow: auto;
 }
 .tableSticky-hideScroll {
   padding: 0px;

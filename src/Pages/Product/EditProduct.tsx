@@ -426,12 +426,12 @@ export const EditProduct = () => {
       }
     } 
     if(!requireKPIValue) {
-      item['kpiValue'] = '';
+      cloned[index]['kpiValue'] = '';
     } else {
-      item['isQuantify'] = 1
+      cloned[index]['isQuantify'] = 1
     }
-    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!item.kpiValue :  true) : true
-    if(field === 'kpiLevel' && (!item.kpiListingId || !(requireKPIValue ? !!item.kpiValue : true))) {
+    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!cloned[index].kpiValue :  true) : true
+    if(field === 'kpiLevel' && (!cloned[index].kpiListingId || !(requireKPIValue ? !!cloned[index].kpiValue : true))) {
       cloned[index] = {
         ...cloned[index],
         [field]: value
@@ -440,9 +440,9 @@ export const EditProduct = () => {
       return
     }
     await dispatch(startAnimation());
-    if(item.id && item.kpiListingId && (requireKPIValue ? !!item.kpiValue :  true)) {
+    if(cloned[index].id && cloned[index].kpiListingId && (requireKPIValue ? !!cloned[index].kpiValue :  true)) {
       // update
-      dispatch(updateKPI({id: item.id, user_product_id: productId, user_product_kpi_lookup_id: item.kpiListingId, kpi_level: item.kpiLevel, kpi_value: item.kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
+      dispatch(updateKPI({id: cloned[index].id, user_product_id: productId, user_product_kpi_lookup_id: cloned[index].kpiListingId, kpi_level: cloned[index].kpiLevel, kpi_value: cloned[index].kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
         cloned[index] = {
           ...cloned[index],
           [field]: value
@@ -456,9 +456,9 @@ export const EditProduct = () => {
         const teamData = {
           kpi: [
             {
-              "user_product_kpi_lookup_id": item.kpiListingId,
-              "kpi_level": item.kpiLevel,
-              "kpi_value": item.kpiValue
+              "user_product_kpi_lookup_id": cloned[index].kpiListingId,
+              "kpi_level": cloned[index].kpiLevel,
+              "kpi_value": cloned[index].kpiValue
             }
           ],
           user_product_id: productId
