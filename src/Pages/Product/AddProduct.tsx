@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import Select, { ReactSelectInterface } from '../../components/Select';
-import _ from 'lodash';
+import Select, { MultipleSelect, ReactSelectInterface } from '../../components/Select';
+import _, { forEach } from 'lodash';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   createProduct,
@@ -40,7 +40,7 @@ interface productStateType {
   product_team_lead_user_id_error: string
 }
 interface teamMemberStateType {
-  roleId: number, userId: number
+  roleId: number, userId: number[]
 }
 
 interface kpiStateType {
@@ -136,7 +136,7 @@ export const AddProduct = () => {
   };
 
   const addTeamMember = () => {
-    setTeamMembers([...teamMembers, { roleId: 0, userId: 0 }]);
+    setTeamMembers([...teamMembers, { roleId: 0, userId: [] }]);
   }
 
   const addKPI = () => {
@@ -147,9 +147,6 @@ export const AddProduct = () => {
     const cloned = [...teamMembers]
     cloned.splice(index, 1);
     setTeamMembers(cloned);
-    if (!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
-      setTeamMemberError('')
-    }
   }
 
   const deleteKPI = (index: number) => {
@@ -192,25 +189,21 @@ export const AddProduct = () => {
       [`${name}_error`]: '',
     }));
   };
-  const handleSelectTeam = (e: ReactSelectInterface, index: number, field: string) => {
-    const { value } = e.target;
-    const cloned = [...teamMembers];
+  const handleSelectTeam = (e: any, index: number) => {
     setTeamMemberError('')
-    if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
-      // check for duplicacy
-      let duplicate = null;
-      if (field === 'userId' && cloned[index].roleId) {
-        duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
-      } else {
-        duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
+    const { value, name } = e.target;
+    const cloned = [...teamMembers];
+    if(name === 'product_team_member_value') {
+      if(value.length > 3) {
+        setTeamMemberError('There can be max 3 user per-role')
+        return;
       }
-      if (duplicate) {
-        return setTeamMemberError('The entry already exists');
+      cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
+    } else {
+      cloned[index] = {
+        ...cloned[index],
+        roleId: value
       }
-    }
-    cloned[index] = {
-      ...cloned[index],
-      [field]: value
     }
     setTeamMembers(cloned);
   }
@@ -327,15 +320,20 @@ export const AddProduct = () => {
           } else {
             const encryptId = encrypt(response.data.id);
             // now save the teams
+            const rolesAndIds: {team_member_role_id: number, user_id: number}[] = [];
+            teamMembers.forEach(element => {
+              const {roleId, userId} = element;
+              userId.forEach(user => {
+                rolesAndIds.push({team_member_role_id: roleId, user_id: user.value})
+              });
+            });
             const teamData = {
               teamMembers: [
                 {
                   team_member_role_id: productTeamMemberLeadRoleId,
                   user_id: state.product_team_lead_user_id
                 },
-                ...teamMembers.map((val: teamMemberStateType) => {
-                  return { team_member_role_id: val.roleId, user_id: val.userId }
-                })
+                ...rolesAndIds
               ],
               user_product_id: response.data.id
             }
@@ -694,27 +692,39 @@ export const AddProduct = () => {
                                 value={val.roleId}
                                 placeholder={'Select Role'}
                                 name="product_team_member_role"
-                                onChange={(e) => handleSelectTeam(e, index, 'roleId')}
+                                onChange={(e) => handleSelectTeam(e, index)}
                                 required={true}
                                 disabled={state.loading}
-                                options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
+                                options={productTeamMemberRolesOptions.filter(role => {
+                                  const theOne = teamMembers.find((team, teamIndex) => team.roleId === role.value && teamIndex !== index)
+                                  return role.value !== productTeamMemberLeadRoleId && !theOne
+                                })}
                                 className={`single-form-select ${state.food_category_id_error ? 'error' : ''
                                   }`}
                               />
                             </div>
                             <div className="col-md-5">
 
-                              <Select
+                              {/* <Select
                                 value={val.userId}
                                 placeholder={'Select Member'}
-                                name="product_team_member"
+                                name="product_team_member_role"
                                 onChange={(e) => handleSelectTeam(e, index, 'userId')}
                                 required={true}
                                 disabled={state.loading}
                                 options={productTeamMembersOptions}
                                 className={`single-form-select ${state.food_category_id_error ? 'error' : ''
                                   }`}
-                              />
+                              /> */}
+                              <MultipleSelect
+                          disabled={state.loading}
+                          placeholder={'Add Members'}
+                          name={'product_team_member_value'}
+                          className={'multi-select-tag'}
+                          onChange={(e) => handleSelectTeam(e, index, 'userId')}
+                          selected={val.userId}
+                          options={productTeamMembersOptions}
+                        />
                             </div>
                             <div className="col-md-2">
 
