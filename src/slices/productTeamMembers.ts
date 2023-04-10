@@ -12,6 +12,8 @@ export interface ProductTeamMembers {
     created_by: null | string;
     updated_at: null | string;
     updated_by: null | string;
+    first_name: null | string;
+    last_name: null | string;
 }
 
 export interface Users {
