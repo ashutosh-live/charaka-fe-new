@@ -190,9 +190,14 @@ export const AddProduct = () => {
     }));
   };
   const handleSelectTeam = (e: any, index: number) => {
+    setTeamMemberError('')
     const { value, name } = e.target;
     const cloned = [...teamMembers];
     if(name === 'product_team_member_value') {
+      if(value.length > 3) {
+        setTeamMemberError('There can be max 3 user per-role')
+        return;
+      }
       cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
     } else {
       cloned[index] = {
@@ -690,7 +695,10 @@ export const AddProduct = () => {
                                 onChange={(e) => handleSelectTeam(e, index)}
                                 required={true}
                                 disabled={state.loading}
-                                options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
+                                options={productTeamMemberRolesOptions.filter(role => {
+                                  const theOne = teamMembers.find((team, teamIndex) => team.roleId === role.value && teamIndex !== index)
+                                  return role.value !== productTeamMemberLeadRoleId && !theOne
+                                })}
                                 className={`single-form-select ${state.food_category_id_error ? 'error' : ''
                                   }`}
                               />
