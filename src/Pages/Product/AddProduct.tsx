@@ -44,7 +44,7 @@ interface teamMemberStateType {
 }
 
 interface kpiStateType {
-  kpiLevel: number, kpiListingId: number, kpiValue: string | null
+  kpiLevel: number, kpiListingId: number, kpiValue: string | null, error: string
 }
 
 
@@ -217,7 +217,7 @@ export const AddProduct = () => {
 
   const handleSelectKPI = (e: ReactSelectInterface, index: number, field: string) => {
     const { value } = e.target;
-    const cloned = [...kpis];
+    const cloned: kpiStateType[] = [...kpis];
     setKpiError('')
     // if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
     //   // check for duplicacy
@@ -245,6 +245,7 @@ export const AddProduct = () => {
       [field]: value
     }
     setKPIs(cloned);
+    validate(cloned);
   }
 
   const renderKPIValueField = (value: kpiStateType, index: number) => {
@@ -361,8 +362,9 @@ export const AddProduct = () => {
     setState((prevState) => ({ ...prevState, defaultImage: id }));
   };
 
-  const validate = () => {
+  const validate = (statelessKPI: kpiStateType[] | null = null) => {
     let error = false;
+    const kpi = statelessKPI || kpis
     setState((prevState) => ({
       ...prevState,
       product_name_error: '',
@@ -374,6 +376,10 @@ export const AddProduct = () => {
     }));
     setTeamMemberError('')
     setKpiError('')
+    const cloned = [...kpi].map(val => {
+      return {...val, error: ''}
+    })
+    setKPIs(cloned);
     if (state.product_name.trim() === '') {
       setState((prevState) => ({
         ...prevState,
@@ -420,23 +426,22 @@ export const AddProduct = () => {
       setTeamMemberError('Please select team members')
       error = true;
     }
-    const primary = kpis.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
+    const primary = kpi.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
     if(!primary) {
       setKpiError('Please select atleast one primary kpi')
       error = true;
     }
-    if (kpis.some((val: kpiStateType) => (!val.kpiListingId))) {
-      setKpiError('Please select kpis')
-      error = true;
-    }
-    for (let i = 0; i < kpis.length; i++) {
-      const listed = productKPIs.find((val: any) => val.id === kpis[i].kpiListingId)
-      if (listed && listed.is_quantify && !kpis[i].kpiValue) {
-        setKpiError('Please enter value for all quantified kpis')
+    for (let i = 0; i < cloned.length; i++) {
+      if(!cloned[i].kpiListingId) {
+        cloned[i].error = 'Please select kpi'
+      }
+      const listed = productKPIs.find((val: any) => val.id === kpi[i].kpiListingId)
+      if (listed && listed.is_quantify && !kpi[i].kpiValue) {
+        cloned[i].error = 'Please enter value for quantified kpi';
         error = true;
-        break;
       }
     }
+    setKPIs(cloned);
 
     return !error;
   };
@@ -787,6 +792,11 @@ export const AddProduct = () => {
 
                               <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
                             </div>
+                            {val.error &&
+                          <MessageAlertDiv
+                            message={val.error}
+                            type={'error'}
+                          />}
                           </div>
                         })}
                         {kpiError &&

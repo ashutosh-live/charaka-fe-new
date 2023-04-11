@@ -73,7 +73,7 @@ interface teamMemberStateType {
 
 
 interface kpiStateType {
-  kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number
+  kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number, error: string
 }
 let distinctUntilChange = null
 export const EditProduct = () => {
@@ -808,8 +808,9 @@ export const EditProduct = () => {
     return false;
   };
 
-  const validate = () => {
+  const validate = (statelessKPI: kpiStateType[] | null = null) => {
     let error = false;
+    const kpi = statelessKPI || kpis
     setState((prevState) => ({
       ...prevState,
       product_name_error: '',
@@ -821,6 +822,10 @@ export const EditProduct = () => {
     }));
     setTeamMemberError('');
     setKpiError('')
+    const cloned = [...kpi].map(val => {
+      return {...val, error: ''}
+    })
+    setKPIs(cloned);
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -867,21 +872,19 @@ export const EditProduct = () => {
       setTeamMemberError('Please select team members')
       error = true;
     }
-    const primary = kpis.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
+    const primary = kpi.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
     if(!primary) {
       setKpiError('Please select atleast one primary kpi')
       error = true;
     }
-    if (kpis.some((val: kpiStateType) => (!val.kpiListingId))) {
-      setKpiError('Please select kpis')
-      error = true;
-    }
-    for (let i = 0; i < kpis.length; i++) {
-      const listed = kpiListing.find((val: any) => val.id === kpis[i].kpiListingId)
-      if (listed && listed.is_quantify && !kpis[i].kpiValue) {
-        setKpiError('Please enter value for all quantified kpis')
+    for (let i = 0; i < cloned.length; i++) {
+      if(!cloned[i].kpiListingId) {
+        cloned[i].error = 'Please select kpi'
+      }
+      const listed = kpiListing.find((val: any) => val.id === kpi[i].kpiListingId)
+      if (listed && listed.is_quantify && !kpi[i].kpiValue) {
+        cloned[i].error = 'Please enter value for quantified kpi';
         error = true;
-        break;
       }
     }
     return !error;
@@ -1337,6 +1340,11 @@ export const EditProduct = () => {
 
                               <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
                             </div> */}
+                            {val.error &&
+                          <MessageAlertDiv
+                            message={val.error}
+                            type={'error'}
+                          />}
                           </div>
                         })}
                         {kpiError &&
