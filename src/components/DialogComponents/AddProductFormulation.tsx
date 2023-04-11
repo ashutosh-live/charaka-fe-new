@@ -1,9 +1,10 @@
-import { MessageAlertDiv } from '../../helper';
+import { GetCategoryOption, MessageAlertDiv } from '../../helper';
 import React, { useEffect, useState } from 'react';
 import * as Images from '../../assets/images';
 import { pushAlertMessage } from '../../slices';
 import { useAppDispatch } from '../../hooks';
 import TinyMCEEditor from '../Editor';
+import Select, { MultipleSelect, MultipleSelectTag, ReactMultiSelectInterface, ReactSelectInterface } from '../../components/Select';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -13,6 +14,10 @@ type Props = {
   currentEditGroup: any;
   productAdditivePicklist: [];
   replacementGroupList: [];
+  productTeamMemberList: [],
+  productKPIList: [],
+  formulationDataForKPI: any,
+  isEdit: boolean
 };
 export const setGroupIdsFunc = (currentEditGroup: any) => {
   const groupIds: any = {};
@@ -115,23 +120,64 @@ const AddProductFormulation = (props: Props) => {
     currentEditGroup,
     productAdditivePicklist,
     replacementGroupList,
+    productTeamMemberList,
+    productKPIList,
+    formulationDataForKPI,
+    isEdit
   } = props;
 
   const [groupIdsData, setGroupIdsData] = useState<any>(
     setGroupIdsFunc(currentEditGroup)
   );
+  const [kpiDataProp, setkpiDataProp] = useState({
+    preparedByUserId: 0,
+    conductedByUserId: 0,
+    preparationSteps: '',
+    approvedByUserId: 0,
+    formulationResult: 0,
+    preparedByUserIdError: '',
+    conductedByUserIdError: '',
+    preparationStepsError: '',
+    approvedByUserIdError: '',
+    formulationResultError: '',
+    kpis: [],
+    kpisError: ''
+  });
+  const handleSelectProp = (e: ReactSelectInterface) => {
+    const { name, value } = e.target;
+    setkpiDataProp({...kpiDataProp, [name]: value});
+  };
+  const resetSelectError = (name: string) => {
+    setkpiDataProp((prevState) => ({ ...prevState, [`${name}Error`]: `` }));
+  };
+  const checkValidation = (
+    name: string
+  ) => {
+    if (!kpiDataProp[name] || kpiDataProp[name] === '') {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        [`${name}Error`]: `kpi.${name}Error`,
+      }));
+    }
+  };
   const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
     useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
 
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
+  const changeEvent = (event: ReactMultiSelectInterface) => {
+    const { value } = event.target;
+    setkpiDataProp((prevProps) => ({ ...prevProps, kpis: value, kpisError: value.length ? '': 'kpi.kpisError'}));
+  };
 
   const formulationData = {
     groupIds: groupIdsData,
     additivePlantReplacementIds: additivePlantReplacementIds,
     userProductadditiveIds: userProductadditiveIds,
-  };
+  }; 
+
+
   const [replacementGroupData, setReplacementGroupData] = useState(
     setReplacementGroupDataFunc(currentEditGroup)
   );
@@ -146,9 +192,17 @@ const AddProductFormulation = (props: Props) => {
       currentEditGroup.formulationId > 0
     ) {
       setState({...state, comment: currentEditGroup?.comment || "", commentError: ""});
+    } 
+    
+    if(isEdit){
+      const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId } = formulationDataForKPI;
+      const kpis = currentEditGroup.kpiData
+      setkpiDataProp({
+        ...kpiDataProp,
+        approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, lookupResult: val.user_product_kpi_lookup_result}})
+      })
     }
   }, [currentEditGroup, nextStep])
-
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -271,15 +325,68 @@ const AddProductFormulation = (props: Props) => {
     }
   };
 
+  const validate = () => {
+    let error = false;
+    setkpiDataProp((prevState) => ({
+      ...prevState,
+      preparedByUserIdError: '',
+      conductedByUserIdError: '',
+      preparationStepsError: '',
+      approvedByUserIdError: '',
+      formulationResultError: '',
+      kpisError: ''
+    }));
+    if (kpiDataProp.preparedByUserId === 0) {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        preparedByUserIdError: 'kpi.preparedByUserIdError',
+      }));
+      error = true;
+    }
+    if (kpiDataProp.conductedByUserId === 0) {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        conductedByUserIdError: 'kpi.conductedByUserIdError',
+      }));
+      error = true;
+    }
+    if (kpiDataProp.preparationSteps.trim() === '') {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        preparationStepsError: 'kpi.preparationStepsError',
+      }));
+      error = true;
+    }
+    if (kpiDataProp.approvedByUserId === 0) {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        approvedByUserIdError: 'kpi.approvedByUserIdError',
+      }));
+      error = true;
+    }
+    if (!kpiDataProp.kpis.length) {
+      setkpiDataProp((prevState) => ({
+        ...prevState,
+        kpisError: 'kpi.kpisError',
+      }));
+      error = true;
+    }
+    return !error;
+  }
+
   const handleSubmit = () => {
     if (
       replacementGroupData.formulationName &&
       replacementGroupData.formulationName != '' &&
       replacementGroupData.formulationName != null
     ) {
+      const {approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis} = kpiDataProp;
       const updatedData = {
         ...replacementGroupData,
         ['productId']: productId,
+        approvedByUserId, conductedByUserId, preparationSteps, preparedByUserId,
+        ...(isEdit ? {formulationResult} : null),
+        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
@@ -316,6 +423,7 @@ const AddProductFormulation = (props: Props) => {
               ...updatedData,
               ["comment"]: state.comment
             }
+            if(!validate()) {return}
               submit(updatedDataWithComment)
           } else if(!nextStep){ 
             setNextStep(!nextStep);
@@ -373,6 +481,31 @@ const AddProductFormulation = (props: Props) => {
     return error;
   };
 
+  const handleSelectKPI = (e: Event, index: number) => {
+    const {name, value} = e.target;
+    const cloned = [...kpiDataProp.kpis];
+    cloned[index] = {
+      ...cloned[index],
+      [name]: value,
+    }
+    if(name === 'value') {
+      cloned[index].isQuantify = productKPIList.find(innerVal => innerVal.productKPIDetails.id === value).productKPIDetails.is_quantify;
+      if(cloned[index].isQuantify) {
+        cloned[index].lookupResult = null
+      } else {
+        cloned[index].lookupValue = null
+      }
+    }
+    setkpiDataProp({
+      ...kpiDataProp,
+      kpis: cloned
+    })
+  }
+
+  const KPIListOptions = Array.from(new Set(productKPIList.map(val => val.productKPIDetails.id))).map(outerVal => {
+    const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
+    return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
+  })
   return (
     <>
       <div>
@@ -383,6 +516,202 @@ const AddProductFormulation = (props: Props) => {
       {
         nextStep ?
           <div className='my-3'>
+            <div className="kpi-form row">
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                KPI
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              {/* <Select
+                value={kpiDataProp.preparedByUserId}
+                placeholder={'Select Prepared By'}
+                name="preparedByUserId"
+                onChange={handleSelectProp}
+                required={true}
+                disabled={state.loading}
+                options={productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}})}
+                onFocus={() =>
+                  resetSelectError('product_category_id')
+                }
+                onBlur={() =>
+                  checkSelectValidation('product_category_id')
+                }
+                className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                  }`}
+              /> */}
+              {isEdit ? 
+              kpiDataProp.kpis.map((val, index) => {
+                return <div className="row mb-2">
+
+                  <div className="col-md-6">
+                    <Select
+                      value={val.value}
+                      placeholder={'Select KPI'}
+                      name="value"
+                      onChange={(e) => handleSelectKPI(e, index)}
+                      required={true}
+                      disabled={state.loading}
+                      // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
+
+                      options={KPIListOptions}
+                    />
+                  </div>
+                  {/* {
+                    renderKPIValueField(val, index)
+                  } */}
+                  {val.isQuantify ? <div className="col-md-6">
+
+<input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)}/>
+</div> : 
+<div className="col-md-6">
+<Select
+                      value={val.lookupResult}
+                      placeholder={'KPI Result'}
+                      name="lookupResult"
+                      onChange={(e) => handleSelectKPI(e, index)}
+                      required={true}
+                      disabled={state.loading}
+                      options={[{label: 'Pass', value: 1}, {label: 'Fail', value: 0}]}
+                    />
+                    </div>
+                    }
+                </div>
+              })
+              :<MultipleSelect
+                          disabled={state.loading}
+                          placeholder={'Add KPIs'}
+                          name={'kpis'}
+                          className={'multi-select-tag'}
+                          onChange={changeEvent}
+                          selected={kpiDataProp.kpis}
+                          options={KPIListOptions}
+                        />}
+              <MessageAlertDiv
+                message={kpiDataProp.kpisError}
+                type={'error'}
+              />
+            </div>
+            {isEdit && <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                Formulation Result
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              <Select
+                value={kpiDataProp.formulationResult}
+                placeholder={'Select Formulation Result'}
+                name="formulationResult"
+                onChange={handleSelectProp}
+                required={true}
+                disabled={state.loading}
+                options={[{label: 'Pass', value: 1}, {label: 'Fail', value: 0}]}
+                onFocus={() =>
+                  resetSelectError('formulationResult')
+                }
+                onBlur={() => checkValidation('formulationResult')}
+                className={`single-form-select ${kpiDataProp.formulationResultError ? 'error' : ''
+                  }`}
+              />
+              <MessageAlertDiv
+                message={kpiDataProp.formulationResultError}
+                type={'error'}
+              />
+            </div>}
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                Prepared By
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              <Select
+                value={kpiDataProp.preparedByUserId}
+                placeholder={'Select Prepared By'}
+                name="preparedByUserId"
+                onChange={handleSelectProp}
+                required={true}
+                disabled={state.loading}
+                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                onFocus={() =>
+                  resetSelectError('preparedByUserId')
+                }
+                onBlur={() => checkValidation('preparedByUserId')}
+                className={`single-form-select ${kpiDataProp.preparedByUserIdError ? 'error' : ''
+                  }`}
+              />
+              <MessageAlertDiv
+                message={kpiDataProp.preparedByUserIdError}
+                type={'error'}
+              />
+            </div>
+
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                Conducted By
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              <Select
+                value={kpiDataProp.conductedByUserId}
+                placeholder={'Select Conducted By'}
+                name="conductedByUserId"
+                onChange={handleSelectProp}
+                required={true}
+                disabled={state.loading}
+                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                onFocus={() =>
+                  resetSelectError('conductedByUserId')
+                }
+                onBlur={() => checkValidation('conductedByUserId')}
+                className={`single-form-select ${kpiDataProp.conductedByUserIdError ? 'error' : ''}`}
+              />
+              <MessageAlertDiv
+                message={kpiDataProp.conductedByUserIdError}
+                type={'error'}
+              />
+            </div>
+
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                Approved By
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              <Select
+                value={kpiDataProp.approvedByUserId}
+                placeholder={'Select Approved By'}
+                name="approvedByUserId"
+                onChange={handleSelectProp}
+                required={true}
+                disabled={state.loading}
+                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                onFocus={() =>
+                  resetSelectError('approvedByUserId')
+                }
+                onBlur={() => checkValidation('approvedByUserId')}
+                className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''}`}
+              />
+              <MessageAlertDiv
+                message={kpiDataProp.approvedByUserIdError}
+                type={'error'}
+              />
+            </div>
+            <div className="form-outline mb-4 formInput col-sm-12">
+            <label className="form-label" htmlFor="form2Example1">
+                Preparation Steps
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+          <textarea className='w-100'
+          name={'preparationSteps'}
+          value={kpiDataProp.preparationSteps}
+          onChange={handleSelectProp}
+          onFocus={() =>
+            resetSelectError('preparationSteps')
+          }
+          onBlur={() => checkValidation('preparationSteps')}
+          className={`single-form-select d-block w-100 ${kpiDataProp.preparationStepsError ? 'error' : ''}`}
+          />
+          <MessageAlertDiv
+                message={kpiDataProp.preparationStepsError}
+                type={'error'}
+              />
+        </div>
+            </div>
             <label className="form-label fmtBold">Add Log</label>
             <TinyMCEEditor
               value={state.comment}

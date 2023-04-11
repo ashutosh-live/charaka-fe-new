@@ -71,6 +71,13 @@ const errors = {
   'comment.length': 'Comment cannot be less than 100 characters.',
   'Invalid Product Id': 'Product does not exist.',
   'permission.denied': `You don't have permission.`,
+  'kpi.preparedByUserIdError': 'Prepared By is required',
+  'kpi.preparedBy': 'Prepared By is required',
+  'kpi.conductedByUserIdError': 'Conducted By is required',
+  'kpi.approvedByUserIdError': 'Approved By is required',
+  'kpi.formulationResultError': 'Formulation result is required',
+  'kpi.preparationStepsError': 'preparation steps is required',
+  'kpi.kpisError': 'Kpi selection is required'
 };
 
 export const convertError = (value: string) => {

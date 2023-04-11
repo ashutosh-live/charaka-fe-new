@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Select, { ReactSelectInterface } from '../../components/Select';
+import Select, { MultipleSelect, ReactSelectInterface } from '../../components/Select';
 import _, { clone } from 'lodash';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -68,7 +68,7 @@ interface productStateType extends productDataInterfaceType {
 }
 
 interface teamMemberStateType {
-  roleId: number, userId: number, id: number
+  roleId: number, userId: {id: number, value: number}[],
 }
 
 
@@ -167,9 +167,17 @@ export const EditProduct = () => {
         const [lead] = data.splice(leadIndex, 1);
         setState((prevState) => ({ ...prevState, product_team_lead_user_id: lead.user_id, product_team_lead_id: lead.id }));
       }
-      setTeamMembers(data.map(val => {
-        return {roleId: val.team_member_role_id, userId: val.user_id, id: val.id}
-      }))
+      const memberData: any = []
+      data.forEach(element => {
+        const {team_member_role_id, user_id, id} = element;
+        const theOneIndex = memberData.findIndex(val => val.roleId === team_member_role_id);
+        if(theOneIndex !== -1) {
+          memberData[theOneIndex].userId.push({id, value: user_id, label: `${element.first_name} ${element.last_name || ''}`})
+        } else {
+          memberData.push({roleId: team_member_role_id, userId: [{id, value: user_id, label: `${element.first_name} ${element.last_name || ''}`}]})
+        }
+      });
+      setTeamMembers(memberData)
     }
   }, [productTeamMemberData])
 
@@ -198,49 +206,8 @@ export const EditProduct = () => {
     setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '', id: 0 }]);
   }
 
-  // const handleSelectKPI = (e: ReactSelectInterface, index: number, field: string) => {
-  //   const { value } = e.target;
-  //   const cloned = [...kpis];
-  //   setKpiError('')
-  //   // if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
-  //   //   // check for duplicacy
-  //   //   let duplicate = null;
-  //   //   if (field === 'userId' && cloned[index].roleId) {
-  //   //     duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
-  //   //   } else {
-  //   //     duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
-  //   //   }
-  //   //   if (duplicate) {
-  //   //     return setTeamMemberError('The entry already exists');
-  //   //   }
-  //   // }
-  //   if (field === 'kpiListingId') {
-  //     const listed = kpiListing.find((val: any) => val.id === value)
-  //     if (listed && !listed.is_quantify) {
-  //       cloned[index] = {
-  //         ...cloned[index],
-  //         kpiValue: ''
-  //       }
-  //     }
-  //   }
-  //   cloned[index] = {
-  //     ...cloned[index],
-  //     [field]: value
-  //   }
-  //   setKPIs(cloned);
-  // }
-
   const setProductData = () => {
     if (productData) {
-      // if (currentUser && currentUser.id !== productData.user_id) {
-      //   dispatch(
-      //     pushAlertMessage({
-      //       type: 'error',
-      //       message: "You don't have permission to edit this product.",
-      //     })
-      //   );
-      //   navigate('/', { replace: true });
-      // }
       const productStateData: productDataInterfaceType =
         getProductStateData(productData);
       setState((prevState) => ({ ...prevState, ...productStateData }));
@@ -316,87 +283,50 @@ export const EditProduct = () => {
   };
 
   const addTeamMember = () => {
-    setTeamMembers([...teamMembers, {roleId: 0, userId: 0, id: 0}]);
+    setTeamMembers([...teamMembers, {roleId: 0, userId: []}]);
   }
 
-  const deleteSelectedTeamMember = async(index: number) => {
-    // persist changes
-    const cloned = [...teamMembers]
-    const deleteFromLocal = () => {
-      cloned.splice(index, 1);
-      setTeamMembers(cloned);
-      if(!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
-        setTeamMemberError('')
-      }
-    }
-    if(cloned[index].id === 0) {
-      return deleteFromLocal();
-    }
-    await dispatch(startAnimation());
-    dispatch(deleteTeamMember(cloned[index].id, async() => {
-      deleteFromLocal();
-      await dispatch(stopAnimation());
-    }))
-  }
-
-  const handleSelectTeam = async (e: ReactSelectInterface, index: number, field: string) => {
-    const { value } = e.target;
-    const cloned = [...teamMembers];
+  const handleSelectTeam = async(e: any, index: number) => {
     setTeamMemberError('')
-    const item = cloned[index];
-    const oneValueAvailable = field === 'userId' && item.roleId || item.userId && field === 'roleId'
-    if(oneValueAvailable) {
-      // check for duplicacy
-      let duplicate = null;
-      if(field === 'userId' && item.roleId) {
-        duplicate = cloned.find(val => val.roleId === item.roleId && val.userId === value)
-      } else {
-        duplicate = cloned.find(val => val.userId === item.userId && val.roleId === value)
+    const { value, name } = e.target;
+    const cloned = [...teamMembers];
+    if(name === 'product_team_member_value') {
+      if(value.length > 3) {
+        setTeamMemberError('There can be max 3 user per-role')
+        return;
       }
-      if(duplicate) {
-        return setTeamMemberError('The entry already exists');
-      }
-    }
-    await dispatch(startAnimation());
-    if(item.id) {
-      // update
-      dispatch(updateTeamMember({id: item.id, user_id: item.userId, team_member_role_id: item.roleId, [field === 'roleId' ? 'team_member_role_id' : 'user_id']: value}, async() => {
-        cloned[index] = {
-          ...cloned[index],
-          [field]: value
-        }
+      if(cloned[index].userId.length < value.length) {
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
         setTeamMembers(cloned);
-        await dispatch(stopAnimation());
-      }))
-    } else {
-      // if item ready for retain
-      if(oneValueAvailable) {
-        const teamData = {
-          teamMembers: [
-            {team_member_role_id: item.roleId || value, user_id: item.userId || value}
-          ],
-          user_product_id: productId
+        return
+      }
+      let deleted: number = 0;
+      cloned[index].userId.forEach((val: any) => {
+        const theOne = value.findIndex((newArrItem: any) => newArrItem.id === val.id);
+        if(theOne === -1 && val.id !== 0) {
+          deleted = (val.id)
         }
-        dispatch(createTeamMembers(teamData, async(status, response) => {
-          if(status) {
-            cloned[index] = {
-              ...cloned[index],
-              id: response.data[0].id,
-              [field]: value,
-            }
-          }
+      })
+      if(deleted) {
+        await dispatch(startAnimation());
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
+
+        dispatch(deleteTeamMember(deleted, async() => {
           setTeamMembers(cloned);
           await dispatch(stopAnimation());
+          return
         }))
       } else {
-        cloned[index] = {
-          ...cloned[index],
-          [field]: value
-        }
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
         setTeamMembers(cloned);
-        await dispatch(stopAnimation());
+      }
+    } else {
+      cloned[index] = {
+        ...cloned[index],
+        roleId: value
       }
     }
+    setTeamMembers(cloned);
   }
 
   const handleSelectKPI = async (e: ReactSelectInterface, index: number, field: string) => {
@@ -426,12 +356,12 @@ export const EditProduct = () => {
       }
     } 
     if(!requireKPIValue) {
-      item['kpiValue'] = '';
+      cloned[index]['kpiValue'] = '';
     } else {
-      item['isQuantify'] = 1
+      cloned[index]['isQuantify'] = 1
     }
-    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!item.kpiValue :  true) : true
-    if(field === 'kpiLevel' && (!item.kpiListingId || !(requireKPIValue ? !!item.kpiValue : true))) {
+    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!cloned[index].kpiValue :  true) : true
+    if(field === 'kpiLevel' && (!cloned[index].kpiListingId || !(requireKPIValue ? !!cloned[index].kpiValue : true))) {
       cloned[index] = {
         ...cloned[index],
         [field]: value
@@ -440,9 +370,9 @@ export const EditProduct = () => {
       return
     }
     await dispatch(startAnimation());
-    if(item.id && item.kpiListingId && (requireKPIValue ? !!item.kpiValue :  true)) {
+    if(cloned[index].id && cloned[index].kpiListingId && (requireKPIValue ? !!cloned[index].kpiValue :  true)) {
       // update
-      dispatch(updateKPI({id: item.id, user_product_id: productId, user_product_kpi_lookup_id: item.kpiListingId, kpi_level: item.kpiLevel, kpi_value: item.kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
+      dispatch(updateKPI({id: cloned[index].id, user_product_id: productId, user_product_kpi_lookup_id: cloned[index].kpiListingId, kpi_level: cloned[index].kpiLevel, kpi_value: cloned[index].kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
         cloned[index] = {
           ...cloned[index],
           [field]: value
@@ -456,9 +386,9 @@ export const EditProduct = () => {
         const teamData = {
           kpi: [
             {
-              "user_product_kpi_lookup_id": item.kpiListingId,
-              "kpi_level": item.kpiLevel,
-              "kpi_value": item.kpiValue
+              "user_product_kpi_lookup_id": cloned[index].kpiListingId,
+              "kpi_level": cloned[index].kpiLevel,
+              "kpi_value": cloned[index].kpiValue
             }
           ],
           user_product_id: productId
@@ -643,7 +573,7 @@ export const EditProduct = () => {
       if(state.product_team_lead_id)
       {
         await dispatch(
-        updateTeamMember({id: state.product_team_lead_id, user_id: state.product_team_lead_user_id, team_member_role_id: 1}, () => {
+        updateTeamMember({teamMembers: [{id: state.product_team_lead_id, user_id: state.product_team_lead_user_id, team_member_role_id: 1}]}, () => {
       }))} else {
         const teamData = {
           teamMembers: [
@@ -657,6 +587,29 @@ export const EditProduct = () => {
         await (dispatch(createTeamMembers(teamData, (status, response) => {
         })))
       }
+      const needToUpdateTeamMembers: {team_member_role_id: number, user_id: number, id: number}[] = [];
+      const needToCreateTeamMembers: {team_member_role_id: number, user_id: number}[] = [];
+      teamMembers.forEach(element => {
+        const {roleId, userId} = element;
+        const needToCreate = userId.filter(val => !val.id);
+        const needToUpdate = userId.filter(val => val.id)
+        needToCreate.forEach(user => {
+          needToCreateTeamMembers.push({team_member_role_id: roleId, user_id: user.value})
+        });
+        needToUpdate.forEach(user => {
+          needToUpdateTeamMembers.push({team_member_role_id: roleId, user_id: user.value, id: user.id})
+        });
+      });
+      const teamDataForUpdate = {
+        teamMembers: needToUpdateTeamMembers
+      }
+      const teamDataForCreation = {
+        teamMembers: needToCreateTeamMembers,
+        user_product_id: productId
+      }
+      dispatch(updateTeamMember(teamDataForUpdate, async() => {}))
+      dispatch(createTeamMembers(teamDataForCreation, async() => {}))
+
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
       if (DefaultImageChanged) {
         startLoading();
@@ -1240,7 +1193,7 @@ export const EditProduct = () => {
                           <b className="text-danger m-lg-1">*</b>
                         </label>
                         {teamMembers.map((val, index) => {
-                          return <div className="row mb-2">
+                          return <div key={val.roleId} className="row mb-2">
                             <div className="col-sm-5">
 
                           <Select
@@ -1250,7 +1203,10 @@ export const EditProduct = () => {
                             onChange={(e) => handleSelectTeam(e, index, 'roleId')}
                             required={true}
                             disabled={state.loading}
-                            options={productTeamMemberRolesOptions.filter(val => val.value !== productTeamMemberLeadRoleId)}
+                            options={productTeamMemberRolesOptions.filter(role => {
+                              const theOne = teamMembers.find((team, teamIndex) => team.roleId === role.value && teamIndex !== index)
+                              return role.value !== productTeamMemberLeadRoleId && !theOne
+                            })}
                             className={`single-form-select ${
                               state.food_category_id_error ? 'error' : ''
                             }`}
@@ -1258,21 +1214,16 @@ export const EditProduct = () => {
                             </div>
                             <div className="col-sm-5">
 
-                          <Select
-                            value={val.userId}
-                            placeholder={'Select Member'}
-                            name="product_team_member"
-                            onChange={(e) => handleSelectTeam(e, index, 'userId')}
-                            required={true}
-                            disabled={state.loading}
-                            options={productTeamMembersOptions}
-                            className={`single-form-select ${
-                              state.food_category_id_error ? 'error' : ''
-                            }`}
-                            />
-                            </div>
-                            <div className="col-sm-2">
-                            <i className="fa fa-trash mt-3 hand" onClick={() => deleteSelectedTeamMember(index)} aria-hidden="true"></i>
+<MultipleSelect
+                          disabled={state.loading}
+                          placeholder={'Add Members'}
+                          name={'product_team_member_value'}
+                          className={'multi-select-tag'}
+                          onChange={(e) => handleSelectTeam(e, index, 'userId')}
+                          selected={val.userId.map(val =>{return {value: val.value, label: val.label, id: val.id}})}
+                          options={productTeamMembersOptions}
+                        />
+
                             </div>
                           </div>
                         })}
@@ -1282,7 +1233,7 @@ export const EditProduct = () => {
                         type={'error'}
                       />}
                       <br />
-                      <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => !val.roleId || !val.userId)}>
+                      <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
                         Add <i className="fa-solid fa-plus"></i>
                         </button>
                       </div>

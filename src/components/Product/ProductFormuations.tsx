@@ -54,6 +54,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
+  const productTeamMemberList = useAppSelector(
+    (state) => state.productTeamMembers.teamMemberData
+  );
+  const productKPIList = useAppSelector(
+    (state) => state.productKpis.productKpiData
+  );
 
   const replacementGroupList = useAppSelector(
     (state) => state.searchReplacement.replacementGroupList
@@ -70,7 +76,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const openAddProductFormulationModal = (
-    configSettings: object,
+    configSettings: any,
     editGroup: any
   ) => {
     dispatch(
@@ -104,6 +110,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           currentEditGroup: editGroup,
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
+          productTeamMemberList,
+          productKPIList,
+          formulationDataForKPI: Array.isArray(editGroup.formulationData) ? editGroup.formulationData[0] : {
+            preparedByUserId: 0,
+            conductedByUserId: 0,
+            preparationSteps: '',
+            approvedByUserId: 0,
+            formulationResult: 0,
+          },
+          isEdit: configSettings['title'] === EDIT_PRODUCT_FORMULATION.title
         },
       })
     );

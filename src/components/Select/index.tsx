@@ -63,8 +63,8 @@ export interface ReactMultiSelectInterface {
 
 type MultiSelectProps = {
   name: string;
-  selected: string[];
-  options: string[];
+  selected: any[];
+  options: any[];
   placeholder?: string;
   className?: string;
   required?: boolean;
@@ -87,7 +87,7 @@ export const MultipleSelect = (props: MultiSelectProps) => {
   const { options, name, selected, onChange, ...otherProps } = props;
 
   const onChangeFunction = (event: any) => {
-    let value = (event && event.map((option) => option.value)) ?? [];
+    let value = (event && event.map((option) => option.label ? {...option}: option.value)) ?? [];
     onChange({ target: { name: name, value: value } });
   };
 
@@ -98,10 +98,10 @@ export const MultipleSelect = (props: MultiSelectProps) => {
         isMulti={true}
         value={
           selected &&
-          selected.map((option) => ({ label: option, value: option }))
+          selected.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
         }
         options={
-          options && options.map((option) => ({ label: option, value: option }))
+          options && options.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
         }
         onChange={onChangeFunction}
       />
