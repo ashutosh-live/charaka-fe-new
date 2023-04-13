@@ -27,3 +27,9 @@
 .default-image-label:hover .default-image-label-text {
     visibility: visible;
 }
+
+.sensory-container {
+    border: 1px solid;
+    border-radius: 12px;
+    padding: 1rem 0;
+}

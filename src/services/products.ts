@@ -274,6 +274,13 @@ export const createKPI = (body: any) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const createSensoryKPI = (body: any) => {
+  return API.post('/products/add-sensory-evaluation', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const updateTeamMember = (body: any) => {
   return API.put('/products/edit-team-member', body)
     .then((response) => response.data)
@@ -287,8 +294,22 @@ export const updateKPI = (body: any) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const updateSensoryEvaluationKPI = (body: any) => {
+  return API.put('/products/edit-sensory-evaluation', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const deleteTeamMember = (id: number) => {
   return API.delete(`/products/delete-team-member?teamMemberId=${id}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const deleteSensoryEvaluationKPI = (ids: number[]) => {
+  return API.delete('/products/delete-sensory-evaluation', {sensoryIds: ids})
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
@@ -309,3 +330,9 @@ export const getKPIByProductId = (productId: number) => {
     .catch(ReturnError);
 };
 
+export const getSensoryEvaluationKPIByProductId = (productId: number) => {
+  return API.get(`/products/get-sensory-evaluation/${productId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
