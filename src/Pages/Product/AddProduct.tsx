@@ -20,7 +20,7 @@ import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import { useNavigate } from 'react-router-dom';
 import { createTeamMembers, getProductTeamMembers, getTeamMemberRoles, getUsers, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
-import { createKPI, getProductKpi, productPrimaryKPIID } from '../../slices/productKpis';
+import { createKPI, createSensoryKPI, getProductKpi, productPrimaryKPIID } from '../../slices/productKpis';
 
 interface productStateType {
   image_files: File[];
@@ -45,6 +45,11 @@ interface teamMemberStateType {
 
 interface kpiStateType {
   kpiLevel: number, kpiListingId: number, kpiValue: string | null
+}
+interface SensorykpiStateType {
+  sensoryEvaluationKPI: string, 
+  description: object[],
+  error: string
 }
 
 
@@ -71,8 +76,12 @@ export const AddProduct = () => {
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
   const [kpis, setKPIs] = useState<kpiStateType[]>([])
   const [kpiError, setKpiError] = useState('');
-  // const [kpiListing, setKpiListing] = useState<{id: number, name: string, is_quantify: number}>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
+
+  const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([])
+  // const [kpiError, setKpiError] = useState('');
+
+
   useEffect(() => {
     async function GetData() {
       await dispatch(getProductCategories());
@@ -141,6 +150,15 @@ export const AddProduct = () => {
 
   const addKPI = () => {
     setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '' }]);
+  }
+
+  const addSensoryKPI = () => {
+    setSensoryKPIs([...sensoryKPI, { sensoryEvaluationKPI: '', description: [], error: '' }]);
+  }
+  const addSensoryKPIChild = (parentIndex) => {
+    const cloned = [...sensoryKPI];
+    cloned[parentIndex]['description'].push({key: '', value: '', error: ''});
+    setSensoryKPIs(cloned);
   }
 
   const deleteTeamMember = (index: number) => {
@@ -212,18 +230,6 @@ export const AddProduct = () => {
     const { value } = e.target;
     const cloned = [...kpis];
     setKpiError('')
-    // if (field === 'userId' && cloned[index].roleId || cloned[index].userId && field === 'roleId') {
-    //   // check for duplicacy
-    //   let duplicate = null;
-    //   if (field === 'userId' && cloned[index].roleId) {
-    //     duplicate = cloned.find(val => val.roleId === cloned[index].roleId && val.userId === value)
-    //   } else {
-    //     duplicate = cloned.find(val => val.userId === cloned[index].userId && val.roleId === value)
-    //   }
-    //   if (duplicate) {
-    //     return setTeamMemberError('The entry already exists');
-    //   }
-    // }
     if (field === 'kpiListingId') {
       const listed = productKPIs.find((val: any) => val.id === value)
       if (listed && !listed.is_quantify) {
@@ -238,6 +244,33 @@ export const AddProduct = () => {
       [field]: value
     }
     setKPIs(cloned);
+  }
+
+  const handleSensoryEvaluation = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, parentIndex: number, childIndex: number) => {
+    const { name, value } = e.target;
+    const cloned = [...sensoryKPI]
+    if(name === 'sensoryEvaluationKPI') {
+      cloned[parentIndex] = {
+        ...cloned[parentIndex],
+        sensoryEvaluationKPI: value,
+      }
+    } else {
+      cloned[parentIndex]['description'][childIndex] = {
+        ...cloned[parentIndex]['description'][childIndex],
+        [name]: value
+      };
+    }
+    setSensoryKPIs(cloned);
+  }
+  const deleteSensoryKPIChild = (parentIndex, childIndex) => {
+    const cloned = [...sensoryKPI];
+    cloned[parentIndex]['description'].splice(childIndex, 1);
+    setSensoryKPIs(cloned);
+  }
+  const deleteSensoryKPI = (index) => {
+    const cloned = [...sensoryKPI];
+    cloned.splice(index, 1);
+    setSensoryKPIs(cloned);
   }
 
   const renderKPIValueField = (value: kpiStateType, index: number) => {
@@ -344,9 +377,19 @@ export const AddProduct = () => {
                 }),
                 user_product_id: response.data.id
               }
+              const sensoryKPIData = sensoryKPI.map((val) => {
+                return {description: JSON.stringify(val.description.map((desVal) => {
+                  delete desVal.error;
+                  return desVal
+                })), user_product_id: response.data.id, sensory_evaluation_kpi: val.sensoryEvaluationKPI}
+              })
+              await (dispatch(createSensoryKPI({sensoryEvaluations: sensoryKPIData}, (status, kpiResponse) => {
+              })))
               await (dispatch(createKPI(kpiData, (status, kpiResponse) => {
                 navigate(`/uploadLabel/${encryptId}`);
               })))
+
+
             })))
           }
         })
@@ -372,6 +415,26 @@ export const AddProduct = () => {
     }));
     setTeamMemberError('')
     setKpiError('')
+    // sensory kpi errors
+    let sensoryKPIsCloned = [...sensoryKPI];
+    sensoryKPIsCloned = sensoryKPIsCloned.map((val, index) => {
+      if(!val['sensoryEvaluationKPI']) {
+        val.error = 'Please enter kpi value'
+      } else {
+        val.error = ''
+      }
+      const description = val.description.map((desValue, descIndex) => {
+        if(!desValue['key'] || !desValue['value']) {
+          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`
+        } else {
+          desValue.error = ''
+        }
+        return desValue;
+      })
+      val.description = description;
+      return val;
+    })
+    setSensoryKPIs(sensoryKPIsCloned);
     if (state.product_name.trim() === '') {
       setState((prevState) => ({
         ...prevState,
@@ -741,6 +804,69 @@ export const AddProduct = () => {
                         <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
                           Add <i className="fa-solid fa-plus"></i>
                         </button>
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Sensory Evaluation KPI
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {sensoryKPI.map((val, index) => {
+                          return <div className="row mb-2 sensory-container">
+                            <div className="col-md-3">
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                            </div>
+
+                            <div className="col-md-9">
+                              {val.description.map((descriptionValue, childIndex) => {
+                                return <div className="row">
+                                  <div className="col-md-5 mb-2">
+                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+
+                                  </div>
+                                  <div className="col-md-5">
+
+                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                  </div>
+                                  <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPIChild(index, childIndex)} aria-hidden="true"></i>
+                            </div>
+                            {descriptionValue.error &&
+                          <MessageAlertDiv
+                            message={descriptionValue.error}
+                            type={'error'}
+                          />}
+                                </div>
+                              })}
+                              <div className="row">
+                            <div className="col-md-4 mt-auto">
+                            <button onClick={() => addSensoryKPIChild(index)} type="button">
+                          Add an Item <i className="fa-solid fa-plus"></i>
+                        </button>
+                            </div>
+                        <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
+                            </div>
+                            </div>
+                            </div>
+                            {val.error &&
+                          <MessageAlertDiv
+                            message={val.error}
+                            type={'error'}
+                          />}
+                          </div>
+                        })}
+                        <br />
+                        <div className="col-md-4">
+                            <button onClick={addSensoryKPI} type="button">
+                          Add Sensory KPI <i className="fa-solid fa-plus"></i>
+                        </button>
+                              {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
+                            </div>
                       </div>
                     </div>
 
