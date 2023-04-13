@@ -801,8 +801,8 @@ export const AddProduct = () => {
                             type={'error'}
                           />}
                         <br />
-                        <button onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
-                          Add <i className="fa-solid fa-plus"></i>
+                        <button className="btn btn-primary small-btn" onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
+                        <i className="fa-solid fa-plus"></i> Add 
                         </button>
                       </div>
                     </div>
@@ -817,7 +817,13 @@ export const AddProduct = () => {
                           return <div className="row mb-2 sensory-container">
                             <div className="col-md-3">
                               <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              {val.error &&
+                          <MessageAlertDiv
+                            message={val.error}
+                            type={'error'}
+                          />}
                             </div>
+                            
 
                             <div className="col-md-9">
                               {val.description.map((descriptionValue, childIndex) => {
@@ -842,28 +848,22 @@ export const AddProduct = () => {
                                 </div>
                               })}
                               <div className="row">
-                            <div className="col-md-4 mt-auto">
-                            <button onClick={() => addSensoryKPIChild(index)} type="button">
-                          Add an Item <i className="fa-solid fa-plus"></i>
+                            <div className="col-md-12 mt-auto">
+                            <button className="btn btn-primary small-btn me-3" onClick={() => addSensoryKPIChild(index)} type="button">
+                            <i className="fa-solid fa-plus"></i>  Add an Item
                         </button>
+                        <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
                             </div>
-                        <div className="col-md-2">
-
-                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
-                            </div>
+                  
                             </div>
                             </div>
-                            {val.error &&
-                          <MessageAlertDiv
-                            message={val.error}
-                            type={'error'}
-                          />}
+                            
                           </div>
                         })}
                         <br />
                         <div className="col-md-4">
-                            <button onClick={addSensoryKPI} type="button">
-                          Add Sensory KPI <i className="fa-solid fa-plus"></i>
+                            <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
+                            <i className="fa-solid fa-plus"></i>  Add Sensory KPI 
                         </button>
                               {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
                             </div>
@@ -877,9 +877,10 @@ export const AddProduct = () => {
                           Product KPIs
                           <b className="text-danger m-lg-1">*</b>
                         </label>
+                        <div className={`${kpis.length ? 'sensory-container' : ''}`}>
                         {kpis.map((val, index) => {
                           return <div className="row mb-2">
-                            <div className="col-md-3">
+                            <div className="col-md-5">
 
                               <Select
                                 value={val.kpiLevel}
@@ -905,7 +906,7 @@ export const AddProduct = () => {
                               />
                             </div>
 
-                            <div className="col-md-3">
+                            <div className="col-md-5">
                               <Select
                                 value={val.kpiListingId}
                                 placeholder={'Select KPI'}
@@ -925,15 +926,20 @@ export const AddProduct = () => {
                             </div>
                           </div>
                         })}
+                        
+                        
+                      </div>
                         {kpiError &&
                           <MessageAlertDiv
                             message={kpiError}
                             type={'error'}
                           />}
-                        <br />
-                        <button onClick={addKPI} type="button">
-                          Add <i className="fa-solid fa-plus"></i>
-                        </button>
+
+                      <div className="row mb-2 mt-3">
+                          <div className="col-sm-12"><button className="btn btn-primary small-btn" onClick={addKPI} type="button">
+                        <i className="fa-solid fa-plus"></i> Add 
+                        </button></div>
+                        </div>
                       </div>
                     </div>
 

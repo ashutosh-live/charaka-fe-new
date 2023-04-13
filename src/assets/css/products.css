@@ -29,7 +29,16 @@
 }
 
 .sensory-container {
-    border: 1px solid;
+    border: 1px solid #CCc;
     border-radius: 12px;
     padding: 1rem 0;
+    background: #eeeeee73;
+}
+.sensory-container .row {
+    margin: 0;
+}
+
+.sensory-container .text-danger {
+    font-size: 12px;
+    margin-left: 0 !important;
 }

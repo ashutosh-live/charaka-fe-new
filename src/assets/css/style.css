@@ -927,6 +927,23 @@ footer a {
   box-shadow: none !important;
   padding: 0 20px;
 }
+.formInput .css-13cymwt-control
+{
+  border: 2px solid #bdbdbd;
+    box-sizing: border-box;
+    border-radius: 250px;
+    background: #fff;
+    height: 50px;
+    box-shadow: none !important;
+    padding: 0 20px;
+}
+.small-btn {
+  padding: 11px 28px !important;
+}
+.inner-section .sensory-container input[type='text']
+{
+  padding: 10px 18px 10px 18px;
+}
 
 .formInput .form-select.error {
   border: 2px solid red !important;
@@ -6961,4 +6978,8 @@ label.disabled {
   white-space: nowrap;
   text-overflow: ellipsis;
   display: inline-block;
+}
+.hand {
+  cursor: pointer;
+  color: #dc3545;
 }
