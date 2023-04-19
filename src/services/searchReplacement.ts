@@ -237,3 +237,14 @@ export const GetProductFormulationLog = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const GetProductFormulationById = async (
+  id: number
+) => {
+  return API.get(
+    `products/get-product-formulation-by-id/${id}`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

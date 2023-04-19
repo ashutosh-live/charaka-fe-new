@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
 import { pushAlertMessage } from './alerts';
 import * as ProductService from '../services/products';
+import { closeDialog } from './dialog';
 
 export interface ProductKPIs {
     id: number;
@@ -36,18 +37,34 @@ export interface ProductSensoryKPI {
   updated_at: null | string;
   updated_by: null | string;
 }
+export interface ProductSensoryTrial {
+  id: number;
+  user_product_sensory_evaluation_kpi_id: number,
+  user_product_formulation_id: number,
+  sensory_evaluation_kpi_value: string,
+  sensory_evaluation_kpi_user_id: number, 
+  sensory_evaluation_kpi_user_name: string,
+  created_at: null | string;
+  created_by: null | string;
+  updated_at: null | string;
+  updated_by: null | string;
+}
 
 interface ProductTeamMembersState {
     kpiListing: ProductKPIListing[];
     productKpiData: ProductKPIs[],
-    sensoryKPIData: ProductSensoryKPI[]
+    sensoryKPIData: ProductSensoryKPI[],
+    productSensoryTrialList: ProductSensoryTrial[],
+    productSensoryTrial: ProductSensoryTrial | null,
   }
   
   // Define the initial state using that type
   const initialState: ProductTeamMembersState = {
     kpiListing: [],
     productKpiData: [],
-    sensoryKPIData: []
+    sensoryKPIData: [],
+    productSensoryTrialList: [],
+    productSensoryTrial: null
   };
   
   export const productKPISlice = createSlice({
@@ -78,10 +95,22 @@ interface ProductTeamMembersState {
       ) => {
         return {...state, sensoryKPIData: action.payload}
       },
+      saveProductSensoryTrialList: (
+        state,
+        action: PayloadAction<ProductSensoryTrial[]>
+      ) => {
+        return {...state, productSensoryTrialList: action.payload}
+      },
+      saveProductSensoryTrial: (
+        state,
+        action: PayloadAction<ProductSensoryTrial>
+      ) => {
+        return {...state, productSensoryTrial: action.payload}
+      },
     },
   });
   
-  const { saveProductKpiListing: saveProductKpi, saveProductKPIData, saveProductSensoryKPIData } = productKPISlice.actions;
+  const { saveProductKpiListing: saveProductKpi, saveProductKPIData, saveProductSensoryKPIData, saveProductSensoryTrialList, saveProductSensoryTrial } = productKPISlice.actions;
   
   export const getProductKpi = () => async (dispatch: AppDispatch) => {
     const response = await ProductService.getProductKPI();
@@ -97,6 +126,17 @@ interface ProductTeamMembersState {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         callBack && callBack();
+    }
+  };
+
+  export const deleteFormulationTrial = (ids: number[], callBack: Function) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.deleteFormulationTrial(ids);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(pushAlertMessage({ type: 'success', message: response.message }));
+      dispatch(closeDialog());
+      callBack && callBack();
     }
   };
 
@@ -134,6 +174,26 @@ interface ProductTeamMembersState {
     callBack(status, response);
   };
 
+  export const createTrial =
+  (params: any, callBack: (status: boolean, response: any) => void) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await ProductService.createTrial(params);
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      dispatch(
+        pushAlertMessage({ message: 'trial.created', type: 'success' })
+      );
+    }
+    callBack(status, response);
+  };
+
   export const updateSensoryEvaluationKPI = (params: any, callBack: (status: boolean, response: any) => void) =>
   async (dispatch: AppDispatch) => {
     const { status, ...response } = await ProductService.updateSensoryEvaluationKPI(params);
@@ -149,6 +209,25 @@ interface ProductTeamMembersState {
     //   dispatch(
     //     pushAlertMessage({ message: 'product.created', type: 'success' })
     //   );
+    }
+    callBack(status, response);
+  };
+
+  export const updateTrial = (params: any, callBack: (status: boolean, response: any) => void) =>
+  async (dispatch: AppDispatch) => {
+    const { status, ...response } = await ProductService.updateTrial(params);
+    if (!status) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: response.message,
+          skip: response.errors?.length > 0,
+        })
+      );
+    } else {
+      dispatch(
+        pushAlertMessage({ message: 'Trial Updated successfully!', type: 'success' })
+      );
     }
     callBack(status, response);
   };
@@ -180,6 +259,14 @@ interface ProductTeamMembersState {
       dispatch(saveProductKPIData(response.data));
     }
   };
+  export const getTrialByFormulationId = (id: number) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getTrialByFormulationId(id);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(saveProductSensoryTrialList(response.data));
+    }
+  };
 
   export const getSensoryEvaluationKPIByProductId = (id: number) => async (dispatch: AppDispatch) => {
     const response = await ProductService.getSensoryEvaluationKPIByProductId(id);
@@ -188,6 +275,10 @@ interface ProductTeamMembersState {
     } else {
       dispatch(saveProductSensoryKPIData(response.data));
     }
+  };
+
+  export const getSensoryTrialForEdit = (data: any) => async (dispatch: AppDispatch) => {
+    dispatch(saveProductSensoryTrial(data));
   };
 
 export const productPrimaryKPIID = 0;

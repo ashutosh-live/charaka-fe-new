@@ -1,0 +1,49 @@
+
+export const SensoryTable = (props: { data: Array<{ sensory_evaluation_kpi: string, description: string | Array<any> }> }) => {
+    const { data } = props;
+    const headings = data.map(val => {
+        const json = JSON.parse(val.description as string);
+        const keyArray = (json as Array<any>).map(jsonItem => jsonItem.key.toLowerCase());
+        return keyArray;
+    }).reduce((a, b) => {
+        return a.concat(b)
+    })
+    const setOfHeadings = Array.from(new Set(headings));
+    const emptyArray: Array<any> = [];
+    data.forEach(val => {
+        emptyArray.push(Array.from(new Set(headings)))
+    })
+    return <div className="sensory-table my-5">
+        <table className="table withoutStrips">
+            <thead>
+                <tr>
+                    <th>Sr. no</th>
+                    <th>Attribute</th>
+                    {
+                        setOfHeadings.map((val) => {
+                            return <th>{val}</th>
+                        })
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                {
+                    emptyArray.map((val, index) => {
+                        const datas = (JSON.parse(data[index].description as string) as Array<any>);
+                        return <tr>
+                            <td scope="col">{index + 1}</td>
+                            <td scope="col">{data[index].sensory_evaluation_kpi}</td>
+                            {
+                                val.map((datasval: string) => {
+                                    const theOne = datas.find(finval => finval.key === datasval);
+                                    return <td>{theOne ? theOne.value : '-'}</td>
+                                })
+                            }
+                        </tr>
+                    })
+                }
+            </tbody>
+        </table>
+
+    </div>
+};
