@@ -106,7 +106,7 @@ export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const productId = +decrypt(params.productId);
+  const productId = +params.productId;
   const productFormulationId = +params.productFormulationId;
   const windowHistory = window.history;
   const [state, setState] = useState<ProductFormulationStateInterface>(

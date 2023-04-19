@@ -351,7 +351,7 @@ export const AddProduct = () => {
                 }));
               });
           } else {
-            const encryptId = encrypt(response.data.id);
+            const encryptId = +response.data.id;
             // now save the teams
             const rolesAndIds: {team_member_role_id: number, user_id: number}[] = [];
             teamMembers.forEach(element => {

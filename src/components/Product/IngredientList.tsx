@@ -199,9 +199,8 @@ export const IngredientList = (props: IngredientListProps) => {
       }));
     } else {
       navigate(
-        `/searchReplacement/${encrypt(
-          productId
-        )}?selected=${state.selectedIngredient.join(',')}`
+        `/searchReplacement/${
+          productId}?selected=${state.selectedIngredient.join(',')}`
       );
     }
   };

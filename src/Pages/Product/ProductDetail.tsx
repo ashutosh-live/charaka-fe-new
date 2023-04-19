@@ -56,7 +56,7 @@ export const ProductDetail = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const productId = decryptNumber(params.product_id);
+  const productId = +params.product_id;
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster
