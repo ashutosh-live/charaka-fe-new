@@ -281,6 +281,19 @@ export const createSensoryKPI = (body: any) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const createTrial = (body: any) => {
+  return API.post('/products/add-product-sensory-trials', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+export const updateTrial = (body: any) => {
+  return API.put('/products/edit-product-sensory-trial', body)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const updateTeamMember = (body: any) => {
   return API.put('/products/edit-team-member', body)
     .then((response) => response.data)
@@ -315,6 +328,13 @@ export const deleteSensoryEvaluationKPI = (ids: number[]) => {
     .catch(ReturnError);
 };
 
+export const deleteFormulationTrial = (ids: number[]) => {
+  return API.delete('/products/delete-formulation-trials', {formulationTrialIds: ids})
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
 export const getProductKPI = () => {
   return API.get(`/products/kpi-listing`)
     .then((response) => response.data)
@@ -325,6 +345,13 @@ export const getProductKPI = () => {
 
 export const getKPIByProductId = (productId: number) => {
   return API.get(`/products/kpi/${productId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getTrialByFormulationId = (formulationId: number) => {
+  return API.get(`/products/get-product-sensory-trial/${formulationId}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
