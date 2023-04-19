@@ -452,6 +452,10 @@ interface searchReplacementStateInterface {
   replacementGroupList: [];
   productAdditivePicklist: [];
   productFormulationList: [];
+  productFormulationDatas: {
+    formulationDataForProduct: any,
+    kpis: []
+  }
 }
 
 // --------------------- Payload and State Interfaces END ---------------------
@@ -473,6 +477,10 @@ const initialState: searchReplacementStateInterface = {
   replacementGroupList: [],
   productFormulationList: [],
   productAdditivePicklist: [],
+  productFormulationDatas: {
+    formulationDataForProduct: null,
+    kpis: []
+  }
 };
 
 export const searchReplacementSlice = createSlice({
@@ -517,6 +525,12 @@ export const searchReplacementSlice = createSlice({
       action: PayloadAction<ReplacementGroupLogInterface>
     ) => {
       state.replacementGroupLogData = action.payload;
+    },
+    setProductFormulationData: (
+      state,
+      action: any
+    ) => {
+      state.productFormulationDatas = action.payload;
     },
     setProductFormulationLogData: (
       state,
@@ -618,6 +632,8 @@ const removeProductAdditiveData = (
   return { count: count, rows: rows };
 };
 
+
+
 const removeProductAdditiveFromList = (
   searchReplacementList: SearchReplacementListInterface[],
   replacementId: number
@@ -645,6 +661,7 @@ export const {
   setReplacementLogData,
   setReplacementGroupLogData,
   setProductFormulationLogData,
+  setProductFormulationData,
   addProductReplacementData,
   removeProductReplacementData,
   SetProductReplacementListData,
@@ -1037,4 +1054,20 @@ export const GetProductFormulationLog =
       dispatch(setProductFormulationLogData(response.data));
     }
   };
+  export const GetProductFormulationById =
+  (productFormulationId: number) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.GetProductFormulationById(
+        productFormulationId
+      );
+    if (response.status) {
+      dispatch(setProductFormulationData(response.data));
+      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } 
+    // else {
+    //   dispatch(setProductFormulationLogData(response.data));
+    // }
+  };
+  
 export default searchReplacementSlice.reducer;

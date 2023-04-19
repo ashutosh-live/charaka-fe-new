@@ -77,7 +77,12 @@ const errors = {
   'kpi.approvedByUserIdError': 'Approved By is required',
   'kpi.formulationResultError': 'Formulation result is required',
   'kpi.preparationStepsError': 'preparation steps is required',
-  'kpi.kpisError': 'Kpi selection is required'
+  'kpi.kpisError': 'Kpi selection is required',
+  'trial.created': 'Formulation trial has been saved',
+  'trial_kpi_value.required': 'KPI value is required',
+  'trial_user_id.required': 'Please select the user',
+  'trial_user_name.required': 'Please enter user name',
+  'trial_kpi_id.required': 'Please select sensory KPI'
 };
 
 export const convertError = (value: string) => {
