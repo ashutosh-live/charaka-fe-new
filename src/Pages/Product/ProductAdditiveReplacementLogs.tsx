@@ -74,7 +74,7 @@ export const ProductAdditiveReplacementLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const productId = decryptNumber(params.product_id);
+  const productId = +params.product_id;
   const windowHistory = window.history;
   if (isNaN(productId)) {
     return (

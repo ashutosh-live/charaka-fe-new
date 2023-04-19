@@ -87,7 +87,7 @@ export const EditProduct = () => {
   const navigate = useNavigate();
   const params = useParams();
   const location = useLocation();
-  const productId = decryptNumber(params.product_id);
+  const productId = +params.product_id;
   let existingProductData = null as any;
 
   const [state, setState] = useState<productStateType>({

@@ -101,7 +101,7 @@ export const SearchReplacement = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
   const navigate = useNavigate();
-  const productId = decryptNumber(params.product_id);
+  const productId  = +params.product_id;
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster

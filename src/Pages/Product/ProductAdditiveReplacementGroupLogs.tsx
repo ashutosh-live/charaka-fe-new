@@ -72,7 +72,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const productId = +decrypt(params.productId);
+  const productId = +params.productId!;
   const productReplacementGroupAdditiveId =
     +params.productReplacementGroupAdditiveId;
   const windowHistory = window.history;
