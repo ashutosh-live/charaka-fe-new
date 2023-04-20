@@ -137,7 +137,6 @@ const AddProductFormulation = (props: Props) => {
     formulationResult: 0,
     preparedByUserIdError: '',
     conductedByUserIdError: '',
-    preparationStepsError: '',
     approvedByUserIdError: '',
     formulationResultError: '',
     kpis: [],
@@ -331,7 +330,6 @@ const AddProductFormulation = (props: Props) => {
       ...prevState,
       preparedByUserIdError: '',
       conductedByUserIdError: '',
-      preparationStepsError: '',
       approvedByUserIdError: '',
       formulationResultError: '',
       kpisError: ''
@@ -347,13 +345,6 @@ const AddProductFormulation = (props: Props) => {
       setkpiDataProp((prevState) => ({
         ...prevState,
         conductedByUserIdError: 'kpi.conductedByUserIdError',
-      }));
-      error = true;
-    }
-    if (kpiDataProp.preparationSteps.trim() === '') {
-      setkpiDataProp((prevState) => ({
-        ...prevState,
-        preparationStepsError: 'kpi.preparationStepsError',
       }));
       error = true;
     }
@@ -481,6 +472,16 @@ const AddProductFormulation = (props: Props) => {
     return error;
   };
 
+
+  const handleBack = () => {
+    setNextStep(!nextStep);
+  };
+  const handleNext = () => {
+    if (!nextStep) {
+      setNextStep(!nextStep);
+    }
+  };
+
   const handleSelectKPI = (e: Event, index: number) => {
     const {name, value} = e.target;
     const cloned = [...kpiDataProp.kpis];
@@ -501,6 +502,18 @@ const AddProductFormulation = (props: Props) => {
       kpis: cloned
     })
   }
+
+  const prepardListOption = Array.from(
+    new Set(productTeamMemberList.map((val) => val.user_id))
+  ).map((outerVal) => {
+    const theOne = productTeamMemberList.find(
+      (innerVal) => innerVal.user_id === outerVal
+    );
+    return {
+      label: `${theOne.first_name} ${theOne.last_name || ''}`,
+      value: theOne.id,
+    };
+  });
 
   const KPIListOptions = Array.from(new Set(productKPIList.map(val => val.productKPIDetails.id))).map(outerVal => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
@@ -628,7 +641,8 @@ const AddProductFormulation = (props: Props) => {
                 onChange={handleSelectProp}
                 required={true}
                 disabled={state.loading}
-                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                options={prepardListOption}
+                // options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
                 onFocus={() =>
                   resetSelectError('preparedByUserId')
                 }
@@ -654,7 +668,8 @@ const AddProductFormulation = (props: Props) => {
                 onChange={handleSelectProp}
                 required={true}
                 disabled={state.loading}
-                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                // options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                options={prepardListOption}
                 onFocus={() =>
                   resetSelectError('conductedByUserId')
                 }
@@ -679,7 +694,8 @@ const AddProductFormulation = (props: Props) => {
                 onChange={handleSelectProp}
                 required={true}
                 disabled={state.loading}
-                options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                // options={productTeamMemberList.map(val => {return {label: `${val.first_name} ${val.last_name}`, value: val.id}})}
+                options={prepardListOption}
                 onFocus={() =>
                   resetSelectError('approvedByUserId')
                 }
@@ -700,16 +716,8 @@ const AddProductFormulation = (props: Props) => {
           name={'preparationSteps'}
           value={kpiDataProp.preparationSteps}
           onChange={handleSelectProp}
-          onFocus={() =>
-            resetSelectError('preparationSteps')
-          }
-          onBlur={() => checkValidation('preparationSteps')}
-          className={`single-form-select d-block w-100 ${kpiDataProp.preparationStepsError ? 'error' : ''}`}
+          className={`single-form-select d-block w-100`}
           />
-          <MessageAlertDiv
-                message={kpiDataProp.preparationStepsError}
-                type={'error'}
-              />
         </div>
             </div>
             <label className="form-label fmtBold">Add Log</label>
@@ -719,6 +727,7 @@ const AddProductFormulation = (props: Props) => {
                 height: 250,
                 menubar: false,
                 branding: false,
+                statusbar: false,
                 setup: (editor: any) => {
                   editor.on('focus', function () {
                     const element = editor.getContainer();
@@ -969,15 +978,60 @@ const AddProductFormulation = (props: Props) => {
             </div>
           </>}
 
-      <div className="d-flex flex-wrap justify-content-end">
-        <button
-        disabled={replacementGroupData && replacementGroupData?.formulationName?.length > 0 && formulationData && (Object.keys(formulationData?.additivePlantReplacementIds)?.length > 0 || Object.keys(formulationData?.groupIds)?.length > 0 || Object.keys(formulationData?.userProductadditiveIds)?.length > 0) ? false : true}
-          type="button"
-          className="btn btn-primary ms-2"
-          onClick={handleSubmit}
-        >
-          {nextStep ? "Submit" : "Next"}
-        </button>
+     
+          <div className="d-flex flex-wrap justify-content-end">
+        {nextStep ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary ms-2"
+              onClick={handleBack}
+            >
+              Back
+            </button>
+            <button
+              disabled={
+                replacementGroupData &&
+                replacementGroupData?.formulationName?.length > 0 &&
+                formulationData &&
+                (Object.keys(formulationData?.additivePlantReplacementIds)
+                  ?.length > 0 ||
+                  Object.keys(formulationData?.groupIds)?.length > 0 ||
+                  Object.keys(formulationData?.userProductadditiveIds)?.length >
+                    0)
+                  ? false
+                  : true
+              }
+              type="button"
+              className="btn btn-primary ms-2"
+              onClick={handleSubmit}
+            >
+              Submit
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              disabled={
+                replacementGroupData &&
+                replacementGroupData?.formulationName?.length > 0 &&
+                formulationData &&
+                (Object.keys(formulationData?.additivePlantReplacementIds)
+                  ?.length > 0 ||
+                  Object.keys(formulationData?.groupIds)?.length > 0 ||
+                  Object.keys(formulationData?.userProductadditiveIds)?.length >
+                    0)
+                  ? false
+                  : true
+              }
+              type="button"
+              className="btn btn-primary ms-2"
+              onClick={handleNext}
+            >
+              Next
+            </button>
+          </>
+        )}
       </div>
     </>
   );
