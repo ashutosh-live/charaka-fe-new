@@ -6887,7 +6887,7 @@ label.disabled {
   padding: 0px;
 }
 .addReplacementGroup-container .modal-dialog {
-  max-width: 720px !important;
+  max-width: 1000px !important;
 }
 .addReplacementGroup-container .modal-body {
   display: flex;
