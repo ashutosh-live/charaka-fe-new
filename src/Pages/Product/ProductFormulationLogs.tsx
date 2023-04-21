@@ -535,7 +535,6 @@ export const ProductFormulationLogs = () => {
     };
   });
   const handleUpdate = async() => {
-    debugger
     const {
       approvedByUserId,
       conductedByUserId,

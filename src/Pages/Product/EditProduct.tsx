@@ -3,6 +3,7 @@ import Select, { MultipleSelect, ReactSelectInterface } from '../../components/S
 import _, { clone } from 'lodash';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
+import Switch from "react-switch";
 import {
   addProductImages,
   deleteProductImage,
@@ -49,7 +50,7 @@ interface productDataInterfaceType {
   existing_images: UserProductPhotosInterface[];
   image_files: File[];
   defaultImage: DefaultImageInterface;
-
+  is_test: boolean
 }
 
 interface productStateType extends productDataInterfaceType {
@@ -64,7 +65,8 @@ interface productStateType extends productDataInterfaceType {
   defaultImageId: undefined | number;
   product_team_lead_user_id: number,
   product_team_lead_user_id_error: string,
-  product_team_lead_id: number
+  product_team_lead_id: number,
+  is_test: boolean
 }
 
 interface teamMemberStateType {
@@ -108,7 +110,8 @@ export const EditProduct = () => {
     loading: false,
     product_team_lead_user_id: 0,
     product_team_lead_user_id_error: '',
-    product_team_lead_id: 0
+    product_team_lead_id: 0,
+    is_test: false,
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
   const [teamMemberError, setTeamMemberError] = useState('');
@@ -283,6 +286,7 @@ export const EditProduct = () => {
       food_category_id,
       description,
       product_photos,
+      is_test
     } = productData;
     const existing_images = [] as UserProductPhotosInterface[];
     let defaultId = undefined as number | undefined;
@@ -302,6 +306,7 @@ export const EditProduct = () => {
       defaultImage: { type: 'existing', id: defaultId },
       defaultImageId: defaultId,
       image_files: [],
+      is_test: !!is_test
     };
   };
 
@@ -770,12 +775,14 @@ export const EditProduct = () => {
           product_category_id,
           food_category_id,
           product_description,
+          is_test
         } = state;
         startLoading();
         const paramsData: UpdateProductInterface = {
           product_name: product_name.trim(),
           product_category_id: product_category_id,
           food_category_id: food_category_id,
+          is_test,
           product_description: product_description.trim(),
         };
         await dispatch(
@@ -825,6 +832,9 @@ export const EditProduct = () => {
       defaultImage.type === 'existing' && defaultImage.id != defaultImageId
     );
   };
+  const handleIsTestSwitch = (isTested: boolean) => {
+    setState((prevState) => ({ ...prevState, is_test: isTested }));
+  }
 
   const validateChanges = () => {
     if (!productData) return false;
@@ -833,6 +843,7 @@ export const EditProduct = () => {
       product_category_id,
       food_category_id,
       product_description,
+      is_test
     } = state;
     const productStateData: productDataInterfaceType =
       getProductStateData(productData);
@@ -849,6 +860,9 @@ export const EditProduct = () => {
     }
     if (food_category_id !== productStateData.food_category_id) {
       return true;
+    }
+    if(is_test !== productStateData.is_test) {
+      return true
     }
     return false;
   };
@@ -1295,6 +1309,15 @@ export const EditProduct = () => {
                           message={state.product_team_lead_user_id_error}
                           type={'error'}
                         />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Is Test Product? 
+                        </label>
+                        <Switch onChange={handleIsTestSwitch} checked={state.is_test} />
                       </div>
                     </div>
 

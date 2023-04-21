@@ -11,6 +11,7 @@ import { ReturnData, ReturnError, ReturnSuccess } from './index';
 export type ProductPayload = {
   page?: number;
   limit?: number;
+  isTest?: boolean;
   keyword?: string;
 };
 
@@ -37,8 +38,8 @@ export const getProduct = (id: number) => {
     .catch(ReturnError);
 };
 
-export const getProducts = ({ keyword, page, limit }: ProductPayload) => {
-  return API.get('/products/list', { keyword, page, limit })
+export const getProducts = ({ keyword, isTest, page, limit }: ProductPayload) => {
+  return API.get('/products/list', { keyword, isTest, page, limit })
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

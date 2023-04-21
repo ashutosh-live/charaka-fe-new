@@ -33,6 +33,7 @@ export interface UserDetailInterface {
   countryCode: string;
   profileImage: string;
   phone: string;
+  roleIds: number[]
 }
 
 // Define a type for the slice state
@@ -269,3 +270,5 @@ export const updateDetail =
 export const selectAuthStatus = (state: RootState) => state.auth.status;
 
 export default authSlice.reducer;
+
+export const USERS_ROLES_CHARAKA_ADMIN = 7
