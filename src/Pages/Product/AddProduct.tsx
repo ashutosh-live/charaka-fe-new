@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Select, { MultipleSelect, ReactSelectInterface } from '../../components/Select';
 import _, { forEach } from 'lodash';
+import Switch from "react-switch";
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   createProduct,
@@ -37,7 +38,8 @@ interface productStateType {
   defaultImage: number;
   teamMembers: { roleId: number, userId: number }[],
   product_team_lead_user_id: number,
-  product_team_lead_user_id_error: string
+  product_team_lead_user_id_error: string,
+  is_test: boolean
 }
 interface teamMemberStateType {
   roleId: number, userId: number[]
@@ -72,6 +74,7 @@ export const AddProduct = () => {
     loading: false,
     product_team_lead_user_id: 0,
     product_team_lead_user_id_error: '',
+    is_test: false
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
   const [kpis, setKPIs] = useState<kpiStateType[]>([])
@@ -325,11 +328,13 @@ export const AddProduct = () => {
         product_category_id,
         food_category_id,
         product_description,
+        is_test
       } = state;
       const formData = new FormData();
       formData.append('product_name', product_name.trim());
       formData.append('product_category_id', product_category_id);
       formData.append('food_category_id', food_category_id);
+      formData.append('is_test', JSON.stringify(is_test));
       formData.append('product_description', product_description.trim());
       image_files &&
         _.map(image_files, async (imageFile: File, index: number) => {
@@ -401,6 +406,10 @@ export const AddProduct = () => {
   const markDefaultImage = (id: number) => {
     setState((prevState) => ({ ...prevState, defaultImage: id }));
   };
+
+  const handleIsTestSwitch = (isTested: boolean) => {
+    setState((prevState) => ({ ...prevState, is_test: isTested }));
+  }
 
   const validate = () => {
     let error = false;
@@ -739,6 +748,15 @@ export const AddProduct = () => {
                           message={state.product_team_lead_user_id_error}
                           type={'error'}
                         />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Is Test Product? 
+                        </label>
+                        <Switch onChange={handleIsTestSwitch} checked={state.is_test} />
                       </div>
                     </div>
 
