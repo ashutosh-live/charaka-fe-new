@@ -29,6 +29,8 @@ import {
 } from '../../helper';
 import * as Images from '../../assets/images';
 import { CONFIRMATION_BOX } from '../../components/DialogComponents';
+import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
+import { getKPIByProductId } from '../../slices/productKpis';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -54,7 +56,7 @@ export const ProductDetail = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const productId = decryptNumber(params.product_id);
+  const productId = +params.product_id;
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster
@@ -85,6 +87,10 @@ export const ProductDetail = () => {
       await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
+      );
+      await dispatch(getProductTeamMembersByProductId(productId)
+      );
+      await dispatch(getKPIByProductId(productId)
       );
       await dispatch(stopAnimation());
     }

@@ -4,6 +4,10 @@
     border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
 }
 
+.hand {
+    cursor: pointer;
+}
+
 /* Tooltip text */
 .default-image-label .default-image-label-text {
     visibility: hidden;
@@ -22,4 +26,40 @@
 /* Show the tooltip text when you mouse over the tooltip container */
 .default-image-label:hover .default-image-label-text {
     visibility: visible;
+}
+
+.sensory-container {
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 1rem 0;
+    background: #f3f3f373;
+    position: relative;
+}
+
+.sensory-container .text-danger {
+    font-size: 12px;
+    margin-left: 0 !important;
+}
+.productKpi .row {
+    margin: 0;
+}
+.productKpi
+{
+    margin-bottom: .5rem;
+}
+.overlay-btn {
+    position: absolute;
+    right: 0;
+    width: 16%;
+    height: 100%;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.productTeam 
+{
+    padding-left: 15px;
+    padding-right: 15px;
+    margin-bottom: .5rem;
 }

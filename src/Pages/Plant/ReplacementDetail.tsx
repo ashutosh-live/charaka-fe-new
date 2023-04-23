@@ -40,7 +40,7 @@ export const ReplacementDetail = () => {
     const dispatch = useAppDispatch();
     const params = useParams();
     const navigate = useNavigate();
-    const productId = decryptNumber(params.product_id);
+    const productId = +params.product_id;
     const plantReplacementId = decryptNumber(params.plant_replacement_id);
     const windowHistory = window.history;
     const [replacement, setReplacement] = useState<SelectedReplacementDetailInterface | null>(null);

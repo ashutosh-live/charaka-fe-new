@@ -25,7 +25,7 @@ export const SharedProductSwiper = (props: Props) => {
                 return (
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width"
-                              to={`/productDetail/${encrypt(product.id)}`}>
+                              to={`/productDetail/${product.id}`}>
                             <S3ProductImage image={image} src={Images.DefaultProduct} alt=""/>
                             <div className={`overlay-text shared-overlay-text`}>
                                 <p>{product.product_name.toLowerCase()}</p>

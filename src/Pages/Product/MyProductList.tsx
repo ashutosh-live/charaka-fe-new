@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories } from "../../slices";
+import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories, USERS_ROLES_CHARAKA_ADMIN } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import {Camelize, encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
+import Switch from "react-switch";
 import {DecodeEntities} from '../../helper'
 export const MyProductList = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
+    const [isTest, setIsTest] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
@@ -25,12 +27,20 @@ export const MyProductList = () => {
     }, [search])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
+    const [isCharakAdmin, setIsCarakAdmin] = useState(false);
+    const userDetails = useAppSelector((state) => state.auth.userDetails);
+    useEffect(() => {
+        if(userDetails) {
+            setIsCarakAdmin(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN))
+        }
+    }, [userDetails])
+
     const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.products);
 
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
+            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, isTest }));
         }, 500);
     }
 
@@ -64,6 +74,13 @@ export const MyProductList = () => {
         }
     }
 
+    const handleSwitch = async (checked: boolean) => {
+        setIsTest(checked);
+        await setLoading(true);
+            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, isTest: checked }));
+            await setLoading(false);
+    }
+
     return(
         <>
             <section className="main-section">
@@ -82,6 +99,11 @@ export const MyProductList = () => {
                                 <button className="background-transparent" onClick={handleSearch}>
                                     <img src={Images.SearchSvg} alt=""/>
                                 </button>
+                                <div className="d-inline-flex align-items-center">
+
+                                {!isCharakAdmin && <><label>Show only Test </label>
+                                <Switch onChange={handleSwitch} checked={isTest} uncheckedIcon={false} checkedIcon={false}/></>}
+                                </div>
                             </form>
                         </div>
 
@@ -126,7 +148,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                         return(
                             <div className="col-sm-6 col-md-3 products" key={index}>
                                 <div className="slider-inner-product slider-inner my-product-screen">
-                                    <Link to={`/productDetail/${encrypt(product.id)}`}>
+                                    <Link to={`/productDetail/${product.id}`}>
                                         <S3ProductImage image={imageObject}
                                                         src={Images.DefaultProduct}
                                                         className="product-image" alt=""/>

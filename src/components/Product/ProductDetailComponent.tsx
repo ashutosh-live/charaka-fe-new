@@ -193,10 +193,10 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           <h4>{DecodeEntities(productName)}</h4>
           <span>{productCategory}</span>
           <p>{productDescription}</p>
-          {showButtons && currentUser && currentUser.id === userProductId && (
+          {showButtons && currentUser && (
             <div className="productBtnOuter">
               <Link
-                to={`/editProduct/${encrypt(productId)}`}
+                to={`/editProduct/${productId}`}
                 state={{
                   fromUploadLabelScreen: !!(
                     location.pathname &&

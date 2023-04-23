@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import Select, { ReactSelectInterface } from '../../components/Select';
-import _ from 'lodash';
+import Select, { MultipleSelect, ReactSelectInterface } from '../../components/Select';
+import _, { clone } from 'lodash';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
+import Switch from "react-switch";
 import {
   addProductImages,
   deleteProductImage,
@@ -33,6 +34,8 @@ import {
 } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
+import { createTeamMembers, deleteTeamMember, getProductTeamMembersByProductId, getTeamMemberRoles, getUsers, productTeamMemberLeadRoleId, updateTeamMember } from '../../slices/productTeamMembers';
+import { createKPI, createSensoryKPI, deleteSensoryEvaluationKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, productPrimaryKPIID, updateKPI, updateSensoryEvaluationKPI } from '../../slices/productKpis';
 
 interface DefaultImageInterface {
   type: string;
@@ -47,6 +50,7 @@ interface productDataInterfaceType {
   existing_images: UserProductPhotosInterface[];
   image_files: File[];
   defaultImage: DefaultImageInterface;
+  is_test: boolean
 }
 
 interface productStateType extends productDataInterfaceType {
@@ -59,14 +63,33 @@ interface productStateType extends productDataInterfaceType {
   loading: boolean;
   defaultImage: DefaultImageInterface;
   defaultImageId: undefined | number;
+  product_team_lead_user_id: number,
+  product_team_lead_user_id_error: string,
+  product_team_lead_id: number,
+  is_test: boolean
 }
 
+interface teamMemberStateType {
+  roleId: number, userId: {id: number, value: number}[],
+}
+interface SensorykpiStateType {
+  sensoryEvaluationKPI: string, 
+  description: object[],
+  id: number,
+  error: string
+}
+
+
+interface kpiStateType {
+  kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number
+}
+let distinctUntilChange = null
 export const EditProduct = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
   const location = useLocation();
-  const productId = decryptNumber(params.product_id);
+  const productId = +params.product_id;
   let existingProductData = null as any;
 
   const [state, setState] = useState<productStateType>({
@@ -85,8 +108,15 @@ export const EditProduct = () => {
     product_description: '',
     product_description_error: '',
     loading: false,
+    product_team_lead_user_id: 0,
+    product_team_lead_user_id_error: '',
+    product_team_lead_id: 0,
+    is_test: false,
   });
-
+  const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([])
+  const [teamMemberError, setTeamMemberError] = useState('');
+  const [kpis, setKPIs] = useState<kpiStateType[]>([])
+  const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([])
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
   const productCategories = useAppSelector(
@@ -95,6 +125,22 @@ export const EditProduct = () => {
   const foodCategories = useAppSelector((state) => state.foodCategories.data);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
+
+  const teamMemberRoles = useAppSelector((state) => state.productTeamMembers.roles);
+  const productTeamMembers = useAppSelector((state) => state.productTeamMembers.data);
+  const productTeamMemberData = useAppSelector((state) => state.productTeamMembers.teamMemberData);
+
+
+  const kpiListing = useAppSelector((state) => state.productKpis.kpiListing);
+  const productKPI = useAppSelector((state) => state.productKpis.productKpiData);
+
+  const productSensoryEvaluations = useAppSelector((state) => state.productKpis.sensoryKPIData);
+
+  const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
+  const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
+  const productKPIListingOptions = GetCategoryOption(kpiListing);
+  const [kpiError, setKpiError] = useState('');
+  const [toBeDeletedSensoryEvaluations, setToBeDeletedSensoryEvaluation] = useState([]);
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -107,6 +153,12 @@ export const EditProduct = () => {
       );
       await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
       );
+      await dispatch(getTeamMemberRoles());
+      await dispatch(getUsers());
+      await dispatch(getProductTeamMembersByProductId(productId));
+      await dispatch(getKPIByProductId(productId))
+      await dispatch(getProductKpi())
+      await dispatch(getSensoryEvaluationKPIByProductId(productId))
       await dispatch(stopAnimation());
     }
 
@@ -120,6 +172,50 @@ export const EditProduct = () => {
     }
   }, [productData]);
 
+  useEffect(() => {
+    if(productTeamMemberData && productTeamMemberData.length) {
+      const data = [...productTeamMemberData];
+      // check for the lead
+      const leadIndex = data.findIndex((val: any) => val.team_member_role_id === productTeamMemberLeadRoleId)
+      if(leadIndex !== -1) {
+        const [lead] = data.splice(leadIndex, 1);
+        setState((prevState) => ({ ...prevState, product_team_lead_user_id: lead.user_id, product_team_lead_id: lead.id }));
+      }
+      const memberData: any = []
+      data.forEach(element => {
+        const {team_member_role_id, user_id, id} = element;
+        const theOneIndex = memberData.findIndex(val => val.roleId === team_member_role_id);
+        if(theOneIndex !== -1) {
+          memberData[theOneIndex].userId.push({id, value: user_id, label: `${element.first_name} ${element.last_name || ''}`})
+        } else {
+          memberData.push({roleId: team_member_role_id, userId: [{id, value: user_id, label: `${element.first_name} ${element.last_name || ''}`}]})
+        }
+      });
+      setTeamMembers(memberData)
+    }
+  }, [productTeamMemberData])
+
+  useEffect(() => {
+    if(productKPI && productKPI.length) {
+      const data = [...productKPI];
+      // check for the lead
+      setKPIs(data.map(val => {
+        return {kpiLevel: val.kpi_level, kpiListingId: val.user_product_kpi_lookup_id, kpiValue: val.kpi_value, id: val.id, isQuantify: val.productKPIDetails.is_quantify}
+      }))
+    }
+  }, [productKPI])
+
+  useEffect(() => {
+    if(productSensoryEvaluations && productSensoryEvaluations.length) {
+      let data: any = [...productSensoryEvaluations];
+      // check for the lead
+      data = data.map(val => {
+        return {sensoryEvaluationKPI: val.sensory_evaluation_kpi, description: JSON.parse(val.description), id: val.id, error: ''}
+      })
+      setSensoryKPIs(data);
+    }
+  }, [productSensoryEvaluations])
+
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster
@@ -131,17 +227,52 @@ export const EditProduct = () => {
     );
   }
 
+  const addSensoryKPI = () => {
+    setSensoryKPIs([...sensoryKPI, { sensoryEvaluationKPI: '', description: [], error: '' }]);
+  }
+  const addSensoryKPIChild = (parentIndex) => {
+    const cloned = [...sensoryKPI];
+    cloned[parentIndex]['description'].push({key: '', value: '', error: ''});
+    setSensoryKPIs(cloned);
+  }
+
+  const deleteSensoryKPIChild = (parentIndex, childIndex) => {
+    const cloned = [...sensoryKPI];
+    cloned[parentIndex]['description'].splice(childIndex, 1);
+    setSensoryKPIs(cloned);
+  }
+  const deleteSensoryKPI = (index: number) => {
+    const cloned = [...sensoryKPI];
+    const [deletedOne] = cloned.splice(index, 1);
+    setSensoryKPIs(cloned);
+    if(deletedOne.id) {
+      setToBeDeletedSensoryEvaluation([...toBeDeletedSensoryEvaluations, deletedOne.id])
+    }
+  }
+
+  const handleSensoryEvaluation = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, parentIndex: number, childIndex: number) => {
+    const { name, value } = e.target;
+    const cloned = [...sensoryKPI]
+    if(name === 'sensoryEvaluationKPI') {
+      cloned[parentIndex] = {
+        ...cloned[parentIndex],
+        sensoryEvaluationKPI: value,
+      }
+    } else {
+      cloned[parentIndex]['description'][childIndex] = {
+        ...cloned[parentIndex]['description'][childIndex],
+        [name]: value
+      };
+    }
+    setSensoryKPIs(cloned);
+  }
+
+  const addKPI = () => {
+    setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '', id: 0 }]);
+  }
+
   const setProductData = () => {
     if (productData) {
-      if (currentUser && currentUser.id !== productData.user_id) {
-        dispatch(
-          pushAlertMessage({
-            type: 'error',
-            message: "You don't have permission to edit this product.",
-          })
-        );
-        navigate('/', { replace: true });
-      }
       const productStateData: productDataInterfaceType =
         getProductStateData(productData);
       setState((prevState) => ({ ...prevState, ...productStateData }));
@@ -155,6 +286,7 @@ export const EditProduct = () => {
       food_category_id,
       description,
       product_photos,
+      is_test
     } = productData;
     const existing_images = [] as UserProductPhotosInterface[];
     let defaultId = undefined as number | undefined;
@@ -174,6 +306,7 @@ export const EditProduct = () => {
       defaultImage: { type: 'existing', id: defaultId },
       defaultImageId: defaultId,
       image_files: [],
+      is_test: !!is_test
     };
   };
 
@@ -216,6 +349,139 @@ export const EditProduct = () => {
     event.target.files = null;
   };
 
+  const addTeamMember = () => {
+    setTeamMembers([...teamMembers, {roleId: 0, userId: []}]);
+  }
+
+  const handleSelectTeam = async(e: any, index: number) => {
+    setTeamMemberError('')
+    const { value, name } = e.target;
+    const cloned = [...teamMembers];
+    if(name === 'product_team_member_value') {
+      if(value.length > 3) {
+        setTeamMemberError('There can be max 3 user per-role')
+        return;
+      }
+      if(cloned[index].userId.length < value.length) {
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
+        setTeamMembers(cloned);
+        return
+      }
+      let deleted: number = 0;
+      cloned[index].userId.forEach((val: any) => {
+        const theOne = value.findIndex((newArrItem: any) => newArrItem.id === val.id);
+        if(theOne === -1 && val.id !== 0) {
+          deleted = (val.id)
+        }
+      })
+      if(deleted) {
+        await dispatch(startAnimation());
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
+
+        dispatch(deleteTeamMember(deleted, async() => {
+          setTeamMembers(cloned);
+          await dispatch(stopAnimation());
+          return
+        }))
+      } else {
+        cloned.splice(index, 1, {roleId: teamMembers[index].roleId, userId: value})
+        setTeamMembers(cloned);
+      }
+    } else {
+      cloned[index] = {
+        ...cloned[index],
+        roleId: value
+      }
+    }
+    setTeamMembers(cloned);
+  }
+
+  const handleSelectKPI = async (e: ReactSelectInterface, index: number, field: string) => {
+    const { value } = e.target;
+    const cloned = [...kpis];
+    setKpiError('')
+    const item = cloned[index];
+    let requireKPIValue = null;
+    if(field === 'kpiListingId') {
+      const listed = kpiListing.find((val: any) => val.id === value)
+      requireKPIValue = listed.is_quantify
+      if(requireKPIValue) {
+        cloned[index] = {
+          ...cloned[index],
+          isQuantify:1,
+          [field]: value
+        }
+        setKPIs(cloned);
+        return
+      } else {
+        cloned[index] = {
+          ...cloned[index],
+          isQuantify: 0,
+          [field]: value
+        }
+        setKPIs(cloned);
+      }
+    } 
+    if(!requireKPIValue) {
+      cloned[index]['kpiValue'] = '';
+    } else {
+      cloned[index]['isQuantify'] = 1
+    }
+    const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!cloned[index].kpiValue :  true) : true
+    if(field === 'kpiLevel' && (!cloned[index].kpiListingId || !(requireKPIValue ? !!cloned[index].kpiValue : true))) {
+      cloned[index] = {
+        ...cloned[index],
+        [field]: value
+      }
+      setKPIs(cloned);
+      return
+    }
+    await dispatch(startAnimation());
+    if(cloned[index].id && cloned[index].kpiListingId && (requireKPIValue ? !!cloned[index].kpiValue :  true)) {
+      // update
+      dispatch(updateKPI({id: cloned[index].id, user_product_id: productId, user_product_kpi_lookup_id: cloned[index].kpiListingId, kpi_level: cloned[index].kpiLevel, kpi_value: cloned[index].kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setKPIs(cloned);
+        await dispatch(stopAnimation());
+      }))
+    } else {
+      // if item ready for retain
+      if(oneValueAvailable) {
+        const teamData = {
+          kpi: [
+            {
+              "user_product_kpi_lookup_id": cloned[index].kpiListingId,
+              "kpi_level": cloned[index].kpiLevel,
+              "kpi_value": cloned[index].kpiValue
+            }
+          ],
+          user_product_id: productId
+        }
+        dispatch(createKPI(teamData, async(status, response) => {
+          if(status) {
+            cloned[index] = {
+              ...cloned[index],
+              id: response.data[0].id,
+              [field]: value,
+            }
+          }
+          setKPIs(cloned);
+          await dispatch(stopAnimation());
+        }))
+      } 
+      else {
+        cloned[index] = {
+          ...cloned[index],
+          [field]: value
+        }
+        setKPIs(cloned);
+        await dispatch(stopAnimation());
+      }
+    }
+  }
   const removeImage = (key: number, defaultImage: boolean) => {
     const image_files = [
       ...state.image_files
@@ -274,6 +540,35 @@ export const EditProduct = () => {
     }));
   };
 
+  const debounceKPIValue = (e, index) => {
+    e.persist()
+    const value = e.target.value
+    const cloned = [...kpis];
+    cloned[index] = {
+      ...cloned[index],
+      kpiValue: value
+    }
+    setKPIs(cloned)
+    if(value === '') {return} 
+    if(distinctUntilChange) {
+      clearTimeout(distinctUntilChange)
+      distinctUntilChange = null;
+    }
+    distinctUntilChange = setTimeout(() => {
+      handleSelectKPI(e, index, 'kpiValue')
+      distinctUntilChange = null;
+    }, 900)
+  }
+  const renderKPIValueField = (value: kpiStateType, index: number) => {
+    const listed = kpis[index]
+    if (listed && listed.isQuantify) {
+      return <div className="col-md-4">
+
+        <input value={value.kpiValue} style={{ width: '100%' }} placeholder="KPI value" type="text" name="kpiValue" onChange={(e) => debounceKPIValue(e, index)} />
+      </div>
+    }
+  }
+
   const handleSelect = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
     setState((prevState) => ({
@@ -288,6 +583,15 @@ export const EditProduct = () => {
   ) => {
     const { name, value } = e.target;
     if (value.length === 0) {
+      setState((prevState) => ({
+        ...prevState,
+        [`${name}_error`]: `${name}.required`,
+      }));
+    }
+  };
+
+  const checkSelectValidation = (name: string) => {
+    if (!state[name] || state[name] === '') {
       setState((prevState) => ({
         ...prevState,
         [`${name}_error`]: `${name}.required`,
@@ -316,6 +620,7 @@ export const EditProduct = () => {
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault();
+
     await UpdateData('productDetail');
   };
 
@@ -328,10 +633,79 @@ export const EditProduct = () => {
 
   const UpdateData = async (redirectTo: string) => {
     if (!validate() || !productId) return null;
-
     const ImageDataChanged = ValidateImageDataChanged(),
       ProductDataChanged = validateChanges(),
       DefaultImageChanged = validateDefaultImageChange();
+      
+      if(state.product_team_lead_id)
+      {
+        await dispatch(
+        updateTeamMember({teamMembers: [{id: state.product_team_lead_id, user_id: state.product_team_lead_user_id, team_member_role_id: 1}]}, () => {
+      }))} else {
+        const teamData = {
+          teamMembers: [
+              {
+                team_member_role_id: productTeamMemberLeadRoleId,
+                user_id: state.product_team_lead_user_id
+              },
+          ],
+          user_product_id: productId
+        }
+        await (dispatch(createTeamMembers(teamData, (status, response) => {
+        })))
+      }
+      const needToUpdateTeamMembers: {team_member_role_id: number, user_id: number, id: number}[] = [];
+      const needToCreateTeamMembers: {team_member_role_id: number, user_id: number}[] = [];
+      teamMembers.forEach(element => {
+        const {roleId, userId} = element;
+        const needToCreate = userId.filter(val => !val.id);
+        const needToUpdate = userId.filter(val => val.id)
+        needToCreate.forEach(user => {
+          needToCreateTeamMembers.push({team_member_role_id: roleId, user_id: user.value})
+        });
+        needToUpdate.forEach(user => {
+          needToUpdateTeamMembers.push({team_member_role_id: roleId, user_id: user.value, id: user.id})
+        });
+      });
+      const teamDataForUpdate = {
+        teamMembers: needToUpdateTeamMembers
+      }
+      const teamDataForCreation = {
+        teamMembers: needToCreateTeamMembers,
+        user_product_id: productId
+      }
+      if(teamDataForUpdate.teamMembers.length) {
+        dispatch(updateTeamMember(teamDataForUpdate, async() => {}))
+      }
+      if(teamDataForCreation.teamMembers.length) {
+        dispatch(createTeamMembers(teamDataForCreation, async() => {}))
+      }
+
+      if(toBeDeletedSensoryEvaluations.length > 0) {
+        dispatch(deleteSensoryEvaluationKPI(toBeDeletedSensoryEvaluations, async() => {}))
+      }
+        let sensoryKPIData = sensoryKPI.filter(val => !val.id).map((val) => {
+          return {description: JSON.stringify(val.description.map((desVal) => {
+            delete desVal.error;
+            return desVal
+          })), user_product_id: productId, sensory_evaluation_kpi: val.sensoryEvaluationKPI}
+        })
+        if(sensoryKPIData.length) {
+
+          await (dispatch(createSensoryKPI({sensoryEvaluations: sensoryKPIData}, (status, kpiResponse) => {
+          })))
+        }
+
+        sensoryKPIData = sensoryKPI.filter(val => val.id).map((val) => {
+          return {description: JSON.stringify(val.description.map((desVal) => {
+            delete desVal.error;
+            return desVal
+          })), user_product_id: productId, sensory_evaluation_kpi: val.sensoryEvaluationKPI, id: val.id}
+        })
+        if(sensoryKPIData.length) {
+          await (dispatch(updateSensoryEvaluationKPI({sensroyEvaluationData: sensoryKPIData}, (status, kpiResponse) => {
+          })))
+        }
 
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
       if (DefaultImageChanged) {
@@ -395,26 +769,27 @@ export const EditProduct = () => {
           );
         }
       }
-
       if (ProductDataChanged) {
         const {
           product_name,
           product_category_id,
           food_category_id,
           product_description,
+          is_test
         } = state;
         startLoading();
         const paramsData: UpdateProductInterface = {
           product_name: product_name.trim(),
           product_category_id: product_category_id,
           food_category_id: food_category_id,
+          is_test,
           product_description: product_description.trim(),
         };
         await dispatch(
           updateProduct(
             productId,
             paramsData,
-            (status: boolean, response: any) => {
+            async(status: boolean, response: any) => {
               if (!status) {
                 response.errors &&
                   _.map(response.errors, (error) => {
@@ -457,6 +832,9 @@ export const EditProduct = () => {
       defaultImage.type === 'existing' && defaultImage.id != defaultImageId
     );
   };
+  const handleIsTestSwitch = (isTested: boolean) => {
+    setState((prevState) => ({ ...prevState, is_test: isTested }));
+  }
 
   const validateChanges = () => {
     if (!productData) return false;
@@ -465,6 +843,7 @@ export const EditProduct = () => {
       product_category_id,
       food_category_id,
       product_description,
+      is_test
     } = state;
     const productStateData: productDataInterfaceType =
       getProductStateData(productData);
@@ -482,6 +861,9 @@ export const EditProduct = () => {
     if (food_category_id !== productStateData.food_category_id) {
       return true;
     }
+    if(is_test !== productStateData.is_test) {
+      return true
+    }
     return false;
   };
 
@@ -494,7 +876,32 @@ export const EditProduct = () => {
       food_category_id_error: '',
       product_description_error: '',
       image_files_error: '',
+      product_team_lead_user_id_error: ''
     }));
+    setTeamMemberError('');
+    setKpiError('')
+
+
+    // sensory kpi errors
+    let sensoryKPIsCloned = [...sensoryKPI];
+    sensoryKPIsCloned = sensoryKPIsCloned.map((val, index) => {
+      if(!val['sensoryEvaluationKPI']) {
+        val.error = 'Please enter kpi value'
+      } else {
+        val.error = ''
+      }
+      const description = val.description.map((desValue, descIndex) => {
+        if(!desValue['key'] || !desValue['value']) {
+          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`
+        } else {
+          desValue.error = ''
+        }
+        return desValue;
+      })
+      val.description = description;
+      return val;
+    })
+    setSensoryKPIs(sensoryKPIsCloned);
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -530,6 +937,34 @@ export const EditProduct = () => {
       }));
       error = true;
     }
+    if (!state.product_team_lead_user_id) {
+      setState((prevState) => ({
+        ...prevState,
+        product_team_lead_user_id_error: 'product_team_lead_user_id.required',
+      }));
+      error = true;
+    }
+    if(teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+      setTeamMemberError('Please select team members')
+      error = true;
+    }
+    const primary = kpis.find((val: kpiStateType) => val.kpiLevel === productPrimaryKPIID);
+    if(!primary) {
+      setKpiError('Please select atleast one primary kpi')
+      error = true;
+    }
+    if (kpis.some((val: kpiStateType) => (!val.kpiListingId))) {
+      setKpiError('Please select kpis')
+      error = true;
+    }
+    for (let i = 0; i < kpis.length; i++) {
+      const listed = kpiListing.find((val: any) => val.id === kpis[i].kpiListingId)
+      if (listed && listed.is_quantify && !kpis[i].kpiValue) {
+        setKpiError('Please enter value for all quantified kpis')
+        error = true;
+        break;
+      }
+    }
     return !error;
   };
 
@@ -563,6 +998,7 @@ export const EditProduct = () => {
             <form id={'login-form'} role="form">
               <div className="row">
                 <div className="col-sm-5 uploadImage uploadImage1">
+                <div className='w-100 Upimg'>
                   <input
                     className="form-control"
                     type="file"
@@ -766,8 +1202,9 @@ export const EditProduct = () => {
                     type={'success'}
                   />
                 </div>
+                </div>
 
-                <div className="col-sm-7 form-section-outer1">
+                <div className="col-sm-7 form-section-outer1 add-product-outer">
                   <div className="row">
                     <div className="col-sm-6">
                       <div className="form-outline mb-4 formInput">
@@ -845,6 +1282,227 @@ export const EditProduct = () => {
                           message={state.food_category_id_error}
                           type={'error'}
                         />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Lead
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_team_lead_user_id}
+                          placeholder={'Select Product Lead'}
+                          name="product_team_lead_user_id"
+                          onChange={handleSelect}
+                          onBlur={() => checkSelectValidation('product_team_lead_user_id')}
+                          required={true}
+                          disabled={state.loading}
+                          options={productTeamMembersOptions}
+                          onFocus={resetErrorMessage}
+                          className={`single-form-select ${
+                            state.product_team_lead_user_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_team_lead_user_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Is Test Product? 
+                        </label>
+                        <Switch onChange={handleIsTestSwitch} checked={state.is_test} />
+                      </div>
+                    </div>
+
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Team Members
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {teamMembers.map((val, index) => {
+                          return <div className="sensory-container productTeam"> <div key={val.roleId} className="row">
+                            <div className="col-sm-6">
+
+                          <Select
+                            value={val.roleId}
+                            placeholder={'Select Role'}
+                            name="product_team_member_role"
+                            onChange={(e) => handleSelectTeam(e, index, 'roleId')}
+                            required={true}
+                            disabled={state.loading}
+                            options={productTeamMemberRolesOptions.filter(role => {
+                              const theOne = teamMembers.find((team, teamIndex) => team.roleId === role.value && teamIndex !== index)
+                              return role.value !== productTeamMemberLeadRoleId && !theOne
+                            })}
+                            className={`single-form-select ${
+                              state.food_category_id_error ? 'error' : ''
+                            }`}
+                          />
+                            </div>
+                            <div className="col-sm-6">
+
+<MultipleSelect
+                          disabled={state.loading}
+                          placeholder={'Add Members'}
+                          name={'product_team_member_value'}
+                          className={'multi-select-tag'}
+                          onChange={(e) => handleSelectTeam(e, index, 'userId')}
+                          selected={val.userId.map(val =>{return {value: val.value, label: val.label, id: val.id}})}
+                          options={productTeamMembersOptions}
+                        />
+
+                            </div>
+                          </div>
+                          </div>
+                        })}
+                        {teamMemberError && 
+                        <MessageAlertDiv
+                        message={teamMemberError}
+                        type={'error'}
+                      />}
+                      <button className="btn btn-primary small-btn  " onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
+                      <i className="fa-solid fa-plus"></i>  Add
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Sensory Evaluation KPI
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        {sensoryKPI.map((val, index) => {
+                          return <div className="row mb-2 sensory-container">
+                            <div className="col-md-3">
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              {val.error &&
+                          <MessageAlertDiv
+                            message={val.error}
+                            type={'error'}
+                          />}
+                            </div>
+
+                            <div className="col-md-9"> 
+                            <div className={`${val.description.length ? 'kpibox-outer' : ''}`}>
+                              {Array.isArray(val.description) && val.description.map((descriptionValue, childIndex) => {
+                                return <div className="row kpibox">
+                                  <div className="col-md-5 ">
+                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+
+                                  </div>
+                                  <div className="col-md-5">
+
+                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                  </div>
+                                  <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPIChild(index, childIndex)} aria-hidden="true"></i>
+                            </div>
+                            {descriptionValue.error &&
+                          <MessageAlertDiv
+                            message={descriptionValue.error}
+                            type={'error'}
+                          />}
+                                </div>
+                              })}
+                              </div>
+                              <div className="row">
+                            <div className="col-md-12 d-flex">
+                            <button className="btn btn-primary small-btn  me-3" onClick={() => addSensoryKPIChild(index)} type="button">
+                            <i className="fa-solid fa-plus"></i>    Add an Item
+                        </button>
+                        <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
+                            </div>
+                            </div>
+                            </div>
+                            
+                          </div>
+                        })}
+                        <div className="col-md-12">
+                            <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
+                            <i className="fa-solid fa-plus"></i> Add Sensory KPI 
+                        </button>
+                              {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
+                            </div>
+                      </div>
+                    </div>
+
+                    <div className="col-sm-12">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product KPIs
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                       
+                        {kpis.map((val, index) => {
+                          return  <div className={`row mb-2 ${kpis.length ? 'sensory-container' : ''}`}> <div className="row">
+                            <div className="col-md-4">
+
+                              <Select
+                                value={val.kpiLevel}
+                                placeholder={'Select KPI'}
+                                name="kpi_level"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiLevel')}
+                                required={true}
+                                disabled={state.loading}
+                                options={[
+                                  {
+                                    label: 'Primary',
+                                    value: 0
+                                  },
+                                  {
+                                    label: 'Secondary',
+                                    value: 1
+                                  },
+                                  {
+                                    label: 'Ternary',
+                                    value: 2
+                                  }
+                                ]}
+                              />
+                            </div>
+
+                            <div className="col-md-4">
+                              <Select
+                                value={val.kpiListingId}
+                                placeholder={'Select KPI'}
+                                name="kpi"
+                                onChange={(e) => handleSelectKPI(e, index, 'kpiListingId')}
+                                required={true}
+                                disabled={state.loading}
+                                options={productKPIListingOptions}
+                              />
+                            </div>
+                            {
+                              renderKPIValueField(val, index)
+                            }
+                            {/* <div className="col-md-2">
+
+                              <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
+                            </div> */}
+                          </div>
+                          </div>
+                        })}
+
+
+{kpiError &&
+                          <MessageAlertDiv
+                            message={kpiError}
+                            type={'error'}
+                          />}
+                        <button className="btn btn-primary small-btn" onClick={addKPI} type="button">
+                        <i className="fa-solid fa-plus"></i> Add 
+                        </button>
                       </div>
                     </div>
 

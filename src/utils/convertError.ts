@@ -21,6 +21,7 @@ const errors = {
   'product.updated': 'Product data updated successfully.',
   'product.deleted': 'Product deleted successfully.',
   'product_name.required': 'Product Label Name is required.',
+  'product_team_lead_user_id.required': 'Product Team Lead is required.',
   'product_category_id.required': 'Product Category is required.',
   'food_category_id.required': 'Food Category is required.',
   'product_description.required': 'Product Description is required.',
@@ -70,6 +71,18 @@ const errors = {
   'comment.length': 'Comment cannot be less than 100 characters.',
   'Invalid Product Id': 'Product does not exist.',
   'permission.denied': `You don't have permission.`,
+  'kpi.preparedByUserIdError': 'Prepared By is required',
+  'kpi.preparedBy': 'Prepared By is required',
+  'kpi.conductedByUserIdError': 'Conducted By is required',
+  'kpi.approvedByUserIdError': 'Approved By is required',
+  'kpi.formulationResultError': 'Formulation result is required',
+  'kpi.preparationStepsError': 'preparation steps is required',
+  'kpi.kpisError': 'Kpi selection is required',
+  'trial.created': 'Formulation trial has been saved',
+  'trial_kpi_value.required': 'KPI value is required',
+  'trial_user_id.required': 'Please select the user',
+  'trial_user_name.required': 'Please enter user name',
+  'trial_kpi_id.required': 'Please select sensory KPI'
 };
 
 export const convertError = (value: string) => {
