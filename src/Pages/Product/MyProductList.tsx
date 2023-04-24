@@ -3,11 +3,11 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories, USERS_ROLES_CHARAKA_ADMIN } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import {Camelize, encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
+import { Camelize, encrypt, GetCategoryName, Loader, S3ProductImage } from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
 import Switch from "react-switch";
-import {DecodeEntities} from '../../helper'
+import { DecodeEntities } from '../../helper'
 export const MyProductList = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
@@ -15,7 +15,7 @@ export const MyProductList = () => {
     const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
-        async function getData(){
+        async function getData() {
             await setLoading(true);
             await dispatch(getProductCategories());
             await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true }));
@@ -30,7 +30,7 @@ export const MyProductList = () => {
     const [isCharakAdmin, setIsCarakAdmin] = useState(false);
     const userDetails = useAppSelector((state) => state.auth.userDetails);
     useEffect(() => {
-        if(userDetails) {
+        if (userDetails) {
             setIsCarakAdmin(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN))
         }
     }, [userDetails])
@@ -49,13 +49,13 @@ export const MyProductList = () => {
             config: CONFIRMATION_BOX,
             options: {
                 confirmationText: `Are you sure you want to delete product (${productName})?`,
-                submit: ()=> softDelete(id)
+                submit: () => softDelete(id)
             }
         }));
     }
 
-    const softDelete = (id: number) =>{
-        dispatch(deleteProduct({id: id}));
+    const softDelete = (id: number) => {
+        dispatch(deleteProduct({ id: id }));
         dispatch(closeDialog());
     }
 
@@ -77,11 +77,11 @@ export const MyProductList = () => {
     const handleSwitch = async (checked: boolean) => {
         setIsTest(checked);
         await setLoading(true);
-            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, isTest: checked }));
-            await setLoading(false);
+        await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, isTest: checked }));
+        await setLoading(false);
     }
 
-    return(
+    return (
         <>
             <section className="main-section">
                 <div className="container">
@@ -91,31 +91,31 @@ export const MyProductList = () => {
                                 My Products ({totalProducts})
                             </h2>
                             <form className="search-form ms-auto position-relative">
-                                <input type="text"
-                                       placeholder="Search an  product"
-                                       name="search"
-                                       disabled={!(totalProducts > 0 || search)}
-                                       onChange={handleChange} />
-                                <button className="background-transparent" onClick={handleSearch}>
-                                    <img src={Images.SearchSvg} alt=""/>
-                                </button>
-                                <div className="d-inline-flex align-items-center">
+                                {!isCharakAdmin && <div className="d-inline-flex align-items-center me-3">
 
-                                {!isCharakAdmin && <><label>Show only Test </label>
-                                <Switch onChange={handleSwitch} checked={isTest} uncheckedIcon={false} checkedIcon={false}/></>}
-                                </div>
+                                    <><label className="fw-bold me-2">Show only Test </label>
+                                        <Switch onChange={handleSwitch} checked={isTest} uncheckedIcon={false} checkedIcon={false} /></>
+                                </div>}
+                                <input type="text"
+                                    placeholder="Search an  product"
+                                    name="search"
+                                    disabled={!(totalProducts > 0 || search)}
+                                    onChange={handleChange} />
+                                <button className="background-transparent" onClick={handleSearch}>
+                                    <img src={Images.SearchSvg} alt="" />
+                                </button>
                             </form>
                         </div>
 
                         <InfiniteScroll className="row"
-                                        dataLength={products.length || 0}
-                                        next={loadNextData}
-                                        hasMore={products.length !== totalProducts}
-                                        loader={<Loader loading={!loading} />}>
+                            dataLength={products.length || 0}
+                            next={loadNextData}
+                            hasMore={products.length !== totalProducts}
+                            loader={<Loader loading={!loading} />}>
                             <ProductItems products={products}
-                                          onDelete={deleteProductItem}
-                                          loading={loading}
-                                          productCategories={productCategories} />
+                                onDelete={deleteProductItem}
+                                loading={loading}
+                                productCategories={productCategories} />
                         </InfiniteScroll>
 
                     </div>
@@ -133,37 +133,37 @@ interface ProductItemsProps {
     loading: boolean;
 }
 
-const ProductItems = (props: ProductItemsProps) =>{
+const ProductItems = (props: ProductItemsProps) => {
     const { products, onDelete, productCategories, loading } = props;
 
-    if(loading){
-        return(<Loader loading={loading}/>)
+    if (loading) {
+        return (<Loader loading={loading} />)
     }
-    return(
+    return (
         <>
             {
                 products.length > 0 ? products.map((product: ProductInterface, index: number) => {
-                        let product_photos = product.product_photos;
-                        let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
-                        return(
-                            <div className="col-sm-6 col-md-3 products" key={index}>
-                                <div className="slider-inner-product slider-inner my-product-screen">
-                                    <Link to={`/productDetail/${product.id}`}>
-                                        <S3ProductImage image={imageObject}
-                                                        src={Images.DefaultProduct}
-                                                        className="product-image" alt=""/>
-                                    </Link>
-                                    <div className={`overlay-text`}>
-                                        <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
-                                            <img src={Images.DeleteSvg} alt=""/>
-                                        </button>
-                                        <p className="text-capitalize">{DecodeEntities(product.product_name).toLowerCase()}</p>
-                                        <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
-                                    </div>
+                    let product_photos = product.product_photos;
+                    let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
+                    return (
+                        <div className="col-sm-6 col-md-3 products" key={index}>
+                            <div className="slider-inner-product slider-inner my-product-screen">
+                                <Link to={`/productDetail/${product.id}`}>
+                                    <S3ProductImage image={imageObject}
+                                        src={Images.DefaultProduct}
+                                        className="product-image" alt="" />
+                                </Link>
+                                <div className={`overlay-text`}>
+                                    <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
+                                        <img src={Images.DeleteSvg} alt="" />
+                                    </button>
+                                    <p className="text-capitalize">{DecodeEntities(product.product_name).toLowerCase()}</p>
+                                    <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
                                 </div>
                             </div>
-                        )
-                    }) :
+                        </div>
+                    )
+                }) :
                     (<div className="col-12 text-center">
                         <h3>No Data Found</h3>
                     </div>)

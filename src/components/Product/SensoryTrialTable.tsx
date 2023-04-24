@@ -64,7 +64,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                 <td scope="col">
                   {val.sensory_evaluation_kpi_user_name}
                 </td>
-                <td colSpan={2} scope="col" className="text-end">
+                <td colSpan={2} scope="col" >
               
                   <Link
                     className="tableBtn cursor-pointer"
