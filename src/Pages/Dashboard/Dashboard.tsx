@@ -1,5 +1,5 @@
 import {useAppDispatch, useAppSelector} from "../../hooks";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {
     getSharedProductData,
     getProductData,
@@ -7,7 +7,8 @@ import {
     getAdditivesData,
     getPlantsData,
     getTrendingReplacementData,
-    getProductCategories
+    getProductCategories,
+    USERS_ROLES_CHARAKA_ADMIN
 } from "../../slices";
 import {
     AdditiveSwiper,
@@ -23,19 +24,9 @@ import * as Images from '../../assets/images';
 export const Dashboard = () => {
     const dispatch = useAppDispatch();
 
-    useEffect(() => {
-        async function UseEffect() {
-            await dispatch(getProductCategories());
-            await dispatch(getProductData());
-            await dispatch(getSharedProductData());
-            await dispatch(getPopularProductData());
-            await dispatch(getAdditivesData());
-            await dispatch(getPlantsData());
-            await dispatch(getTrendingReplacementData());
-        }
-
-        UseEffect();
-    }, []);
+    // useEffect(() => {
+        
+    // }, []);
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const {
@@ -46,6 +37,22 @@ export const Dashboard = () => {
         plants,
         trendingReplacement
     } = useAppSelector((state) => state.dashboard);
+
+    // const [isCharakAdmin, setIsCarakAdmin] = useState(false);
+    const userDetails = useAppSelector((state) => state.auth.userDetails);
+    useEffect(() => {
+        if (userDetails) {
+            (async () => {
+                await dispatch(getProductCategories());
+                await dispatch(getProductData(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN)))
+                await dispatch(getSharedProductData());
+                await dispatch(getPopularProductData());
+                await dispatch(getAdditivesData());
+                await dispatch(getPlantsData());
+                await dispatch(getTrendingReplacementData());
+            })()
+        }
+    }, [userDetails])
 
     return (
         <>

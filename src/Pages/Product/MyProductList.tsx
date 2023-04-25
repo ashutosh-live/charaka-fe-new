@@ -14,21 +14,21 @@ export const MyProductList = () => {
     const [isTest, setIsTest] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
 
+    const userDetails = useAppSelector((state) => state.auth.userDetails);
     useEffect(() => {
         async function getData() {
             await setLoading(true);
             await dispatch(getProductCategories());
-            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true }));
+            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : {isTest}) }));
             await setLoading(false);
         }
-        if (!search) {
+        if (!search && userDetails) {
             getData();
         }
-    }, [search])
+    }, [search, userDetails])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
     const [isCharakAdmin, setIsCarakAdmin] = useState(false);
-    const userDetails = useAppSelector((state) => state.auth.userDetails);
     useEffect(() => {
         if (userDetails) {
             setIsCarakAdmin(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN))
@@ -40,7 +40,7 @@ export const MyProductList = () => {
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, isTest }));
+            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, ...(isCharakAdmin ? {isTest: false} : {isTest}) }));
         }, 500);
     }
 
@@ -68,7 +68,7 @@ export const MyProductList = () => {
         event.preventDefault();
         if (search) {
             await setLoading(true);
-            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : {isTest})}));
             await setLoading(false);
 
         }
