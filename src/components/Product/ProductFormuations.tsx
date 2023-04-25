@@ -47,10 +47,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     loading: false,
   });
 
-  const data = useAppSelector(
+  const data = useAppSelector( 
     (state) => state.searchReplacement.searchReplacementList
   );
 
+  useEffect(() => {
+    const filteredData = FilterReplacementListData(data);
+    setFilteredData(filteredData);
+  }, [data])
   const productFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
