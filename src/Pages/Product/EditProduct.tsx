@@ -1374,7 +1374,7 @@ export const EditProduct = () => {
                         message={teamMemberError}
                         type={'error'}
                       />}
-                      <button className="btn btn-primary small-btn  " onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
+                      <button className="btn btn-primary small-btn btn-outline" onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
                       <i className="fa-solid fa-plus"></i>  Add
                         </button>
                       </div>
@@ -1389,7 +1389,7 @@ export const EditProduct = () => {
                         {sensoryKPI.map((val, index) => {
                           return <div className="row mb-2 sensory-container">
                             <div className="col-md-3">
-                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="Attribute" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
                               {val.error &&
                           <MessageAlertDiv
                             message={val.error}
@@ -1402,12 +1402,12 @@ export const EditProduct = () => {
                               {Array.isArray(val.description) && val.description.map((descriptionValue, childIndex) => {
                                 return <div className="row kpibox">
                                   <div className="col-md-5 ">
-                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key (range)" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
 
                                   </div>
                                   <div className="col-md-5">
 
-                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value (description)" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
                                   </div>
                                   <div className="col-md-2">
 
@@ -1423,7 +1423,7 @@ export const EditProduct = () => {
                               </div>
                               <div className="row">
                             <div className="col-md-12 d-flex">
-                            <button className="btn btn-primary small-btn  me-3" onClick={() => addSensoryKPIChild(index)} type="button">
+                            <button className="btn btn-primary small-btn  me-3 btn-outline" onClick={() => addSensoryKPIChild(index)} type="button">
                             <i className="fa-solid fa-plus"></i>    Add an Item
                         </button>
                         <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
@@ -1434,7 +1434,7 @@ export const EditProduct = () => {
                           </div>
                         })}
                         <div className="col-md-12">
-                            <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
+                            <button className="btn btn-primary small-btn btn-outline" onClick={addSensoryKPI} type="button">
                             <i className="fa-solid fa-plus"></i> Add Sensory KPI 
                         </button>
                               {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
@@ -1509,7 +1509,7 @@ export const EditProduct = () => {
                             message={kpiError}
                             type={'error'}
                           />}
-                        <button className="btn btn-primary small-btn" onClick={addKPI} type="button">
+                        <button className="btn btn-primary btn-outline small-btn" onClick={addKPI} type="button">
                         <i className="fa-solid fa-plus"></i> Add 
                         </button>
                       </div>

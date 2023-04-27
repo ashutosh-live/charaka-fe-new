@@ -40,7 +40,7 @@ import { SensoryTable } from '../../components/Product/SensoryTable';
 import { SensoryForm } from '../../components/Product/SensoryForm';
 import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
-import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId } from '../../slices/productKpis';
+import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -215,6 +215,7 @@ export const ProductFormulationLogs = () => {
       await dispatch(GetProductFormulationById(productFormulationId))
       await dispatch(getKPIByProductId(productId))
       await dispatch(getUsers());
+      await dispatch(getTrialByFormulationId(productFormulationId))
       await dispatch(stopAnimation());
     }
     GetData();
@@ -711,12 +712,6 @@ export const ProductFormulationLogs = () => {
               productId={productId}
             />
 
-{sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
-No Sensory Evaluation found!
-</div>}
-<SensoryForm loading={state.loading} formulationId={productFormulationId}></SensoryForm>
-<SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
-
             <div className="additivesList addLOgs">
               {productFormulationData &&
                 productFormulationData.formulationName && (
@@ -866,7 +861,14 @@ No Sensory Evaluation found!
                     </div>
                   </>
                 )}
+
+
+{sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
+No Sensory Evaluation found!
+</div>}
+<SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
                   <div className="kpi-form row">
+                    <h4>Edit Formulation</h4>
                       <div className="form-outline mb-4 formInput col-sm-6">
                         <label className="form-label" htmlFor="form2Example1">
                           KPI

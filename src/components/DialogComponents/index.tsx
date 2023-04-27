@@ -8,6 +8,7 @@ import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
 import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
+import { SensoryForm } from '../Product/SensoryForm';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -72,6 +73,11 @@ export const EDIT_PRODUCT_FORMULATION = {
   title: 'Edit Product Formulation',
   component: AddProductFormulation,
   className: 'addReplacementGroup-container',
+};
+export const ADD_PRODUCT_SENSORY_TRIAL = {
+  title: 'Add product sensory trial',
+  component: SensoryForm,
+  className: '',
 };
 
 export const ADD_FEEDBACK = {
