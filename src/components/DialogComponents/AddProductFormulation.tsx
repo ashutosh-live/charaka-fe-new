@@ -202,14 +202,25 @@ const AddProductFormulation = (props: Props) => {
       })
     }
   }, [currentEditGroup, nextStep])
+  
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setReplacementGroupData({
-      ...replacementGroupData,
-      [event.currentTarget.name]: event.currentTarget.value,
-    });
+    if(event.currentTarget.value.trim() =="")
+    {
+      setReplacementGroupData({
+        ...replacementGroupData,
+        [event.currentTarget.name]: '',
+      });
+    }else{
+      setReplacementGroupData({
+        ...replacementGroupData,
+        [event.currentTarget.name]: event.currentTarget.value,
+      });
+    }
+  
   };
+  
 
   const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value: groupDataId } = event.currentTarget;

@@ -90,6 +90,7 @@ export const EditProduct = () => {
   const params = useParams();
   const location = useLocation();
   const productId = +params.product_id;
+  const [senSoryError, setSensoryError] = useState('');
   let existingProductData = null as any;
 
   const [state, setState] = useState<productStateType>({
@@ -810,7 +811,12 @@ export const EditProduct = () => {
       navigateToProduct(redirectTo, true);
     }
   };
-
+  const handleFocus = (e: any) => {
+    const { name, value } = e.target;
+    if (name === 'sensoryEvaluationKPI' && value !== '') {
+      setSensoryError('');
+    }
+  };
   const navigateToUploadLabel = (replace?: boolean) => {
     const { product_id: encryptedProductId } = params;
     navigate(`/uploadLabel/${encryptedProductId}`, { replace: !!replace });
@@ -884,24 +890,49 @@ export const EditProduct = () => {
 
     // sensory kpi errors
     let sensoryKPIsCloned = [...sensoryKPI];
+
+    if (!sensoryKPIsCloned.length) {
+      setSensoryError('Please Enter Sensory Evaluation');
+      error = true;
+    }
+
     sensoryKPIsCloned = sensoryKPIsCloned.map((val, index) => {
-      if(!val['sensoryEvaluationKPI']) {
-        val.error = 'Please enter kpi value'
+      if (!val['sensoryEvaluationKPI']) {
+        val.error = 'Please enter kpi value';
       } else {
-        val.error = ''
+        val.error = '';
       }
       const description = val.description.map((desValue, descIndex) => {
-        if(!desValue['key'] || !desValue['value']) {
-          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`
+        if (!desValue['key'] || !desValue['value']) {
+          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`;
         } else {
-          desValue.error = ''
+          desValue.error = '';
         }
+    
         return desValue;
-      })
+      });
       val.description = description;
+    
+      if (val.error !== '') {
+        error = true;
+      }
+      if (val.description.length === 0) {
+        error = true;
+      }
+    
+      for (const descObj of val.description) {
+        if (!descObj.key || !descObj.value) {
+          error = true;
+          break;
+        }
+      }
+    
       return val;
-    })
-    setSensoryKPIs(sensoryKPIsCloned);
+    });
+    
+    if (!error) {
+      setSensoryKPIs(sensoryKPIsCloned);
+    }
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -1389,7 +1420,7 @@ export const EditProduct = () => {
                         {sensoryKPI.map((val, index) => {
                           return <div className="row mb-2 sensory-container">
                             <div className="col-md-3">
-                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onFocus={handleFocus} onChange={(e) => handleSensoryEvaluation(e, index)} />
                               {val.error &&
                           <MessageAlertDiv
                             message={val.error}
@@ -1433,6 +1464,12 @@ export const EditProduct = () => {
                             
                           </div>
                         })}
+                          {senSoryError && (
+                        <MessageAlertDiv
+                          message={senSoryError}
+                          type={'error'}
+                        />
+                      )}
                         <div className="col-md-12">
                             <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
                             <i className="fa-solid fa-plus"></i> Add Sensory KPI 
