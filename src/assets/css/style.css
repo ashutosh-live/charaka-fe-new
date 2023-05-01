@@ -920,11 +920,11 @@ footer a {
 
 .formInput input.form-control,
 .formInput .form-select {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
   border-radius: 250px;
   background: transparent;
-  height: 50px;
+  height: 40px;
   box-shadow: none !important;
   padding: 0 20px;
 }
@@ -934,7 +934,7 @@ footer a {
     box-sizing: border-box;
     border-radius: 250px;
     background: #fff;
-    min-height: 44px;
+    min-height: 40px;
     box-shadow: none !important;
     padding: 0 1px 0 12px;
 }
@@ -943,7 +943,7 @@ footer a {
   height: auto !important;
 }
 .small-btn {
-  padding: 10px 28px !important;
+  padding: 8px 35px !important;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -981,7 +981,7 @@ footer a {
 }
 
 .formInput textarea {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
   border-radius: 8px;
   background: transparent;
@@ -990,18 +990,28 @@ footer a {
 }
 
 .btn-primary {
-  padding: 13px 50px;
+  padding: 8px 35px;
   border-radius: 30px;
-  background: #5e8e22 !important;
+  background: #5e8e22 ;
   font-weight: 700;
   font-size: 14px;
   line-height: 20px;
   box-shadow: none !important;
-  border: 2px solid #5e8e22 !important;
+  border: 1px solid #5e8e22;
+}
+
+.btn-primary.btn-outline{
+  color: #5e8e22;
+  background-color: transparent;
 }
 
 i.opacity-0 {
   opacity: 0;
+}
+
+div.sensoryForm .modal-dialog .modal-content {
+  overflow-y: auto;
+  max-height: 80vh;
 }
 
 .btn-primary:focus,
@@ -1012,7 +1022,7 @@ i.opacity-0 {
 }
 
 .btn-outline {
-  padding: 13px 45px;
+  padding: 8px 35px;
   border-radius: 30px;
   background: transparent;
   font-weight: 700;
@@ -1020,7 +1030,7 @@ i.opacity-0 {
   color: #5e8e22;
   line-height: 20px;
   box-shadow: none !important;
-  border: 2px solid #5e8e22;
+  border: 1px solid #5e8e22;
 }
 
 label.labelBtn {
@@ -1037,7 +1047,7 @@ label.labelBtn {
 
 .disabledBtn {
   background: rgba(94, 142, 34, 0.4);
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   pointer-events: none;
 }
 
@@ -2259,7 +2269,7 @@ span.addList:hover {
 
 .wkModal .btn-outline,
 .wkModal .btn-primary {
-  padding: 13px 35px;
+  padding: 8px 35px;
 }
 .fmtBold {
   font-weight: 600 !important;
@@ -3437,10 +3447,10 @@ th.mw-170px {
   font-weight: 400 !important;
   font-size: 16px !important;
   line-height: 22px !important;
-  border: 2px solid #bdbdbd !important;
+  border: 1px solid #bdbdbd !important;
   box-sizing: border-box;
   background: transparent;
-  min-height: 50px !important;
+  min-height: 40px !important;
   box-shadow: none !important;
   padding: 0 0 0 5px;
 }
@@ -7028,4 +7038,10 @@ label.disabled {
 .kpibox + .kpibox
 {
   border-top: 1px solid #e5e5e566;
+}
+
+@media (min-width: 576px){
+  .sensoryForm .modal-dialog {
+    max-width: 670px;
+  }
 }

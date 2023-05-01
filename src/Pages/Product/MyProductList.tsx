@@ -11,7 +11,7 @@ import { DecodeEntities } from '../../helper'
 export const MyProductList = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
-    const [isTest, setIsTest] = useState<boolean>(false);
+    const [hideTest, setHideTest] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
 
     const userDetails = useAppSelector((state) => state.auth.userDetails);
@@ -19,10 +19,11 @@ export const MyProductList = () => {
         async function getData() {
             await setLoading(true);
             await dispatch(getProductCategories());
-            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : {isTest}) }));
+            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true, ...((userDetails as any).roleIds.includes(USERS_ROLES_CHARAKA_ADMIN) ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
             await setLoading(false);
         }
         if (!search && userDetails) {
+            debugger
             getData();
         }
     }, [search, userDetails])
@@ -40,7 +41,8 @@ export const MyProductList = () => {
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, ...(isCharakAdmin ? {isTest: false} : {isTest}) }));
+            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
+            // dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false,  }));
         }, 500);
     }
 
@@ -68,16 +70,16 @@ export const MyProductList = () => {
         event.preventDefault();
         if (search) {
             await setLoading(true);
-            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : {isTest})}));
+            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null))}));
             await setLoading(false);
 
         }
     }
 
     const handleSwitch = async (checked: boolean) => {
-        setIsTest(checked);
+        setHideTest(checked);
         await setLoading(true);
-        await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, isTest: checked }));
+        await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(checked ? {isTest: false} : null) }));
         await setLoading(false);
     }
 
@@ -93,8 +95,8 @@ export const MyProductList = () => {
                             <form className="search-form ms-auto position-relative">
                                 {!isCharakAdmin && <div className="d-inline-flex align-items-center me-3">
 
-                                    <><label className="fw-bold me-2">Show only Test </label>
-                                        <Switch onChange={handleSwitch} checked={isTest} uncheckedIcon={false} checkedIcon={false} /></>
+                                    <><label className="fw-bold me-2">Hide Test </label>
+                                        <Switch onChange={handleSwitch} checked={hideTest} uncheckedIcon={false} checkedIcon={false} /></>
                                 </div>}
                                 <input type="text"
                                     placeholder="Search an  product"

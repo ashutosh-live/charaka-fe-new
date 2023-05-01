@@ -19,6 +19,7 @@ import {
     TrendingReplacementSwiper,
     SwiperContainer
 } from "../../components/Swiper";
+import Switch from "react-switch";
 import * as Images from '../../assets/images';
 
 export const Dashboard = () => {
@@ -50,9 +51,16 @@ export const Dashboard = () => {
                 await dispatch(getAdditivesData());
                 await dispatch(getPlantsData());
                 await dispatch(getTrendingReplacementData());
+                setIsCarakAdmin(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN))
             })()
         }
     }, [userDetails])
+    const [hideTest, setHideTest] = useState(false);
+    const [isCharakAdmin, setIsCarakAdmin] = useState(false);
+    const handleSwitchChange = async (checked: boolean) => {
+        setHideTest(checked);
+        await dispatch(getProductData(checked));
+    }
 
     return (
         <>
@@ -60,6 +68,12 @@ export const Dashboard = () => {
             <SwiperContainer url={'/products'}
                              show={products && products.length > 0}
                              title={"My Products"}>
+                                {!isCharakAdmin && <div className="form-outline mb-4 formInput d-flex align-items-center" style={{columnGap: '15px'}}>
+                        <label className="form-label m-0 w-auto" htmlFor="form2Example1">
+                          Hide Test
+                        </label>
+                                <Switch onChange={handleSwitchChange} checked={hideTest} />
+                                </div>}
                 <ProductSwiper products={products}
                                productCategories={productCategories}
                                showDelete={false}/>
