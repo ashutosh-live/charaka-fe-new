@@ -29,13 +29,12 @@
 }
 
 .sensory-container {
-    border: 1px solid #e5e5e5;
+    border: 1px solid #e5e5e566;
     border-radius: 12px;
     padding: 1rem 0;
-    background: #f3f3f373;
+    background: #f3f3f33b;
     position: relative;
 }
-
 .sensory-container .text-danger {
     font-size: 12px;
     margin-left: 0 !important;

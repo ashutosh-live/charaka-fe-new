@@ -80,7 +80,7 @@ const errors = {
   'kpi.kpisError': 'Kpi selection is required',
   'trial.created': 'Formulation trial has been saved',
   'trial_kpi_value.required': 'KPI value is required',
-  'trial_user_id.required': 'Please select the user',
+  'trial_user_id.required': 'Please either select the user or enter username',
   'trial_user_name.required': 'Please enter user name',
   'trial_kpi_id.required': 'Please select sensory KPI'
 };

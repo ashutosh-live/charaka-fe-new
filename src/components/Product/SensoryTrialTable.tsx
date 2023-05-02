@@ -4,12 +4,23 @@ import { useAppDispatch } from "../../hooks";
 import { openDialog } from "../../slices";
 import { deleteFormulationTrial, getSensoryTrialForEdit, getTrialByFormulationId } from "../../slices/productKpis";
 import { CONFIRMATION_BOX } from "../DialogComponents";
+import { ADD_PRODUCT_SENSORY_TRIAL } from "../DialogComponents";
 
 export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any>, formulationId: number}) => {
     const { productFormulationTrialList, formulationId } = props;
     const dispatch = useAppDispatch();
-    const handleEdit = (index: number) => {
+    const handleEdit = (index: number, configSettings: any) => {
         dispatch(getSensoryTrialForEdit(productFormulationTrialList[index]))
+        dispatch(
+          openDialog({
+            config: configSettings,
+            options: {
+              formulationId,
+              className: 'sensoryForm',
+              
+            },
+          })
+        );
     }
     const handleDelete = (formulationTrialId: number) => {
         dispatch(
@@ -26,11 +37,34 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
           })
         );
       };
-    return <table className="table withoutStrips my-5">
+      // EDIT_PRODUCT_FORMULATION, clickedGroup
+      const openAddTrialModal = (
+        configSettings: any,
+        // editGroup: any
+      ) => {
+        dispatch(
+          openDialog({
+            config: configSettings,
+            options: {
+              className: 'sensoryForm',
+              formulationId,
+              
+            },
+          })
+        );
+      };
+
+
+    return <>
+    
+    <div className="d-flex flex-wrap mb-4 align-items-center">
+          <h4 className="m-0">Formulation Trials</h4>
+          <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Create</button>
+    </div>
+
+    <div className="table-responsive">
+    <table className="table withoutStrips mt-0 my-5">
     <thead>
-      <tr>
-        <th scope="col">Formulation Trials</th>
-      </tr>
       <tr>
         <th>
             S.no
@@ -59,12 +93,12 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                   {val.sensory_evaluation_kpi_value}
                 </td>
                 <td scope="col">
-                  {`${val.first_name} ${val.last_name || ''}`}
+                  {val.first_name ? val.first_name +' '+ (val.last_name || '') : '-'}
                 </td>
                 <td scope="col">
-                  {val.sensory_evaluation_kpi_user_name}
+                  {val.sensory_evaluation_kpi_user_name || '-'} 
                 </td>
-                <td colSpan={2} scope="col" className="text-end">
+                <td colSpan={2} scope="col" >
               
                   <Link
                     className="tableBtn cursor-pointer"
@@ -74,7 +108,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                       src={Images.EditSvg}
                       alt={Images.EditSvg}
                       aria-hidden={true}
-                      onClick={() => handleEdit(index)}
+                      onClick={() => handleEdit(index, ADD_PRODUCT_SENSORY_TRIAL)}
                     />
                   </Link>
 
@@ -113,4 +147,6 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
       )}
     </tbody>
   </table>
+    </div>
+  </>
 }

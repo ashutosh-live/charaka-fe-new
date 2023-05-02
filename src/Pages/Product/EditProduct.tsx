@@ -997,6 +997,129 @@ export const EditProduct = () => {
 
             <form id={'login-form'} role="form">
               <div className="row">
+                
+
+                <div className="col-sm-7 form-section-outer1 add-product-outer">
+                  <div className="row">
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="test1">
+                          Product Label Name
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter Product Name"
+                          className={`form-control ${
+                            state.product_name_error ? 'error' : ''
+                          }`}
+                          name="product_name"
+                          required={true}
+                          maxLength={50}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          onChange={handleChange}
+                          disabled={state.loading}
+                          value={state.product_name}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_name_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Category
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_category_id}
+                          name="product_category_id"
+                          onChange={handleSelect}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          required={true}
+                          disabled={state.loading}
+                          options={productCategoryOptions}
+                          className={`single-form-select ${
+                            state.product_category_id_error ? 'error' : ''
+                          }`}
+                          
+                        />
+                        <MessageAlertDiv
+                          message={state.product_category_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Food Category
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.food_category_id}
+                          name="food_category_id"
+                          onChange={handleSelect}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          required={true}
+                          disabled={state.loading}
+                          options={foodCategoryOptions}
+                          className={`single-form-select ${
+                            state.food_category_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.food_category_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Lead
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_team_lead_user_id}
+                          placeholder={'Select Product Lead'}
+                          name="product_team_lead_user_id"
+                          onChange={handleSelect}
+                          onBlur={() => checkSelectValidation('product_team_lead_user_id')}
+                          required={true}
+                          disabled={state.loading}
+                          options={productTeamMembersOptions}
+                          onFocus={resetErrorMessage}
+                          className={`single-form-select ${
+                            state.product_team_lead_user_id_error ? 'error' : ''
+                          }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_team_lead_user_id_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Is Test Product? 
+                        </label>
+                        <Switch onChange={handleIsTestSwitch} checked={state.is_test} />
+                      </div>
+                    </div>
+
+
+                  </div>
+                </div>
                 <div className="col-sm-5 uploadImage uploadImage1">
                 <div className='w-100 Upimg'>
                   <input
@@ -1203,130 +1326,12 @@ export const EditProduct = () => {
                   />
                 </div>
                 </div>
+                <div className='col-sm-12 mt-3'>
 
-                <div className="col-sm-7 form-section-outer1 add-product-outer">
-                  <div className="row">
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="test1">
-                          Product Label Name
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Enter Product Name"
-                          className={`form-control ${
-                            state.product_name_error ? 'error' : ''
-                          }`}
-                          name="product_name"
-                          required={true}
-                          maxLength={50}
-                          onBlur={checkValidation}
-                          onFocus={resetErrorMessage}
-                          onChange={handleChange}
-                          disabled={state.loading}
-                          value={state.product_name}
-                        />
-                        <MessageAlertDiv
-                          message={state.product_name_error}
-                          type={'error'}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                          Product Category
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <Select
-                          value={state.product_category_id}
-                          name="product_category_id"
-                          onChange={handleSelect}
-                          onBlur={checkValidation}
-                          onFocus={resetErrorMessage}
-                          required={true}
-                          disabled={state.loading}
-                          options={productCategoryOptions}
-                          className={`single-form-select ${
-                            state.product_category_id_error ? 'error' : ''
-                          }`}
-                        />
-                        <MessageAlertDiv
-                          message={state.product_category_id_error}
-                          type={'error'}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                          Food Category
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <Select
-                          value={state.food_category_id}
-                          name="food_category_id"
-                          onChange={handleSelect}
-                          onBlur={checkValidation}
-                          onFocus={resetErrorMessage}
-                          required={true}
-                          disabled={state.loading}
-                          options={foodCategoryOptions}
-                          className={`single-form-select ${
-                            state.food_category_id_error ? 'error' : ''
-                          }`}
-                        />
-                        <MessageAlertDiv
-                          message={state.food_category_id_error}
-                          type={'error'}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                          Product Lead
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <Select
-                          value={state.product_team_lead_user_id}
-                          placeholder={'Select Product Lead'}
-                          name="product_team_lead_user_id"
-                          onChange={handleSelect}
-                          onBlur={() => checkSelectValidation('product_team_lead_user_id')}
-                          required={true}
-                          disabled={state.loading}
-                          options={productTeamMembersOptions}
-                          onFocus={resetErrorMessage}
-                          className={`single-form-select ${
-                            state.product_team_lead_user_id_error ? 'error' : ''
-                          }`}
-                        />
-                        <MessageAlertDiv
-                          message={state.product_team_lead_user_id_error}
-                          type={'error'}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                          Is Test Product? 
-                        </label>
-                        <Switch onChange={handleIsTestSwitch} checked={state.is_test} />
-                      </div>
-                    </div>
-
-
-                    <div className="col-sm-12">
+                <div className="col-sm-12">
                       <div className="form-outline mb-4 formInput">
                         <label className="form-label" htmlFor="form2Example1">
                           Product Team Members
-                          <b className="text-danger m-lg-1">*</b>
                         </label>
                         {teamMembers.map((val, index) => {
                           return <div className="sensory-container productTeam"> <div key={val.roleId} className="row">
@@ -1369,7 +1374,7 @@ export const EditProduct = () => {
                         message={teamMemberError}
                         type={'error'}
                       />}
-                      <button className="btn btn-primary small-btn  " onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
+                      <button className="btn btn-primary small-btn btn-outline" onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.length === 3 ||teamMembers.some(val => !val.roleId || !val.userId)}>
                       <i className="fa-solid fa-plus"></i>  Add
                         </button>
                       </div>
@@ -1384,7 +1389,7 @@ export const EditProduct = () => {
                         {sensoryKPI.map((val, index) => {
                           return <div className="row mb-2 sensory-container">
                             <div className="col-md-3">
-                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="Attribute" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
                               {val.error &&
                           <MessageAlertDiv
                             message={val.error}
@@ -1397,12 +1402,12 @@ export const EditProduct = () => {
                               {Array.isArray(val.description) && val.description.map((descriptionValue, childIndex) => {
                                 return <div className="row kpibox">
                                   <div className="col-md-5 ">
-                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key (range)" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
 
                                   </div>
                                   <div className="col-md-5">
 
-                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value (description)" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
                                   </div>
                                   <div className="col-md-2">
 
@@ -1418,7 +1423,7 @@ export const EditProduct = () => {
                               </div>
                               <div className="row">
                             <div className="col-md-12 d-flex">
-                            <button className="btn btn-primary small-btn  me-3" onClick={() => addSensoryKPIChild(index)} type="button">
+                            <button className="btn btn-primary small-btn  me-3 btn-outline" onClick={() => addSensoryKPIChild(index)} type="button">
                             <i className="fa-solid fa-plus"></i>    Add an Item
                         </button>
                         <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
@@ -1429,7 +1434,7 @@ export const EditProduct = () => {
                           </div>
                         })}
                         <div className="col-md-12">
-                            <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
+                            <button className="btn btn-primary small-btn btn-outline" onClick={addSensoryKPI} type="button">
                             <i className="fa-solid fa-plus"></i> Add Sensory KPI 
                         </button>
                               {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
@@ -1469,6 +1474,8 @@ export const EditProduct = () => {
                                     value: 2
                                   }
                                 ]}
+                                className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                              }`}
                               />
                             </div>
 
@@ -1481,6 +1488,8 @@ export const EditProduct = () => {
                                 required={true}
                                 disabled={state.loading}
                                 options={productKPIListingOptions}
+                                className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                              }`}
                               />
                             </div>
                             {
@@ -1500,7 +1509,7 @@ export const EditProduct = () => {
                             message={kpiError}
                             type={'error'}
                           />}
-                        <button className="btn btn-primary small-btn" onClick={addKPI} type="button">
+                        <button className="btn btn-primary btn-outline small-btn" onClick={addKPI} type="button">
                         <i className="fa-solid fa-plus"></i> Add 
                         </button>
                       </div>
@@ -1562,7 +1571,6 @@ export const EditProduct = () => {
                         </button>
                       )}
                     </div>
-                  </div>
                 </div>
               </div>
             </form>

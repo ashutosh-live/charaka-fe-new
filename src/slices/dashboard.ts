@@ -92,8 +92,8 @@ const {
   saveTrendingReplacementData,
 } = dashboardSlice.actions;
 
-export const getProductData = () => async (dispatch: AppDispatch) => {
-  const response = await ProductService.getProducts({ page: 1, limit: 10 });
+export const getProductData = (isAdmin: boolean) => async (dispatch: AppDispatch) => {
+  const response = await ProductService.getProducts({ page: 1, limit: 10, ...(isAdmin ? {isTest: false}: null)});
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {

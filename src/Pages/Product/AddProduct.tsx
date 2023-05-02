@@ -523,119 +523,7 @@ export const AddProduct = () => {
 
             <form id={'login-form'} role="form">
               <div className="row">
-                <div className="col-sm-5 uploadImage uploadImage1">
-                  <div className='w-100 Upimg'>
-                  <input
-                    className="form-control"
-                    type="file"
-                    value=""
-                    accept={'image/png, image/jpg, image/jpeg, image/webp'}
-                    multiple={true}
-                    disabled={state.loading}
-                    id="formFile"
-                    onChange={uploadImage}
-                  />
-                  {!(image_files && image_files.length !== 0) ? (
-                    <>
-                      <label
-                        className={`multipleUpload uploadSec ${state.image_files_error ? 'error' : ''
-                          } uploadBtn1 cursor-pointer`}
-                        htmlFor="formFile"
-                      >
-                        <img className="dummy" src={Images.DummySvg} alt="" />
-                        <div>
-                          <span className="mt-2">UPLOAD PHOTOS</span>
-                        </div>
-                      </label>
-                      <MessageAlertDiv
-                        message={state.image_files_error}
-                        type={'error'}
-                      />
-                    </>
-                  ) : (
-                    <div className="multipleUpload">
-                      <div className="row">
-                        {image_files &&
-                          _.map(image_files, (image, key) => (
-                            <div className="col-sm-4" key={key}>
-                              <div className="multiImg">
-                                <Base64Image className="fullImg" src={image} />
-                                {!state.loading && (
-                                  <>
-                                    {state.defaultImage == key ? (
-                                      <label
-                                        htmlFor="test1"
-                                        className="markDefaultBtn default-marked"
-                                        aria-hidden="true"
-                                      >
-                                        <img src={Images.StarGreenSvg} alt="" />
-                                      </label>
-                                    ) : (
-                                      <Tooltip title="Mark default Image">
-                                        <label
-                                          htmlFor="test1"
-                                          className="markDefaultBtn"
-                                          onClick={() => markDefaultImage(key)}
-                                          aria-hidden="true"
-                                        >
-                                          <img
-                                            src={Images.StarOutlineSvg}
-                                            alt=""
-                                          />
-                                        </label>
-                                      </Tooltip>
-                                    )}
-                                    <Tooltip title="Delete Image">
-                                      <label
-                                        htmlFor="test1"
-                                        className="removeBtn"
-                                        onClick={() => removeImage(key)}
-                                        aria-hidden="true"
-                                      >
-                                        <img
-                                          src={Images.CloseImageIcon}
-                                          alt=""
-                                        />
-                                      </label>
-                                    </Tooltip>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        {image_files.length < 10 && !state.loading && (
-                          <div className="col-sm-4">
-                            <div className="multiImg">
-                              <div className="d-flex align-items-center justify-content-center flex-column">
-                                <Tooltip title="Upload Images">
-                                  <label
-                                    className="uploadBtn1 cursor-pointer"
-                                    htmlFor="formFile"
-                                  >
-                                    <img
-                                      className="dummy"
-                                      src={Images.DummySvg}
-                                      alt=""
-                                    />
-                                    <div>
-                                      <span className="mt-2">Add More</span>
-                                    </div>
-                                  </label>
-                                </Tooltip>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  <MessageAlertDiv
-                    message={'uploadFile.limit.files10.size20mb'}
-                    className={'font-12px'}
-                    type={'success'}
-                  />
-                  </div>
-                </div>
+              
 
                 <div className="col-sm-7 form-section-outer1 add-product-outer">
                   <div className="row">
@@ -761,11 +649,127 @@ export const AddProduct = () => {
                     </div>
 
 
-                    <div className="col-sm-12">
+                  </div>
+                </div>
+                <div className="col-sm-5 uploadImage uploadImage1">
+                  <div className='w-100 Upimg'>
+                  <input
+                    className="form-control"
+                    type="file"
+                    value=""
+                    accept={'image/png, image/jpg, image/jpeg, image/webp'}
+                    multiple={true}
+                    disabled={state.loading}
+                    id="formFile"
+                    onChange={uploadImage}
+                  />
+                  {!(image_files && image_files.length !== 0) ? (
+                    <>
+                      <label
+                        className={`multipleUpload uploadSec ${state.image_files_error ? 'error' : ''
+                          } uploadBtn1 cursor-pointer`}
+                        htmlFor="formFile"
+                      >
+                        <img className="dummy" src={Images.DummySvg} alt="" />
+                        <div>
+                          <span className="mt-2">UPLOAD PHOTOS</span>
+                        </div>
+                      </label>
+                      <MessageAlertDiv
+                        message={state.image_files_error}
+                        type={'error'}
+                      />
+                    </>
+                  ) : (
+                    <div className="multipleUpload">
+                      <div className="row">
+                        {image_files &&
+                          _.map(image_files, (image, key) => (
+                            <div className="col-sm-4" key={key}>
+                              <div className="multiImg">
+                                <Base64Image className="fullImg" src={image} />
+                                {!state.loading && (
+                                  <>
+                                    {state.defaultImage == key ? (
+                                      <label
+                                        htmlFor="test1"
+                                        className="markDefaultBtn default-marked"
+                                        aria-hidden="true"
+                                      >
+                                        <img src={Images.StarGreenSvg} alt="" />
+                                      </label>
+                                    ) : (
+                                      <Tooltip title="Mark default Image">
+                                        <label
+                                          htmlFor="test1"
+                                          className="markDefaultBtn"
+                                          onClick={() => markDefaultImage(key)}
+                                          aria-hidden="true"
+                                        >
+                                          <img
+                                            src={Images.StarOutlineSvg}
+                                            alt=""
+                                          />
+                                        </label>
+                                      </Tooltip>
+                                    )}
+                                    <Tooltip title="Delete Image">
+                                      <label
+                                        htmlFor="test1"
+                                        className="removeBtn"
+                                        onClick={() => removeImage(key)}
+                                        aria-hidden="true"
+                                      >
+                                        <img
+                                          src={Images.CloseImageIcon}
+                                          alt=""
+                                        />
+                                      </label>
+                                    </Tooltip>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        {image_files.length < 10 && !state.loading && (
+                          <div className="col-sm-4">
+                            <div className="multiImg">
+                              <div className="d-flex align-items-center justify-content-center flex-column">
+                                <Tooltip title="Upload Images">
+                                  <label
+                                    className="uploadBtn1 cursor-pointer"
+                                    htmlFor="formFile"
+                                  >
+                                    <img
+                                      className="dummy"
+                                      src={Images.DummySvg}
+                                      alt=""
+                                    />
+                                    <div>
+                                      <span className="mt-2">Add More</span>
+                                    </div>
+                                  </label>
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  <MessageAlertDiv
+                    message={'uploadFile.limit.files10.size20mb'}
+                    className={'font-12px'}
+                    type={'success'}
+                  />
+                  </div>
+                </div>
+                <div className='col-sm-12 mt-3'>
+
+                <div className="col-sm-12">
                       <div className="form-outline mb-4 formInput">
                         <label className="form-label" htmlFor="form2Example1">
                           Product Team Members
-                          <b className="text-danger m-lg-1">*</b>
                         </label>
                         {teamMembers.map((val, index) => {
                           return <div className="sensory-container productTeam"><div className="row ">
@@ -821,7 +825,7 @@ export const AddProduct = () => {
                             message={teamMemberError}
                             type={'error'}
                           />}
-                        <button className="btn btn-primary small-btn" onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
+                        <button className="btn btn-primary small-btn btn-outline" onClick={addTeamMember} type="button" disabled={teamMemberError || teamMembers.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))}>
                         <i className="fa-solid fa-plus"></i> Add 
                         </button>
                       </div>
@@ -836,7 +840,9 @@ export const AddProduct = () => {
                         {sensoryKPI.map((val, index) => {
                           return <div className="row mb-2 sensory-container">
                             <div className="col-md-3">
-                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="KPI value" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} />
+                              <input value={val.sensoryEvaluationKPI} style={{ width: '100%' }} placeholder="Attribute" type="text" name="sensoryEvaluationKPI" onChange={(e) => handleSensoryEvaluation(e, index)} 
+                   
+                              />
                               {val.error &&
                           <MessageAlertDiv
                             message={val.error}
@@ -850,12 +856,12 @@ export const AddProduct = () => {
                               {val.description.map((descriptionValue, childIndex) => {
                                 return <div className="row kpibox">
                                   <div className="col-md-5">
-                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.key} style={{ width: '100%' }} placeholder="key (range)" type="text" name="key" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
 
                                   </div>
                                   <div className="col-md-5">
 
-                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
+                                <input value={descriptionValue.value} style={{ width: '100%' }} placeholder="value (description)" type="text" name="value" onChange={(e) => handleSensoryEvaluation(e, index, childIndex)} />
                                   </div>
                                   <div className="col-md-2">
 
@@ -871,7 +877,7 @@ export const AddProduct = () => {
                               </div>
                               <div className="row">
                             <div className="col-md-12 mt-auto d-flex">
-                            <button className="btn btn-primary small-btn me-3" onClick={() => addSensoryKPIChild(index)} type="button">
+                            <button className="btn btn-primary small-btn me-3 btn-outline" onClick={() => addSensoryKPIChild(index)} type="button">
                             <i className="fa-solid fa-plus"></i>  Add an Item
                         </button>
                         <i className="fa fa-trash mt-3 hand" onClick={() => deleteSensoryKPI(index)} aria-hidden="true"></i>
@@ -882,9 +888,8 @@ export const AddProduct = () => {
                             
                           </div>
                         })}
-                        <br />
                         <div className="col-md-4">
-                            <button className="btn btn-primary small-btn" onClick={addSensoryKPI} type="button">
+                            <button className="btn btn-primary small-btn btn-outline btn-outline" onClick={addSensoryKPI} type="button">
                             <i className="fa-solid fa-plus"></i>  Add Sensory KPI 
                         </button>
                               {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
@@ -925,8 +930,11 @@ export const AddProduct = () => {
                                     value: 2
                                   }
                                 ]}
+                                className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                            }`}
                               />
                             </div>
+                      
 
                             <div className="col-md-5">
                               <Select
@@ -937,6 +945,8 @@ export const AddProduct = () => {
                                 required={true}
                                 disabled={state.loading}
                                 options={productKPIOptions}
+                                className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                              }`}
                               />
                             </div>
                             {
@@ -958,7 +968,7 @@ export const AddProduct = () => {
                           />}
 
                       <div className="row mb-2 ">
-                          <div className="col-sm-12"><button className="btn btn-primary small-btn" onClick={addKPI} type="button">
+                          <div className="col-sm-12"><button className="btn btn-primary small-btn btn-outline" onClick={addKPI} type="button">
                         <i className="fa-solid fa-plus"></i> Add 
                         </button></div>
                         </div>
@@ -1002,7 +1012,6 @@ export const AddProduct = () => {
                         <LoaderButtonIcon loading={state.loading} />
                       </button>
                     </div>
-                  </div>
                 </div>
               </div>
             </form>
