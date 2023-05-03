@@ -14,6 +14,7 @@ export const SensoryTable = (props: { data: Array<{ sensory_evaluation_kpi: stri
         emptyArray.push(Array.from(new Set(headings)))
     })
     return <div className="sensory-table my-5">
+    <h4>Sensory Trial Table</h4>
         <table className="table withoutStrips">
             <thead>
                 <tr>

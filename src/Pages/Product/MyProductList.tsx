@@ -23,7 +23,6 @@ export const MyProductList = () => {
             await setLoading(false);
         }
         if (!search && userDetails) {
-            debugger
             getData();
         }
     }, [search, userDetails])
