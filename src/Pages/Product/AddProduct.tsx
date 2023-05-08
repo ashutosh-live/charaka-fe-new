@@ -1398,7 +1398,7 @@ export const AddProduct = () => {
                           type="button"
                           disabled={
                             kpis.length === 3 ||
-                            kpis.some((item) => !item.kpiLevel || item.kpiListingId.some((el)=>!el.kpiListingId ))
+                            kpis.some((item) => item.kpiLevel === null || item.kpiListingId.some((el)=>!el.kpiListingId ))
                           }
                         >
                           <i className="fa-solid fa-plus"></i> Add
