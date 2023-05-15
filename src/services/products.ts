@@ -364,3 +364,11 @@ export const getSensoryEvaluationKPIByProductId = (productId: number) => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+
+export const sensoryEvaluationKpi = () => {
+  return API.get(`/products/get-sensory-evaluation-kpi`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

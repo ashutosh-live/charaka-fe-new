@@ -49,6 +49,18 @@ export interface ProductSensoryTrial {
   updated_at: null | string;
   updated_by: null | string;
 }
+export interface ProductSensoryKpiLisitng {
+  id: number;
+  description: JSON |null,
+  high: string,
+  low: string,
+  mid:string,
+  sensory_evaluation_kpi:string,
+  created_at: null | string;
+  created_by: null | string;
+  updated_at: null | string;
+  updated_by: null | string;
+}
 
 interface ProductTeamMembersState {
     kpiListing: ProductKPIListing[];
@@ -56,7 +68,9 @@ interface ProductTeamMembersState {
     sensoryKPIData: ProductSensoryKPI[],
     productSensoryTrialList: ProductSensoryTrial[],
     productSensoryTrial: ProductSensoryTrial | null,
+    sensoryKpiListing: ProductSensoryKpiLisitng[]
   }
+
   
   // Define the initial state using that type
   const initialState: ProductTeamMembersState = {
@@ -64,7 +78,8 @@ interface ProductTeamMembersState {
     productKpiData: [],
     sensoryKPIData: [],
     productSensoryTrialList: [],
-    productSensoryTrial: null
+    productSensoryTrial: null,
+    sensoryKpiListing:[]
   };
   
   export const productKPISlice = createSlice({
@@ -76,6 +91,12 @@ interface ProductTeamMembersState {
         action: PayloadAction<ProductKPIListing[]>
       ) => {
         return {...state, kpiListing: action.payload}
+      },
+      saveSensoryKpiListing: (
+        state,
+        action: PayloadAction<ProductSensoryKpiLisitng[]>
+      ) => {
+        return {...state, sensoryKpiListing: action.payload}
       },
       saveKPIs: (
         state,
@@ -110,7 +131,7 @@ interface ProductTeamMembersState {
     },
   });
   
-  const { saveProductKpiListing: saveProductKpi, saveProductKPIData, saveProductSensoryKPIData, saveProductSensoryTrialList, saveProductSensoryTrial } = productKPISlice.actions;
+  const { saveProductKpiListing: saveProductKpi, saveProductKPIData, saveProductSensoryKPIData, saveProductSensoryTrialList, saveProductSensoryTrial,saveSensoryKpiListing:saveSensoryKpi } = productKPISlice.actions;
   
   export const getProductKpi = () => async (dispatch: AppDispatch) => {
     const response = await ProductService.getProductKPI();
@@ -273,12 +294,23 @@ interface ProductTeamMembersState {
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
+
       dispatch(saveProductSensoryKPIData(response.data));
     }
   };
 
   export const getSensoryTrialForEdit = (data: any) => async (dispatch: AppDispatch) => {
     dispatch(saveProductSensoryTrial(data));
+  };
+
+
+  export const getSensoryKpi = () => async (dispatch: AppDispatch) => {
+    const response = await ProductService.sensoryEvaluationKpi();
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(saveSensoryKpi(response.data));
+    }
   };
 
 export const productPrimaryKPIID = 0;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Select, {
   MultipleSelect,
+  ReactMultiSelectInterface,
   ReactSelectInterface,
 } from '../../components/Select';
 import _, { forEach } from 'lodash';
@@ -19,13 +20,14 @@ import {
   GetFoodCategoryOption,
   LoaderButtonIcon,
   MessageAlertDiv,
+  GetKpiListing
 } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import { useNavigate } from 'react-router-dom';
 import {
   createTeamMembers,
-  getProductTeamMembers,
+  ProductTeamMembers,
   getTeamMemberRoles,
   getUsers,
   productTeamMemberLeadRoleId,
@@ -35,6 +37,7 @@ import {
   createSensoryKPI,
   getProductKpi,
   productPrimaryKPIID,
+  getSensoryKpi
 } from '../../slices/productKpis';
 
 interface productStateType {
@@ -98,7 +101,7 @@ export const AddProduct = () => {
   const [kpiErrors, setKpiErrors] = useState([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [senSoryError, setSensoryError] = useState('');
-  const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([]);
+  const [sensoryKPI, setSensoryKPIs] = useState([]);
 
   // const [kpiError, setKpiError] = useState('');
 
@@ -109,6 +112,7 @@ export const AddProduct = () => {
       await dispatch(getTeamMemberRoles());
       await dispatch(getUsers());
       await dispatch(getProductKpi());
+      await dispatch(getSensoryKpi())
     }
     GetData();
   }, []);
@@ -126,10 +130,13 @@ export const AddProduct = () => {
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
+  const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKpiListing);
+ 
 
   const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
+
   const productKPIOptions = GetCategoryOption(productKPIs);
-  const [filterKpi,setFilterKpiOption] = useState(productKPIOptions)
+const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
 
   const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
@@ -366,6 +373,17 @@ export const AddProduct = () => {
     cloned.splice(index, 1);
     setSensoryKPIs(cloned);
   };
+  const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
+    const { value } = event.target;
+    if(value.length)
+    {
+      setSensoryError('')
+    }
+  
+    setSensoryKPIs(value);
+   
+  };
+
 
   const renderKPIValueField = (
     value: number,
@@ -530,12 +548,6 @@ export const AddProduct = () => {
             };
             await dispatch(
               createTeamMembers(teamData, async (status, memResponse) => {
-                // const kpiData = {
-                //   kpi: kpis.map((val: kpiStateType) => {
-                //     return { user_product_kpi_lookup_id: val.kpiListingId, kpi_level: val.kpiLevel, kpi_value: val.kpiValue }
-                //   }),
-                //   user_product_id: response.data.id
-                // }
                 const kpiIds: any = [];
                 kpis.forEach((element) => {
                   const { kpiLevel, kpiListingId } = element;
@@ -551,16 +563,10 @@ export const AddProduct = () => {
                   kpi: [...kpiIds],
                   user_product_id: response.data.id,
                 };
-                const sensoryKPIData = sensoryKPI.map((val) => {
+                const sensoryKPIData =  sensoryKPI && sensoryKPI.map((val) => {
                   return {
-                    description: JSON.stringify(
-                      val.description.map((desVal) => {
-                        delete desVal.error;
-                        return desVal;
-                      })
-                    ),
                     user_product_id: response.data.id,
-                    sensory_evaluation_kpi: val.sensoryEvaluationKPI,
+                    sensory_evaluation_kpi_id: parseInt(val.value),
                   };
                 });
                 await dispatch(
@@ -606,47 +612,12 @@ export const AddProduct = () => {
     setKpiError('');
     setSensoryError('')
     // sensory kpi errors
-    let sensoryKPIsCloned = [...sensoryKPI];
-    if (!sensoryKPIsCloned.length) {
-      setSensoryError('Please Enter Sensory Evaluation');
-      error = true;
-    }
-    sensoryKPIsCloned = sensoryKPIsCloned.map((val, index) => {
-      if (!val['sensoryEvaluationKPI']) {
-        val.error = 'Please enter kpi value';
-      } else {
-        val.error = '';
-      }
-      const description = val.description.map((desValue, descIndex) => {
-        if (!desValue['key'] || !desValue['value']) {
-          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`;
-        } else {
-          desValue.error = '';
-        }
-
-        return desValue;
-      });
-      val.description = description;
-
-      if (val.error !== '') {
-        error = true;
-      }
-      if (val.description.length === 0) {
-        error = true;
-      }
-
-      for (const descObj of val.description) {
-        if (!descObj.key || !descObj.value) {
-          error = true;
-          break;
-        }
-      }
-
-      return val;
-    });
-   
-    if (!error) {
-      setSensoryKPIs(sensoryKPIsCloned);
+  
+    
+    if(!sensoryKPI.length)
+    {
+      setSensoryError('sensory evaluation required')
+      error=true
     }
     if (state.product_name.trim() === '') {
       setState((prevState) => ({
@@ -758,6 +729,7 @@ export const AddProduct = () => {
             <div className="d-flex w-100 mb-3 flex-wrap heading">
               <h2>Add Product</h2>
             </div>
+
 
             <form id={'login-form'} role="form">
               <div className="row">
@@ -1063,6 +1035,7 @@ export const AddProduct = () => {
                                 className={`single-form-select ${state.food_category_id_error ? 'error' : ''
                                   }`}
                               /> */}
+                              
                                 <MultipleSelect
                                   disabled={state.loading}
                                   placeholder={'Add Members'}
@@ -1118,131 +1091,27 @@ export const AddProduct = () => {
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-                      {sensoryKPI.map((val, index) => {
-                        return (
-                          <div className="row mb-2 sensory-container">
-                            <div className="col-md-3">
-                              <input
-                                value={val.sensoryEvaluationKPI}
-                                style={{ width: '100%' }}
-                                placeholder="Attribute"
-                                type="text"
-                                name="sensoryEvaluationKPI"
-                                onFocus={handleFocus}
-                                onChange={(e) =>
-                                  handleSensoryEvaluation(e, index)
-                                }
-                              />
-                              {val.error && (
+                      <div className="col-md-4">
+
+
+                      <MultipleSelect
+                                  disabled={state.loading}
+                                  placeholder={'Add Sensory Evaluation'}
+                                  name={'kpi_Listing'}
+                                  className={`multi-select-tag ${
+                                    senSoryError ? 'error' : ''
+                                  }`}
+                                  onChange={handleSensoryKPI}
+                                  // selected={val.userId}
+                                  options={kpiListingOptions}
+                                />
+                      </div>
+                      {senSoryError && (
                                 <MessageAlertDiv
-                                  message={val.error}
+                                  message={senSoryError}
                                   type={'error'}
                                 />
                               )}
-                            </div>
-
-                            <div className="col-md-9">
-                              <div
-                                className={`${
-                                  val.description.length ? 'kpibox-outer' : ''
-                                }`}
-                              >
-                                {val.description.map(
-                                  (descriptionValue, childIndex) => {
-                                    return (
-                                      <div className="row kpibox">
-                                        <div className="col-md-5">
-                                          <input
-                                            value={descriptionValue.key}
-                                            style={{ width: '100%' }}
-                                            placeholder="key (range)"
-                                            type="text"
-                                            name="key"
-                                            onChange={(e) =>
-                                              handleSensoryEvaluation(
-                                                e,
-                                                index,
-                                                childIndex
-                                              )
-                                            }
-                                          />
-                                        </div>
-                                        <div className="col-md-5">
-                                          <input
-                                            value={descriptionValue.value}
-                                            style={{ width: '100%' }}
-                                            placeholder="value (description)"
-                                            type="text"
-                                            name="value"
-                                            onChange={(e) =>
-                                              handleSensoryEvaluation(
-                                                e,
-                                                index,
-                                                childIndex
-                                              )
-                                            }
-                                          />
-                                        </div>
-                                        <div className="col-md-2">
-                                          <i
-                                            className="fa fa-trash mt-3 hand"
-                                            onClick={() =>
-                                              deleteSensoryKPIChild(
-                                                index,
-                                                childIndex
-                                              )
-                                            }
-                                            aria-hidden="true"
-                                          ></i>
-                                        </div>
-                                        {descriptionValue.error && (
-                                          <MessageAlertDiv
-                                            message={descriptionValue.error}
-                                            type={'error'}
-                                          />
-                                        )}
-                                      </div>
-                                    );
-                                  }
-                                )}
-                              </div>
-                              <div className="row">
-                                <div className="col-md-12 mt-auto d-flex">
-                                  <button
-                                    className="btn btn-primary small-btn me-3 btn-outline"
-                                    onClick={() => addSensoryKPIChild(index)}
-                                    type="button"
-                                  >
-                                    <i className="fa-solid fa-plus"></i> Add an
-                                    Item
-                                  </button>
-                                  <i
-                                    className="fa fa-trash mt-3 hand"
-                                    onClick={() => deleteSensoryKPI(index)}
-                                    aria-hidden="true"
-                                  ></i>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {senSoryError && (
-                        <MessageAlertDiv
-                          message={senSoryError}
-                          type={'error'}
-                        />
-                      )}
-                      <div className="col-md-4">
-                        <button
-                          className="btn btn-primary small-btn btn-outline btn-outline"
-                          onClick={addSensoryKPI}
-                          type="button"
-                        >
-                          <i className="fa-solid fa-plus"></i> Add Sensory KPI
-                        </button>
-                        {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
-                      </div>
                     </div>
                   </div>
 

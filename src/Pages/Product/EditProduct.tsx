@@ -34,6 +34,7 @@ import {
   MessageAlertDiv,
   NavigateWithToaster,
   S3ProductImage,
+  GetKpiListing
 } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
@@ -56,6 +57,7 @@ import {
   productPrimaryKPIID,
   updateKPI,
   updateSensoryEvaluationKPI,
+  getSensoryKpi
 } from '../../slices/productKpis';
 
 interface DefaultImageInterface {
@@ -112,6 +114,11 @@ interface kpiStateType {
   kpiLevel: number | null;
   kpiListingId: Array<KpiListing>;
 }
+type ResultType = {
+  label: string,
+  value: number,
+  id: number
+}[]
 
 // interface kpiStateType {
 //   kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number
@@ -149,7 +156,7 @@ export const EditProduct = () => {
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [kpis, setKPIs] = useState<kpiStateType[]>([]);
-  const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([]);
+  const [sensoryKPI, setSensoryKPIs] = useState([]);
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
   const productCategories = useAppSelector(
@@ -177,11 +184,16 @@ export const EditProduct = () => {
   const productSensoryEvaluations = useAppSelector(
     (state) => state.productKpis.sensoryKPIData
   );
+  const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKpiListing);
 
   const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   const productKPIListingOptions = GetCategoryOption(kpiListing);
+  const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
   const [kpiError, setKpiError] = useState('');
+  const [sensoryError , setSensoryError] = useState('')
+
+ 
   const [toBeDeletedSensoryEvaluations, setToBeDeletedSensoryEvaluation] =
     useState([]);
   useEffect(() => {
@@ -208,7 +220,9 @@ export const EditProduct = () => {
       await dispatch(getKPIByProductId(productId));
       await dispatch(getProductKpi());
       await dispatch(getSensoryEvaluationKPIByProductId(productId));
+      await dispatch(getSensoryKpi())
       await dispatch(stopAnimation());
+ 
     }
 
     GetData();
@@ -267,6 +281,7 @@ export const EditProduct = () => {
 
   useEffect(() => {
     if (productKPI && productKPI.length) {
+      // dispatch(getSensoryKpi())
       const data = [...productKPI];
 
       const arr: Array<kpiStateType> = [];
@@ -299,18 +314,21 @@ export const EditProduct = () => {
   useEffect(() => {
     if (productSensoryEvaluations && productSensoryEvaluations.length) {
       let data: any = [...productSensoryEvaluations];
-      // check for the lead
-      data = data.map((val) => {
-        return {
-          sensoryEvaluationKPI: val.sensory_evaluation_kpi,
-          description: JSON.parse(val.description),
-          id: val.id,
-          error: '',
-        };
-      });
-      setSensoryKPIs(data);
+     
+      let result: ResultType = []
+      
+      data.forEach((el)=>{
+       const getValue = kpiListingOptions.find((ele)=> ele.value == el.sensory_evaluation_kpi_id);
+       if(getValue)
+       {
+        result.push({label:getValue.label,  value: parseInt(el.sensory_evaluation_kpi_id),
+          id: el.id})
+       }
+      })
+      setSensoryKPIs(result);
+  
     }
-  }, [productSensoryEvaluations]);
+  }, [productSensoryEvaluations,sensoryKpiLisitng]);
 
   if (isNaN(productId)) {
     return (
@@ -322,6 +340,17 @@ export const EditProduct = () => {
       />
     );
   }
+
+
+  const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
+    const { value } = event.target;
+    setSensoryKPIs(value);
+    if(value.length)
+    {
+      setSensoryError('')
+    }
+  
+  };
 
   const addSensoryKPI = () => {
     setSensoryKPIs([
@@ -1016,27 +1045,29 @@ export const EditProduct = () => {
         })
       );
     }
-
-    if (toBeDeletedSensoryEvaluations.length > 0) {
+    let toBeDeleteSensoryIds = productSensoryEvaluations.filter((obj)=>{
+      return !sensoryKPI.some(object=>{
+      return obj.id == object.id
+      })
+      
+      })
+     let sensoryDeleteIds = toBeDeleteSensoryIds.map((el)=>el.id);
+   
+    if (sensoryDeleteIds.length > 0) {
       dispatch(
         deleteSensoryEvaluationKPI(
-          toBeDeletedSensoryEvaluations,
+          sensoryDeleteIds,
           async () => {}
         )
       );
     }
+
     let sensoryKPIData = sensoryKPI
       .filter((val) => !val.id)
       .map((val) => {
         return {
-          description: JSON.stringify(
-            val.description.map((desVal) => {
-              delete desVal.error;
-              return desVal;
-            })
-          ),
           user_product_id: productId,
-          sensory_evaluation_kpi: val.sensoryEvaluationKPI,
+          sensory_evaluation_kpi_id: +val.value,
         };
       });
     if (sensoryKPIData.length) {
@@ -1052,14 +1083,8 @@ export const EditProduct = () => {
       .filter((val) => val.id)
       .map((val) => {
         return {
-          description: JSON.stringify(
-            val.description.map((desVal) => {
-              delete desVal.error;
-              return desVal;
-            })
-          ),
           user_product_id: productId,
-          sensory_evaluation_kpi: val.sensoryEvaluationKPI,
+          sensory_evaluation_kpi_id: val.value,
           id: val.id,
         };
       });
@@ -1260,27 +1285,14 @@ export const EditProduct = () => {
     }));
     setTeamMemberError('');
     setKpiError('');
+    setSensoryError('')
 
     // sensory kpi errors
-    let sensoryKPIsCloned = [...sensoryKPI];
-    sensoryKPIsCloned = sensoryKPIsCloned.map((val, index) => {
-      if (!val['sensoryEvaluationKPI']) {
-        val.error = 'Please enter kpi value';
-      } else {
-        val.error = '';
-      }
-      const description = val.description.map((desValue, descIndex) => {
-        if (!desValue['key'] || !desValue['value']) {
-          desValue.error = `Please enter ${!desValue['key'] ? 'key' : 'value'}`;
-        } else {
-          desValue.error = '';
-        }
-        return desValue;
-      });
-      val.description = description;
-      return val;
-    });
-    setSensoryKPIs(sensoryKPIsCloned);
+    if(sensoryKPI.length === 0)
+    {
+      setSensoryError('sensory kpi required');
+      error = true
+    }
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -1807,6 +1819,7 @@ export const EditProduct = () => {
                           </div>
                         );
                       })}
+                      
                       {teamMemberError && (
                         <MessageAlertDiv
                           message={teamMemberError}
@@ -1835,127 +1848,37 @@ export const EditProduct = () => {
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-                      {sensoryKPI.map((val, index) => {
-                        return (
-                          <div className="row mb-2 sensory-container">
-                            <div className="col-md-3">
-                              <input
-                                value={val.sensoryEvaluationKPI}
-                                style={{ width: '100%' }}
-                                placeholder="Attribute"
-                                type="text"
-                                name="sensoryEvaluationKPI"
-                                onChange={(e) =>
-                                  handleSensoryEvaluation(e, index)
-                                }
-                              />
-                              {val.error && (
+                    
+                      <div className="col-md-4">
+
+
+                             <MultipleSelect
+                          disabled={state.loading}
+                          placeholder={'Add Sensory Evaluation'}
+                         name={'kpi_Listing'}
+                         className={`multi-select-tag ${
+                          sensoryError ? 'error' : ''
+                        }`}
+                          onChange={handleSensoryKPI}
+                        selected={sensoryKPI.map((val:any) => {
+                          return {
+                            value: val.value,
+                            label: val.label,
+                            id: val.id,
+                          };
+                        })}
+                         options={kpiListingOptions}
+                          />
+                           {sensoryError && (
                                 <MessageAlertDiv
-                                  message={val.error}
+                                  message={sensoryError}
                                   type={'error'}
                                 />
                               )}
-                            </div>
-
-                            <div className="col-md-9">
-                              <div
-                                className={`${
-                                  val.description.length ? 'kpibox-outer' : ''
-                                }`}
-                              >
-                                {Array.isArray(val.description) &&
-                                  val.description.map(
-                                    (descriptionValue, childIndex) => {
-                                      return (
-                                        <div className="row kpibox">
-                                          <div className="col-md-5 ">
-                                            <input
-                                              value={descriptionValue.key}
-                                              style={{ width: '100%' }}
-                                              placeholder="key (range)"
-                                              type="text"
-                                              name="key"
-                                              onChange={(e) =>
-                                                handleSensoryEvaluation(
-                                                  e,
-                                                  index,
-                                                  childIndex
-                                                )
-                                              }
-                                            />
-                                          </div>
-                                          <div className="col-md-5">
-                                            <input
-                                              value={descriptionValue.value}
-                                              style={{ width: '100%' }}
-                                              placeholder="value (description)"
-                                              type="text"
-                                              name="value"
-                                              onChange={(e) =>
-                                                handleSensoryEvaluation(
-                                                  e,
-                                                  index,
-                                                  childIndex
-                                                )
-                                              }
-                                            />
-                                          </div>
-                                          <div className="col-md-2">
-                                            <i
-                                              className="fa fa-trash mt-3 hand"
-                                              onClick={() =>
-                                                deleteSensoryKPIChild(
-                                                  index,
-                                                  childIndex
-                                                )
-                                              }
-                                              aria-hidden="true"
-                                            ></i>
-                                          </div>
-                                          {descriptionValue.error && (
-                                            <MessageAlertDiv
-                                              message={descriptionValue.error}
-                                              type={'error'}
-                                            />
-                                          )}
-                                        </div>
-                                      );
-                                    }
-                                  )}
-                              </div>
-                              <div className="row">
-                                <div className="col-md-12 d-flex">
-                                  <button
-                                    className="btn btn-primary small-btn  me-3 btn-outline"
-                                    onClick={() => addSensoryKPIChild(index)}
-                                    type="button"
-                                  >
-                                    <i className="fa-solid fa-plus"></i> Add an
-                                    Item
-                                  </button>
-                                  <i
-                                    className="fa fa-trash mt-3 hand"
-                                    onClick={() => deleteSensoryKPI(index)}
-                                    aria-hidden="true"
-                                  ></i>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      <div className="col-md-12">
-                        <button
-                          className="btn btn-primary small-btn btn-outline"
-                          onClick={addSensoryKPI}
-                          type="button"
-                        >
-                          <i className="fa-solid fa-plus"></i> Add Sensory KPI
-                        </button>
-                        {/* <i className="fa fa-plus mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i> */}
-                      </div>
+                       </div>
                     </div>
                   </div>
+      
 
                   <div className="col-sm-12">
                     <div className="form-outline mb-4 formInput">
