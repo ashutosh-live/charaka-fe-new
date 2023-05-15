@@ -76,6 +76,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
         <th>Actions</th>
       </tr>
     </thead>
+
     <tbody>
       {productFormulationTrialList &&
       productFormulationTrialList.length > 0 ? (

@@ -29,7 +29,10 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
 
     useEffect(() => {
         if (productFormulationTrialData) {
+      
             const { user_product_sensory_evaluation_kpi_id, sensory_evaluation_kpi_value, sensory_evaluation_kpi_user_id, sensory_evaluation_kpi_user_name, id } = productFormulationTrialData;
+           
+        
             setState({
                 sensoryKPI: user_product_sensory_evaluation_kpi_id,
                 kpiValue: sensory_evaluation_kpi_value,
@@ -132,6 +135,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
         if (validate()) {
             setIsLoading(true);
             const { userId, userName } = state;
+       
             // kpiValue, sensoryKPI, 
             const arrayData = sensoryKPI.map((val: any) => {
                 return {
@@ -139,19 +143,19 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                 }
             })
             if (!productFormulationTrialData) {
-
+                          
                 await (dispatch(createTrial({ formulationTrials: arrayData }, async (status, kpiResponse) => {
-                    console.log('added trial')
+                 
                     await dispatch(getTrialByFormulationId(formulationId))
                     setState(defaultValue)
                     setSensoryKPIs(defaultTrial)
                     dispatch(closeDialog());
                 })))
             } else {
+
                 const { kpiValue, sensoryKPI } = state;
                 const data = { sensory_evaluation_kpi_value: kpiValue, user_product_sensory_evaluation_kpi_id: sensoryKPI, sensory_evaluation_kpi_user_id: userId, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId };
                 await (dispatch(updateTrial({ formulationTrials: [{ ...data, id: state.id }] }, async (status, kpiResponse) => {
-                    console.log('updated trial')
                     await dispatch(getTrialByFormulationId(formulationId))
                     setState(defaultValue)
                     dispatch(closeDialog());
@@ -182,6 +186,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     }
     return <>
         <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Formulation Trial</h4>
+        
         {!productFormulationTrialData ? <>
             
             {sensoryKPI.map((val, index) => {
@@ -192,6 +197,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                     </label>}
+                  
                     <Select
                         value={val.sensoryKPI}
                         placeholder={'Select KPI'}
@@ -199,7 +205,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         onChange={(e) => handleKPI('sensoryKPI', index, e.target.value)}
                         required={true}
                         disabled={loading || isLoading}
-                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.id } })}
+                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.sensory_evaluation_kpi_id } })}
                         // onFocus={() => resetSelectError('sensoryKPI')}
                         className={`single-form-select ${val.kpiError ? 'error' : ''
                             }`}
@@ -257,6 +263,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                     </label>
+               
                     <Select
                         value={state.sensoryKPI}
                         placeholder={'Select Sensory Evaluation KPI'}
@@ -264,7 +271,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         onChange={handleSelectProp}
                         required={true}
                         disabled={loading || isLoading}
-                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.id } })}
+                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.sensory_evaluation_kpi_id } })}
                         onFocus={() => resetSelectError('sensoryKPI')}
                         className={`single-form-select ${state.sensoryKPIError ? 'error' : ''
                             }`}
