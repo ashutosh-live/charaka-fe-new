@@ -2,6 +2,7 @@ import { ProductCategoryInterface } from '../slices';
 import _ from 'lodash';
 import { Camelize } from './Common';
 import { FoodCategoryInterface } from '../slices/foodCategory';
+import {ProductSensoryKpiLisitng} from '../slices/productKpis'
 
 export function GetCategoryName(
   categoryId: number,
@@ -34,6 +35,19 @@ export const GetFoodCategoryOption = (
   if (foodCategories) {
     return _.map(foodCategories, (category) => ({
       label: Camelize(category.name),
+      value: category.id,
+    }));
+  }
+  return [];
+};
+
+
+export const GetKpiListing = (
+  sensoryKpiLists:ProductSensoryKpiLisitng[]
+) => {
+  if (sensoryKpiLists) {
+    return _.map(sensoryKpiLists, (category) => ({
+      label: Camelize(category.sensory_evaluation_kpi),
       value: category.id,
     }));
   }
