@@ -53,7 +53,7 @@ interface productStateType {
   product_description_error: string;
   loading: boolean;
   defaultImage: number;
-  teamMembers: { roleId: number; userId: number }[];
+  // teamMembers: { roleId: number; userId: number }[];
   product_team_lead_user_id: number;
   product_team_lead_user_id_error: string;
   is_test: boolean;
@@ -65,8 +65,8 @@ interface teamMemberStateType {
 
 interface kpiStateType {
   kpiLevel: number | null;
-  kpiListingId: { kpiListingId: number; kpiValue: string; error: string }[];
-  kpiLevelError: string
+  kpiListingId: { kpiListingId: number |null; kpiValue: string; error?: string }[];
+  kpiLevelError?: string
 }
 interface SensorykpiStateType {
   sensoryEvaluationKPI: string;
@@ -187,7 +187,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
         kpiLevel: null,
         kpiListingId: [
           {
-            kpiListingId: '',
+            kpiListingId: null,
             kpiValue: '',
             error: '',
           },
@@ -312,28 +312,37 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
     //   }
     // }
 
+  // Update the specific kpis index element within the cloned array
     cloned[index] = {
       ...cloned[index],
-      [field]: value,
+      [field]: value,kpiLevelError:''
     };
+     // Update the state with the cloned array
     setKPIs(cloned);
   };
+
+
   const handleChildren = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     parentIndex: number,
     childIndex: number
   ) => {
+    // Extract the 'name' and 'value' from the event target
     const { name, value } = e.target;
+     // Create a shallow clone of the 'kpis' array
+    // const cloned: {
+    //   kpiLevel: number;
+    //   kpiListingId: { kpiListingId: number ; kpiValue: string ; error:string }[];
+    // }[] = [...kpis];
+    const cloned: kpiStateType[] = [...kpis];
 
-    const cloned: {
-      kpiLevel: number;
-      kpiListingId: { kpiListingId: number; kpiValue: string }[];
-    }[] = [...kpis];
+  // Update the specific child element within the cloned array
     cloned[parentIndex].kpiListingId[childIndex] = {
       ...cloned[parentIndex].kpiListingId[childIndex],
-      [name]: value,
+      [name]: value,error:''
     };
 
+  // Update the state with the cloned array
     setKPIs(cloned);
   };
 
@@ -453,7 +462,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
 
     for (let i = 0; i < clonedKpis.length; i++) {
       for (let j = 0; j < clonedKpis[i].kpiListingId.length; j++) {
-        if (kpis[i].kpiListingId[j].kpiListingId !== '') {
+        if (kpis[i].kpiListingId[j].kpiListingId !== null) {
           kpis[i].kpiListingId[j].error = '';
         }
       }
@@ -563,23 +572,30 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
                   kpi: [...kpiIds],
                   user_product_id: response.data.id,
                 };
+       
                 const sensoryKPIData =  sensoryKPI && sensoryKPI.map((val) => {
                   return {
                     user_product_id: response.data.id,
                     sensory_evaluation_kpi_id: parseInt(val.value),
                   };
                 });
-                await dispatch(
-                  createSensoryKPI(
-                    { sensoryEvaluations: sensoryKPIData },
-                    (status, kpiResponse) => {}
-                  )
-                );
-                await dispatch(
-                  createKPI(kpiData, (status, kpiResponse) => {
-                    navigate(`/uploadLabel/${encryptId}`);
-                  })
-                );
+                if(sensoryKPIData.length)
+                {
+                  await dispatch(
+                    createSensoryKPI(
+                      { sensoryEvaluations: sensoryKPIData },
+                      (status, kpiResponse) => {}
+                    )
+                  );
+                }
+                 
+                  await dispatch(
+                    createKPI(kpiData, (status, kpiResponse) => {
+                      navigate(`/uploadLabel/${encryptId}`);
+                    })
+                  );
+                 
+              
               })
             );
           }

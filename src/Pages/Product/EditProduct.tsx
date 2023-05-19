@@ -113,6 +113,7 @@ interface KpiListing {
 interface kpiStateType {
   kpiLevel: number | null;
   kpiListingId: Array<KpiListing>;
+  kpiLevelError?: string
 }
 type ResultType = {
   label: string,
@@ -705,8 +706,9 @@ export const EditProduct = () => {
 
     cloned[index] = {
       ...cloned[index],
-      [field]: value,
+      [field]: value,kpiLevelError:''
     };
+
 
     setKPIs(cloned);
   };
@@ -728,19 +730,19 @@ export const EditProduct = () => {
         cloned[parentIndex].kpiListingId[childIndex] = {
           ...cloned[parentIndex].kpiListingId[childIndex],
           [name]: value,
-          isQuantify: 1,
+          isQuantify: 1, 
         };
       } else {
         cloned[parentIndex].kpiListingId[childIndex] = {
           ...cloned[parentIndex].kpiListingId[childIndex],
           [name]: value,
-          isQuantify: 0,
+          isQuantify: 0, error:''
         };
       }
     } else {
       cloned[parentIndex].kpiListingId[childIndex] = {
         ...cloned[parentIndex].kpiListingId[childIndex],
-        [name]: value,
+        [name]: value,error:''
       };
     }
 
@@ -804,36 +806,8 @@ export const EditProduct = () => {
     }));
   };
 
-  const debounceKPIValue = (e, index) => {
-    e.persist();
-    const value = e.target.value;
-    const cloned = [...kpis];
-    cloned[index] = {
-      ...cloned[index],
-      kpiValue: value,
-    };
-    setKPIs(cloned);
-    if (value === '') {
-      return;
-    }
-    if (distinctUntilChange) {
-      clearTimeout(distinctUntilChange);
-      distinctUntilChange = null;
-    }
-    distinctUntilChange = setTimeout(() => {
-      handleSelectKPI(e, index, 'kpiValue');
-      distinctUntilChange = null;
-    }, 900);
-  };
-  // const renderKPIValueField = (value: kpiStateType, index: number,childIndex:number) => {
-  //   const listed = kpis[index]
-  //   if (listed && listed.isQuantify) {
-  //     return <div className="col-md-4">
 
-  //       <input value={value.kpiValue} style={{ width: '100%' }} placeholder="KPI value" type="text" name="kpiValue"    onChange={(e) => handleChildren(e, index, childIndex)} />
-  //     </div>
-  //   }
-  // }
+
   const renderKPIValueField = (
     value: number,
     index: number,
@@ -929,7 +903,7 @@ export const EditProduct = () => {
     const ImageDataChanged = ValidateImageDataChanged(),
       ProductDataChanged = validateChanges(),
       DefaultImageChanged = validateDefaultImageChange();
-
+      await setState((prevState) => ({ ...prevState, loading: true }));
     if (state.product_team_lead_id) {
       await dispatch(
         updateTeamMember(
@@ -1096,7 +1070,7 @@ export const EditProduct = () => {
         )
       );
     }
-
+    await setState((prevState) => ({ ...prevState, loading: false }));
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
       if (DefaultImageChanged) {
         startLoading();
@@ -1886,7 +1860,6 @@ export const EditProduct = () => {
                         Product KPIs
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-
                       {kpis.map((val, index) => {
                         return (
                           <div className="row mb-2 sensory-container">

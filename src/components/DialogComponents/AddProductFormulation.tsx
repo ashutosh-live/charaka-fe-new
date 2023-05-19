@@ -5,6 +5,7 @@ import { pushAlertMessage } from '../../slices';
 import { useAppDispatch } from '../../hooks';
 import TinyMCEEditor from '../Editor';
 import Select, { MultipleSelect, MultipleSelectTag, ReactMultiSelectInterface, ReactSelectInterface } from '../../components/Select';
+import { useSelector } from 'react-redux';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -141,7 +142,8 @@ const AddProductFormulation = (props: Props) => {
     formulationResultError: '',
     kpis: [],
     kpisError: ''
-  });
+  }); 
+  const { alerts } = useSelector((state:any) => state.alerts);
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
     setkpiDataProp({...kpiDataProp, [name]: value});
@@ -182,7 +184,9 @@ const AddProductFormulation = (props: Props) => {
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [nextStep, setNextStep] = useState(false);
+  const [alertShow, setAlertShow] = useState(true);
   const [state, setState] = useState({ comment: "", commentError: "" });
+  
 
   useEffect(() => {
     if (nextStep && 
@@ -202,13 +206,24 @@ const AddProductFormulation = (props: Props) => {
       })
     }
   }, [currentEditGroup, nextStep])
+
+
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setReplacementGroupData({
-      ...replacementGroupData,
-      [event.currentTarget.name]: event.currentTarget.value,
-    });
+    if(event.currentTarget.value.trim() =="")
+    {
+      setReplacementGroupData({
+        ...replacementGroupData,
+        [event.currentTarget.name]: '',
+      });
+    }else{
+      setReplacementGroupData({
+        ...replacementGroupData,
+        [event.currentTarget.name]: event.currentTarget.value,
+      });
+    }
+  
   };
 
   const onChangeCheckBox = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -476,11 +491,56 @@ const AddProductFormulation = (props: Props) => {
   const handleBack = () => {
     setNextStep(!nextStep);
   };
-  const handleNext = () => {
-    if (!nextStep) {
-      setNextStep(!nextStep);
+  // const handleNext = () => {
+  //   if (!nextStep) {
+  //     setNextStep(!nextStep);
+  //   }
+  // };
+  const handleNext = () => { 
+    let totalPercentage =0.0;
+    Object.entries(replacementGroupData.formulationData).forEach(
+      ([key, value]: any) => {
+        Object.entries(value).length > 0 &&
+          Object.entries(value).forEach(([objKey, objValue]: any) => {
+            if (key == 'groupIds' && objKey != null) {
+              totalPercentage = totalPercentage + Math.floor(objValue.percent);
+            } else if (
+              key == 'additivePlantReplacementIds' &&
+              objKey != null
+            ) {
+              totalPercentage = totalPercentage + Math.floor(objValue.percent);
+            } else if (key == 'userProductadditiveIds' && objKey != null) {
+              totalPercentage = totalPercentage + Math.floor(objValue.percent);
+            }
+          });
+      }
+    );
+       
+    if(totalPercentage <= 0 || totalPercentage > 100){
+      if(alertShow){
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  '+totalPercentage,
+          }))
+      }
+    }else{
+      setNextStep(!nextStep)
     }
+  
   };
+
+
+  useEffect(() => {
+    const isLength =  alerts.filter((obj: any) => obj.type === 'error').length > 0 
+    if(isLength){
+      setAlertShow(false);
+    } else {
+      setAlertShow(true);
+    }
+    
+  }, [alerts.length])
 
   const handleSelectKPI = (e: Event, index: number) => {
     const {name, value} = e.target;
@@ -710,7 +770,7 @@ const AddProductFormulation = (props: Props) => {
             <div className="form-outline mb-4 formInput col-sm-12">
             <label className="form-label" htmlFor="form2Example1">
                 Preparation Steps
-                <b className="text-danger m-lg-1">*</b>
+                {/* <b className="text-danger m-lg-1">*</b> */}
               </label>
           <textarea className='w-100'
           name={'preparationSteps'}
