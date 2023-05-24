@@ -19,9 +19,9 @@ export const SensoryTable = (props: { data:Array<{
     //     emptyArray.push(Array.from(new Set(headings)))
     // })
 
-    return <div className="sensory-table my-5">
+    return <div className="sensory-table my-4">
     <h4>Sensory Trial Table</h4>
-        <table className="table withoutStrips">
+        <table className="table withoutStripsSensory">
             <thead>
                 <tr>
                     <th>Sr. no</th>
