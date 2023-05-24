@@ -312,6 +312,14 @@ interface ProductTeamMembersState {
       dispatch(saveSensoryKpi(response.data));
     }
   };
+  export const deleteProductKPI = (ids: number[], callBack: Function) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.deleteProductKPI(ids);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+        callBack && callBack();
+    }
+  };
 
 export const productPrimaryKPIID = 0;
 

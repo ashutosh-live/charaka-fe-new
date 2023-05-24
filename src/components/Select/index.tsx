@@ -23,8 +23,7 @@ type Props = {
 };
 
 const Select = (props: Props) => {
-  const { options, value, name, onChange, ...otherProps } = props;
-
+  const { options, value, name,disabled, onChange, ...otherProps } = props;
   const onChangeFunction = (event: any) => {
     let { value } = event;
     onChange({ target: { name: name, value: value ?? '' } });
@@ -49,6 +48,7 @@ const Select = (props: Props) => {
         options={options}
         value={selected}
         onChange={onChangeFunction}
+        isDisabled={disabled}
       />
     </>
   );

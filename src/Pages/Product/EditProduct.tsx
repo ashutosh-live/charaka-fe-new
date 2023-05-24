@@ -57,7 +57,8 @@ import {
   productPrimaryKPIID,
   updateKPI,
   updateSensoryEvaluationKPI,
-  getSensoryKpi
+  getSensoryKpi,
+  deleteProductKPI
 } from '../../slices/productKpis';
 
 interface DefaultImageInterface {
@@ -90,6 +91,7 @@ interface productStateType extends productDataInterfaceType {
   product_team_lead_user_id_error: string;
   product_team_lead_id: number;
   is_test: boolean;
+  updateLoader:boolean;
 }
 
 interface teamMemberStateType {
@@ -153,6 +155,7 @@ export const EditProduct = () => {
     product_team_lead_user_id_error: '',
     product_team_lead_id: 0,
     is_test: false,
+    updateLoader:false
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
@@ -738,6 +741,7 @@ export const EditProduct = () => {
           [name]: value,
           isQuantify: 0, error:''
         };
+        setKpiError('')
       }
     } else {
       cloned[parentIndex].kpiListingId[childIndex] = {
@@ -745,8 +749,15 @@ export const EditProduct = () => {
         [name]: value,error:''
       };
     }
-
+   
     setKPIs(cloned);
+  };
+
+  const deleteKPI = (index: number) => {
+    const cloned = [...kpis];
+    cloned.splice(index, 1);
+    setKPIs(cloned);
+    // setKpiError('');
   };
   const removeImage = (key: number, defaultImage: boolean) => {
     const image_files = [
@@ -903,34 +914,44 @@ export const EditProduct = () => {
     const ImageDataChanged = ValidateImageDataChanged(),
       ProductDataChanged = validateChanges(),
       DefaultImageChanged = validateDefaultImageChange();
-      await setState((prevState) => ({ ...prevState, loading: true }));
-    if (state.product_team_lead_id) {
-      await dispatch(
-        updateTeamMember(
-          {
-            teamMembers: [
-              {
-                id: state.product_team_lead_id,
-                user_id: state.product_team_lead_user_id,
-                team_member_role_id: 1,
-              },
-            ],
-          },
-          () => {}
-        )
-      );
-    } else {
-      const teamData = {
-        teamMembers: [
-          {
-            team_member_role_id: productTeamMemberLeadRoleId,
-            user_id: state.product_team_lead_user_id,
-          },
-        ],
-        user_product_id: productId,
-      };
-      await dispatch(createTeamMembers(teamData, (status, response) => {}));
-    }
+
+      if(redirectTo =='uploadLabel')
+      {
+        await setState((prevState) => ({ ...prevState, loading: true }));
+      
+      }
+      else{
+        await setState((prevState) => ({ ...prevState, updateLoader: true }));
+      }
+      if (state.product_team_lead_id) {
+        await dispatch(
+          updateTeamMember(
+            {
+              teamMembers: [
+                {
+                  id: state.product_team_lead_id,
+                  user_id: state.product_team_lead_user_id,
+                  team_member_role_id: 1,
+                },
+              ],
+            },
+            () => {}
+          )
+        );
+      } else {
+        const teamData = {
+          teamMembers: [
+            {
+              team_member_role_id: productTeamMemberLeadRoleId,
+              user_id: state.product_team_lead_user_id,
+            },
+          ],
+          user_product_id: productId,
+        };
+        await dispatch(createTeamMembers(teamData, (status, response) => {}));
+      }
+
+    // update or create teamMemebers
     const needToUpdateTeamMembers: {
       team_member_role_id: number;
       user_id: number;
@@ -971,6 +992,7 @@ export const EditProduct = () => {
     if (teamDataForCreation.teamMembers.length) {
       dispatch(createTeamMembers(teamDataForCreation, async () => {}));
     }
+    //update or create kpis 
     const needToCreateKpi: any = [];
     const needToUpdateKpi: any = [];
 
@@ -999,11 +1021,6 @@ export const EditProduct = () => {
       kpi: [...needToCreateKpi],
       user_product_id: productId,
     };
-
-    // const kpiDataUpdate ={
-    //   kpi: [...needToUpdateKpi],
-    //   user_product_id:productId,
-    // }
     const kpiUpdateData ={
       kpiUpdate:needToUpdateKpi
     }
@@ -1019,6 +1036,25 @@ export const EditProduct = () => {
         })
       );
     }
+   // delete kpis Ids which not match
+    let unmatchedKpisIds = productKPI.filter((obj)=>{
+      return !needToUpdateKpi.some(object=>{
+      return obj.id == object.id
+      })
+      
+      })
+    let deleteKpiIds = unmatchedKpisIds.map((el)=>el.id);
+    
+    if(deleteKpiIds.length>0)
+    {
+      dispatch(
+        deleteProductKPI(
+          deleteKpiIds,
+          async () => {}
+        )
+      );
+    }
+     // delete sensory Ids which not match
     let toBeDeleteSensoryIds = productSensoryEvaluations.filter((obj)=>{
       return !sensoryKPI.some(object=>{
       return obj.id == object.id
@@ -1035,9 +1071,9 @@ export const EditProduct = () => {
         )
       );
     }
-
+    // update or create sensory kpi 
     let sensoryKPIData = sensoryKPI
-      .filter((val) => !val.id)
+      .filter((val:any) => !val.id)
       .map((val) => {
         return {
           user_product_id: productId,
@@ -1054,8 +1090,8 @@ export const EditProduct = () => {
     }
 
     sensoryKPIData = sensoryKPI
-      .filter((val) => val.id)
-      .map((val) => {
+      .filter((val:any) => val.id)
+      .map((val:{ id: number; value: number }) => {
         return {
           user_product_id: productId,
           sensory_evaluation_kpi_id: val.value,
@@ -1070,7 +1106,15 @@ export const EditProduct = () => {
         )
       );
     }
-    await setState((prevState) => ({ ...prevState, loading: false }));
+    if(redirectTo =='uploadLabel')
+    {
+      await setState((prevState) => ({ ...prevState, loading: false }));
+    
+    }
+    else{
+      await setState((prevState) => ({ ...prevState, updateLoader: false }));
+    }
+  
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
       if (DefaultImageChanged) {
         startLoading();
@@ -1358,6 +1402,7 @@ export const EditProduct = () => {
       if(kpiLevelNotAvailable && kpis[i].kpiLevel)
       {
         setKpiError('Please select atleast one primary kpi');
+        error = true
       }
     }
     kpis.map((kpi) => {
@@ -1852,7 +1897,7 @@ export const EditProduct = () => {
                        </div>
                     </div>
                   </div>
-      
+        
 
                   <div className="col-sm-12">
                     <div className="form-outline mb-4 formInput">
@@ -1979,6 +2024,16 @@ export const EditProduct = () => {
                                         }
                                      
                                       </div> */}
+                                      <div>
+
+                                      <i
+                                          className="fa fa-trash mt-3 hand"
+                                          onClick={() =>
+                                            deleteChildrenKPI(index, childIndex)
+                                          }
+                                          aria-hidden="true"
+                                        ></i>
+                                      </div>
                                     </div>
                                   );
                                 })}
@@ -1993,6 +2048,7 @@ export const EditProduct = () => {
                                   >
                                     <i className="fa-solid fa-plus"></i> Add kpi
                                   </button>
+                                  <i className="fa fa-trash mt-3 hand" onClick={() => deleteKPI(index)} aria-hidden="true"></i>
                                 </div>
                               </div>
                             </div>
@@ -2054,10 +2110,10 @@ export const EditProduct = () => {
                           : handleEditIngredientProduct
                       }
                       className="btn-primary  ms-3 mb-2 "
-                      disabled={state.loading}
+                      disabled={state.updateLoader}
                     >
                       Update
-                      <LoaderButtonIcon loading={state.loading} />
+                      <LoaderButtonIcon loading={state.updateLoader} />
                     </button>
                     {!(
                       location.state && location.state.fromUploadLabelScreen

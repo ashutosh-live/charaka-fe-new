@@ -372,3 +372,11 @@ export const sensoryEvaluationKpi = () => {
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+
+export const deleteProductKPI = (ids: number[]) => {
+  return API.delete('/products/delete-product-kpi', {kpisIds: ids})
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

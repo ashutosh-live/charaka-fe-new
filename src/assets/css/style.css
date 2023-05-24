@@ -7040,8 +7040,24 @@ label.disabled {
   border-top: 1px solid #e5e5e566;
 }
 
+table.withoutStripsSensory {
+  padding: .5rem .5rem;
+  background-color:  #ebebeb;
+  border-bottom-width: 1px;
+  box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg);
+}
+
+.primary-box {
+  background: #ebebeb;
+  padding: 20px;
+  border-radius: 7px;
+}
+
 @media (min-width: 576px){
   .sensoryForm .modal-dialog {
-    max-width: 670px;
+    max-width: 770px;
   }
 }
+
+
+
