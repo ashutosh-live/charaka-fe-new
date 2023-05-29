@@ -73,12 +73,19 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
         setState({
             ...state,
             [name]: value
-        }),
+        })
+ 
+        if( name === 'kpiValue'  )
+         {
             validate({
                 ...state,
                 [name]: value
             })
-    };
+         }
+    
+        };
+
+
 
     const validate = (stateClone = null, kpis = null) => {
         let error = false;
@@ -88,15 +95,15 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             userIdError: '',
             userNameError: false,
         }));
-      
-        if (!clonedState.userId && clonedState.userName === '') {
-            setState((prevState) => ({
-                ...prevState,
-                userIdError: 'trial_user_id.required',
-                userNameError: true
-            }));
-            error = true;
-        }
+         
+        // if (!clonedState.userId && clonedState.userName === '') {
+        //     setState((prevState) => ({
+        //         ...prevState,
+        //         userIdError: 'trial_user_id.required',
+        //         userNameError: true
+        //     }));
+        //     error = true;
+        // }
          
         // loop
         let cloned = kpis ? [...kpis] : [...sensoryKPI];
@@ -107,6 +114,8 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             {
                 setKpiError('Please Select Kpi Value')
                 error = true
+            }else{
+                setKpiError('')
             }
           
         }else{
@@ -168,12 +177,23 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     const handleKPI = (name: string, index: number, value: any) => {
         const cloned: any = [...sensoryKPI];
         if (name === 'sensoryKPI') {
-            cloned[index].sensoryKPI = value
+            cloned[index].sensoryKPI = value;
+            cloned[index].kpiError = '';
         } else {
-            cloned[index].kpiValue = value
+            cloned[index].kpiValue = value;
+            cloned[index].kpiValueError = '';
         }
+
         setSensoryKPIs(cloned);
-        validate(null, cloned);
+        // validate(null, cloned);
+
+        // if( (name === 'sensoryKPI' && value )  || (name == 'kpiValue' && value))
+        //  {
+        //     validate({
+        //         ...state,
+        //         [name]: value
+        //     })
+        //  }
     }
     const addKPI = () => {
         const cloned = [...sensoryKPI];
@@ -188,7 +208,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     return <>
         <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Formulation Trial</h4>
         <div className="row mt-4">
-        <div className="form-outline mb-4 formInput col-sm-6">
+        <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
              <label className="form-label" htmlFor="form2Example1">
                                 Formulation done by user
                   </label>
@@ -197,7 +217,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                placeholder={'Select User'}
                name="userId"
                onChange={handleSelectProp}
-               required={true}
+            //    required={true}
                disabled={loading || isLoading}
                options={productTeamMembersOptions}
                onFocus={() => resetSelectError('userId')}
@@ -210,7 +230,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
           />
         </div>
 
-     <div className="form-outline formInput col-sm-6">
+     <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
          <label className="form-label" htmlFor="form2Example1">
               {'User Name'}
          </label>
@@ -280,6 +300,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         <MessageAlertDiv message={val.kpiValueError} type="error" />
                     </div>
                 </div>
+               
                 {sensoryKPI.length > 1 && <div className="col-sm-2">
 
                               <i className="fa fa-trash hand"  style={{padding: index === 0 ? '42px 0px 0' : '13px 0'}} onClick={() => deleteKPI(index)} aria-hidden="true"></i>

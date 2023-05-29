@@ -2024,7 +2024,7 @@ export const EditProduct = () => {
                                         }
                                      
                                       </div> */}
-                                      <div>
+                                      <div  className="col-md-2">
 
                                       <i
                                           className="fa fa-trash mt-3 hand"
