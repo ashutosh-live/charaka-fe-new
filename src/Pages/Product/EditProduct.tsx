@@ -827,8 +827,7 @@ export const EditProduct = () => {
   ) => {
     const listed = kpiListing.find((val: any) => val.id === value);
     if (listed && listed.is_quantify) {
-      return (
-        <>
+      return <div className="col-md-5">
           <input
             value={kpiValue}
             style={{ width: '100%' }}
@@ -836,9 +835,8 @@ export const EditProduct = () => {
             type="text"
             name="kpiValue"
             onChange={(e) => handleChildren(e, index, childIndex)}
-          />
-        </>
-      );
+            />
+      </div>;
     }
   };
   const handleSelect = (e: ReactSelectInterface) => {
@@ -2002,15 +2000,12 @@ export const EditProduct = () => {
                                         )}
                                       </div>
 
-                                      <div className="col-md-5">
-                                        {renderKPIValueField(
+                                      {renderKPIValueField(
                                           el.kpiListingId,
                                           index,
                                           childIndex,
                                           el.kpiValue
                                         )}
-
-                                      </div>
                                       {/* <div >
                                         {
                                           childIndex == 0 ? '' :
@@ -2024,7 +2019,7 @@ export const EditProduct = () => {
                                         }
                                      
                                       </div> */}
-                                      <div>
+                                      <div  className="col-md-2">
 
                                       <i
                                           className="fa fa-trash mt-3 hand"
