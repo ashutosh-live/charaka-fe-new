@@ -401,8 +401,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
   ) => {
     const listed = productKPIs.find((val: any) => val.id === value);
     if (listed && listed.is_quantify) {
-      return (
-        <>
+      return <div className='col-md-5'>
           <input
             value={value.kpiValue}
             style={{ width: '100%' }}
@@ -412,8 +411,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
             onBlur={handleFocus}
             onChange={(e) => handleChildren(e, index, childIndex)}
           />
-        </>
-      );
+        </div>;
     }
   };
   const checkValidation = (
@@ -1231,15 +1229,11 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
                                           />
                                         )}
                                       </div>
-                                      <div className="col-md-5">
-                                        {renderKPIValueField(
+                                      {renderKPIValueField( 
                                           el.kpiListingId,
                                           index,
                                           childIndex
                                         )}
-
-                                      
-                                      </div>
                                       <div className="col-md-2">
                                       <i
                                           className="fa fa-trash mt-3 hand"
