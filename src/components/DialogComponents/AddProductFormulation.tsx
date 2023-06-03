@@ -402,14 +402,14 @@ const AddProductFormulation = (props: Props) => {
           Object.entries(value).length > 0 &&
             Object.entries(value).forEach(([objKey, objValue]: any) => {
               if (key == 'groupIds' && objKey != null) {
-                totalPercentage = totalPercentage + Math.floor(objValue.percent);
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100)/100;
               } else if (
                 key == 'additivePlantReplacementIds' &&
                 objKey != null
               ) {
-                totalPercentage = totalPercentage + Math.floor(objValue.percent);
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100)/100;
               } else if (key == 'userProductadditiveIds' && objKey != null) {
-                totalPercentage = totalPercentage + Math.floor(objValue.percent);
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100)/100;
               }
             });
         }
