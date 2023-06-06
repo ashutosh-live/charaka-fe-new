@@ -231,7 +231,7 @@ export const EditProduct = () => {
 
     GetData();
   }, []);
-
+      
   useEffect(() => {
     if (productData !== existingProductData) {
       existingProductData = productData;
@@ -1213,7 +1213,14 @@ export const EditProduct = () => {
       }
       stopLoading();
     } else {
-      navigateToProduct(redirectTo, true);
+      const arr = teamMembers.map(member => [member.roleId, member.userId.map(user => user.value)]);
+        const checkTeamMember =   [].concat.apply([], ...arr) 
+      if(productData?.user_id == currentUser?.id || currentUser?.id == state.product_team_lead_user_id || checkTeamMember.find(obj => obj == currentUser?.id) )
+      {
+       navigateToProduct(redirectTo, true);
+      }else{
+       navigate('/products');
+      }
     }
   };
 
@@ -1424,6 +1431,7 @@ export const EditProduct = () => {
   return (
     <>
       <section className="main-section">
+     
         <div className="container">
           <div className="inner-section">
             <div className="d-flex w-100 mb-3 flex-wrap heading">
@@ -1438,7 +1446,6 @@ export const EditProduct = () => {
                 Edit Product
               </h2>
             </div>
-
             <form id={'login-form'} role="form">
               <div className="row">
                 <div className="col-sm-7 form-section-outer1 add-product-outer">
