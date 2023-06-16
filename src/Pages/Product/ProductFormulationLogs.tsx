@@ -802,7 +802,7 @@ export const ProductFormulationLogs = () => {
 
             <div className="additivesList addLOgs">
               {calculateTable()}
-               {productFormulationData &&
+              {/* {productFormulationData &&
                 productFormulationData.formulationName && (
                   <h3>{productFormulationData.formulationName}</h3>
                 )}
@@ -1144,7 +1144,7 @@ export const ProductFormulationLogs = () => {
                 <button
                   type="button"
                   className="btn btn-primary ms-2"
-                  onClick={handleUpdate}
+                 onClick={/*handleUpdate*/}
                 >
                   Update
                 </button>
