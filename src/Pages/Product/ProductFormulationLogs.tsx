@@ -804,7 +804,7 @@ export const ProductFormulationLogs = () => {
               {calculateTable()}
                {productFormulationData &&
                 productFormulationData.formulationName && (
-                  <h3 style="visibility:hidden;">{productFormulationData.formulationName}</h3>
+                  <h3>{productFormulationData.formulationName}</h3>
                 )}
               {productFormulationData &&
                 productFormulationData.isReplacementGroupExist &&
@@ -818,7 +818,7 @@ export const ProductFormulationLogs = () => {
                     return (
                       groupIndex > -1 && (
                         <>
-                          <div className="heading-small-New" style="visibility:hidden;">
+                          <div className="heading-small-New">
                             <div className="firstHead">
                               <strong>Group Name :</strong>
                               <span>{formulationDt.replacementGroupName}</span>
@@ -828,11 +828,11 @@ export const ProductFormulationLogs = () => {
                               <span>{formulationDt.percentage}%</span>
                             </div>
                           </div>
-                          <div style="visibility:hidden;"
+                          <div
                             className="smallBOx smallBOx-inner"
                             key={formulationDt.groupId}
                           >
-                            <div className="prdcttext custom-3Col" style="visibility:hidden;">
+                            <div className="prdcttext custom-3Col">
                               {replacementData
                                 .reduce((acc, rData) => {
                                   const rgData = (gData?.groupData || []).find(
