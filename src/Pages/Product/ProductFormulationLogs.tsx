@@ -1140,7 +1140,15 @@ export const ProductFormulationLogs = () => {
                   />
                 </div>
               </div>
-              
+              <div className="d-flex flex-wrap justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-primary ms-2"
+                  onClick={handleUpdate}
+                >
+                  Update
+                </button>
+              </div>
 
 
               {productFormulationData &&
