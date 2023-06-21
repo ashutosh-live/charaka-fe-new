@@ -71,9 +71,9 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if (grp.userProductAdditiveIds && grp.userProductAdditiveIds > 0) {
+      if (grp.user_product_additives_id && grp.user_product_additives_id > 0) {
         Object.assign(userProductadditiveIds, {
-          [grp.userProductAdditiveIds]: {
+          [grp.user_product_additives_id]: {
             checked: true,
             percent: grp.percentage,
           },
@@ -163,7 +163,7 @@ const AddProductFormulation = (props: Props) => {
   };
   const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
     useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
-
+ 
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
