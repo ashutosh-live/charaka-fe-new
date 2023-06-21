@@ -208,7 +208,7 @@ const AddProductFormulation = (props: Props) => {
   };
   const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
     useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
-
+ 
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
