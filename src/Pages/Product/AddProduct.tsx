@@ -99,9 +99,11 @@ export const AddProduct = () => {
   const [kpis, setKPIs] = useState<kpiStateType[]>([]);
   const [kpiError, setKpiError] = useState('');
   const [kpiErrors, setKpiErrors] = useState([]);
+  const [filterSensoryKpi,setFilterSensoryKpi]=useState([])
   const [teamMemberError, setTeamMemberError] = useState('');
   const [senSoryError, setSensoryError] = useState('');
   const [sensoryKPI, setSensoryKPIs] = useState([]);
+
 
   // const [kpiError, setKpiError] = useState('');
 
@@ -136,7 +138,17 @@ export const AddProduct = () => {
   const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
 
   const productKPIOptions = GetCategoryOption(productKPIs);
-const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
+// const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
+useEffect(()=>{
+ if(state.food_category_id)
+ {
+  const fitlerList = sensoryKpiLisitng.filter((el:any)=> el.food_category_id == state.food_category_id)
+
+  const kpiListingOptions = GetKpiListing(fitlerList)
+  setFilterSensoryKpi(kpiListingOptions)
+  setSensoryKPIs(kpiListingOptions)
+ }
+},[state.food_category_id])
 
   const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
@@ -389,7 +401,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
       setSensoryError('')
     }
   
-    setSensoryKPIs(value);
+    // setSensoryKPIs(value);
    
   };
 
@@ -813,6 +825,7 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
                           Food Category
                           <b className="text-danger m-lg-1">*</b>
                         </label>
+                    
                         <Select
                           value={state.food_category_id}
                           placeholder={'Select Food Category'}
@@ -1099,7 +1112,6 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
                       </button>
                     </div>
                   </div>
-
                   <div className="col-sm-12">
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
@@ -1117,8 +1129,8 @@ const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
                                     senSoryError ? 'error' : ''
                                   }`}
                                   onChange={handleSensoryKPI}
-                                  // selected={val.userId}
-                                  options={kpiListingOptions}
+                                  selected={filterSensoryKpi}
+                                  // options={filterSensoryKpi}
                                 />
                       </div>
                       {senSoryError && (

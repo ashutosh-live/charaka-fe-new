@@ -320,7 +320,7 @@ export const EditProduct = () => {
       let data: any = [...productSensoryEvaluations];
      
       let result: ResultType = []
-      
+
       data.forEach((el)=>{
        const getValue = kpiListingOptions.find((ele)=> ele.value == el.sensory_evaluation_kpi_id);
        if(getValue)
@@ -332,7 +332,7 @@ export const EditProduct = () => {
       setSensoryKPIs(result);
   
     }
-  }, [productSensoryEvaluations,sensoryKpiLisitng]);
+  }, [productSensoryEvaluations]);
 
   if (isNaN(productId)) {
     return (
@@ -348,7 +348,7 @@ export const EditProduct = () => {
 
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
-    setSensoryKPIs(value);
+    // setSensoryKPIs(value);
     if(value.length)
     {
       setSensoryError('')
@@ -1874,8 +1874,6 @@ export const EditProduct = () => {
                       </label>
                     
                       <div className="col-md-4">
-
-
                              <MultipleSelect
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
@@ -1884,14 +1882,15 @@ export const EditProduct = () => {
                           sensoryError ? 'error' : ''
                         }`}
                           onChange={handleSensoryKPI}
-                        selected={sensoryKPI.map((val:any) => {
+                        selected={productSensoryEvaluations.map((val:any) => {
                           return {
-                            value: val.value,
-                            label: val.label,
+                            value: val.sensory_evaluation_kpi_id,
+                            label: val.sensory_evaluation_kpi,
                             id: val.id,
                           };
                         })}
-                         options={kpiListingOptions}
+                        //  options={kpiListingOptions}
+                         
                           />
                            {sensoryError && (
                                 <MessageAlertDiv
