@@ -19,6 +19,7 @@ import {
   AddDuplicateProductFormulation,
 } from '../../slices';
 import { Button } from '@mui/material';
+import { Tooltip } from '@mui/material';
 
 interface ReplacementGroupsProps {
   productId: number;
@@ -47,7 +48,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     loading: false,
   });
 
-  const data = useAppSelector( 
+  const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
 
@@ -90,15 +91,15 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           submit: async (formulationData: any) => {
             formulationData && editGroup.formulationId
               ? await dispatch(
-                  UpdateProductFormulation(
-                    productId,
-                    editGroup.formulationId,
-                    formulationData
-                  )
+                UpdateProductFormulation(
+                  productId,
+                  editGroup.formulationId,
+                  formulationData
                 )
+              )
               : await dispatch(
-                  CreateProductFormulation(productId, formulationData)
-                );
+                CreateProductFormulation(productId, formulationData)
+              );
             await dispatch(GetProductFormulations(productId));
 
             setEditFormulation({
@@ -142,7 +143,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     const allIds = productFormulationList.map((el: any) => el.formulationId);
     const productFormuationGroupIds =
       state.productFormuationGroupIds.length ===
-      productFormulationList.filter((el: any) => el.formulationId).length
+        productFormulationList.filter((el: any) => el.formulationId).length
         ? []
         : allIds;
 
@@ -227,35 +228,35 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-                    <th scope="col">Replacements</th>
+                    <th scope="col">Replacements
+                      <Button
+                        className="custom-group-btn p-0 bg-none float-end"
+                        disabled={!state.productFormuationGroupIds?.length}
+                        onClick={handleDuplicateGroup}
+                      >
+                        {state.productFormuationGroupIds?.length ? (
+                          <img
+                            className="me-2"
+                            src={Images.PlusGreenSvg}
+                            alt={Images.PlusGreenSvg}
+                            aria-hidden={true}
+                          />
+                        ) : (
+                          <img
+                            className="me-2"
+                            width={'13px'}
+                            src={Images.PlusGrayGreen}
+                            alt={Images.PlusGrayGreen}
+                            aria-hidden={true}
+                          />
+                        )}
+                        Add Duplicate Formulation
+                      </Button>
+                    </th>
 
                     <th scope="col" className="text-end mw-170px">
                       <div className="d-flex justify-content-between align-items-end">
-                        <div>
-                          <Button
-                            className="custom-group-btn p-0 bg-none"
-                            disabled={!state.productFormuationGroupIds?.length}
-                            onClick={handleDuplicateGroup}
-                          >
-                            {state.productFormuationGroupIds?.length ? (
-                              <img
-                                className="me-2"
-                                src={Images.PlusGreenSvg}
-                                alt={Images.PlusGreenSvg}
-                                aria-hidden={true}
-                              />
-                            ) : (
-                              <img
-                                className="me-2"
-                                width={'13px'}
-                                src={Images.PlusGrayGreen}
-                                alt={Images.PlusGrayGreen}
-                                aria-hidden={true}
-                              />
-                            )}
-                            Add Duplicate Formulation
-                          </Button>
-                        </div>
+
                         <Link
                           className="addADDItive cursor-pointer"
                           to={''}
@@ -276,7 +277,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 </thead>
                 <tbody>
                   {productFormulationList &&
-                  productFormulationList.length > 0 ? (
+                    productFormulationList.length > 0 ? (
                     <>
                       {_.map(
                         productFormulationList,
@@ -286,36 +287,40 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                           }
                           return (
                             <tr key={index}>
-                              <td scope="col">
-                                <div className="form-check">
-                                  <div className="d-flex align-items-center">
-                                    <input
-                                      className="form-check-input cursor-pointer"
-                                      type="checkbox"
-                                      id="productReplacement"
-                                      onChange={() =>
-                                        handleProduct(grp.formulationId)
-                                      }
-                                      checked={state.productFormuationGroupIds.includes(
-                                        grp.formulationId
-                                      )}
-                                    />
-                                    <label
-                                      className="form-check-label"
-                                      htmlFor="productReplacements"
-                                    >
-                                      <span className="productGroup">
-                                        {grp.formulationName}
-                                      </span>
-                                    </label>
+                              <Tooltip title={grp.formulationName}>
+                                <td scope="col">
+                                  <div className="form-check">
+                                    <div className="d-flex align-items-center">
+                                      <input
+                                        className="form-check-input cursor-pointer"
+                                        type="checkbox"
+                                        id="productReplacement"
+                                        onChange={() =>
+                                          handleProduct(grp.formulationId)
+                                        }
+                                        checked={state.productFormuationGroupIds.includes(
+                                          grp.formulationId
+                                        )}
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="productReplacements"
+                                      >
+                                        <span className="productGroupOne">
+                                          {grp.formulationName}
+                                        </span>
+                                      </label>
+                                    </div>
                                   </div>
-                                </div>
-                              </td>
-                              <td scope="col">
-                                <span className="productGroup">
-                                  {grp.replacement}
-                                </span>
-                                {/* {grp.formulationData.map((data, key) => {
+                                </td>
+                              </Tooltip>
+
+                              <Tooltip title={grp.replacement}>
+                                <td scope="col">
+                                  <span className="productGroup-new cursor-pointer">
+                                    {grp.replacement}
+                                  </span>
+                                  {/* {grp.formulationData.map((data, key) => {
                             if (
                               data.replacementGroupName != '' &&
                               data.replacementGroupName != null
@@ -354,7 +359,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                               );
                             }
                           })} */}
-                                {/* <div className="firstDiv">
+                                  {/* <div className="firstDiv">
                             <label htmlFor="replacementGrp">
                               Replacement Groups:
                             </label>
@@ -372,7 +377,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </label>
                             <span>{grp.replacement}</span>
                           </div> */}
-                              </td>
+                                </td>
+                              </Tooltip>
 
                               <td colSpan={2} scope="col" className="text-end">
                                 <Link

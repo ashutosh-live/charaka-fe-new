@@ -19,6 +19,7 @@ import {
   AddDuplicateReplacementGroups,
 } from '../../slices';
 import { Button } from '@mui/material';
+import { Tooltip } from '@mui/material';
 
 interface ReplacementGroupsProps {
   productId: number;
@@ -207,12 +208,9 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-                    <th scope="col">Replacements</th>
-                    <th scope="col" className="text-end mw-170px">
-                      <div className="d-flex justify-content-between align-items-end">
-                        <div>
-                          <Button
-                            className="custom-group-btn p-0 bg-none"
+                    <th scope="col">Replacements
+                    <Button
+                            className="custom-group-btn p-0 bg-none float-end"
                             disabled={!state.replacementGroupIds?.length}
                             onClick={handleAddDuplicateGroup}
                           >
@@ -234,7 +232,10 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                             )}
                             Add Duplicate Group
                           </Button>
-                        </div>
+                    </th>
+                    <th scope="col" className="text-end mw-170px">
+                      <div className="d-flex justify-content-between align-items-end">
+                        
                         <Link
                           className="addADDItive cursor-pointer"
                           to={''}
@@ -264,6 +265,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                           }
                           return (
                             <tr key={index}>
+                              <Tooltip title={grp.groupName}>
                               <td scope="col">
                                 <div className="form-check">
                                   <div className="d-flex align-items-center">
@@ -282,13 +284,16 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                                       className="form-check-label"
                                       htmlFor="groupReplacements"
                                     >
-                                      <span className="replacementGroup">{grp.groupName}</span>
+                                      <span className="productGroupOne">{grp.groupName}</span>
                                     </label>
                                   </div>
                                 </div>
                               </td>
-                              <td scope="col"><span className="replacementGroup">{grp.replacement}</span></td>
+                              </Tooltip>
 
+                              <Tooltip title={grp.replacement}>
+                              <td scope="col"><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
+                              </Tooltip>
                               <td colSpan={2} scope="col" className="text-end">
                                 <Link
                                   to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
