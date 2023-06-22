@@ -115,6 +115,8 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
         </div>
         {records && records.length > 0 ? (
           _.map(records, (record: ReplacementRecordInterface, key: number) => (
+          <>
+          
             <ReplacementSearchedBox
               addReplacementToList={addReplacementToList}
               encryptedProductId={encryptedProductId}
@@ -122,6 +124,8 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
               {...record}
               key={key}
             />
+          </>
+            
           ))
         ) : (
           <>
@@ -323,9 +327,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
         <div className="catagoryText">
           <span>Functionalities:</span> {checkAvailable(functionalities)}
         </div>
-
         <div className="tagBOx">
-          {(additive_names.length || product_category_names.length || food_category_names.length) && _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
+          {(additive_names?.length || product_category_names?.length || food_category_names?.length) && _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
             <span key={key} className="text-capitalize mx-200Ellipsis me-2">
               {tag}
             </span>

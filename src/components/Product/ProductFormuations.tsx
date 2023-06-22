@@ -1,10 +1,9 @@
-/* eslint-disable jsx-a11y/scope */
 import * as Images from '../../assets/images';
 import _ from 'lodash';
 import { FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link } from 'react-router-dom';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   ADD_PRODUCT_FORMULATION,
   CONFIRMATION_BOX,
@@ -18,8 +17,8 @@ import {
   UpdateProductFormulation,
   AddDuplicateProductFormulation,
 } from '../../slices';
-import { Button } from '@mui/material';
-import { Tooltip } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
+
 
 interface ReplacementGroupsProps {
   productId: number;
@@ -37,6 +36,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const dispatch = useAppDispatch();
   const { productId, encryptedProductId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
+  const [filterProductFormulationList, seFilterProductFormulationList] = useState<any>([])
+  const [searchValue, setSearch] = useState<string>('');
   const [showAll, toggleShowAll] = useState<boolean>(false);
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
@@ -47,6 +48,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     productFormuationGroupIds: [],
     loading: false,
   });
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
@@ -59,6 +63,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
+
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
@@ -79,6 +84,34 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const stopLoading = () => {
     setState((prevState) => ({ ...prevState, loading: false }));
   };
+
+  useEffect(() => {
+    if (productFormulationList) {
+      seFilterProductFormulationList(productFormulationList)
+    }
+  }, [productFormulationList])
+
+  useEffect(() => {
+    if (productFormulationList.length > 0) {
+      let filteredList = [...productFormulationList];
+
+      if (searchValue) {
+        filteredList = filteredList.filter(item =>
+          item.formulationName.toLowerCase().includes(searchValue.toLowerCase())
+        );
+      }
+
+      if (startDate && endDate) {
+        const filteredByDate = filteredList.filter(item => {
+          const productDate = new Date(item.createAt);
+          return productDate >= new Date(startDate) && productDate <= new Date(endDate);
+        });
+        filteredList = filteredByDate;
+      }
+
+      seFilterProductFormulationList(filteredList);
+    }
+  }, [productFormulationList, searchValue, startDate, endDate]);
 
   const openAddProductFormulationModal = (
     configSettings: any,
@@ -187,6 +220,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       );
     }
   };
+
+  const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setSearch(value)
+
+  };
+
   const handleDelete = (formulationId: number, formulationName: string) => {
     dispatch(
       openDialog({
@@ -200,10 +240,40 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       })
     );
   };
+
+
+
+  const handleDateChangeValue = (event) => {
+    const { name, value } = event.target;
+
+    if (name === 'startDate') {
+      setStartDate(value);
+    } else if (name === 'endDate') {
+      setEndDate(value);
+    }
+  };
   return (
     <>
-      <h4 className="mt-4">Product Formulations</h4>
+      <h4 className="mt-4">Product Formulations
+      </h4>
       <div className="addTables">
+
+
+        <div className='date-picker-tags'>
+          {/* <button className='btn-primary ms-3 mb-2'>ADD Filter</button> */}
+          <h6>Filter</h6>
+          <input type='date' name="startDate" value={startDate}
+            onChange={handleDateChangeValue}></input>
+          <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
+          <input
+            type="text"
+            name="search"
+            value={searchValue}
+            onChange={searchData}
+            placeholder="Keyword Search"
+          />
+        </div>
+
         <div className="table-responsive">
           {state.loading ? (
             <Loader loading={state.loading} />
@@ -276,11 +346,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {productFormulationList &&
-                    productFormulationList.length > 0 ? (
+                  {filterProductFormulationList &&
+                    filterProductFormulationList.length > 0 ? (
                     <>
                       {_.map(
-                        productFormulationList,
+                        filterProductFormulationList,
                         (grp: any, index: number) => {
                           if (!showAll && index > 9) {
                             return null;
@@ -379,7 +449,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                           </div> */}
                                 </td>
                               </Tooltip>
-
                               <td colSpan={2} scope="col" className="text-end">
                                 <Link
                                   to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}

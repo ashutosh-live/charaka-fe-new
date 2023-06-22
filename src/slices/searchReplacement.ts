@@ -434,6 +434,7 @@ export interface FormulationLogInterface
 // --------------------- Payload and State Interfaces START ---------------------
 export interface SearchReplacementPayloadInterface {
   additivesId: number[];
+  orderBy? : string
 }
 
 interface SearchReplacementPayloadAction {
@@ -699,7 +700,7 @@ export const getSearchReplacementTagsData =
       dispatch(setReplacementData(response.data));
     }
   };
-
+ 
 export const getSuggestedSearchReplacementData =
   (productId: number, params: SearchReplacementPayloadInterface) =>
   async (dispatch: AppDispatch) => {
