@@ -61,10 +61,11 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
         
         if(productSensoryEvaluations)
         {  
-            let copyArray = [...productSensoryEvaluations]
-             let data =    copyArray.map((el)=> {
+            const  copyArray = [...productSensoryEvaluations]
+            const  data =    copyArray.map((el)=> {
                     return {...el,kpiValue:''}
                 })
+            
             setProductValue([...data])
         }
     },[productSensoryEvaluations])
@@ -88,12 +89,12 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             })
             if(assessment_date)
             {
-                let assessmentDate = assessment_date.substring(0, 10)
+                const assessmentDate = assessment_date.substring(0, 10)
                 setAssessmentDate(assessmentDate)
             }
             if(sensory_evaluation_kpi_value)
               {
-           let findSensoryValue  = options.find((option:any)=> option.value == sensory_evaluation_kpi_value)
+           const findSensoryValue  = options.find((option:any)=> option.value == sensory_evaluation_kpi_value)
            setSelectedValue(findSensoryValue)
              }
         } else {
