@@ -188,7 +188,8 @@ const AddProductFormulation = (props: Props) => {
   const { alerts } = useSelector((state:any) => state.alerts);
   const [totalWeight ,setTotalWeight] = useState<TotalWeight[]>([])
   const [calculate,seTotalPercentage]= useState(0);
-  const [showWeight ,setWeight] = useState(0)
+  // const [showWeight ,setWeight] = useState(0)
+  const [edit,setEdit] = useState(false)
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
     setkpiDataProp({...kpiDataProp, [name]: value});
@@ -262,11 +263,11 @@ const AddProductFormulation = (props: Props) => {
     if(isEdit){
      let copyData = [];
      currentEditGroup.formulationData.forEach((el)=>{
-       if(el.weight !== null )
+       if(el.weight !== null  )
        {
          copyData.push({id:el.groupId , weight:el.weight})
        }
-       if(el.percentage){
+       if(el.percentage !== '0.0'){
          copyData.push({id:el.groupId , weight:el.percentage})
        }
      
@@ -277,6 +278,7 @@ const AddProductFormulation = (props: Props) => {
      }
 
      setToggle(currentEditGroup.toggle)
+     setEdit(currentEditGroup.toggle)
 
    }
   },[currentEditGroup])
@@ -332,6 +334,7 @@ const AddProductFormulation = (props: Props) => {
     }
     else if( toggle === false)
     {
+      
       let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
             return accumulator + parseInt(currentValue.weight);
@@ -343,39 +346,70 @@ const AddProductFormulation = (props: Props) => {
     let cloned ={...groupIdsData}
     for (const key in cloned) {
       let item = cloned[key];
-      
-      if ("percent" in item) {
-        const percent = item.percent;
-        const calculatedPercent = (percent * calculateWeight / 100);
-        cloned[key].weight = Math.round(calculatedPercent);
-        delete cloned[key].percent;
+      if(edit)
+      {
+        if ("percent" in item) {
+          const percent = item.percent;
+          const calculatedPercent = (percent * 100 / calculateWeight);
+          cloned[key].weight = Math.round(calculatedPercent);
+          delete cloned[key].percent;
+        }
+      } else{
+        if ("percent" in item) {
+          const percent = item.percent;
+          const calculatedPercent = (percent * calculateWeight / 100);
+          cloned[key].weight = Math.round(calculatedPercent);
+          delete cloned[key].percent;
+        }
       }
+      
     }
     let clonedAdditiveids ={...additivePlantReplacementIds}
     for (const key in clonedAdditiveids) {
       let item = clonedAdditiveids[key];
-      
-      if ("percent" in item) {
-        const percent = item.percent;
-        const calculatedPercent = (percent * calculateWeight / 100);
-        clonedAdditiveids[key].weight = Math.round(calculatedPercent);
-        delete clonedAdditiveids[key].percent;
-      }
+        if(edit)
+        {
+          if ("percent" in item) {
+            const percent = item.percent;
+            const calculatedPercent = (percent * 100 / calculateWeight);
+            clonedAdditiveids[key].weight = Math.round(calculatedPercent);
+            delete clonedAdditiveids[key].percent;
+          }
+        }else{
+          if ("percent" in item) {
+            const percent = item.percent;
+            const calculatedPercent = (percent * calculateWeight / 100);
+            clonedAdditiveids[key].weight = Math.round(calculatedPercent);
+            delete clonedAdditiveids[key].percent;
+          }
+        }
+    
     }
     let clonedUserProductAdditives ={...userProductadditiveIds}
     for (const key in clonedUserProductAdditives) {
       let item = clonedUserProductAdditives[key];
-      
-      if ("percent" in item) {
-        const percent = item.percent;
-        const calculatedPercent = (percent * calculateWeight / 100);
-        clonedUserProductAdditives[key].weight = Math.round(calculatedPercent);
-        delete clonedUserProductAdditives[key].percent;
-      }
+        if(edit)
+        {
+          if ("percent" in item) {
+            const percent = item.percent;
+            const calculatedPercent = (percent * 100 / calculateWeight)
+            clonedUserProductAdditives[key].weight = Math.round(calculatedPercent);
+            delete clonedUserProductAdditives[key].percent;
+          }
+        }else{
+          if ("percent" in item) {
+            const percent = item.percent;
+            const calculatedPercent = (percent * calculateWeight / 100);
+            clonedUserProductAdditives[key].weight = Math.round(calculatedPercent);
+            delete clonedUserProductAdditives[key].percent;
+          }
+        }
+     
     }
       setGroupIdsData(cloned)
       setAdditivePlantReplacementIds(clonedAdditiveids)
       setAdditiveIds(clonedUserProductAdditives)
+      setEdit(false)
    
 }
 
@@ -384,6 +418,7 @@ const AddProductFormulation = (props: Props) => {
   useEffect(()=>{
   if(totalWeight)
     {
+       
        let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
             return accumulator + parseInt(currentValue.weight);
@@ -402,15 +437,15 @@ const AddProductFormulation = (props: Props) => {
        } 
      })
     
-     const sum = finalResult.reduce((accumulator, currentValue) => {
-      if (currentValue !== null) {
-          return accumulator + currentValue;
-      } else {
-          return accumulator;
-      }
-  }, 0);
+  //    const sum = finalResult.reduce((accumulator, currentValue) => {
+  //     if (currentValue !== null) {
+  //         return accumulator + currentValue;
+  //     } else {
+  //         return accumulator;
+  //     }
+  // }, 0);
      seTotalPercentage(calculateWeight)
-     setWeight(sum)
+    //  setWeight(sum)
     }
    
   },[totalWeight])
@@ -688,7 +723,7 @@ const AddProductFormulation = (props: Props) => {
     }
   };
 
-  const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>,grpId:any) => {
 
     if (event.currentTarget.id === 'groupId' ) {
       const updatedArray = {
@@ -702,12 +737,25 @@ const AddProductFormulation = (props: Props) => {
               : groupIdsData[event.currentTarget.name].percent,
         },
       };
+      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      ? event.currentTarget.value
+      : groupIdsData[event.currentTarget.name].weight;
+      const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
+      if (existingIndex !== -1) {
+        const updatedWeight = [...totalWeight];
+        updatedWeight[existingIndex].weight = weightValue;
+        setTotalWeight(updatedWeight);
+      } else {
+        const totalCalculation = { id: grpId, weight: weightValue};
+        setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
+      }
       setGroupIdsData(updatedArray);
       formulationData.groupIds = updatedArray;
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
+     
     } else if (event.currentTarget.id === 'additivesPlantReplacementId') {
       const updatedArray = {
         ...additivePlantReplacementIds,
@@ -720,6 +768,18 @@ const AddProductFormulation = (props: Props) => {
               : additivePlantReplacementIds[event.currentTarget.name].percent,
         },
       };
+      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      ? event.currentTarget.value
+      : groupIdsData[event.currentTarget.name].weight;
+      const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
+      if (existingIndex !== -1) {
+        const updatedWeight = [...totalWeight];
+        updatedWeight[existingIndex].weight = weightValue;
+        setTotalWeight(updatedWeight);
+      } else {
+        const totalCalculation = { id: grpId, weight: weightValue};
+        setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
+      }
       setAdditivePlantReplacementIds(updatedArray);
       formulationData.additivePlantReplacementIds = updatedArray;
       setReplacementGroupData({
@@ -739,6 +799,18 @@ const AddProductFormulation = (props: Props) => {
               : userProductadditiveIds[event.currentTarget.name].percent,
         },
       };
+      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      ? event.currentTarget.value
+      : groupIdsData[event.currentTarget.name].weight;
+      const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
+      if (existingIndex !== -1) {
+        const updatedWeight = [...totalWeight];
+        updatedWeight[existingIndex].weight = weightValue;
+        setTotalWeight(updatedWeight);
+      } else {
+        const totalCalculation = { id: grpId, weight: weightValue};
+        setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
+      }
       setAdditiveIds(updatedArray);
       formulationData.userProductadditiveIds = updatedArray;
       setReplacementGroupData({
@@ -1339,7 +1411,7 @@ const AddProductFormulation = (props: Props) => {
                                       ? groupIdsData[replacement.groupId].percent
                                       : ''
                                   }
-                                  onChange={onPercentChange}
+                                  onChange={(event)=>onPercentChange(event,replacement.groupId)}
                                   onFocus={(event)=>handleFocus(event,replacement.groupId)}
                                   // onFocus={()=>handleFocus(replacement.groupId)}
                                 />
@@ -1418,7 +1490,7 @@ const AddProductFormulation = (props: Props) => {
                                     ].percent
                                     : ''
                                 }
-                                onChange={onPercentChange}
+                                onChange={(event)=>onPercentChange(event,replacement.additives_plant_replacement_id)}
                                 onFocus={(event)=>handleFocus(event,replacement.additives_plant_replacement_id)}
                               />
                                  <input
@@ -1499,7 +1571,8 @@ const AddProductFormulation = (props: Props) => {
                                         .percent
                                       : ''
                                   }
-                                  onChange={onPercentChange}
+                                  onChange={(event)=>onPercentChange(event,replacement.value)}
+                                  // onChange={onPercentChange}
                                 />
                                  <input
                                   type="text"
@@ -1515,7 +1588,7 @@ const AddProductFormulation = (props: Props) => {
                                         .weight
                                       : ''
                                   }
-                                  onChange={onPercentChange}
+                                  // onChange={onPercentChange}
                                   onFocus={(event)=>handleFocus(event,replacement.value)}
                                   onChange={(event)=>onWeightChange(event,replacement.value)}
                                 />
