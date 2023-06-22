@@ -18,7 +18,7 @@ import {
   UpdateReplacementGroup,
   AddDuplicateReplacementGroups,
 } from '../../slices';
-import { Button } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 
 interface ReplacementGroupsProps {
   productId: number;
@@ -264,6 +264,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                           }
                           return (
                             <tr key={index}>
+                                       <Tooltip title={grp.groupName}>
                               <td scope="col">
                                 <div className="form-check">
                                   <div className="d-flex align-items-center">
@@ -287,8 +288,10 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                                   </div>
                                 </div>
                               </td>
+                              </Tooltip>
+                              <Tooltip title={grp.replacement}>
                               <td scope="col"><span className="replacementGroup">{grp.replacement}</span></td>
-
+                              </Tooltip>
                               <td colSpan={2} scope="col" className="text-end">
                                 <Link
                                   to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
