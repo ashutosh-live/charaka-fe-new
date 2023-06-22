@@ -52,7 +52,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [endDate, setEndDate] = useState('');
 
 
-
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
@@ -299,36 +298,35 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-
-                    <th scope="col">Replacements</th>
+                    <th scope="col">Replacements
+                      <Button
+                        className="custom-group-btn p-0 bg-none float-end"
+                        disabled={!state.productFormuationGroupIds?.length}
+                        onClick={handleDuplicateGroup}
+                      >
+                        {state.productFormuationGroupIds?.length ? (
+                          <img
+                            className="me-2"
+                            src={Images.PlusGreenSvg}
+                            alt={Images.PlusGreenSvg}
+                            aria-hidden={true}
+                          />
+                        ) : (
+                          <img
+                            className="me-2"
+                            width={'13px'}
+                            src={Images.PlusGrayGreen}
+                            alt={Images.PlusGrayGreen}
+                            aria-hidden={true}
+                          />
+                        )}
+                        Add Duplicate Formulation
+                      </Button>
+                    </th>
 
                     <th scope="col" className="text-end mw-170px">
                       <div className="d-flex justify-content-between align-items-end">
-                        <div>
-                          <Button
-                            className="custom-group-btn p-0 bg-none"
-                            disabled={!state.productFormuationGroupIds?.length}
-                            onClick={handleDuplicateGroup}
-                          >
-                            {state.productFormuationGroupIds?.length ? (
-                              <img
-                                className="me-2"
-                                src={Images.PlusGreenSvg}
-                                alt={Images.PlusGreenSvg}
-                                aria-hidden={true}
-                              />
-                            ) : (
-                              <img
-                                className="me-2"
-                                width={'13px'}
-                                src={Images.PlusGrayGreen}
-                                alt={Images.PlusGrayGreen}
-                                aria-hidden={true}
-                              />
-                            )}
-                            Add Duplicate Formulation
-                          </Button>
-                        </div>
+
                         <Link
                           className="addADDItive cursor-pointer"
                           to={''}
@@ -378,7 +376,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                         className="form-check-label"
                                         htmlFor="productReplacements"
                                       >
-                                        <span className="productGroup">
+                                        <span className="productGroupOne">
                                           {grp.formulationName}
                                         </span>
                                       </label>
@@ -386,9 +384,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   </div>
                                 </td>
                               </Tooltip>
+
                               <Tooltip title={grp.replacement}>
                                 <td scope="col">
-                                  <span className="productGroup">
+                                  <span className="productGroup-new cursor-pointer">
                                     {grp.replacement}
                                   </span>
                                   {/* {grp.formulationData.map((data, key) => {

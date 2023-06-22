@@ -7036,6 +7036,20 @@ label.disabled {
   text-overflow: ellipsis;
   display: inline-block;
 }
+.productGroupOne {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+}
+.productGroup-new {
+  max-width: 550px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
 .replacementGroup {
   max-width: 380px;
   overflow: hidden;
