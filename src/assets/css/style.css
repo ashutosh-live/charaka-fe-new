@@ -6951,6 +6951,7 @@ label.disabled {
   background: #fff;
   position: sticky;
   top: 0;
+  z-index: 9;
 }
 .sticky_replacement_header {
   position: sticky;
