@@ -243,7 +243,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
 
 
-  const handleDateChangeValue = (event) => {
+  const handleDateChangeValue = (event:any) => {
+  
     const { name, value } = event.target;
 
     if (name === 'startDate') {
@@ -252,6 +253,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       setEndDate(value);
     }
   };
+  const handleClear =()=>{
+    setStartDate('')
+    setEndDate('')
+    setSearch('')
+    seFilterProductFormulationList(productFormulationList)
+  }
   return (
     <>
       <h4 className="mt-4">Product Formulations
@@ -261,17 +268,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
         <div className='date-picker-tags'>
           {/* <button className='btn-primary ms-3 mb-2'>ADD Filter</button> */}
-          <h6>Filter</h6>
+          <h6 className='mb-0'>Filter</h6>
+          From
           <input type='date' name="startDate" value={startDate}
             onChange={handleDateChangeValue}></input>
+               To
           <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
-          <input
+        <input
             type="text"
             name="search"
             value={searchValue}
             onChange={searchData}
             placeholder="Keyword Search"
           />
+          <button className="btn btn-primary"   onClick={handleClear}>Clear</button>
         </div>
 
         <div className="table-responsive">
