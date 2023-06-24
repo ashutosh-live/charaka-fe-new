@@ -58,6 +58,10 @@ const App = () => (
         path="/searchReplacement/:product_id"
         element={<SearchReplacement />}
       />
+       <Route
+        path="/addsearchReplacement/:product_id"
+        element={<SearchReplacement/>}
+      />
       <Route
         path="/searchReplacement/:product_id/detail/:plant_replacement_id"
         element={<ReplacementDetail />}
