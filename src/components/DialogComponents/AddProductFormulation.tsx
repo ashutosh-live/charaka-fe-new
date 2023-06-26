@@ -337,7 +337,10 @@ const AddProductFormulation = (props: Props) => {
     // setEdit(false)
     }
     
+    
    if(toggle)
+    { 
+    if(totalWeight.length >0)
     {
       let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
@@ -346,6 +349,7 @@ const AddProductFormulation = (props: Props) => {
             return accumulator;
         }
     }, 0);
+    
 
     let cloned ={...groupIdsData}
   
@@ -385,6 +389,7 @@ const AddProductFormulation = (props: Props) => {
       setGroupIdsData(cloned)
       setAdditivePlantReplacementIds(clonedAdditiveids)
       setAdditiveIds(clonedUserProductAdditives)
+  }
      
    
 }
@@ -395,14 +400,18 @@ const AddProductFormulation = (props: Props) => {
   useEffect(()=>{
   if(totalWeight)
     {
-      
+   
        let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
-            return accumulator + parseInt(currentValue.weight);
+            return accumulator + parseFloat(currentValue.weight);
         } else {
             return accumulator;
         }
-    }, 0);
+    }, 0)
+    let sum =0
+    totalWeight.forEach((el)=>{
+      sum +=Number(el.weight)
+    })
 
      let finalResult = [];
      let copy = [...totalWeight]
@@ -508,6 +517,7 @@ const AddProductFormulation = (props: Props) => {
         setAdditiveIds(updatedGroupData);
         formulationData.userProductadditiveIds = updatedGroupData;
       } else {
+   
         let updatedArray;
         if (toggle) {
           updatedArray = {
@@ -533,7 +543,7 @@ const AddProductFormulation = (props: Props) => {
   
   const handleFocus = (event,id) => {
     let updatedArray;
-
+   
     if (event.target.id == 'weight' || event.target.id == 'groupId') {
       const cloned = {...groupIdsData}
          if( groupIdsData[id]?.weight !== 0)
@@ -569,7 +579,7 @@ const AddProductFormulation = (props: Props) => {
          setAdditivePlantReplacementIds(updatedArray);
          formulationData.additivePlantReplacementIds = updatedArray;
     } 
-    if(event.target.id ==='userProductadditiveIdWeight')
+    if(event.target.id ==='userProductadditiveIdWeight' || event.target.id ==='userProductadditiveId')
     {
       const cloned ={...userProductadditiveIds}
       if( userProductadditiveIds[id]?.weight !== 0)
@@ -693,7 +703,7 @@ const AddProductFormulation = (props: Props) => {
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>,grpId:any) => {
-   
+
     if (event.currentTarget.id === 'groupId' ) {
       const updatedArray = {
         ...groupIdsData,
@@ -746,6 +756,7 @@ const AddProductFormulation = (props: Props) => {
               : userProductadditiveIds[event.currentTarget.name].percent,
         },
       };
+     
     
       setAdditiveIds(updatedArray);
       formulationData.userProductadditiveIds = updatedArray;
@@ -1507,6 +1518,7 @@ const AddProductFormulation = (props: Props) => {
                                         .percent
                                       : ''
                                   }
+                                  onFocus={(event)=>handleFocus(event,replacement.value)}
                                   onChange={(event)=>onPercentChange(event,replacement.value)}
                                   // onChange={onPercentChange}
                                 />

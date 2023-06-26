@@ -103,7 +103,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
       if (startDate && endDate) {
         const filteredByDate = filteredList.filter(item => {
-          const productDate = new Date(item.createAt);
+          const productDate = new Date(item.createAt.substring(0, 10))
           return productDate >= new Date(startDate) && productDate <= new Date(endDate);
         });
         filteredList = filteredByDate;

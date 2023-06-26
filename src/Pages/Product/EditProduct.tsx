@@ -349,10 +349,10 @@ export const EditProduct = () => {
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
     // setSensoryKPIs(value);
-    if(value.length)
-    {
-      setSensoryError('')
-    }
+    // if(value.length)
+    // {
+    //   setSensoryError('')
+    // }
   
   };
 
@@ -1872,9 +1872,10 @@ export const EditProduct = () => {
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-                    
+                   
                       <div className="col-md-4">
                              <MultipleSelect
+                                  isClearable ={false}
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
                          name={'kpi_Listing'}
