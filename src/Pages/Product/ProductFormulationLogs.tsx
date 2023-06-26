@@ -741,8 +741,22 @@ export const ProductFormulationLogs = () => {
         }, [])
     }
 
-    const data = [...Array.prototype.concat.apply([], data1), ...data2];
-
+    let additiveData = [];
+    if (
+      productFormulationData &&
+      productFormulationData.formulationData.length
+    ) {
+      additiveData = productFormulationData.formulationData
+        .filter((data: any) => data?.productAdditives?.id)
+        .map((data: any) => {
+          return {
+            plantName: data.additiveName,
+            plantForm: data.plantForm ?? 'N/A',
+            percentage: data.percentage,
+          };
+        });
+    }
+    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData];
     return data.length === 0 ? null : <>
       <div className="primary-box">
         <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
@@ -1157,7 +1171,7 @@ export const ProductFormulationLogs = () => {
                 productFormulationData.isNonReplacedAdditiveExist && (
                   <>
 
-                    <div className="heading-small-New">
+                    /*<div className="heading-small-New">
                       <div className="firstHead">
                         <strong>Non-Replaced Indregients :</strong>
                       </div>
@@ -1194,7 +1208,7 @@ export const ProductFormulationLogs = () => {
                           }
                         ):null}
                       </div>
-                    </div>
+                    </div>*/
                   </>
                 )}
 
