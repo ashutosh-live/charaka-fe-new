@@ -851,8 +851,8 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
           
           </>)
         }
-          
-              <SearchedReplacementsSuggestions 
+              {!initialRender && (
+                  <SearchedReplacementsSuggestions 
                   records={suggestedReplacementRecords}
                   encryptedProductId={params.product_id}
                   addReplacementToList={addReplacementToList}
@@ -860,6 +860,8 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   hideFilters={state.hideFilters && filterExist}
                   toggleFilters={() => toggleValue("hideFilters")}
                 />
+              )  }
+            
             </div>
           </div>
         </div>

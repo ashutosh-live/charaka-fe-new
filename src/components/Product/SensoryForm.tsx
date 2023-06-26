@@ -337,15 +337,29 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
          {!productFormulationTrialData  ? <>
          
          
-         <div>
+         <div >
+              <div className='row my-2'>
+              <div className='col-sm-6'>
+         <label className="form-label" htmlFor="form2Example1">
+                        Sensory Evaluation KPI
+                        <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    </div>
+                    <div className='col-sm-6'>
+                    <label className="form-label" htmlFor="form2Example1">
+                        KPI value
+                        <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    </div>
+                    </div>
             {
             productValue.map((el,index)=>{
                 return <div className='row my-2'>
                     <div className='col-sm-6'>
-                  <label className="form-label" htmlFor="form2Example1">
+                  {/* <label className="form-label" htmlFor="form2Example1">
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
+                    </label> */}
                   
                        <input
             type="text"
@@ -361,10 +375,10 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             /> 
             </div>
             <div className='col-sm-6'>
-                 <label className="form-label" htmlFor="form2Example1">
+                 {/* <label className="form-label" htmlFor="form2Example1">
                         KPI value
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
+                    </label> */}
             <ReactSelect
               isMulti={false}
               options={options}
