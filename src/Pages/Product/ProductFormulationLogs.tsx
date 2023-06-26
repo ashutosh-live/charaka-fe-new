@@ -1171,7 +1171,7 @@ export const ProductFormulationLogs = () => {
                 productFormulationData.isNonReplacedAdditiveExist && (
                   <>
 
-                    /*<div className="heading-small-New">
+                    {/*<div className="heading-small-New">
                       <div className="firstHead">
                         <strong>Non-Replaced Indregients :</strong>
                       </div>
@@ -1208,7 +1208,7 @@ export const ProductFormulationLogs = () => {
                           }
                         ):null}
                       </div>
-                    </div>*/
+                        </div>*/}
                   </>
                 )}
 
