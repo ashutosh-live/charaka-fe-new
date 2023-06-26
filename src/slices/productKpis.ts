@@ -44,8 +44,6 @@ export interface ProductSensoryTrial {
   sensory_evaluation_kpi_value: string,
   sensory_evaluation_kpi_user_id: number, 
   sensory_evaluation_kpi_user_name: string,
-  sensory_evaluation_kpi: string,
-  assessment_date?:Date,
   created_at: null | string;
   created_by: null | string;
   updated_at: null | string;

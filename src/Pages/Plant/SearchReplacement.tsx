@@ -29,7 +29,6 @@ import {
   useNavigate,
   useParams,
   useSearchParams,
-  useLocation
 } from 'react-router-dom';
 import {
   compare,
@@ -103,11 +102,6 @@ export const SearchReplacement = () => {
   const params = useParams();
   const navigate = useNavigate();
   const productId  = +params.product_id;
-  const location = useLocation();
-  const getLocation = location.pathname;
-
-  const [initialRender, setInitialRender] = useState(false);
-
   if (isNaN(productId)) {
     return (
       <NavigateWithToaster
@@ -185,39 +179,6 @@ export const SearchReplacement = () => {
   const { projectSettings } = useAppSelector(
     (state) => state.projectSettings
   );
-  
-  useEffect(() => {
-    async function GetData() {  
-      const additiveIdsNotNull = [];
-
-        for (const item of state.ingredientData) {
-          if (item.additive_id !== null) {
-            additiveIdsNotNull.push(item.additive_id);
-          }
-        }
-
-      if(additiveIdsNotNull.length)
-      {
-        await dispatch(startAnimation());
-        await GetReplacementFromApi(additiveIdsNotNull);
-        await dispatch(
-          getSearchReplacementTagsData(productId, { additivesId: additiveIdsNotNull,orderBy:'id' })
-        );
-        await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additiveIdsNotNull}));
-        await dispatch(stopAnimation());
-      }
-     
-     
-    }
-
-    if (getLocation.includes("addsearchReplacement")) {
-      GetData();
-      setInitialRender(true)
-     
-    }
-  }, [getLocation,state.ingredientData]);
-
-
   useEffect(() => {
     async function GetData(id: number) {
       await dispatch(setDefaultSearchReplacementData());
@@ -268,7 +229,7 @@ export const SearchReplacement = () => {
         if (selectedIngredients.includes(id) && additive_id) {
           additivesIds.push(additive_id);
         }
-      });  
+      });
     additivesIds = _.uniq(additivesIds);
     if (
       state.searchedIds &&
@@ -278,7 +239,7 @@ export const SearchReplacement = () => {
       if (additivesIds.length > 0) {
         if(projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) {
           await dispatch(
-            getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'})
+            getSearchReplacementTagsData(productId, { additivesId: additivesIds })
           );
         } else {
           await dispatch(
@@ -463,7 +424,7 @@ export const SearchReplacement = () => {
     productCategoryOptions: state.product_category,
     foodCategoryOptions: state.food_category,
   });
- 
+
 
 const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggestedReplacementData, {
     search: state.search,
@@ -596,13 +557,15 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               {state.productCategory.toLowerCase()}
             </span>
           </div>
-        {!initialRender && (<>
+
           <CheckBoxData
             selected={state.selectedIngredients}
             ingredients={ingredients}
             submit={setIngredients}
           />
-            <div className="row">
+          {/*<a href="edit-ingredients.html" className="btn-primary searchBtn searchBtn1 padd50">Show More</a>*/}
+
+          <div className="row">
             <div className="col-sm-12">
               <div className="adIngredients">
                 <span
@@ -615,11 +578,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               </div>
             </div>
           </div>
-        </>)}
-          
-          {/*<a href="edit-ingredients.html" className="btn-primary searchBtn searchBtn1 padd50">Show More</a>*/}
-
-        
         </div>
       </section>
 
@@ -804,7 +762,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />}
 
-                {/* <MultiSelectOption
+                <MultiSelectOption
                   selected={state.product_category}
                   title={'Product Category'}
                   placeholder={'Select Product Category'}
@@ -822,23 +780,10 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.foodCategoryOptions}
                   className="multi-form-select"
-                /> */}
+                />
               </div>
             </div>
       <div className="col searchRight">
-        {
-          initialRender ? (<>
-           <SearchedReplacements
-              hideFilters={state.hideFilters && filterExist}
-              addReplacementToList={addReplacementToList}
-              deleteReplacementToList={deleteReplacementToList}
-              records={ state.search || state.food_category.length  ? replacementRecords : replacementRecords.slice(0, 10)}
-              search={searchByName}
-              encryptedProductId={params.product_id}
-              toggleFilters={() => toggleValue('hideFilters')}
-            />
-          
-          </>) :(<>
             <SearchedReplacements
               hideFilters={state.hideFilters && filterExist}
               addReplacementToList={addReplacementToList}
@@ -848,10 +793,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
             />
-          
-          </>)
-        }
-          
               <SearchedReplacementsSuggestions 
                   records={suggestedReplacementRecords}
                   encryptedProductId={params.product_id}

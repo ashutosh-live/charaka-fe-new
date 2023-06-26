@@ -3,9 +3,8 @@ import * as Images from '../../assets/images';
 import _ from 'lodash';
 import { encrypt, FilterReplacementListData, S3PlantImage } from '../../helper';
 import { useAppSelector } from '../../hooks';
-import { Link, useParams ,useNavigate} from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
-import { Tooltip } from '@mui/material';
 
 interface SearchReplacementComponentProps {
   productId: number;
@@ -23,7 +22,6 @@ export const SearchReplacementComponent = (
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
-  const navigate = useNavigate();
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
 
@@ -40,30 +38,13 @@ export const SearchReplacementComponent = (
     }
   }, [productData || currentUser]);
 
-  const handleChange =()=>{
-    navigate(
-      `/addsearchReplacement/${
-        productId}`
-    );
-  }
-
   return (
     <>
-      <h4 className="mt-4">Selected Replacements</h4>    
+      <h4 className="mt-4">Selected Replacements</h4>
       <div className="addTables">
         <div className="table-responsive">
           <table className="table withoutStrips">
             <thead>
-           <tr><td>
-           <a
-                          className="addADDItive cursor-pointer"
-                          onClick={handleChange}
-                        >
-                          <img className="me-2" src={Images.PlusGreenSvg} />
-                          Add Plant Prepration
-                        </a>
-            
-            </td></tr>
               <tr>
                 <th scope="col">Plant name</th>
                 <th scope="col">Part of Plant</th>

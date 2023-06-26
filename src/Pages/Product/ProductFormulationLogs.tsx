@@ -691,38 +691,37 @@ export const ProductFormulationLogs = () => {
 
   const calculateTable = () => {
     let data1 = [], data2 = [];
-    if (productFormulationData && productFormulationData.isReplacementGroupExist) {
-      data1 = productFormulationData.formulationData
-        .map((formulationDt) => {
-          const groupIndex = replacementGroupList.findIndex(
-            (item) => item.groupId === formulationDt.groupId
-          );
+  if (productFormulationData && productFormulationData.isReplacementGroupExist) {
+  data1 = productFormulationData.formulationData
+    .map((formulationDt) => {
+      const groupIndex = replacementGroupList.findIndex(
+        (item) => item.groupId === formulationDt.groupId
+      );
 
-          const gData = replacementGroupList[groupIndex];
-          return groupIndex > -1
-            ? {
-              groupName: formulationDt.replacementGroupName,
-              groupPercentage: formulationDt.percentage,
-              data: replacementData.reduce((acc, rData) => {
-                const rgData = (gData?.groupData || []).find(
-                  ({ additivesPlantReplacementId }) =>
-                    additivesPlantReplacementId ===
-                    rData.additives_plant_replacement_id
-                );
-                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
-              }, []),
-            }
-            : null;
-        })
-        .filter((val) => val)
-        .map((val) => {
-
-          if (val) {
-            return val.data;
+      const gData = replacementGroupList[groupIndex];
+      return groupIndex > -1
+        ? {
+            groupName: formulationDt.replacementGroupName,
+            groupPercentage: formulationDt.percentage,
+            data: replacementData.reduce((acc, rData) => {
+              const rgData = (gData?.groupData || []).find(
+                ({ additivesPlantReplacementId }) =>
+                  additivesPlantReplacementId ===
+                  rData.additives_plant_replacement_id
+              );
+              return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
+            }, []),
           }
-        });
-    }
+        : null;
+    })
+    .filter((val) => val)
+    .map((val) => {
 
+      if (val) {
+        return val.data;
+      }
+    });
+}
     if (productFormulationData &&
       productFormulationData.isReplacementExist) {
       data2 = replacementData
@@ -740,9 +739,8 @@ export const ProductFormulationLogs = () => {
             : acc;
         }, [])
     }
-
+  
     const data = [...Array.prototype.concat.apply([], data1), ...data2];
-
     return data.length === 0 ? null : <>
       <div className="primary-box">
         <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
@@ -751,26 +749,26 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th>
                 S.no
-              </th>
+              </th> 
               <th>Ingredients</th>
               <th>Format</th>
               <th>% Range</th>
             </tr>
           </thead>
-
+    
           <tbody>
             {
               data.map((val, index) => {
                 return <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
-                    {val?.groupId ? `${val?.groupName} ${val?.name}` : val?.plantName}
+                    {val.groupId ? `${val.groupName} ${val.name}` : val.plantName}
                   </td>
                   <td>
-                    {val?.plantForm ? val?.plantForm : '-'}
+                    {val.plantForm ? val.plantForm : '-'}
                   </td>
                   <td>
-                    {val?.percentage}
+                    {val.percentage}
                   </td>
                 </tr>
               })
@@ -965,7 +963,7 @@ export const ProductFormulationLogs = () => {
                     KPI
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-
+          
 
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
@@ -1164,13 +1162,13 @@ export const ProductFormulationLogs = () => {
                     </div>
                     <div className="smallBOx">
                       <div className="prdcttext custom-3Col">
-                        {productFormulationData && productFormulationData.formulationData.length ? productFormulationData.formulationData.map(
-                          (data: any, ind: any) => {
+                        {productFormulationData.formulationData.map(
+                          (data: any) => {
                             return (
-                              data?.productAdditives?.id && (
+                              data.userProductAdditiveIds > 0 && (
                                 <div
                                   className="smallBOx smallBOx-inner"
-                                  key={ind}
+                                  key={data.userProductAdditiveIds}
                                 >
                                   <div className="prdcttext">
                                     <h6>{data.additiveName}</h6>
@@ -1192,7 +1190,7 @@ export const ProductFormulationLogs = () => {
                               )
                             );
                           }
-                        ):null}
+                        )}
                       </div>
                     </div>
                   </>

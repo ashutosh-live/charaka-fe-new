@@ -1,45 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { GetCategoryOption, LoaderButtonIcon, MessageAlertDiv } from "../../helper";
 import Select, { ReactSelectInterface } from "../Select";
-import ReactSelect from 'react-select';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { createTrial, getSensoryTrialForEdit, getTrialByFormulationId, updateTrial } from '../../slices/productKpis';
 import { closeDialog } from '../../slices';
 
-interface findSensoryValue {
-    value?: number;
-    label?: number;
-}
-interface SelectedOption {
-    value: number;
-    label: string;
-  }
-  
-
 export const SensoryForm = (props: { loading: boolean, formulationId: number }) => {
- 
-    const options = [
-        { value: 1, label: 1 },
-        { value: 2, label: 2},
-        { value: 3, label: 3},
-        { value: 4, label: 4 },
-        { value: 5, label: 5 },
-        { value: 6, label: 6 },
-        { value: 7, label: 7 },
-        { value: 8, label: 8 },
-      ];
-      
     const { loading, formulationId } = props;
     const dispatch = useAppDispatch();
     const productTeamMembers = useAppSelector((state) => state.productTeamMembers.data);
     const productFormulationTrialData = useAppSelector((state) => state.productKpis.productSensoryTrial);
     const productSensoryEvaluations = useAppSelector((state) => state.productKpis.sensoryKPIData);
     const productTeamMembersOptions = GetCategoryOption(productTeamMembers as any);
-    // const [rangeKpiValue,setRangeKpiValue] = useState(selectKpiValue)
-    const [productValue, setProductValue] = useState([]);
-    const [selectedOptions, setSelectedOptions] = useState<SelectedOption[]>([])
-    const [selectedValue, setSelectedValue] = useState(null);
- 
+
     const defaultValue = {
         userId: 0,
         userName: '',
@@ -49,32 +22,18 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
         sensoryKPI: 0,
         kpiValueError: '',
         sensoryKPIError: '',
-        id: 0,
-        senSoryKpiValue:''
+        id: 0
     }
-    const [assessmentDate, setAssessmentDate] = useState('');
     const [state, setState] = useState(defaultValue);
     const [isLoading, setIsLoading] = useState(false);
-    const [kpiError,setKpiError]= useState('');
-
-    useEffect(()=>{
-        
-        if(productSensoryEvaluations)
-        {  
-            const  copyArray = [...productSensoryEvaluations]
-            const  data =    copyArray.map((el)=> {
-                    return {...el,kpiValue:''}
-                })
-            
-            setProductValue([...data])
-        }
-    },[productSensoryEvaluations])
+    const [kpiError,setKpiError]= useState('')
 
     useEffect(() => {
         if (productFormulationTrialData) {
-            const { user_product_sensory_evaluation_kpi_id,sensory_evaluation_kpi,assessment_date, sensory_evaluation_kpi_value, sensory_evaluation_kpi_user_id, sensory_evaluation_kpi_user_name, id } = productFormulationTrialData;
+      
+            const { user_product_sensory_evaluation_kpi_id, sensory_evaluation_kpi_value, sensory_evaluation_kpi_user_id, sensory_evaluation_kpi_user_name, id } = productFormulationTrialData;
         
-             
+        
             setState({
                 sensoryKPI: user_product_sensory_evaluation_kpi_id,
                 kpiValue: sensory_evaluation_kpi_value,
@@ -84,22 +43,10 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                 kpiValueError: '',
                 userIdError: '',
                 userNameError: false,
-                id,
-                senSoryKpiValue:sensory_evaluation_kpi
+                id
             })
-            if(assessment_date)
-            {
-                const assessmentDate = assessment_date.substring(0, 10)
-                setAssessmentDate(assessmentDate)
-            }
-            if(sensory_evaluation_kpi_value)
-              {
-           const findSensoryValue  = options.find((option:any)=> option.value == sensory_evaluation_kpi_value)
-           setSelectedValue(findSensoryValue)
-             }
         } else {
             setState(defaultValue)
-            setSelectedValue(null)
         }
     }, [productFormulationTrialData])
     useEffect(() => {
@@ -107,30 +54,6 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             dispatch(getSensoryTrialForEdit(null));
         }
     }, [])
-
-
- 
-    const handleChange = (selectedOption:SelectedOption, index:number) => {
-        let updatedOptions = [...selectedOptions];
-        updatedOptions[index] = selectedOption;
-        setSelectedOptions(updatedOptions);
-        let updatedProductSensoryEvaluations:any = [...productValue];
-
-        let updatedItem = updatedOptions.map((data, index) => {
-             return { ...updatedProductSensoryEvaluations[index], kpiValue: data.value };
-
-        })
-        
-        
-        updatedProductSensoryEvaluations[index] = updatedItem[index];
-       
-        setProductValue([...updatedProductSensoryEvaluations]);
-        
-      };
-
-   
-    
-   
 
     const resetErrorMessage = (
         e: React.ChangeEvent<
@@ -162,11 +85,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     
         };
 
-   
-        const handleSelectChange = (selectedOption:any) => {
-            setSelectedValue(selectedOption);
-          };
-        
+
 
     const validate = (stateClone = null, kpis = null) => {
         let error = false;
@@ -176,39 +95,51 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             userIdError: '',
             userNameError: false,
         }));
-        
-        if (!clonedState.userId && clonedState.userName === '') {
-            setState((prevState) => ({
-                ...prevState,
-                userIdError: 'trial_user_id.required',
-                userNameError: true
-            }));
-            error = true;
-        }
-         let cloned = [...productValue];
-         if(!productFormulationTrialData)
-           {
-            cloned.forEach((el,index)=>{
-                if(!el.kpiValue)
-                {
-                    el.kpiValueError = 'trial_kpi_value.required'; 
-                    error = true
-                }else{
-                    el.kpiValueError=''
+         
+        // if (!clonedState.userId && clonedState.userName === '') {
+        //     setState((prevState) => ({
+        //         ...prevState,
+        //         userIdError: 'trial_user_id.required',
+        //         userNameError: true
+        //     }));
+        //     error = true;
+        // }
+         
+        // loop
+        let cloned = kpis ? [...kpis] : [...sensoryKPI];
+
+        if(productFormulationTrialData)
+        {
+            if(!state.kpiValue)
+            {
+                setKpiError('Please Select Kpi Value')
+                error = true
+            }else{
+                setKpiError('')
+            }
+          
+        }else{
+            cloned.forEach((val, index) => {
+                if (!val.sensoryKPI) {
+                    val.kpiError = 'trial_kpi_id.required';
+                    error = true;
+                } else {
+                    val.kpiError = ''
                 }
-    
-              })
-           }
-        
-       
+                if (!val.kpiValue) {
+                    val.kpiValueError = 'trial_kpi_value.required';
+                    error = true;
+                } else {
+                    val.kpiValueError = ''
+                }
+            })
+        }
+        setSensoryKPIs(cloned);
         return !error;
     };
 
     const defaultTrial = [{ kpiError: '', kpiValue: '', kpiValueError: '', sensoryKPI: 0 }]
     const [sensoryKPI, setSensoryKPIs] = useState<{ sensoryKPI: number, kpiValue: string, kpiError: string, kpiValueError: string }[]>(defaultTrial)
-  
-
-  
     const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         if (validate()) {
@@ -216,19 +147,11 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             const { userId, userName } = state;
        
             // kpiValue, sensoryKPI, 
-            // const arrayData = sensoryKPI.map((val: any) => {
-            //     return {
-            //         sensory_evaluation_kpi_value: val.kpiValue, user_product_sensory_evaluation_kpi_id: val.sensoryKPI, sensory_evaluation_kpi_user_id: userId ? userId : null, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId
-            //     }
-            // }) 
-            const arrayData = productValue.map((val: any) => {
+            const arrayData = sensoryKPI.map((val: any) => {
                 return {
-                    assessment_date:assessmentDate, sensory_evaluation_kpi_value: val.kpiValue, user_product_sensory_evaluation_kpi_id: val.sensory_evaluation_kpi_id, 
-                    sensory_evaluation_kpi_user_id: userId ? userId : null, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId
+                    sensory_evaluation_kpi_value: val.kpiValue, user_product_sensory_evaluation_kpi_id: val.sensoryKPI, sensory_evaluation_kpi_user_id: userId ? userId : null, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId
                 }
-            }) 
-           
-
+            })   
             if (!productFormulationTrialData) {
                           
                 await (dispatch(createTrial({ formulationTrials: arrayData }, async (status, kpiResponse) => {
@@ -241,7 +164,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             } else {
 
                 const { kpiValue, sensoryKPI } = state;
-                const data = { sensory_evaluation_kpi_value: selectedValue.value , assessment_date:assessmentDate, user_product_sensory_evaluation_kpi_id: sensoryKPI, sensory_evaluation_kpi_user_id: userId, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId };
+                const data = { sensory_evaluation_kpi_value: kpiValue, user_product_sensory_evaluation_kpi_id: sensoryKPI, sensory_evaluation_kpi_user_id: userId, sensory_evaluation_kpi_user_name: userName, user_product_formulation_id: formulationId };
                 await (dispatch(updateTrial({ formulationTrials: [{ ...data, id: state.id }] }, async (status, kpiResponse) => {
                     await dispatch(getTrialByFormulationId(formulationId))
                     setState(defaultValue)
@@ -272,11 +195,16 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
         //     })
         //  }
     }
- 
-    const handleDateChangeValue = (event) => {
-        const { name, value } = event.target;
-    setAssessmentDate(value)
-      };
+    const addKPI = () => {
+        const cloned = [...sensoryKPI];
+        cloned.push({ kpiValue: '', sensoryKPI: 0, kpiError: '', kpiValueError: '' })
+        setSensoryKPIs(cloned);
+    }
+    const deleteKPI = (index: number) => {
+        const cloned = [...sensoryKPI];
+        cloned.splice(index, 1)
+        setSensoryKPIs(cloned);
+    }
     return <>
         <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Formulation Trial</h4>
         <div className="row mt-4">
@@ -322,83 +250,96 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
          </div>
         </div>
       </div>
-     
-    
-      <div className='form-outline formInput col-sm-6 my-2'>
-      <label className="form-label" htmlFor="form2Example1">
-              {'Assessment Date'}
-         </label>
-         <div className='date-picker-tags'>
-          <input type='date' name="assessmentDate" value={assessmentDate} onChange={handleDateChangeValue}
-           ></input>
-       </div>
-        </div>
-        
-         {!productFormulationTrialData  ? <>
-         
-         
-         <div>
-            {
-            productValue.map((el,index)=>{
-                return <div className='row my-2'>
-                    <div className='col-sm-6'>
-                  <label className="form-label" htmlFor="form2Example1">
+        {!productFormulationTrialData ? <>
+            
+            {sensoryKPI.map((val, index) => {
+            return <div className="row mt-3" key={index + 1}>
+
+                <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
+                    {index === 0 && <label className="form-label" htmlFor="form2Example1">
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
+                    </label>}
                   
-                       <input
-            type="text"
-            id="sensoryValue"
-            name="sensoryValue"
-            placeholder={'selected KPI'}
-            disabled
-            value={el.sensory_evaluation_kpi}
-            // onChange={(event) => handleInputChange(event, index)}
-            // className={`form-control single-form-select ${state.userNameError ? 'error' : ''
-            //     }`}
-                className={`form-control single-form-select`}
-            /> 
-            </div>
-            <div className='col-sm-6'>
-                 <label className="form-label" htmlFor="form2Example1">
+                    <Select
+                        value={val.sensoryKPI}
+                        placeholder={'Select KPI'}
+                        name="sensoryKPI"
+                        onChange={(e) => handleKPI('sensoryKPI', index, e.target.value)}
+                        required={true}
+                        disabled={loading || isLoading}
+                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.sensory_evaluation_kpi_id } })}
+                        // onFocus={() => resetSelectError('sensoryKPI')}
+                        className={`single-form-select ${val.kpiError ? 'error' : ''
+                            }`}
+                    />
+                    <MessageAlertDiv
+                        message={val.kpiError}
+                        type={'error'}
+                    />
+                </div>
+
+
+                <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
+                    {index === 0 && <label className="form-label" htmlFor="form2Example1">
                         KPI value
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
-            <ReactSelect
-              isMulti={false}
-              options={options}
-              value={selectedOptions[index] || null}
-              onChange={(selectedOption) => handleChange(selectedOption, index)}
-              className={`single-form-select ${el.kpiValueError ? 'error' : ''}`}
-            />
-     
-          
+                    </label>}
+                    <div className="formulationName">
+                        <input
+                            type="text"
+                            id="kpiValue"
+                            name="kpiValue"
+                            placeholder={'Enter KPI value'}
+                            disabled={loading || isLoading}
+                            value={val.kpiValue}
+                            onChange={(e) => handleKPI('kpiValue', index, e.target.value)}
+                            className={`form-control single-form-select ${val.kpiValueError ? 'error' : ''
+                                }`}
+                        />
+                        <MessageAlertDiv message={val.kpiValueError} type="error" />
+                    </div>
                 </div>
-                </div>
-            })
-          }
-         </div>
-         
-           </>:<>
-           
-           <div className="row">
-              <div className="form-outline mb-4 formInput col-sm-6">
-                 <label className="form-label" htmlFor="form2Example1">
+               
+                {sensoryKPI.length > 1 && <div className="col-sm-2">
+
+                              <i className="fa fa-trash hand"  style={{padding: index === 0 ? '42px 0px 0' : '13px 0'}} onClick={() => deleteKPI(index)} aria-hidden="true"></i>
+                            </div>}
+            </div>
+        }
+        
+        
+        )}
+        <button
+            className="btn-primary my-4 btn-outline"
+            type="button"
+            // disabled={isLoading || loading}
+            onClick={addKPI}
+            disabled={sensoryKPI.some(val => !val.kpiValue || !val.sensoryKPI)}
+        >
+            Add
+        </button>
+        </> : (
+            <div className="row">
+
+                <div className="form-outline mb-4 formInput col-sm-6">
+                    <label className="form-label" htmlFor="form2Example1">
                         Sensory Evaluation KPI
-                   <b className="text-danger m-lg-1">*</b>
+                        <b className="text-danger m-lg-1">*</b>
                     </label>
-                    <input
-                      type="text"
-                      id="sensoryValue"
-                       name="sensoryValue"
-                      placeholder={'selected KPI'}
-                       disabled
-                     value={state.senSoryKpiValue}
-                       // onChange={(event) => handleInputChange(event, index)}
-                      className={`form-control single-form-select ${state.userNameError ? 'error' : ''
-                       }`}
-                        /> 
+           
+                    <Select
+                        value={state.sensoryKPI}
+                        placeholder={'Select Sensory Evaluation KPI'}
+                        name="sensoryKPI"
+                        onChange={handleSelectProp}
+                        required={true}
+                        disabled={loading || isLoading }
+                        options={productSensoryEvaluations.map(val => { return { label: val.sensory_evaluation_kpi, value: val.sensory_evaluation_kpi_id } })}
+                        onFocus={() => resetSelectError('sensoryKPI')}
+                        className={`single-form-select ${state.sensoryKPIError ? 'error' : ''
+                            }`}
+                    />
                     <MessageAlertDiv
                         message={state.sensoryKPIError}
                         type={'error'}
@@ -412,21 +353,23 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                         <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName">
-                        <ReactSelect
-                         isMulti={false}
-                         options={options}
-                         value={selectedValue}
-                         onChange={handleSelectChange}
-                         className={`single-form-select `}
-                          />
+                        <input
+                            type="text"
+                            id="kpiValue"
+                            className='form-control'
+                            name="kpiValue"
+                            placeholder={'Enter KPI value'}
+                            disabled={loading || isLoading}
+                            value={state.kpiValue}
+                            onChange={handleSelectProp}
+                        />
                         <MessageAlertDiv message={state.kpiValueError} type="error" />
                         {kpiError &&  <MessageAlertDiv message={kpiError} type="error" />}
                     </div>
                 </div>
             </div>
-           
-           </>}
-         
+        )}
+        
        
         <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
             <button

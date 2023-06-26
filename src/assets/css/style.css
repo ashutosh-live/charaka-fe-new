@@ -1367,39 +1367,9 @@ hr {
   line-height: 32px;
   color: #000000;
   font-family: 'PT Sans';
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
-}
-.date-picker-tags {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
   margin-bottom: 15px;
 }
-.date-picker-tags  h6
-{
-  font-weight: bold;
-  margin-right: 10px;
-}
-.date-picker-tags input {
-  background: #ffffff;
-  border: 2px solid #bdbdbd;
-  border-radius: 250px;
-  padding: 5px 10px;
-  font-weight: 400;
-  font-size: 14px;
-  max-width: 180px;
-  line-height: 22px;
 
-  height: 40px;
-
-  color: #4f4f4f;
-}
 .addTables thead th {
   background: #f9fafc !important;
   font-weight: 700;
@@ -6951,7 +6921,6 @@ label.disabled {
   background: #fff;
   position: sticky;
   top: 0;
-  z-index: 9;
 }
 .sticky_replacement_header {
   position: sticky;
@@ -7036,20 +7005,6 @@ label.disabled {
   text-overflow: ellipsis;
   display: inline-block;
 }
-.productGroupOne {
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: inline-block;
-}
-.productGroup-new {
-  max-width: 550px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  display: inline-block;
-}
 .replacementGroup {
   max-width: 380px;
   overflow: hidden;
@@ -7105,26 +7060,4 @@ table.withoutStripsSensory {
 }
 
 
-.weight-percentage
-{
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.input-box {
-  display: flex;
-  gap: 10px;
-}
 
-.input-box input 
-{
-  pointer-events: none;
-  opacity: 0.5;
-  border: 1px solid #cccccc;
-}
-.input-box input.active 
-{
-  pointer-events: inherit;
-  opacity: 1;
-  border-color: #707070;
-}
