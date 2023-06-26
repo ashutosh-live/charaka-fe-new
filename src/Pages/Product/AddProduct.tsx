@@ -1122,6 +1122,7 @@ useEffect(()=>{
 
 
                       <MultipleSelect
+                                  isClearable ={false}
                                   disabled={state.loading}
                                   placeholder={'Add Sensory Evaluation'}
                                   name={'kpi_Listing'}

@@ -7128,3 +7128,7 @@ table.withoutStripsSensory {
   opacity: 1;
   border-color: #707070;
 }
+
+.addproduct .css-xb97g8 {
+  display: none !important;
+}
