@@ -231,7 +231,7 @@ export const EditProduct = () => {
 
     GetData();
   }, []);
-
+      
   useEffect(() => {
     if (productData !== existingProductData) {
       existingProductData = productData;
@@ -320,7 +320,7 @@ export const EditProduct = () => {
       let data: any = [...productSensoryEvaluations];
      
       let result: ResultType = []
-      
+
       data.forEach((el)=>{
        const getValue = kpiListingOptions.find((ele)=> ele.value == el.sensory_evaluation_kpi_id);
        if(getValue)
@@ -332,7 +332,7 @@ export const EditProduct = () => {
       setSensoryKPIs(result);
   
     }
-  }, [productSensoryEvaluations,sensoryKpiLisitng]);
+  }, [productSensoryEvaluations]);
 
   if (isNaN(productId)) {
     return (
@@ -348,7 +348,7 @@ export const EditProduct = () => {
 
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
-    setSensoryKPIs(value);
+    // setSensoryKPIs(value);
     if(value.length)
     {
       setSensoryError('')
@@ -1213,7 +1213,14 @@ export const EditProduct = () => {
       }
       stopLoading();
     } else {
-      navigateToProduct(redirectTo, true);
+      const arr = teamMembers.map(member => [member.roleId, member.userId.map(user => user.value)]);
+        const checkTeamMember =   [].concat.apply([], ...arr) 
+      if(productData?.user_id == currentUser?.id || currentUser?.id == state.product_team_lead_user_id || checkTeamMember.find(obj => obj == currentUser?.id) )
+      {
+       navigateToProduct(redirectTo, true);
+      }else{
+       navigate('/products');
+      }
     }
   };
 
@@ -1424,6 +1431,7 @@ export const EditProduct = () => {
   return (
     <>
       <section className="main-section">
+     
         <div className="container">
           <div className="inner-section">
             <div className="d-flex w-100 mb-3 flex-wrap heading">
@@ -1438,7 +1446,6 @@ export const EditProduct = () => {
                 Edit Product
               </h2>
             </div>
-
             <form id={'login-form'} role="form">
               <div className="row">
                 <div className="col-sm-7 form-section-outer1 add-product-outer">
@@ -1867,8 +1874,6 @@ export const EditProduct = () => {
                       </label>
                     
                       <div className="col-md-4">
-
-
                              <MultipleSelect
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
@@ -1877,14 +1882,15 @@ export const EditProduct = () => {
                           sensoryError ? 'error' : ''
                         }`}
                           onChange={handleSensoryKPI}
-                        selected={sensoryKPI.map((val:any) => {
+                        selected={productSensoryEvaluations.map((val:any) => {
                           return {
-                            value: val.value,
-                            label: val.label,
+                            value: val.sensory_evaluation_kpi_id,
+                            label: val.sensory_evaluation_kpi,
                             id: val.id,
                           };
                         })}
-                         options={kpiListingOptions}
+                        //  options={kpiListingOptions}
+                         
                           />
                            {sensoryError && (
                                 <MessageAlertDiv
