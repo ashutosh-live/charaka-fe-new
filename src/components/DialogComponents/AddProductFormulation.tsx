@@ -816,7 +816,41 @@ const AddProductFormulation = (props: Props) => {
         ...(isEdit ? {formulationResult} : null),
         formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
-     
+    
+
+if(Object.keys(updatedData).length)
+{
+  for (const groupId in updatedData.formulationData.groupIds) {
+    if (updatedData.formulationData.groupIds[groupId]?.percent === "" || updatedData.formulationData.groupIds[groupId]?.percent !== null) {
+        delete updatedData.formulationData.groupIds[groupId];
+    }
+    if (updatedData.formulationData.groupIds[groupId]?.weight === "" || updatedData.formulationData.groupIds[groupId]?.weight !== null) {
+      delete updatedData.formulationData.groupIds[groupId];
+  }
+  }
+  
+  for (const replacementId in updatedData.formulationData.additivePlantReplacementIds) {
+    if (updatedData.formulationData.additivePlantReplacementIds[replacementId]?.percent === "" || updatedData.formulationData.additivePlantReplacementIds[replacementId]?.percent !== null ) {
+        delete updatedData.formulationData.additivePlantReplacementIds[replacementId];
+    }
+    if (updatedData.formulationData.additivePlantReplacementIds[replacementId]?.weight === "" ||  updatedData.formulationData.additivePlantReplacementIds[replacementId]?.weight !== null) {
+      delete updatedData.formulationData.additivePlantReplacementIds[replacementId];
+  }
+  }
+  
+  for (const additiveId in updatedData.formulationData.userProductadditiveIds) {
+    if (updatedData.formulationData.userProductadditiveIds[additiveId]?.percent === "" || updatedData.formulationData.userProductadditiveIds[additiveId]?.percent !== null) {
+        delete updatedData.formulationData.userProductadditiveIds[additiveId];
+    }
+    if (updatedData.formulationData.userProductadditiveIds[additiveId]?.weight === "" || updatedData.formulationData.userProductadditiveIds[additiveId]?.weight !== null) {
+      delete updatedData.formulationData.userProductadditiveIds[additiveId];
+  }
+  }
+  
+
+
+}
+    
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
