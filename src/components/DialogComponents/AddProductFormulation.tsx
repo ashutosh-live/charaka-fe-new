@@ -951,7 +951,23 @@ const AddProductFormulation = (props: Props) => {
   // };
   const handleNext = () => { 
     let totalPercentage =0;
-    Object.entries(replacementGroupData.formulationData).forEach(
+
+
+  
+
+    if(selectedOption === 'percentage')
+    {
+        const filterGroupIdsPercent = filterNullPercentage(groupIdsData);
+     formulationData.groupIds = filterGroupIdsPercent;
+      const filterAdditiveids =filterNullPercentage(userProductadditiveIds)
+     formulationData.userProductadditiveIds  = filterAdditiveids;
+     const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
+     formulationData.additivePlantReplacementIds = filterReplacementIds
+     setReplacementGroupData({
+       ...replacementGroupData,
+       ['formulationData']: formulationData,
+     });
+         Object.entries(formulationData).forEach(
       ([key, value]: any) => {
         Object.entries(value).length > 0 &&
           Object.entries(value).forEach(([objKey, objValue]: any) => {
@@ -968,20 +984,6 @@ const AddProductFormulation = (props: Props) => {
           });
       }
     );
-  
-
-    if(selectedOption === 'percentage')
-    {
-        const filterGroupIdsPercent = filterNullPercentage(groupIdsData);
-     formulationData.groupIds = filterGroupIdsPercent;
-      const filterAdditiveids =filterNullPercentage(userProductadditiveIds)
-     formulationData.userProductadditiveIds  = filterAdditiveids;
-     const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
-     formulationData.additivePlantReplacementIds = filterReplacementIds
-     setReplacementGroupData({
-       ...replacementGroupData,
-       ['formulationData']: formulationData,
-     });
     }
     if(selectedOption ==='weight')
     {
@@ -996,10 +998,8 @@ const AddProductFormulation = (props: Props) => {
        ['formulationData']: formulationData,
      });
     }
-   
-    
-       
-    if(totalPercentage <= 0 || totalPercentage > 100){
+
+    if(selectedOption === 'percentage' && (totalPercentage <= 0 || totalPercentage > 100)){
       if(alertShow){
         dispatch(
           pushAlertMessage({
@@ -1008,6 +1008,14 @@ const AddProductFormulation = (props: Props) => {
               'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  '+totalPercentage,
           }))
       }
+    }else if(!Object.keys(groupIdsData).length && !Object.keys(userProductadditiveIds).length && !Object.keys(additivePlantReplacementIds).length ){
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message:
+            'Please Select Percent/Weight',
+        }))
+
     }else{
       setNextStep(!nextStep)
     }
