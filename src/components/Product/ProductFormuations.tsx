@@ -104,11 +104,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       if (startDate && endDate) {
         const filteredByDate = filteredList.filter(item => {
           const productDate = new Date(item.createAt.substring(0, 10))
-          return productDate >= new Date(startDate) && productDate <= new Date(endDate);
+          return productDate >= new Date(startDate) && productDate <= new Date(endDate) 
         });
         filteredList = filteredByDate;
       }
-
+    
       seFilterProductFormulationList(filteredList);
     }
   }, [productFormulationList, searchValue, startDate, endDate]);
@@ -248,8 +248,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     const { name, value } = event.target;
 
     if (name === 'startDate') {
+      if (value > endDate) {
+       
+        setEndDate('');
+      }
       setStartDate(value);
     } else if (name === 'endDate') {
+      if (value < startDate) {
+     
+        setStartDate('');
+      }
       setEndDate(value);
     }
   };
