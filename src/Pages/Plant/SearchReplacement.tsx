@@ -189,12 +189,14 @@ export const SearchReplacement = () => {
   useEffect(() => {
     async function GetData() {  
       const additiveIdsNotNull = [];
-
-        for (const item of state.ingredientData) {
+      if(state?.ingredientData.length >0)
+       {
+        for (const item of state?.ingredientData) {
           if (item.additive_id !== null) {
             additiveIdsNotNull.push(item.additive_id);
           }
         }
+       }
 
       if(additiveIdsNotNull.length)
       {

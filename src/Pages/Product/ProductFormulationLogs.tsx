@@ -105,6 +105,8 @@ export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const productId = +params.productId;
   const productFormulationId = +params.productFormulationId;
   const windowHistory = window.history;
@@ -196,6 +198,7 @@ export const ProductFormulationLogs = () => {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
   const productData = useAppSelector((state) => state.product.product);
+
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
@@ -409,6 +412,8 @@ export const ProductFormulationLogs = () => {
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+ 
+    
     if (!checkValidationError()) {
       const {
         tags,
@@ -424,6 +429,8 @@ export const ProductFormulationLogs = () => {
           formData.append(`file${index + 1}`, imageFile);
         });
       formData.append('comment', comment);
+      formData.append('file',selectedFile);
+
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
       }
@@ -464,7 +471,18 @@ export const ProductFormulationLogs = () => {
       await setState((prevState) => ({ ...prevState, loading: false }));
     }
   };
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    const fileSizeInMB = file.size / (1024 * 1024); // Convert bytes to megabytes
 
+    if (fileSizeInMB > 200) {
+      setErrorMessage('Please select a video smaller than 200MB.');
+      setSelectedFile(null);
+    } else {
+      setSelectedFile(file);
+      setErrorMessage('');
+    }
+  };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
     if (newDocument) {
       const newDocuments = [
@@ -740,7 +758,6 @@ export const ProductFormulationLogs = () => {
             : acc;
         }, [])
     }
-
     let additiveData = [];
     if (
       productFormulationData &&
@@ -773,8 +790,17 @@ export const ProductFormulationLogs = () => {
           </thead>
 
           <tbody>
+      
             {
               data.map((val, index) => {
+                const  lengthOfNumberAfterFixedSplit = val?.percentage.toString().split('.').length
+
+                if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) 
+                {
+                  val.percentage =  parseInt(val.percentage).toFixed(1)
+                }
+              
+                
                 return <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
@@ -784,6 +810,7 @@ export const ProductFormulationLogs = () => {
                     {val?.plantForm ? val?.plantForm : '-'}
                   </td>
                   <td>
+                 
                     {val?.percentage}
                   </td>
                 </tr>
@@ -1335,8 +1362,14 @@ export const ProductFormulationLogs = () => {
                           </div>
                         </div>
                       )}
+                        
                     </div>
-
+                     {/* <div className='mb-2'>
+                     <label className="form-label" htmlFor="form2Example1">
+                        Video
+                      </label>
+                     <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
+                     </div> */}
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Tags

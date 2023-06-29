@@ -162,7 +162,28 @@ const updatePercentOnToggle =(groupIdsData:any)=>{
   }
   return data 
 }
-
+const filterNullPercentage =(groupdIds:any)=>
+{
+  for (const groupId in groupdIds) {
+    const group = groupdIds[groupId];
+  
+    if (group.checked === true && (!group.percent || group.percent === null)) {
+      delete groupdIds[groupId];
+    }
+  }
+  return groupdIds
+}
+const filterNullWeight =(groupdIds:any)=>
+{
+  for (const groupId in groupdIds) {
+    const group = groupdIds[groupId];
+  
+    if (group.checked === true && (!group.weight || group.weight === null)) {
+      delete groupdIds[groupId];
+    }
+  }
+  return groupdIds
+}
 const AddProductFormulation = (props: Props) => {
   const dispatch = useAppDispatch();
   const {
@@ -816,10 +837,13 @@ const AddProductFormulation = (props: Props) => {
         ...(isEdit ? {formulationResult} : null),
         formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
-     
+    
+
+  
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
+  
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
           Object.entries(value).length > 0 &&
@@ -946,13 +970,32 @@ const AddProductFormulation = (props: Props) => {
     );
   
 
-    formulationData.groupIds = groupIdsData;
-    formulationData.userProductadditiveIds  = userProductadditiveIds;
-    formulationData.additivePlantReplacementIds = additivePlantReplacementIds
-    setReplacementGroupData({
-      ...replacementGroupData,
-      ['formulationData']: formulationData,
-    });
+    if(selectedOption === 'percentage')
+    {
+        const filterGroupIdsPercent = filterNullPercentage(groupIdsData);
+     formulationData.groupIds = filterGroupIdsPercent;
+      const filterAdditiveids =filterNullPercentage(userProductadditiveIds)
+     formulationData.userProductadditiveIds  = filterAdditiveids;
+     const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
+     formulationData.additivePlantReplacementIds = filterReplacementIds
+     setReplacementGroupData({
+       ...replacementGroupData,
+       ['formulationData']: formulationData,
+     });
+    }
+    if(selectedOption ==='weight')
+    {
+     const filterGroupWeightIds = filterNullWeight(groupIdsData)
+     formulationData.groupIds = filterGroupWeightIds;
+     const fitlerAdditiveIds = filterNullWeight(userProductadditiveIds)
+     formulationData.userProductadditiveIds  = fitlerAdditiveIds;
+     const fitlerPlantIds = filterNullWeight(additivePlantReplacementIds)
+     formulationData.additivePlantReplacementIds = fitlerPlantIds
+     setReplacementGroupData({
+       ...replacementGroupData,
+       ['formulationData']: formulationData,
+     });
+    }
    
     
        
