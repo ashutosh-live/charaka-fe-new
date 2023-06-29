@@ -231,13 +231,24 @@ export const EditProduct = () => {
 
     GetData();
   }, []);
-
+      
   useEffect(() => {
     if (productData !== existingProductData) {
       existingProductData = productData;
       setProductData();
     }
   }, [productData]);
+  useEffect(()=>{
+    if(state.food_category_id)
+    {
+     const fitlerList = sensoryKpiLisitng.filter((el:any)=> el.food_category_id == state.food_category_id)
+   
+     const kpiListingOptions = GetKpiListing(fitlerList)
+    //  setFoodSensory(kpiListingOptions)
+     setSensoryKPIs(kpiListingOptions)
+
+    }
+   },[state.food_category_id])
 
   useEffect(() => {
     if (productTeamMemberData && productTeamMemberData.length) {
@@ -317,22 +328,18 @@ export const EditProduct = () => {
 
   useEffect(() => {
     if (productSensoryEvaluations && productSensoryEvaluations.length) {
-      let data: any = [...productSensoryEvaluations];
+    
+      const  data2 = productSensoryEvaluations.map((el)=>({
+        label: el.sensory_evaluation_kpi,
+        value:parseInt(el.sensory_evaluation_kpi_id),
+        id:el.id
+      }))
      
-      let result: ResultType = []
-      
-      data.forEach((el)=>{
-       const getValue = kpiListingOptions.find((ele)=> ele.value == el.sensory_evaluation_kpi_id);
-       if(getValue)
-       {
-        result.push({label:getValue.label,  value: parseInt(el.sensory_evaluation_kpi_id),
-          id: el.id})
-       }
-      })
-      setSensoryKPIs(result);
+   
+      setSensoryKPIs(data2)
   
     }
-  }, [productSensoryEvaluations,sensoryKpiLisitng]);
+  }, [productSensoryEvaluations]);
 
   if (isNaN(productId)) {
     return (
@@ -348,11 +355,12 @@ export const EditProduct = () => {
 
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
-    setSensoryKPIs(value);
-    if(value.length)
-    {
-      setSensoryError('')
-    }
+
+    // setSensoryKPIs(value);
+    // if(value.length)
+    // {
+    //   setSensoryError('')
+    // }
   
   };
 
@@ -1213,7 +1221,14 @@ export const EditProduct = () => {
       }
       stopLoading();
     } else {
-      navigateToProduct(redirectTo, true);
+      const arr = teamMembers.map(member => [member.roleId, member.userId.map(user => user.value)]);
+        const checkTeamMember =   [].concat.apply([], ...arr) 
+      if(productData?.user_id == currentUser?.id || currentUser?.id == state.product_team_lead_user_id || checkTeamMember.find(obj => obj == currentUser?.id) )
+      {
+       navigateToProduct(redirectTo, true);
+      }else{
+       navigate('/products');
+      }
     }
   };
 
@@ -1304,11 +1319,11 @@ export const EditProduct = () => {
     setSensoryError('')
 
     // sensory kpi errors
-    if(sensoryKPI.length === 0)
-    {
-      setSensoryError('sensory kpi required');
-      error = true
-    }
+    // if(sensoryKPI.length === 0)
+    // {
+    //   setSensoryError('sensory kpi required');
+    //   error = true
+    // }
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -1423,7 +1438,9 @@ export const EditProduct = () => {
   const { image_files, existing_images } = state;
   return (
     <>
+    {console.log("weeeeeee",sensoryKPI)}
       <section className="main-section">
+     
         <div className="container">
           <div className="inner-section">
             <div className="d-flex w-100 mb-3 flex-wrap heading">
@@ -1438,7 +1455,6 @@ export const EditProduct = () => {
                 Edit Product
               </h2>
             </div>
-
             <form id={'login-form'} role="form">
               <div className="row">
                 <div className="col-sm-7 form-section-outer1 add-product-outer">
@@ -1502,6 +1518,7 @@ export const EditProduct = () => {
                           Food Category
                           <b className="text-danger m-lg-1">*</b>
                         </label>
+                
                         <Select
                           value={state.food_category_id}
                           name="food_category_id"
@@ -1865,11 +1882,9 @@ export const EditProduct = () => {
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-                    
                       <div className="col-md-4">
-
-
                              <MultipleSelect
+                                  isClearable ={false}
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
                          name={'kpi_Listing'}
@@ -1884,7 +1899,8 @@ export const EditProduct = () => {
                             id: val.id,
                           };
                         })}
-                         options={kpiListingOptions}
+                        //  options={kpiListingOptions}
+                         
                           />
                            {sensoryError && (
                                 <MessageAlertDiv

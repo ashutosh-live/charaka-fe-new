@@ -105,6 +105,8 @@ export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const productId = +params.productId;
   const productFormulationId = +params.productFormulationId;
   const windowHistory = window.history;
@@ -196,6 +198,7 @@ export const ProductFormulationLogs = () => {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
   const productData = useAppSelector((state) => state.product.product);
+
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
@@ -409,6 +412,8 @@ export const ProductFormulationLogs = () => {
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+ 
+    
     if (!checkValidationError()) {
       const {
         tags,
@@ -424,6 +429,8 @@ export const ProductFormulationLogs = () => {
           formData.append(`file${index + 1}`, imageFile);
         });
       formData.append('comment', comment);
+      formData.append('file',selectedFile);
+
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
       }
@@ -464,7 +471,18 @@ export const ProductFormulationLogs = () => {
       await setState((prevState) => ({ ...prevState, loading: false }));
     }
   };
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    const fileSizeInMB = file.size / (1024 * 1024); // Convert bytes to megabytes
 
+    if (fileSizeInMB > 200) {
+      setErrorMessage('Please select a video smaller than 200MB.');
+      setSelectedFile(null);
+    } else {
+      setSelectedFile(file);
+      setErrorMessage('');
+    }
+  };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
     if (newDocument) {
       const newDocuments = [
@@ -691,37 +709,38 @@ export const ProductFormulationLogs = () => {
 
   const calculateTable = () => {
     let data1 = [], data2 = [];
-  if (productFormulationData && productFormulationData.isReplacementGroupExist) {
-  data1 = productFormulationData.formulationData
-    .map((formulationDt) => {
-      const groupIndex = replacementGroupList.findIndex(
-        (item) => item.groupId === formulationDt.groupId
-      );
+    if (productFormulationData && productFormulationData.isReplacementGroupExist) {
+      data1 = productFormulationData.formulationData
+        .map((formulationDt) => {
+          const groupIndex = replacementGroupList.findIndex(
+            (item) => item.groupId === formulationDt.groupId
+          );
 
-      const gData = replacementGroupList[groupIndex];
-      return groupIndex > -1
-        ? {
-            groupName: formulationDt.replacementGroupName,
-            groupPercentage: formulationDt.percentage,
-            data: replacementData.reduce((acc, rData) => {
-              const rgData = (gData?.groupData || []).find(
-                ({ additivesPlantReplacementId }) =>
-                  additivesPlantReplacementId ===
-                  rData.additives_plant_replacement_id
-              );
-              return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
-            }, []),
+          const gData = replacementGroupList[groupIndex];
+          return groupIndex > -1
+            ? {
+              groupName: formulationDt.replacementGroupName,
+              groupPercentage: formulationDt.percentage,
+              data: replacementData.reduce((acc, rData) => {
+                const rgData = (gData?.groupData || []).find(
+                  ({ additivesPlantReplacementId }) =>
+                    additivesPlantReplacementId ===
+                    rData.additives_plant_replacement_id
+                );
+                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
+              }, []),
+            }
+            : null;
+        })
+        .filter((val) => val)
+        .map((val) => {
+
+          if (val) {
+            return val.data;
           }
-        : null;
-    })
-    .filter((val) => val)
-    .map((val) => {
+        });
+    }
 
-      if (val) {
-        return val.data;
-      }
-    });
-}
     if (productFormulationData &&
       productFormulationData.isReplacementExist) {
       data2 = replacementData
@@ -739,8 +758,22 @@ export const ProductFormulationLogs = () => {
             : acc;
         }, [])
     }
-  
-    const data = [...Array.prototype.concat.apply([], data1), ...data2];
+    let additiveData = [];
+    if (
+      productFormulationData &&
+      productFormulationData.formulationData.length
+    ) {
+      additiveData = productFormulationData.formulationData
+        .filter((data: any) => data?.productAdditives?.id)
+        .map((data: any) => {
+          return {
+            plantName: data.additiveName,
+            plantForm: data.plantForm ?? 'N/A',
+            percentage: data.percentage,
+          };
+        });
+    }
+    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData];
     return data.length === 0 ? null : <>
       <div className="primary-box">
         <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
@@ -749,26 +782,36 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th>
                 S.no
-              </th> 
+              </th>
               <th>Ingredients</th>
               <th>Format</th>
               <th>% Range</th>
             </tr>
           </thead>
-    
+
           <tbody>
+      
             {
               data.map((val, index) => {
+                const  lengthOfNumberAfterFixedSplit = val?.percentage.toString().split('.').length
+
+                if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) 
+                {
+                  val.percentage =  parseInt(val.percentage).toFixed(1)
+                }
+              
+                
                 return <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
-                    {val.groupId ? `${val.groupName} ${val.name}` : val.plantName}
+                    {val?.groupId ? `${val?.groupName} ${val?.name}` : val?.plantName}
                   </td>
                   <td>
-                    {val.plantForm ? val.plantForm : '-'}
+                    {val?.plantForm ? val?.plantForm : '-'}
                   </td>
                   <td>
-                    {val.percentage}
+                 
+                    {val?.percentage}
                   </td>
                 </tr>
               })
@@ -963,7 +1006,7 @@ export const ProductFormulationLogs = () => {
                     KPI
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-          
+
 
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
@@ -1155,20 +1198,20 @@ export const ProductFormulationLogs = () => {
                 productFormulationData.isNonReplacedAdditiveExist && (
                   <>
 
-                    <div className="heading-small-New">
+                    {/*<div className="heading-small-New">
                       <div className="firstHead">
                         <strong>Non-Replaced Indregients :</strong>
                       </div>
                     </div>
                     <div className="smallBOx">
                       <div className="prdcttext custom-3Col">
-                        {productFormulationData.formulationData.map(
-                          (data: any) => {
+                        {productFormulationData && productFormulationData.formulationData.length ? productFormulationData.formulationData.map(
+                          (data: any, ind: any) => {
                             return (
-                              data.userProductAdditiveIds > 0 && (
+                              data?.productAdditives?.id && (
                                 <div
                                   className="smallBOx smallBOx-inner"
-                                  key={data.userProductAdditiveIds}
+                                  key={ind}
                                 >
                                   <div className="prdcttext">
                                     <h6>{data.additiveName}</h6>
@@ -1190,9 +1233,9 @@ export const ProductFormulationLogs = () => {
                               )
                             );
                           }
-                        )}
+                        ):null}
                       </div>
-                    </div>
+                        </div>*/}
                   </>
                 )}
 
@@ -1319,8 +1362,14 @@ export const ProductFormulationLogs = () => {
                           </div>
                         </div>
                       )}
+                        
                     </div>
-
+                     {/* <div className='mb-2'>
+                     <label className="form-label" htmlFor="form2Example1">
+                        Video
+                      </label>
+                     <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
+                     </div> */}
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Tags

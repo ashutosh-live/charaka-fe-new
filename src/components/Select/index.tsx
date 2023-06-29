@@ -69,6 +69,7 @@ type MultiSelectProps = {
   className?: string;
   required?: boolean;
   disabled?: boolean;
+  isClearable?:boolean;
   onChange: (event: ReactMultiSelectInterface) => void;
 };
 
@@ -84,7 +85,7 @@ type MultiSelectTagProps = {
 };
 
 export const MultipleSelect = (props: MultiSelectProps) => {
-  const { options, name, selected, onChange, ...otherProps } = props;
+  const { options, name, selected,isClearable, onChange, ...otherProps } = props;
 
   const onChangeFunction = (event: any) => {
     let value = (event && event.map((option) => option.label ? {...option}: option.value)) ?? [];
@@ -94,15 +95,19 @@ export const MultipleSelect = (props: MultiSelectProps) => {
   return (
     <>
       <ReactSelect
+  
         {...otherProps}
+        // className={`${!isClearable ? 'multi-select-tag addproduct': 'multi-select-tag'}`}
+        className={` multi-select-tag ${!isClearable && isClearable !== undefined ? ' addproduct': ''}`}
         isMulti={true}
-        value={
+      value={
           selected &&
           selected.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
         }
         options={
           options && options.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
         }
+        isClearable={false}
         onChange={onChangeFunction}
       />
     </>
