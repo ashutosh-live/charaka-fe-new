@@ -692,7 +692,7 @@ export const ProductFormulationLogs = () => {
      
       <div className="video_wrap">
       <video controls width="200" height="200">
-            <source src={`${process.env.S3_BASE_URL}productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
+            <source src={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
           </video>
       
      </div>
