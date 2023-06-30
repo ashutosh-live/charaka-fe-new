@@ -113,7 +113,7 @@ export const ProductFormulationLogs = () => {
   const [state, setState] = useState<ProductFormulationStateInterface>(
     DefaultProductFormulationState
   );
-
+  const [videoUrl, setVideoUrl] = useState('');
   const location = useLocation();
 
   const [grp, setGrp] = useState(null);
@@ -203,7 +203,7 @@ export const ProductFormulationLogs = () => {
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
   );
-
+  
   const replacementData: any = FilterReplacementListData(searchReplacementList);
 
   useEffect(() => {
@@ -403,6 +403,7 @@ export const ProductFormulationLogs = () => {
 
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
+    setVideoUrl('')
   };
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
@@ -430,7 +431,7 @@ export const ProductFormulationLogs = () => {
         });
       formData.append('comment', comment);
       formData.append('file',selectedFile);
-
+   
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
       }
@@ -446,6 +447,7 @@ export const ProductFormulationLogs = () => {
               await dispatch(
                 GetProductFormulationLog(productId, productFormulationId)
               );
+              setVideoUrl('')
               setState((prevState) => ({ ...prevState, editForm: false }));
               scrollTo(0, 0);
             }
@@ -459,6 +461,7 @@ export const ProductFormulationLogs = () => {
             formData,
             async ({ id }: any) => {
               scrollTo(0, 0);
+              setVideoUrl('')
               setState((prevState) => ({
                 ...prevState,
                 editForm: false,
@@ -473,12 +476,21 @@ export const ProductFormulationLogs = () => {
   };
   const handleFileChange = (event) => {
     const file = event.target.files[0];
-    const fileSizeInMB = file.size / (1024 * 1024); // Convert bytes to megabytes
+    const fileSizeInMB = file.size / (1024 * 1024); 
 
     if (fileSizeInMB > 200) {
-      setErrorMessage('Please select a video smaller than 200MB.');
-      setSelectedFile(null);
+      dispatch(
+        pushAlertMessage({
+          message: 'Please select a video smaller than 200MB.',
+          type: 'error',
+        })
+      );
+      return;
+      // setErrorMessage('Please select a video smaller than 200MB.');
+      // setSelectedFile(null);
     } else {
+      const videoUrl = URL.createObjectURL(file);
+      setVideoUrl(videoUrl);
       setSelectedFile(file);
       setErrorMessage('');
     }
@@ -669,41 +681,58 @@ export const ProductFormulationLogs = () => {
     onDelete = onDelete;
     image = image;
     type = type;
-    fileType = fileType.split('/').join('.').split('.');
+    fileType =  fileType == null ?'':fileType.split('/').join('.').split('.');
     fileType = fileType[fileType.length - 1];
+
     return (
-      <div className="docUploadInner">
-        <div className="docImg">
-          {!disabled && (
-            <button className="removeBox" onClick={onDelete}>
-              <img src={Images.CrossGraySvg} alt="" />
-            </button>
-          )}
-          {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
-            <>
-              {type === 'existing' ? (
-                <S3ProductFormulationImage
-                  image={image}
-                  src={Images.ImageFile}
-                  className="document-image"
-                />
-              ) : (
-                <ProductFormulationImage
-                  src={image ? URL.createObjectURL(image) : ''}
-                  className="document-image"
-                />
-              )}
-            </>
-          ) : (
-            <img
-              src={fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
-              className="document-image"
-              alt=""
-            />
-          )}
+      <>
+
+    
+     {  ['mp4'].includes(fileType) ? (<>
+     
+      <div className="video_wrap">
+      <video controls width="200" height="200">
+            <source src={`${process.env.S3_BUCKET_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
+          </video>
+      
+     </div>
+     </>) :(<>
+     <div className="doc_wrap">
+        <div className="docUploadInner">
+          <div className="docImg">
+            {!disabled && (
+              <button className="removeBox" onClick={onDelete}>
+                <img src={Images.CrossGraySvg} alt="" />
+              </button>
+            )}
+            {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+              <>
+                {type === 'existing' ? (
+                  <S3ProductFormulationImage
+                    image={image}
+                    src={Images.ImageFile}
+                    className="document-image"
+                  />
+                ) : (
+                  <ProductFormulationImage
+                    src={image ? URL.createObjectURL(image) : ''}
+                    className="document-image"
+                  />
+                )}
+              </>
+            ) : (
+              <img
+                src={fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                className="document-image"
+                alt=""
+              />
+            )}        
+          </div>
+          <span className="file-name">{fileName}</span> 
         </div>
-        <span className="file-name">{fileName}</span>
       </div>
+     </>)}   
+      </>
     );
   };
 
@@ -716,7 +745,7 @@ export const ProductFormulationLogs = () => {
             (item) => item.groupId === formulationDt.groupId
           );
 
-          const gData = replacementGroupList[groupIndex];
+          const gData = replacementGroupList[groupIndex];   
           return groupIndex > -1
             ? {
               groupName: formulationDt.replacementGroupName,
@@ -1302,6 +1331,7 @@ export const ProductFormulationLogs = () => {
                             deletedIds={state.existingDocumentDeletedIds}
                             removeDocument={RemoveDocument}
                           />
+                               
                         </div>
                       )}
 
@@ -1364,12 +1394,15 @@ export const ProductFormulationLogs = () => {
                       )}
                         
                     </div>
-                     {/* <div className='mb-2'>
+                     <div className='upload_video_wrap mb-2'>
                      <label className="form-label" htmlFor="form2Example1">
                         Video
                       </label>
                      <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
-                     </div> */}
+                     {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
+                     
+                     </div>
+               
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Tags
@@ -1430,6 +1463,7 @@ export const ProductFormulationLogs = () => {
                     ) : (
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
+                    
 
                     <label htmlFor="tags">Tags</label>
 

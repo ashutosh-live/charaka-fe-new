@@ -7176,3 +7176,18 @@ table.withoutStripsSensory {
 .custom_formulation_radio .form-check {
   min-width: 100px;
 }
+
+.addTables .docUpload {
+  gap: 10px;
+}
+.doc_wrap {
+  display: flex;
+  flex: 0 0 100%;
+}
+.upload_video_wrap{
+  display: flex;
+  flex-direction: column;
+  }
+  .upload_video_wrap iframe{
+    margin-top: 10px;
+  }
