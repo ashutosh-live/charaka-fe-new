@@ -250,6 +250,7 @@ export const ProductFormulationLogs = () => {
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result,
+              observation_log:val.observation_log
             };
           }),
       });
@@ -300,6 +301,7 @@ export const ProductFormulationLogs = () => {
         cloned[index].lookupValue = null;
       }
     }
+  
     setkpiDataProp({
       ...kpiDataProp,
       kpis: cloned,
@@ -479,6 +481,8 @@ export const ProductFormulationLogs = () => {
     const fileSizeInMB = file.size / (1024 * 1024); 
 
     if (fileSizeInMB > 200) {
+        setSelectedFile(null);
+        setVideoUrl('')
       dispatch(
         pushAlertMessage({
           message: 'Please select a video smaller than 200MB.',
@@ -591,9 +595,11 @@ export const ProductFormulationLogs = () => {
           user_product_kpi_lookup_id: val.value,
           user_product_kpi_lookup_value: val.lookupValue,
           user_product_kpi_lookup_result: val.lookupResult,
+          observation_log:val.observation_log
         };
       })
     }
+
     // setReplacementGroupData(updatedData);
 
     await dispatch(
@@ -1030,18 +1036,18 @@ export const ProductFormulationLogs = () => {
               <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
-                <div className="form-outline mb-4 formInput col-sm-6">
+                <div className="form-outline mb-4 formInput col-sm-12">
                   <label className="form-label" htmlFor="form2Example1">
                     KPI
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-
-
+               
+                  
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
                       <div className="row mb-2">
-                        {console.log("welcomeeee",val)}
-                        <div className="col-md-6">
+                 
+                        <div className="col-md-4">
                           <Select
                             value={val.value}
                             placeholder={'Select KPI'}
@@ -1057,19 +1063,10 @@ export const ProductFormulationLogs = () => {
                         {/* {
                     renderKPIValueField(val, index)
                   } */}
-                   <div className="col-md-6" >
-                            <input
-                              
-                              style={{ width: '100%', height: '100%' }}
-                              placeholder="KPI value"
-                              disabled={state.loading}
-                              type="text"
-                              name="observation_log"
-                        
-                            />
-                          </div>
+                
                         {val.isQuantify ? (
-                          <div className="col-md-6">
+                          <>
+                          <div className="col-md-4">
                             <input
                               value={val.lookupValue}
                               style={{ width: '100%', height: '100%' }}
@@ -1080,8 +1077,22 @@ export const ProductFormulationLogs = () => {
                               onChange={(e) => handleSelectKPI(e, index)}
                             />
                           </div>
+                          <div className="col-md-4" >
+                           <input
+                             value={val.observation_log}
+                             style={{ width: '100%', height: '100%' }}
+                             placeholder="observation_log"
+                             disabled={state.loading}
+                             type="text"
+                             name="observation_log"
+                             onChange={(e) => handleSelectKPI(e, index)}
+                       
+                           />
+                         </div>
+                          
+                          </>
                         ) : (
-                          <div className="col-md-6">
+                          <div className="col-md-4">
                             <Select
                               value={val.lookupResult}
                               placeholder={'KPI Result'}
@@ -1096,6 +1107,8 @@ export const ProductFormulationLogs = () => {
                             />
                           </div>
                         )}
+                       
+                        
                       </div>
                     );
                   })}
