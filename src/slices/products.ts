@@ -376,6 +376,25 @@ export const getProduct =
     return response.data;
   };
 
+  export const getRefreshProduct =
+  (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getProduct(id);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      if (callBack) {
+        callBack();
+      }
+    } else {
+      dispatch(setProductData({ product: response.data }));
+      dispatch(
+        setProductCommentData({
+          product_comment: response.data.product_comment,
+        })
+      );
+   
+    }
+    return response.data;
+  };
 export const getProducts =
   (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
     const response = await ProductService.getProducts(query);

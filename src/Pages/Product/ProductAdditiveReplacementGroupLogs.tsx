@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   AddReplacementGroupLog,
+  getRefreshProduct,
   getProductCategories,
   GetReplacementGroupLog,
   GetReplacementGroupLogTags,
@@ -32,6 +33,7 @@ import {
   MultipleSelectTag,
   ReactMultiSelectInterface,
 } from '../../components/Select';
+import { GetPlantReplacementGroups } from '../../slices';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -76,6 +78,8 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const productReplacementGroupAdditiveId =
     +params.productReplacementGroupAdditiveId;
   const windowHistory = window.history;
+  const productGroupId = +params.productId
+
   const [state, setState] =
     useState<ProductAdditiveReplacementGroupStateInterface>(
       DefaultProductAdditiveReplacementGroupState
@@ -95,7 +99,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const replacementListData = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
-
+ 
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -108,6 +112,18 @@ export const ProductAdditiveReplacementGroupLogs = () => {
     }
     GetData();
   }, []);
+  
+  useEffect(()=>{
+    async function GetData() {      
+      await dispatch(
+        GetPlantReplacementGroups(productId)
+      );
+            await dispatch(
+              getRefreshProduct(productGroupId)
+      );
+    }
+    GetData();
+  },[])
 
   useEffect(() => {
     const newData = searchReplacementListData;
