@@ -692,7 +692,7 @@ export const ProductFormulationLogs = () => {
      
       <div className="video_wrap">
       <video controls width="200" height="200">
-            <source src={`${process.env.S3_BUCKET_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
+            <source src={`${process.env.S3_BASE_URL}productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
           </video>
       
      </div>
@@ -1040,6 +1040,7 @@ export const ProductFormulationLogs = () => {
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
                       <div className="row mb-2">
+                        {console.log("welcomeeee",val)}
                         <div className="col-md-6">
                           <Select
                             value={val.value}
@@ -1056,6 +1057,17 @@ export const ProductFormulationLogs = () => {
                         {/* {
                     renderKPIValueField(val, index)
                   } */}
+                   <div className="col-md-6" >
+                            <input
+                              
+                              style={{ width: '100%', height: '100%' }}
+                              placeholder="KPI value"
+                              disabled={state.loading}
+                              type="text"
+                              name="observation_log"
+                        
+                            />
+                          </div>
                         {val.isQuantify ? (
                           <div className="col-md-6">
                             <input
@@ -1092,6 +1104,8 @@ export const ProductFormulationLogs = () => {
                     type={'error'}
                   />
                 </div>
+                
+
                 <div className="form-outline mb-4 formInput col-sm-6">
                   <label className="form-label" htmlFor="form2Example1">
                     Formulation Result
