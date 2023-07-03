@@ -492,7 +492,7 @@ export const ProductFormulationLogs = () => {
       const videoUrl = URL.createObjectURL(file);
       setVideoUrl(videoUrl);
       setSelectedFile(file);
-      setErrorMessage('');
+      setErrorMessage('');    
     }
   };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
@@ -688,7 +688,7 @@ export const ProductFormulationLogs = () => {
       <>
 
     
-     {  ['mp4'].includes(fileType) ? (<>
+     {  ['mp4','mov'].includes(fileType) ? (<>
      
       <div className="video_wrap">
       <video controls width="200" height="200">
@@ -1040,7 +1040,7 @@ export const ProductFormulationLogs = () => {
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
                       <div className="row mb-2">
-                        {console.log("welcomeeee",val)}
+                       
                         <div className="col-md-6">
                           <Select
                             value={val.value}
@@ -1414,7 +1414,7 @@ export const ProductFormulationLogs = () => {
                       </label>
                      <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
                      {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
-                     
+                    
                      </div>
                
                     <div className="form-outline mb-4 formInput">
