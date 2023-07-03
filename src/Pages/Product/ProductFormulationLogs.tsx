@@ -496,7 +496,7 @@ export const ProductFormulationLogs = () => {
       const videoUrl = URL.createObjectURL(file);
       setVideoUrl(videoUrl);
       setSelectedFile(file);
-      setErrorMessage('');
+      setErrorMessage('');    
     }
   };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
@@ -694,7 +694,7 @@ export const ProductFormulationLogs = () => {
       <>
 
     
-     {  ['mp4'].includes(fileType) ? (<>
+     {  ['mp4','mov','webm'].includes(fileType) ? (<>
      
       <div className="video_wrap">
       <video controls width="200" height="200">
@@ -1425,9 +1425,9 @@ export const ProductFormulationLogs = () => {
                      <label className="form-label" htmlFor="form2Example1">
                         Video
                       </label>
-                     <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
+                     <input type="file" accept=".mp4,.mov,.webm" onChange={handleFileChange} />
                      {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
-                     
+                    
                      </div>
                
                     <div className="form-outline mb-4 formInput">
