@@ -837,8 +837,6 @@ const AddProductFormulation = (props: Props) => {
         ...(isEdit ? {formulationResult} : null),
         formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
-    
-
   
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
@@ -1071,7 +1069,6 @@ const AddProductFormulation = (props: Props) => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
     return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
   })
- console.log('=============>', kpiDataProp.kpis);
   return (
     <>
       <div>

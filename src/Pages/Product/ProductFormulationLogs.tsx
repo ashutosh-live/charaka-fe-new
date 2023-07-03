@@ -250,7 +250,7 @@ export const ProductFormulationLogs = () => {
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result,
-              observation_log:val.observation_log
+              observationLog:val.observation_log
             };
           }),
       });
@@ -595,11 +595,10 @@ export const ProductFormulationLogs = () => {
           user_product_kpi_lookup_id: val.value,
           user_product_kpi_lookup_value: val.lookupValue,
           user_product_kpi_lookup_result: val.lookupResult,
-          observation_log:val.observation_log
+          observation_log:val.observationLog
         };
       })
     }
-
     // setReplacementGroupData(updatedData);
 
     await dispatch(
@@ -1056,7 +1055,7 @@ export const ProductFormulationLogs = () => {
                             required={true}
                             disabled={state.loading || Boolean(val.value)}
                             // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
-
+ 
                             options={KPIListOptions}
                           />
                         </div>
@@ -1079,12 +1078,12 @@ export const ProductFormulationLogs = () => {
                           </div>
                           <div className="col-md-4" >
                            <input
-                             value={val.observation_log}
+                             value={val.observationLog || ''}
                              style={{ width: '100%', height: '100%' }}
-                             placeholder="observation_log"
+                             placeholder={"observation Log"}
                              disabled={state.loading}
                              type="text"
-                             name="observation_log"
+                             name="observationLog"
                              onChange={(e) => handleSelectKPI(e, index)}
                        
                            />
