@@ -39,6 +39,7 @@ import Select, {
 import { SensoryTable } from '../../components/Product/SensoryTable';
 import { SensoryForm } from '../../components/Product/SensoryForm';
 import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
+import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 
@@ -1033,6 +1034,10 @@ export const ProductFormulationLogs = () => {
                 No Sensory Evaluation found!
               </div>}
               <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+          
+               <ApexChart productFormulationTrialList={productFormulationTrialList}/>
+             
+             
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
                 <div className="form-outline mb-4 formInput col-sm-12">

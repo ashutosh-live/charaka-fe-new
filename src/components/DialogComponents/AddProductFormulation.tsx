@@ -283,6 +283,7 @@ const AddProductFormulation = (props: Props) => {
     if(isEdit){
       const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData
+      console.log("weldoneeee",kpis)
       setkpiDataProp({
         ...kpiDataProp,
         approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
@@ -837,7 +838,8 @@ const AddProductFormulation = (props: Props) => {
         ...(isEdit ? {formulationResult} : null),
         formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
-  
+    
+
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
