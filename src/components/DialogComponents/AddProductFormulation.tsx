@@ -37,7 +37,8 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
           Object.assign(groupIds, {
             [grp.groupId]: {
               checked: true,
-              weight: grp.weight,         
+              weight: grp.weight,
+              measurement_type: grp.measurement_type || "weight"   
             },
           });
         }else{
@@ -45,6 +46,7 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
             [grp.groupId]: {
               checked: true,
               percent: grp.percentage,
+              measurement_type: grp.measurement_type || "percentage"   
             },
           });
         }
@@ -73,6 +75,7 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
             [grp.additivePlantReplacementId]: {
               checked: true,
               weight: grp.weight,
+              measurement_type: grp.measurement_type || "weight"
             },
           });
         }else{
@@ -80,6 +83,7 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
             [grp.additivePlantReplacementId]: {
               checked: true,
               percent: grp.percentage,
+              measurement_type: grp.measurement_type || "percentage"
             },
           });
         }
@@ -103,12 +107,14 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
             checked: true,
             weight: grp.weight,
+            measurement_type: grp.measurement_type || "weight"  
           };
         } else {
           userProductadditiveIds[grp.productAdditives?.id] = {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
             checked: true,
             percent: grp.percentage,
+            measurement_type: grp.measurement_type || "percentage"
           };
         }
       }
@@ -613,7 +619,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
-              // percent:''
+              measurement_type: "weight"
         },
       };
      
@@ -646,6 +652,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
+              measurement_type: "weight"
         },
       };
       setAdditivePlantReplacementIds(updatedArray);
@@ -676,6 +683,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
+              measurement_type: "weight"
         },
       };
       setAdditiveIds(updatedArray);
@@ -712,6 +720,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].percent,
+              measurement_type: "percentage"
               // weight:''
         },
       };
@@ -733,6 +742,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].percent,
+              measurement_type: "percentage"
         },
       };
    
@@ -753,6 +763,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].percent,
+              measurement_type: "percentage"
         },
       };
     
@@ -962,7 +973,7 @@ const AddProductFormulation = (props: Props) => {
       const filterAdditiveids =filterNullPercentage(userProductadditiveIds)
      formulationData.userProductadditiveIds  = filterAdditiveids;
      const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
-     formulationData.additivePlantReplacementIds = filterReplacementIds
+     formulationData.additivePlantReplacementIds = filterReplacementIds;
      setReplacementGroupData({
        ...replacementGroupData,
        ['formulationData']: formulationData,
@@ -1071,6 +1082,7 @@ const AddProductFormulation = (props: Props) => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
     return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
   })
+  console.log(groupIdsData, "CHECK_DAA", replacementGroupData)
   return (
     <>
       <div>
