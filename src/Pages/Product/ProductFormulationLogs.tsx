@@ -749,9 +749,8 @@ export const ProductFormulationLogs = () => {
         .map((formulationDt) => {
           const groupIndex = replacementGroupList.findIndex(
             (item) => item.groupId === formulationDt.groupId
-          );
-
-          const gData = replacementGroupList[groupIndex];   
+            );
+            const gData = replacementGroupList[groupIndex];  
           return groupIndex > -1
             ? {
               groupName: formulationDt.replacementGroupName,
@@ -759,10 +758,10 @@ export const ProductFormulationLogs = () => {
               data: replacementData.reduce((acc, rData) => {
                 const rgData = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
-                    additivesPlantReplacementId ===
-                    rData.additives_plant_replacement_id
-                );
-                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
+                  additivesPlantReplacementId ===
+                  rData.additives_plant_replacement_id
+                  );
+                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
               }, []),
             }
             : null;
@@ -804,7 +803,9 @@ export const ProductFormulationLogs = () => {
           return {
             plantName: data.additiveName,
             plantForm: data.plantForm ?? 'N/A',
-            percentage: data.percentage,
+            percentage: data.weight === null ?  data.percentage : "0.0",
+            weight: data.weight || "0",
+            measurement_type: data.measurement_type || null
           };
         });
     }
@@ -820,7 +821,7 @@ export const ProductFormulationLogs = () => {
               </th>
               <th>Ingredients</th>
               <th>Format</th>
-              <th>% Range</th>
+              <th>{productFormulationData?.toggle ? "Weight" :"% Range"}</th>
             </tr>
           </thead>
 
@@ -846,7 +847,7 @@ export const ProductFormulationLogs = () => {
                   </td>
                   <td>
                  
-                    {val?.percentage}
+                    {val?.measurement_type === "percentage" ? val?.percentage : val?.measurement_type === "weight" ? val?.weight : ""}
                   </td>
                 </tr>
               })
