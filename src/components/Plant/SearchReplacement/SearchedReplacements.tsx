@@ -42,16 +42,19 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
   const [searchValue, setSearch] = useState<string>('');
   const [timeout, setTimeoutEvent] = useState<any>();
 
-  const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const searchData = (e: any) => {
     const { value } = e.target;
-    if (timeout) {
-      clearTimeout(timeout);
-      setTimeoutEvent(null);
-    }
-    if (searchValue.length < value.length) {
-      setTimeoutEvent(setTimeout(() => search(value), 3000));
-    } else {
+    if (e.keyCode === 13) {
+      if (timeout) {
+        clearTimeout(timeout);
+        setTimeoutEvent(null);
+      }
       search(value);
+      // if (searchValue.length < value.length) {
+      //   setTimeoutEvent(setTimeout(() => search(value), 3000));
+      // } else {
+      //   search(value);
+      // }
     }
     setSearch(value);
   };
@@ -101,8 +104,8 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 onChange={searchData}
                 placeholder="Keyword Search"
               />
-              <button className="background-transparent" onClick={handleSubmit}>
-                <img src={Images.SearchGreenSvg} className="search" alt="" />
+              <button className="search-btn background-transparent" onClick={handleSubmit}>
+                <img src={Images.SearchGreenSvg} className="" alt="" />
               </button>
             </form>
             <Link
