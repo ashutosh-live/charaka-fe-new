@@ -82,7 +82,8 @@ const errors = {
   'trial_kpi_value.required': 'KPI value is required',
   'trial_user_id.required': 'Please either select the user or enter username',
   'trial_user_name.required': 'Please enter user name',
-  'trial_kpi_id.required': 'Please select sensory KPI'
+  'trial_kpi_id.required': 'Please select sensory KPI',
+  'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.'
 };
 
 export const convertError = (value: string) => {
