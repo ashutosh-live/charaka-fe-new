@@ -2589,6 +2589,13 @@ span.addList:hover {
   margin-right: 15px;
 }
 
+.searchBoxNEw img:not(.search-btn img) {
+  position: absolute;
+  right: 15px;
+  top: 12px;
+  pointer-events: none;
+}
+
 .searchBoxNEw .search-btn {
   position: absolute;
   right: 10px;
