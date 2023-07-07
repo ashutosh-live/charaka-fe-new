@@ -20,6 +20,7 @@ import {
   DeleteReplacementToList,
   pushAlertMessage,
   getSuggestedSearchReplacementData,
+  getPlantPreparationReplacementData,
   getSearchReplacementTagsData
 } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -102,7 +103,7 @@ export const SearchReplacement = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
   const navigate = useNavigate();
-  const productId  = +params.product_id;
+  const productId  = +(params?.product_id || 0);
   const location = useLocation();
   const getLocation = location.pathname;
 
@@ -202,10 +203,13 @@ export const SearchReplacement = () => {
       {
         await dispatch(startAnimation());
         await GetReplacementFromApi(additiveIdsNotNull);
-        await dispatch(
-          getSearchReplacementTagsData(productId, { additivesId: additiveIdsNotNull,orderBy:'id' })
-        );
-        await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additiveIdsNotNull}));
+        if(location.pathname.includes('addsearchReplacement')){
+          await dispatch(getPlantPreparationReplacementData(productId, {
+            keyword: state.search}));
+        }else{
+          await dispatch(getSearchReplacementTagsData(productId, { additivesId: additiveIdsNotNull,orderBy:'id' }));
+          await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additiveIdsNotNull}));
+        }
         await dispatch(stopAnimation());
       }
      
@@ -287,7 +291,15 @@ export const SearchReplacement = () => {
             getSearchReplacementData(productId, { additivesId: additivesIds })
           );
         }
-        await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
+        if(location.pathname.includes('addsearchReplacement')){
+          await dispatch(getPlantPreparationReplacementData(productId, {
+            keyword: state.search,
+            }));
+        }else{
+          await dispatch(
+            getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'}));
+          await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
+        }
       } else {
         await dispatch(setDefaultSearchReplacementData());
       }
@@ -402,8 +414,14 @@ export const SearchReplacement = () => {
     await dispatch(stopAnimation());
   };
 
-  const searchByName = (search: string) => {
-    setState({ ...state, search: search });
+  const searchByName = async (search: string) => {
+    if(location.pathname.includes('addsearchReplacement')){
+      await dispatch(getPlantPreparationReplacementData(productId, {
+        keyword: search
+      }));
+    }else{
+      setState({ ...state, search: search });
+    }
   };
 
   const openAddIngredientModal = () => {
@@ -577,7 +595,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
   // } else if (state.phOptions && state.phOptions.length) {
   //   filterExist = true;
   // }
-
   return (
     <>
       <section className="search-banner searchBg">
