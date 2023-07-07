@@ -437,6 +437,10 @@ export interface SearchReplacementPayloadInterface {
   orderBy? : string
 }
 
+export interface PlantPreparationQueryInterface {
+  keyword? : string,
+}
+
 interface SearchReplacementPayloadAction {
   rows: PlantReplacementInterface[];
   count: number;
@@ -713,6 +717,20 @@ export const getSuggestedSearchReplacementData =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setSuggestedReplacementData(response.data));
+    }
+  };
+
+  export const getPlantPreparationReplacementData =
+  (productId: number, queryParams: PlantPreparationQueryInterface) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.GetPlantPreparationReplacementData(
+        productId, 
+        queryParams);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(setReplacementData(response.data));
     }
   };
 

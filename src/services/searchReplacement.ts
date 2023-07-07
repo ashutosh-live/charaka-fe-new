@@ -1,6 +1,6 @@
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
-import { SearchReplacementPayloadInterface } from '../slices';
+import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface } from '../slices';
 
 export const GetSearchReplacementData = async (
   productId: number,
@@ -17,6 +17,16 @@ export const GetSearchReplacementTagsData = async (
   bodyParams: SearchReplacementPayloadInterface
 ) => {
   return API.post(`products/${productId}/search-replacements-with-tags`, bodyParams)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const GetPlantPreparationReplacementData= async (
+  productId: number,
+  queryParams: PlantPreparationQueryInterface
+) => {
+  return API.get(`products/${productId}/search-plant-preparation-replacement?keyword=${queryParams.keyword}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
