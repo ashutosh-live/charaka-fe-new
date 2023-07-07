@@ -289,7 +289,7 @@ const AddProductFormulation = (props: Props) => {
     if(isEdit){
       const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData
-      console.log("weldoneeee",kpis)
+
       setkpiDataProp({
         ...kpiDataProp,
         approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
