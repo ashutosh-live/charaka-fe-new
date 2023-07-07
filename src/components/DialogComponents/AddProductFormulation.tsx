@@ -406,7 +406,7 @@ const AddProductFormulation = (props: Props) => {
       
        let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
-            return accumulator + parseInt(currentValue.weight);
+            return accumulator + Number(currentValue.weight);
         } else {
             return accumulator;
         }
@@ -421,7 +421,8 @@ const AddProductFormulation = (props: Props) => {
         finalResult.push(data)
        } 
      })
-     seTotalPercentage(calculateWeight)
+     const fixedValue = calculateWeight.toFixed(2)
+     seTotalPercentage(fixedValue)
 
     }
    
