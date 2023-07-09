@@ -26,9 +26,9 @@ export const SensoryTable = (props: { data:Array<{
                 <tr>
                     <th>Sr. no</th>
                     <th>Attribute</th>
-                    <th>Low</th>
-                    <th>Mid</th>
-                    <th>High</th>
+                    <th>Low (1-3)</th>
+                    <th>Mid (4-6)</th>
+                    <th>High (7-8)</th>
                     {/* {
                         setOfHeadings.map((val) => {
                             return <th>{val}</th>

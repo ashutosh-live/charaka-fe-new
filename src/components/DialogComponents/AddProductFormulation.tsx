@@ -37,7 +37,8 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
           Object.assign(groupIds, {
             [grp.groupId]: {
               checked: true,
-              weight: grp.weight,         
+              weight: grp.weight,
+              measurement_type: grp.measurement_type || "weight"   
             },
           });
         }else{
@@ -45,6 +46,7 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
             [grp.groupId]: {
               checked: true,
               percent: grp.percentage,
+              measurement_type: grp.measurement_type || "percentage"   
             },
           });
         }
@@ -73,6 +75,7 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
             [grp.additivePlantReplacementId]: {
               checked: true,
               weight: grp.weight,
+              measurement_type: grp.measurement_type || "weight"
             },
           });
         }else{
@@ -80,6 +83,7 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
             [grp.additivePlantReplacementId]: {
               checked: true,
               percent: grp.percentage,
+              measurement_type: grp.measurement_type || "percentage"
             },
           });
         }
@@ -103,12 +107,14 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
             checked: true,
             weight: grp.weight,
+            measurement_type: grp.measurement_type || "weight"  
           };
         } else {
           userProductadditiveIds[grp.productAdditives?.id] = {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
             checked: true,
             percent: grp.percentage,
+            measurement_type: grp.measurement_type || "percentage"
           };
         }
       }
@@ -283,9 +289,10 @@ const AddProductFormulation = (props: Props) => {
     if(isEdit){
       const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData
+      console.log("weldoneeee",kpis)
       setkpiDataProp({
         ...kpiDataProp,
-        approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, lookupResult: val.user_product_kpi_lookup_result}})
+        approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
       })
     }
   
@@ -399,7 +406,7 @@ const AddProductFormulation = (props: Props) => {
       
        let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
-            return accumulator + parseInt(currentValue.weight);
+            return accumulator + Number(currentValue.weight);
         } else {
             return accumulator;
         }
@@ -414,7 +421,8 @@ const AddProductFormulation = (props: Props) => {
         finalResult.push(data)
        } 
      })
-     seTotalPercentage(calculateWeight)
+     const fixedValue = calculateWeight.toFixed(2)
+     seTotalPercentage(fixedValue)
 
     }
    
@@ -612,7 +620,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
-              // percent:''
+              measurement_type: "weight"
         },
       };
      
@@ -645,6 +653,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
+              measurement_type: "weight"
         },
       };
       setAdditivePlantReplacementIds(updatedArray);
@@ -675,6 +684,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
+              measurement_type: "weight"
         },
       };
       setAdditiveIds(updatedArray);
@@ -711,6 +721,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].percent,
+              measurement_type: "percentage"
               // weight:''
         },
       };
@@ -732,6 +743,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].percent,
+              measurement_type: "percentage"
         },
       };
    
@@ -752,6 +764,7 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].percent,
+              measurement_type: "percentage"
         },
       };
     
@@ -835,11 +848,10 @@ const AddProductFormulation = (props: Props) => {
         ['productId']: productId,
         approvedByUserId, conductedByUserId, preparationSteps, preparedByUserId,
         ...(isEdit ? {formulationResult} : null),
-        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
+        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
     
 
-  
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
@@ -962,7 +974,7 @@ const AddProductFormulation = (props: Props) => {
       const filterAdditiveids =filterNullPercentage(userProductadditiveIds)
      formulationData.userProductadditiveIds  = filterAdditiveids;
      const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
-     formulationData.additivePlantReplacementIds = filterReplacementIds
+     formulationData.additivePlantReplacementIds = filterReplacementIds;
      setReplacementGroupData({
        ...replacementGroupData,
        ['formulationData']: formulationData,
@@ -1046,6 +1058,7 @@ const AddProductFormulation = (props: Props) => {
         cloned[index].lookupResult = null
       } else {
         cloned[index].lookupValue = null
+        cloned[index].observationLog = null
       }
     }
     setkpiDataProp({
@@ -1070,7 +1083,7 @@ const AddProductFormulation = (props: Props) => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
     return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
   })
- 
+  console.log(groupIdsData, "CHECK_DAA", replacementGroupData)
   return (
     <>
       <div>
@@ -1129,6 +1142,7 @@ const AddProductFormulation = (props: Props) => {
                   {val.isQuantify ? <div className="col-md-6">
 
 <input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)}/>
+{/* <input value={val.observationLog} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="hidden" name="observationLog" /> */}
 </div> : 
 <div className="col-md-6">
 <Select

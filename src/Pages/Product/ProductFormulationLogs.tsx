@@ -39,6 +39,7 @@ import Select, {
 import { SensoryTable } from '../../components/Product/SensoryTable';
 import { SensoryForm } from '../../components/Product/SensoryForm';
 import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
+import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 
@@ -117,7 +118,6 @@ export const ProductFormulationLogs = () => {
   const location = useLocation();
 
   const [grp, setGrp] = useState(null);
-  // {console.log("location",location)}
 
 
   const searchProductFormulationList = useAppSelector(
@@ -250,6 +250,7 @@ export const ProductFormulationLogs = () => {
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result,
+              observationLog:val.observation_log
             };
           }),
       });
@@ -300,6 +301,7 @@ export const ProductFormulationLogs = () => {
         cloned[index].lookupValue = null;
       }
     }
+  
     setkpiDataProp({
       ...kpiDataProp,
       kpis: cloned,
@@ -479,6 +481,8 @@ export const ProductFormulationLogs = () => {
     const fileSizeInMB = file.size / (1024 * 1024); 
 
     if (fileSizeInMB > 200) {
+        setSelectedFile(null);
+        setVideoUrl('')
       dispatch(
         pushAlertMessage({
           message: 'Please select a video smaller than 200MB.',
@@ -492,7 +496,7 @@ export const ProductFormulationLogs = () => {
       const videoUrl = URL.createObjectURL(file);
       setVideoUrl(videoUrl);
       setSelectedFile(file);
-      setErrorMessage('');
+      setErrorMessage('');    
     }
   };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
@@ -591,6 +595,7 @@ export const ProductFormulationLogs = () => {
           user_product_kpi_lookup_id: val.value,
           user_product_kpi_lookup_value: val.lookupValue,
           user_product_kpi_lookup_result: val.lookupResult,
+          observation_log:val.observationLog
         };
       })
     }
@@ -688,7 +693,7 @@ export const ProductFormulationLogs = () => {
       <>
 
     
-     {  ['mp4'].includes(fileType) ? (<>
+     {  ['mp4','mov','webm'].includes(fileType) ? (<>
      
       <div className="video_wrap">
       <video controls width="200" height="200">
@@ -743,9 +748,8 @@ export const ProductFormulationLogs = () => {
         .map((formulationDt) => {
           const groupIndex = replacementGroupList.findIndex(
             (item) => item.groupId === formulationDt.groupId
-          );
-
-          const gData = replacementGroupList[groupIndex];   
+            );
+            const gData = replacementGroupList[groupIndex];  
           return groupIndex > -1
             ? {
               groupName: formulationDt.replacementGroupName,
@@ -753,10 +757,11 @@ export const ProductFormulationLogs = () => {
               data: replacementData.reduce((acc, rData) => {
                 const rgData = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
-                    additivesPlantReplacementId ===
-                    rData.additives_plant_replacement_id
-                );
-                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName }] : acc;
+                  additivesPlantReplacementId ===
+                  rData.additives_plant_replacement_id
+                  );
+                  return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
+                  // return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
               }, []),
             }
             : null;
@@ -798,7 +803,9 @@ export const ProductFormulationLogs = () => {
           return {
             plantName: data.additiveName,
             plantForm: data.plantForm ?? 'N/A',
-            percentage: data.percentage,
+            percentage: data.weight === null ?  data.percentage : "0.0",
+            weight: data.weight || "0",
+            measurement_type: data.measurement_type || null
           };
         });
     }
@@ -814,7 +821,7 @@ export const ProductFormulationLogs = () => {
               </th>
               <th>Ingredients</th>
               <th>Format</th>
-              <th>% Range</th>
+              <th>{productFormulationData?.toggle ? "Weight" :"% Range"}</th>
             </tr>
           </thead>
 
@@ -840,7 +847,7 @@ export const ProductFormulationLogs = () => {
                   </td>
                   <td>
                  
-                    {val?.percentage}
+                    {val?.measurement_type === "percentage" ? val?.percentage : val?.measurement_type === "weight" ? val?.weight : ""}
                   </td>
                 </tr>
               })
@@ -1028,20 +1035,24 @@ export const ProductFormulationLogs = () => {
                 No Sensory Evaluation found!
               </div>}
               <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+          
+               <ApexChart productFormulationTrialList={productFormulationTrialList}/>
+             
+             
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
-                <div className="form-outline mb-4 formInput col-sm-6">
+                <div className="form-outline mb-4 formInput col-sm-12">
                   <label className="form-label" htmlFor="form2Example1">
                     KPI
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-
-
+               
+                  
                   {kpiDataProp.kpis.map((val, index) => {
                     return (
                       <div className="row mb-2">
-                        {console.log("welcomeeee",val)}
-                        <div className="col-md-6">
+                 
+                        <div className="col-md-4">
                           <Select
                             value={val.value}
                             placeholder={'Select KPI'}
@@ -1050,26 +1061,17 @@ export const ProductFormulationLogs = () => {
                             required={true}
                             disabled={state.loading || Boolean(val.value)}
                             // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
-
+ 
                             options={KPIListOptions}
                           />
                         </div>
                         {/* {
                     renderKPIValueField(val, index)
                   } */}
-                   <div className="col-md-6" >
-                            <input
-                              
-                              style={{ width: '100%', height: '100%' }}
-                              placeholder="KPI value"
-                              disabled={state.loading}
-                              type="text"
-                              name="observation_log"
-                        
-                            />
-                          </div>
+                
                         {val.isQuantify ? (
-                          <div className="col-md-6">
+                          <>
+                          <div className="col-md-4">
                             <input
                               value={val.lookupValue}
                               style={{ width: '100%', height: '100%' }}
@@ -1080,8 +1082,22 @@ export const ProductFormulationLogs = () => {
                               onChange={(e) => handleSelectKPI(e, index)}
                             />
                           </div>
+                          <div className="col-md-4" >
+                           <input
+                             value={val.observationLog || ''}
+                             style={{ width: '100%', height: '100%' }}
+                             placeholder={"observation Log"}
+                             disabled={state.loading}
+                             type="text"
+                             name="observationLog"
+                             onChange={(e) => handleSelectKPI(e, index)}
+                       
+                           />
+                         </div>
+                          
+                          </>
                         ) : (
-                          <div className="col-md-6">
+                          <div className="col-md-4">
                             <Select
                               value={val.lookupResult}
                               placeholder={'KPI Result'}
@@ -1096,6 +1112,8 @@ export const ProductFormulationLogs = () => {
                             />
                           </div>
                         )}
+                       
+                        
                       </div>
                     );
                   })}
@@ -1412,9 +1430,9 @@ export const ProductFormulationLogs = () => {
                      <label className="form-label" htmlFor="form2Example1">
                         Video
                       </label>
-                     <input type="file" accept=".mp4,.mov,.webp" onChange={handleFileChange} />
+                     <input type="file" accept=".mp4,.mov,.webm" onChange={handleFileChange} />
                      {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
-                     
+                    
                      </div>
                
                     <div className="form-outline mb-4 formInput">
