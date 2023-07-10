@@ -1083,7 +1083,7 @@ const AddProductFormulation = (props: Props) => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
     return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
   })
-  console.log(groupIdsData, "CHECK_DAA", replacementGroupData)
+ 
   return (
     <>
       <div>

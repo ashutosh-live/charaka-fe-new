@@ -386,6 +386,8 @@ export const getProduct =
       }
     } else {
       dispatch(setProductData({ product: response.data }));
+      dispatch(SaveProductIngredientData(response.data?.product_additives));
+      dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(
         setProductCommentData({
           product_comment: response.data.product_comment,
