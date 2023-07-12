@@ -9,6 +9,7 @@ import {
   setReplacementGroupList,
   setDefaultReplacementGroupLog,
   setProductAdditivePicklist,
+  setProductAdditive,
   setProductFormulationList,
 } from '.';
 import { closeDialog } from '../slices/dialog';
@@ -372,6 +373,7 @@ export const getProduct =
       dispatch(
         setProductAdditivePicklist(response.data?.productAdditivePicklist)
       );
+      dispatch(setProductAdditive(response.data?.product_additives))
     }
     return response.data;
   };

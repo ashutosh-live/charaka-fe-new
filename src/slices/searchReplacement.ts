@@ -456,6 +456,7 @@ interface searchReplacementStateInterface {
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
+  productAdditives:[],
   productFormulationList: [];
   productFormulationDatas: {
     formulationDataForProduct: any,
@@ -482,6 +483,7 @@ const initialState: searchReplacementStateInterface = {
   replacementGroupList: [],
   productFormulationList: [],
   productAdditivePicklist: [],
+  productAdditives:[],
   productFormulationDatas: {
     formulationDataForProduct: null,
     kpis: []
@@ -500,6 +502,9 @@ export const searchReplacementSlice = createSlice({
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
+    },
+    setProductAdditive: (state, action: PayloadAction<any>) => {
+      state.productAdditives = action.payload || [];
     },
     setReplacementData: (
       state,
@@ -673,6 +678,7 @@ export const {
   setReplacementGroupList,
   setProductFormulationList,
   setProductAdditivePicklist,
+  setProductAdditive
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
