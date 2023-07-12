@@ -145,21 +145,22 @@ export const setProductAdditiveIds = (currentEditGroup: any) => {
             ...(additiveProductIds[grp.productAdditives?.id] || {}),
             checked: true,
             weight: grp.weight,
-            measurement_type: grp.measurement_type || "weight"  
+            measurement_type: grp.measurement_type || "weight"  ,
+            additiveId:grp?.additiveId
           };
         } else {
           additiveProductIds[grp.productAdditives?.id] = {
             ...(additiveProductIds[grp.productAdditives?.id] || {}),
             checked: true,
             percent: grp.percentage,
-            measurement_type: grp.measurement_type || "percentage"
+            measurement_type: grp.measurement_type || "percentage",
+            additiveId:grp?.additiveId
           };
         }
        
       }
     });
   }
-
   return additiveProductIds;
 };
 
@@ -450,7 +451,7 @@ const AddProductFormulation = (props: Props) => {
   if(selectedOption ==='weight')
        {
       if(Object.keys(groupIdsData).length || Object.keys(userProductadditiveIds).length  ||
-      Object.keys(additivePlantReplacementIds).length ) 
+      Object.keys(additivePlantReplacementIds).length || Object.keys(additiveProductIds).length) 
       {
    
         // const updateValueGroupIds = updatePercentOnToggle(groupIdsData)
@@ -1148,6 +1149,9 @@ const AddProductFormulation = (props: Props) => {
      formulationData.userProductadditiveIds  = filterAdditiveids;
      const filterReplacementIds=filterNullPercentage(additivePlantReplacementIds)
      formulationData.additivePlantReplacementIds = filterReplacementIds;
+     const filteradditiveIds=filterNullPercentage(additiveProductIds)
+     formulationData.additiveProductIds = filteradditiveIds;
+     
      setReplacementGroupData({
        ...replacementGroupData,
        ['formulationData']: formulationData,
@@ -1188,7 +1192,7 @@ const AddProductFormulation = (props: Props) => {
        ['formulationData']: formulationData,
      });
     }
-    
+
     if(selectedOption === 'percentage' && (totalPercentage <= 0 || totalPercentage > 100)){
       if(alertShow){
         dispatch(
