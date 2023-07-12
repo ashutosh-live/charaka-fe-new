@@ -1438,7 +1438,7 @@ export const EditProduct = () => {
   const { image_files, existing_images } = state;
   return (
     <>
-    {console.log("weeeeeee",sensoryKPI)}
+
       <section className="main-section">
      
         <div className="container">

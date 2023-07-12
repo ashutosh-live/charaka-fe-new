@@ -77,6 +77,15 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productAdditivePicklist = useAppSelector(
     (state) => state.searchReplacement.productAdditivePicklist
   );
+  const productFormualtionAdditive = useAppSelector(
+    (state) => state.searchReplacement.productAdditives
+  );
+
+
+  const filterAdditives =  productFormualtionAdditive && productFormualtionAdditive.length &&
+  productFormualtionAdditive.filter(({ id: id1 }) => !productAdditivePicklist.some(({ value: id2 }) => id2 === id1)).filter((obj:any)=> obj?.additive_id);
+ 
+  
   const startLoading = () => {
     setState((prevState) => ({ ...prevState, loading: true }));
   };
@@ -148,6 +157,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           currentEditGroup: editGroup,
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
+          productAdditve:filterAdditives,
           productTeamMemberList,
           productKPIList,
           formulationDataForKPI: Array.isArray(editGroup.formulationData) ? editGroup.formulationData[0] : {
