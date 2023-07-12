@@ -106,15 +106,12 @@ export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
   const productId = +params.productId;
   const productFormulationId = +params.productFormulationId;
   const windowHistory = window.history;
   const [state, setState] = useState<ProductFormulationStateInterface>(
     DefaultProductFormulationState
   );
-  const [videoUrl, setVideoUrl] = useState('');
   const location = useLocation();
 
   const [grp, setGrp] = useState(null);
@@ -405,7 +402,6 @@ export const ProductFormulationLogs = () => {
 
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
-    setVideoUrl('')
   };
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
@@ -432,7 +428,6 @@ export const ProductFormulationLogs = () => {
           formData.append(`file${index + 1}`, imageFile);
         });
       formData.append('comment', comment);
-      formData.append('file',selectedFile);
    
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
@@ -449,7 +444,6 @@ export const ProductFormulationLogs = () => {
               await dispatch(
                 GetProductFormulationLog(productId, productFormulationId)
               );
-              setVideoUrl('')
               setState((prevState) => ({ ...prevState, editForm: false }));
               scrollTo(0, 0);
             }
@@ -463,7 +457,6 @@ export const ProductFormulationLogs = () => {
             formData,
             async ({ id }: any) => {
               scrollTo(0, 0);
-              setVideoUrl('')
               setState((prevState) => ({
                 ...prevState,
                 editForm: false,
@@ -476,29 +469,7 @@ export const ProductFormulationLogs = () => {
       await setState((prevState) => ({ ...prevState, loading: false }));
     }
   };
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    const fileSizeInMB = file.size / (1024 * 1024); 
 
-    if (fileSizeInMB > 200) {
-        setSelectedFile(null);
-        setVideoUrl('')
-      dispatch(
-        pushAlertMessage({
-          message: 'Please select a video smaller than 200MB.',
-          type: 'error',
-        })
-      );
-      return;
-      // setErrorMessage('Please select a video smaller than 200MB.');
-      // setSelectedFile(null);
-    } else {
-      const videoUrl = URL.createObjectURL(file);
-      setVideoUrl(videoUrl);
-      setSelectedFile(file);
-      setErrorMessage('');    
-    }
-  };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
     if (newDocument) {
       const newDocuments = [
@@ -691,18 +662,7 @@ export const ProductFormulationLogs = () => {
 
     return (
       <>
-
-    
-     {  ['mp4','mov','webm'].includes(fileType) ? (<>
-     
-      <div className="video_wrap">
-      <video controls width="200" height="200">
-            <source src={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
-          </video>
-      
-     </div>
-     </>) :(<>
-     <div className="doc_wrap">
+     {<div className="doc_wrap">
         <div className="docUploadInner">
           <div className="docImg">
             {!disabled && (
@@ -727,7 +687,7 @@ export const ProductFormulationLogs = () => {
               </>
             ) : (
               <img
-                src={fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
                 className="document-image"
                 alt=""
               />
@@ -735,8 +695,7 @@ export const ProductFormulationLogs = () => {
           </div>
           <span className="file-name">{fileName}</span> 
         </div>
-      </div>
-     </>)}   
+      </div>}   
       </>
     );
   };
@@ -1395,6 +1354,16 @@ export const ProductFormulationLogs = () => {
                                   'jpeg',
                                   'png',
                                   'webp',
+                                  'mp4',
+                                  'mov', 
+                                  'wmv', 
+                                  'webm', 
+                                  'mpg', 
+                                  'mp2', 
+                                  'mpge', 
+                                  'mpe', 
+                                  'mpv',
+                                  'video/quicktime'
                                 ]}
                               >
                                 <label
@@ -1408,13 +1377,13 @@ export const ProductFormulationLogs = () => {
                                   />
                                   <div>
                                     <div className="mt-2">
-                                      Drag and drop documents or images
+                                      Drag and drop documents or images or videos
                                     </div>
                                     <div>
                                       <span className="">
                                         Extensions allowed are doc, docx, odt,
-                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png
-                                        and webp.
+                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png,
+                                        webp, mp4, mov, wmv, webm, mpg, mp2, mpge, mpe, and mpv.
                                       </span>
                                     </div>
                                   </div>
@@ -1426,15 +1395,6 @@ export const ProductFormulationLogs = () => {
                       )}
                         
                     </div>
-                     <div className='upload_video_wrap mb-2'>
-                     <label className="form-label" htmlFor="form2Example1">
-                        Video
-                      </label>
-                     <input type="file" accept=".mp4,.mov,.webm" onChange={handleFileChange} />
-                     {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
-                    
-                     </div>
-               
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Tags
