@@ -301,7 +301,7 @@ const AddProductFormulation = (props: Props) => {
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
-  {console.log("currentEditGroup",currentEditGroup)}
+
   const [additiveProductIds,setFormulationAdditiveIds] = useState<any>(setProductAdditiveIds(currentEditGroup))
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
