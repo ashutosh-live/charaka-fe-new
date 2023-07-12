@@ -102,10 +102,9 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-    
-      if((grp?.productAdditives && (!grp?.productAdditives?.additive.enumber || grp?.productAdditives.additive.enumber == '')) || !grp?.productAdditives?.additive)
+      if((!grp.additiveId))
      {
-      if (grp?.productAdditives?.id && grp.productAdditives?.id > 0) {
+    
         if (grp.weight !== null) {
           userProductadditiveIds[grp.productAdditives?.id] = {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
@@ -121,7 +120,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             measurement_type: grp.measurement_type || "percentage"
           };
         }
-      }
+      
      }
      
     });
@@ -137,10 +136,6 @@ export const setProductAdditiveIds = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if(!grp?.additiveId )
-       {
-        return additiveProductIds
-       }
       if (
         (grp?.additiveId &&
         grp?.additiveId > 0) || grp?.productAdditives?.additive?.enumber
@@ -303,7 +298,8 @@ const AddProductFormulation = (props: Props) => {
   );
 
   const [additiveProductIds,setFormulationAdditiveIds] = useState<any>(setProductAdditiveIds(currentEditGroup))
-
+  
+ 
   const changeEvent = (event: ReactMultiSelectInterface) => {
     const { value } = event.target;
     setkpiDataProp((prevProps) => ({ ...prevProps, kpis: value, kpisError: value.length ? '': 'kpi.kpisError'}));
@@ -1192,8 +1188,6 @@ const AddProductFormulation = (props: Props) => {
        ['formulationData']: formulationData,
      });
     }
- console.log("weeloceeee",replacementGroupData);
- debugger
     
     if(selectedOption === 'percentage' && (totalPercentage <= 0 || totalPercentage > 100)){
       if(alertShow){
