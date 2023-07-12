@@ -67,6 +67,7 @@ import ZoomIn from './zoom-in.svg';
 import ZoomOut from './zoom-out.svg';
 import DocumentCombo from './combo.svg';
 import DocFileSvg from './docFile.svg';
+import VideoFileSvg from './videoFile.svg';
 import PdfFileSvg from './pdfFile.svg';
 import ImageFile from './imageFile.svg';
 import AddedOutline from './addedOutline.svg';
@@ -207,4 +208,5 @@ export {
   FeedbackIcon,
   ChevronUp,
   ChevronDown,
+  VideoFileSvg
 };
