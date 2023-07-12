@@ -102,7 +102,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if((!grp.additiveId))
+      if(!grp.additiveId && (grp.productAdditives?.id && grp.productAdditives?.id > 0))
      {
     
         if (grp.weight !== null) {
@@ -138,7 +138,7 @@ export const setProductAdditiveIds = (currentEditGroup: any) => {
     currentEditGroup.formulationData.map((grp: any) => {
       if (
         (grp?.additiveId &&
-        grp?.additiveId > 0) || grp?.productAdditives?.additive?.enumber
+        grp?.additiveId > 0) 
       ) {
         if (grp.weight !== null) {
           additiveProductIds[grp.productAdditives?.id] = {
