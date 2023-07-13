@@ -1411,7 +1411,7 @@ hr {
 }
 
 .addTables .form-check {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   margin: 0;
 }
