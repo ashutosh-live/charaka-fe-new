@@ -42,6 +42,7 @@ import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
 import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
+import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulationTable';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -253,7 +254,8 @@ export const ProductFormulationLogs = () => {
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result,
-              observationLog:val.observation_log
+              observationLog: val.observation_log,
+              is_tested_in_external_lab: val.is_tested_in_external_lab
             };
           }),
       });
@@ -285,6 +287,26 @@ export const ProductFormulationLogs = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchProductFormulationList]);
+
+  const handleIsestedByExternalLabCheckbox = (e: Event, index: number) => {
+    const { name, checked } = e.target;
+    const cloned = [...kpiDataProp.kpis];
+    if(checked){
+      cloned[index] = {
+        ...cloned[index],
+        [name]: "y",
+      };
+    } else {
+      cloned[index] = {
+        ...cloned[index],
+        [name]: "n",
+      };
+    }
+    setkpiDataProp({
+      ...kpiDataProp,
+      kpis: cloned,
+    });
+  }
 
 
   const handleSelectKPI = (e: Event, index: number) => {
@@ -575,7 +597,8 @@ export const ProductFormulationLogs = () => {
           user_product_kpi_lookup_id: val.value,
           user_product_kpi_lookup_value: val.lookupValue,
           user_product_kpi_lookup_result: val.lookupResult,
-          observation_log:val.observationLog
+          observation_log:val.observationLog,
+          is_tested_in_external_lab: val.is_tested_in_external_lab
         };
       })
     }
@@ -1010,81 +1033,7 @@ export const ProductFormulationLogs = () => {
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
                 <div className="form-outline mb-4 formInput col-sm-12">
-                  <label className="form-label" htmlFor="form2Example1">
-                    KPI
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-               
-                  
-                  {kpiDataProp.kpis.map((val, index) => {
-                    return (
-                      <div className="row mb-2">
-                 
-                        <div className="col-md-4">
-                          <Select
-                            value={val.value}
-                            placeholder={'Select KPI'}
-                            name="value"
-                            onChange={(e) => handleSelectKPI(e, index)}
-                            required={true}
-                            disabled={state.loading || Boolean(val.value)}
-                            // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
- 
-                            options={KPIListOptions}
-                          />
-                        </div>
-                        {/* {
-                    renderKPIValueField(val, index)
-                  } */}
-                
-                        {val.isQuantify ? (
-                          <>
-                          <div className="col-md-4">
-                            <input
-                              value={val.lookupValue}
-                              style={{ width: '100%', height: '100%' }}
-                              placeholder="KPI value"
-                              disabled={state.loading}
-                              type="text"
-                              name="lookupValue"
-                              onChange={(e) => handleSelectKPI(e, index)}
-                            />
-                          </div>
-                          <div className="col-md-4" >
-                           <input
-                             value={val.observationLog || ''}
-                             style={{ width: '100%', height: '100%' }}
-                             placeholder={"observation Log"}
-                             disabled={state.loading}
-                             type="text"
-                             name="observationLog"
-                             onChange={(e) => handleSelectKPI(e, index)}
-                       
-                           />
-                         </div>
-                          
-                          </>
-                        ) : (
-                          <div className="col-md-4">
-                            <Select
-                              value={val.lookupResult}
-                              placeholder={'KPI Result'}
-                              name="lookupResult"
-                              onChange={(e) => handleSelectKPI(e, index)}
-                              required={true}
-                              disabled={state.loading}
-                              options={[
-                                { label: 'Pass', value: 1 },
-                                { label: 'Fail', value: 0 },
-                              ]}
-                            />
-                          </div>
-                        )}
-                       
-                        
-                      </div>
-                    );
-                  })}
+                  <EditProductFormulationTable kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions}/>
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}
                     type={'error'}
