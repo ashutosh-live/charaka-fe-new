@@ -149,6 +149,8 @@ export const ProductFormulationLogs = () => {
     preparedByUserId: 0,
     conductedByUserId: 0,
     preparationSteps: '',
+    objective:'',
+    inference:'',
     approvedByUserId: 0,
     formulationResult: 0,
     preparedByUserIdError: '',
@@ -230,6 +232,8 @@ export const ProductFormulationLogs = () => {
         formulation_result,
         prepration_steps,
         prepared_by_user_id,
+        objective,
+        inference
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -237,6 +241,8 @@ export const ProductFormulationLogs = () => {
         conductedByUserId: conducted_by_user_id,
         formulationResult: formulation_result,
         preparationSteps: prepration_steps,
+        objective: objective,
+        inference:inference,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -567,17 +573,20 @@ export const ProductFormulationLogs = () => {
       conductedByUserId,
       formulationResult,
       preparationSteps,
+      objective,
+      inference,
       preparedByUserId,
       kpis,
     } = kpiDataProp;
     const { comment } = state
-
     const update = {
       formulationId: grp.formulation_id,
       approvedByUserId,
       conductedByUserId,
       formulationResult,
       preparationSteps,
+      objective,
+      inference,
       formulationData,
       preparedByUserId,
       formulationName: grp.formulation_name,
@@ -1149,6 +1158,36 @@ export const ProductFormulationLogs = () => {
                   <MessageAlertDiv
                     message={kpiDataProp.preparationStepsError}
                     type={'error'}
+                  />
+                </div>
+                <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                   Objective
+                    {/* <b className="text-danger m-lg-1">*</b> */}
+                  </label>
+                  <textarea
+                    rows="7"
+                    disabled={state.loading}
+                    className="w-100 "
+                    name={'objective'}
+                    value={kpiDataProp.objective}
+                    onChange={handleSelectProp}
+                  
+                  />
+               
+                </div>
+                <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                    Inference
+                    {/* <b className="text-danger m-lg-1">*</b> */}
+                  </label>
+                  <textarea
+                    rows="7"
+                    disabled={state.loading}
+                    className="w-100 "
+                    name={'inference'}
+                    value={kpiDataProp.inference}
+                    onChange={handleSelectProp}
                   />
                 </div>
               </div>
