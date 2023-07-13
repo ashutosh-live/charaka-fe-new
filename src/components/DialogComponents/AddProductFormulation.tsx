@@ -259,6 +259,8 @@ const AddProductFormulation = (props: Props) => {
     preparedByUserId: 0,
     conductedByUserId: 0,
     preparationSteps: '',
+    objective:'',
+    inference:'',
     approvedByUserId: 0,
     formulationResult: 0,
     preparedByUserIdError: '',
@@ -336,14 +338,12 @@ const AddProductFormulation = (props: Props) => {
     } 
    
     if(isEdit){
-      const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId } = formulationDataForKPI;
+      const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps,  objective,inference,preparedByUserId } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData
    
       setkpiDataProp({
         ...kpiDataProp,
-        approvedByUserId, conductedByUserId, 
-        formulationResult, preparationSteps, preparedByUserId, 
-        kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, is_tested_in_external_lab: val.is_tested_in_external_lab,observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
+        approvedByUserId, conductedByUserId, formulationResult, preparationSteps,inference,objective, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, is_tested_in_external_lab: val.is_tested_in_external_lab, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
       })
     }
   
@@ -495,7 +495,7 @@ const AddProductFormulation = (props: Props) => {
         finalResult.push(data)
        } 
      })
-     const fixedValue = calculateWeight.toFixed(2)
+     const fixedValue = calculateWeight.toFixed(3)
      seTotalPercentage(fixedValue)
 
     }
@@ -1013,13 +1013,13 @@ const AddProductFormulation = (props: Props) => {
       replacementGroupData.formulationName != '' &&
       replacementGroupData.formulationName != null
     ) {
-      const {approvedByUserId, conductedByUserId, formulationResult, preparationSteps, preparedByUserId, kpis} = kpiDataProp;
+      const {approvedByUserId, conductedByUserId, formulationResult, preparationSteps,inference,objective, preparedByUserId, kpis} = kpiDataProp;
       const update =  isEdit ? true :false;
       const updatedData = {
         ...replacementGroupData,
         update,
         ['productId']: productId,
-        approvedByUserId, conductedByUserId, preparationSteps, preparedByUserId,
+        approvedByUserId, conductedByUserId, preparationSteps,inference,objective, preparedByUserId,
         ...(isEdit ? {formulationResult} : null),
         formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog,is_tested_in_external_lab: val.is_tested_in_external_lab, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
