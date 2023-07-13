@@ -340,10 +340,10 @@ const AddProductFormulation = (props: Props) => {
     if(isEdit){
       const { approvedByUserId, conductedByUserId, formulationResult, preparationSteps,  objective,inference,preparedByUserId } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData
-     
+   
       setkpiDataProp({
         ...kpiDataProp,
-        approvedByUserId, conductedByUserId, formulationResult, preparationSteps,inference,objective, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
+        approvedByUserId, conductedByUserId, formulationResult, preparationSteps,inference,objective, preparedByUserId, kpis: kpis.map(val => {return {label: val.name, id: val.id, value: val.user_product_kpi_lookup_id, isQuantify: val.is_quantify, is_tested_in_external_lab: val.is_tested_in_external_lab, lookupValue: val.user_product_kpi_lookup_value, observationLog : val.observation_log, lookupResult: val.user_product_kpi_lookup_result}})
       })
     }
   
@@ -1021,9 +1021,8 @@ const AddProductFormulation = (props: Props) => {
         ['productId']: productId,
         approvedByUserId, conductedByUserId, preparationSteps,inference,objective, preparedByUserId,
         ...(isEdit ? {formulationResult} : null),
-        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
+        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog,is_tested_in_external_lab: val.is_tested_in_external_lab, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
-    
 
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
