@@ -7218,11 +7218,13 @@ table.withoutStripsSensory {
 .wk-button {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 20px;
 }
 .wk-button button {
   background: transparent;
+  font-size: 16px;
   display: flex;
+  font-weight: 700;
   align-items: center;
 }
 .date-picker-tags {
@@ -7277,8 +7279,4 @@ button.filter-icon {
 }
 .duplicateFormulation{
   color: #5e8e22;
-  font-weight: 700;
-  font-size: 14px;
-  line-height: 20px;
-  text-transform: none;
 }
