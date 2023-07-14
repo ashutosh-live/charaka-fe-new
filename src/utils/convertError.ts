@@ -83,7 +83,8 @@ const errors = {
   'trial_user_id.required': 'Please either select the user or enter username',
   'trial_user_name.required': 'Please enter user name',
   'trial_kpi_id.required': 'Please select sensory KPI',
-  'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.'
+  'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.',
+  'formulationComment.length':'Comment cannot be greater than 2048 characters'
 };
 
 export const convertError = (value: string) => {

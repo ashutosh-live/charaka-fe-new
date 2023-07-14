@@ -8,15 +8,19 @@ import {
   ADD_PRODUCT_FORMULATION,
   CONFIRMATION_BOX,
   EDIT_PRODUCT_FORMULATION,
+  Formulation_Status
 } from '../DialogComponents';
 import {
   openDialog,
+  closeDialog,
   DeleteProductFormulation,
   CreateProductFormulation,
   GetProductFormulations,
   UpdateProductFormulation,
   AddDuplicateProductFormulation,
+  productWorkflowStatus
 } from '../../slices';
+import { productTeamMemberLeadRoleId} from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
 
 
@@ -50,11 +54,18 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   });
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-
+  const [productTeamLeadId,setProductTeamLeadId] = useState<Number>(0)
+  const [activeFilter,setActiveFilter] =  useState<boolean>(false)
+ 
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
+  const userId = useAppSelector(
+    (state) => state.auth?.userDetails?.id);
+
+const checkStatusTeamLead = productTeamLeadId && userId ? productTeamLeadId === userId : false
+
 
   useEffect(() => {
     const filteredData = FilterReplacementListData(data);
@@ -100,6 +111,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     }
   }, [productFormulationList])
 
+  useEffect(()=>{
+    if(productTeamMemberList && productTeamMemberList.length)
+    {
+      const data = [...productTeamMemberList];
+      // check for the lead
+      const leadIndex = data.findIndex(
+        (val: any) => val.team_member_role_id === productTeamMemberLeadRoleId
+      );
+      if (leadIndex !== -1) {
+        const [lead] = data.splice(leadIndex, 1);
+        setProductTeamLeadId(lead.user_id)
+      }
+    }
+   },[productTeamMemberList])
   useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
@@ -250,8 +275,29 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       })
     );
   };
+  const closeDialogBox = () => {
+    dispatch(closeDialog());
+  };
 
+const handleDraft =(product_formulation_id:number)=>{
 
+  dispatch(
+    openDialog({
+      config: Formulation_Status,
+      options: {
+        submit: async (data: any) => {
+           await dispatch(productWorkflowStatus(productId,product_formulation_id,data,(response: any)=>{
+            if (!!response) {
+              dispatch(GetProductFormulations(productId));
+              closeDialogBox();
+            }        
+           }))
+       
+        }
+      },
+    })
+  );
+}
 
   const handleDateChangeValue = (event:any) => {
   
@@ -283,10 +329,50 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       </h4>
       <div className="addTables">
 
-
-        <div className='date-picker-tags'>
-          {/* <button className='btn-primary ms-3 mb-2'>ADD Filter</button> */}
-          <h6 className='mb-0'>Filter</h6>
+<div className='form-outer'>
+    <button className='filter-icon' onClick={()=>{setActiveFilter(!activeFilter)}}><i className="fa-solid fa-filter"></i>  Filter</button>
+        
+        <div className='wk-button'>
+        <button
+              className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ?'duplicateFormulation':''}`}
+              disabled={!state.productFormuationGroupIds?.length}
+              onClick={handleDuplicateGroup}
+            >
+              {state.productFormuationGroupIds?.length ? (
+                <img
+                  className="me-2"
+                  src={Images.PlusGreenSvg}
+                  alt={Images.PlusGreenSvg}
+                  aria-hidden={true}
+                />
+              ) : (
+                <img
+                  className="me-2"
+                  width={'13px'}
+                  src={Images.PlusGrayGreen}
+                  alt={Images.PlusGrayGreen}
+                  aria-hidden={true}
+                />
+              )}
+              Add Duplicate Formulation
+            </button>
+            <Link
+              className="addADDItive cursor-pointer"
+              to={''}
+              onClick={handleAdd}
+              >
+              <img
+                className="me-2"
+                src={Images.PlusGreenSvg}
+                alt={Images.PlusGreenSvg}
+                aria-hidden={true}
+                onClick={handleAdd}
+                          />
+                          Add Formulation
+                        </Link>
+        </div>
+        
+        <div className={`date-picker-tags ${activeFilter ? 'active' : ''}`} >
           From
           <input type='date' name="startDate" value={startDate}
             onChange={handleDateChangeValue}></input>
@@ -300,6 +386,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             placeholder="Keyword Search"
           />
           <button className="btn btn-primary"   onClick={handleClear}>Clear</button>
+        </div>
         </div>
 
         <div className="table-responsive">
@@ -327,50 +414,23 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                       </div>
                     </th>
                     <th scope="col">Replacements
-                      <Button
-                        className="custom-group-btn p-0 bg-none float-end"
-                        disabled={!state.productFormuationGroupIds?.length}
-                        onClick={handleDuplicateGroup}
-                      >
-                        {state.productFormuationGroupIds?.length ? (
-                          <img
-                            className="me-2"
-                            src={Images.PlusGreenSvg}
-                            alt={Images.PlusGreenSvg}
-                            aria-hidden={true}
-                          />
-                        ) : (
-                          <img
-                            className="me-2"
-                            width={'13px'}
-                            src={Images.PlusGrayGreen}
-                            alt={Images.PlusGrayGreen}
-                            aria-hidden={true}
-                          />
-                        )}
-                        Add Duplicate Formulation
-                      </Button>
+                      
+                      
                     </th>
-
-                    <th scope="col" className="text-end mw-170px">
-                      <div className="d-flex justify-content-between align-items-end">
-
-                        <Link
-                          className="addADDItive cursor-pointer"
-                          to={''}
-                          onClick={handleAdd}
-                        >
-                          <img
-                            className="me-2"
-                            src={Images.PlusGreenSvg}
-                            alt={Images.PlusGreenSvg}
-                            aria-hidden={true}
-                            onClick={handleAdd}
-                          />
-                          Add Formulation
-                        </Link>
-                      </div>
+                    {checkStatusTeamLead ?  <th scope='col'>
+                      Status
+                     </th> :  <th scope='col'>
+                      
+                     </th>}
+              
+                     <th scope='col'>
+                 
+                 </th>
+                 
+                    <th scope="col" className='text-end pe-4'>
+                      Actions
                     </th>
+                   
                   </tr>
                 </thead>
                 <tbody>
@@ -477,7 +537,19 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                           </div> */}
                                 </td>
                               </Tooltip>
-                              <td colSpan={2} scope="col" className="text-end">
+                              <th colSpan={2} scope="col">
+                          {checkStatusTeamLead && 
+                          <button
+                           className={`${grp.worksFlowStatus=='Approve' ? 'approvedWorkFlow': 
+                           grp.worksFlowStatus=='Reject' ? 'rejectWorkFlow':'workflowStatus'
+                          } 
+                           `} 
+                           disabled={grp.worksFlowStatus=='Approve' || grp.worksFlowStatus=='Reject' ? true :false}
+                           onClick={()=>handleDraft(grp.formulationId)}  >
+                            {grp.worksFlowStatus=='Approve' || grp.worksFlowStatus=='Reject'? grp.worksFlowStatus :`In Draft` }</button>}      
+
+                              </th>
+                              <td colSpan={2} scope="col" className="text-end tableWorkflow">
                                 <Link
                                   to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
                                   className="tableBtn smallIcon cursor-pointer"
