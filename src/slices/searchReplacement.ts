@@ -463,7 +463,10 @@ interface searchReplacementStateInterface {
     kpis: []
   }
 }
-
+interface productWrokflowStatus {
+  workflowStatus: string;
+  comment : string;
+}
 // --------------------- Payload and State Interfaces END ---------------------
 
 const initialState: searchReplacementStateInterface = {
@@ -1094,5 +1097,19 @@ export const GetProductFormulationLog =
     //   dispatch(setProductFormulationLogData(response.data));
     // }
   };
-  
+  export const productWorkflowStatus =
+  (productId:number,productFormulationId: number,data:productWrokflowStatus,  callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.productWorkflowstatus(
+        productId,
+        productFormulationId,
+        data
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.status);
+      }
+  };
 export default searchReplacementSlice.reducer;

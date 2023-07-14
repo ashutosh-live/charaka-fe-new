@@ -258,3 +258,17 @@ export const GetProductFormulationById = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const productWorkflowstatus = async (
+  productId:number,
+  productFormulationId:number,
+  data:any
+) => {
+ 
+  return API.put(
+    `/products/${productId}/product-formulation-workflow-status-add/${productFormulationId}`,
+    data
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
