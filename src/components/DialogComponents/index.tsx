@@ -8,6 +8,7 @@ import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
 import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
+import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
 
 export const ADD_INGREDIENTS = {
@@ -83,5 +84,10 @@ export const ADD_PRODUCT_SENSORY_TRIAL = {
 export const ADD_FEEDBACK = {
   component: AddFeedbackModel,
   title: 'Add Feedback',
+  className: 'max500',
+};
+export const Formulation_Status = {
+  component: AddFormulationStatus,
+  title: 'Formulation Status',
   className: 'max500',
 };

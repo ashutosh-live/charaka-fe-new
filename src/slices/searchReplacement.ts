@@ -456,13 +456,17 @@ interface searchReplacementStateInterface {
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
+  productAdditives:[],
   productFormulationList: [];
   productFormulationDatas: {
     formulationDataForProduct: any,
     kpis: []
   }
 }
-
+interface productWrokflowStatus {
+  workflowStatus: string;
+  comment : string;
+}
 // --------------------- Payload and State Interfaces END ---------------------
 
 const initialState: searchReplacementStateInterface = {
@@ -482,6 +486,7 @@ const initialState: searchReplacementStateInterface = {
   replacementGroupList: [],
   productFormulationList: [],
   productAdditivePicklist: [],
+  productAdditives:[],
   productFormulationDatas: {
     formulationDataForProduct: null,
     kpis: []
@@ -500,6 +505,9 @@ export const searchReplacementSlice = createSlice({
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
+    },
+    setProductAdditive: (state, action: PayloadAction<any>) => {
+      state.productAdditives = action.payload || [];
     },
     setReplacementData: (
       state,
@@ -673,6 +681,7 @@ export const {
   setReplacementGroupList,
   setProductFormulationList,
   setProductAdditivePicklist,
+  setProductAdditive
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1088,5 +1097,19 @@ export const GetProductFormulationLog =
     //   dispatch(setProductFormulationLogData(response.data));
     // }
   };
-  
+  export const productWorkflowStatus =
+  (productId:number,productFormulationId: number,data:productWrokflowStatus,  callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any =
+      await SearchReplacementService.productWorkflowstatus(
+        productId,
+        productFormulationId,
+        data
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.status);
+      }
+  };
 export default searchReplacementSlice.reducer;

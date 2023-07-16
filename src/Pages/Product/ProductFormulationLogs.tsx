@@ -42,6 +42,7 @@ import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
 import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
+import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulationTable';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -106,15 +107,12 @@ export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
   const productId = +params.productId;
   const productFormulationId = +params.productFormulationId;
   const windowHistory = window.history;
   const [state, setState] = useState<ProductFormulationStateInterface>(
     DefaultProductFormulationState
   );
-  const [videoUrl, setVideoUrl] = useState('');
   const location = useLocation();
 
   const [grp, setGrp] = useState(null);
@@ -151,6 +149,8 @@ export const ProductFormulationLogs = () => {
     preparedByUserId: 0,
     conductedByUserId: 0,
     preparationSteps: '',
+    objective:'',
+    inference:'',
     approvedByUserId: 0,
     formulationResult: 0,
     preparedByUserIdError: '',
@@ -232,6 +232,8 @@ export const ProductFormulationLogs = () => {
         formulation_result,
         prepration_steps,
         prepared_by_user_id,
+        objective,
+        inference
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -239,6 +241,8 @@ export const ProductFormulationLogs = () => {
         conductedByUserId: conducted_by_user_id,
         formulationResult: formulation_result,
         preparationSteps: prepration_steps,
+        objective: objective,
+        inference:inference,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -250,7 +254,8 @@ export const ProductFormulationLogs = () => {
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result,
-              observationLog:val.observation_log
+              observationLog: val.observation_log,
+              is_tested_in_external_lab: val.is_tested_in_external_lab
             };
           }),
       });
@@ -282,6 +287,26 @@ export const ProductFormulationLogs = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchProductFormulationList]);
+
+  const handleIsestedByExternalLabCheckbox = (e: Event, index: number) => {
+    const { name, checked } = e.target;
+    const cloned = [...kpiDataProp.kpis];
+    if(checked){
+      cloned[index] = {
+        ...cloned[index],
+        [name]: "y",
+      };
+    } else {
+      cloned[index] = {
+        ...cloned[index],
+        [name]: "n",
+      };
+    }
+    setkpiDataProp({
+      ...kpiDataProp,
+      kpis: cloned,
+    });
+  }
 
 
   const handleSelectKPI = (e: Event, index: number) => {
@@ -405,7 +430,6 @@ export const ProductFormulationLogs = () => {
 
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
-    setVideoUrl('')
   };
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
@@ -432,7 +456,6 @@ export const ProductFormulationLogs = () => {
           formData.append(`file${index + 1}`, imageFile);
         });
       formData.append('comment', comment);
-      formData.append('file',selectedFile);
    
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
@@ -449,7 +472,6 @@ export const ProductFormulationLogs = () => {
               await dispatch(
                 GetProductFormulationLog(productId, productFormulationId)
               );
-              setVideoUrl('')
               setState((prevState) => ({ ...prevState, editForm: false }));
               scrollTo(0, 0);
             }
@@ -463,7 +485,6 @@ export const ProductFormulationLogs = () => {
             formData,
             async ({ id }: any) => {
               scrollTo(0, 0);
-              setVideoUrl('')
               setState((prevState) => ({
                 ...prevState,
                 editForm: false,
@@ -476,29 +497,7 @@ export const ProductFormulationLogs = () => {
       await setState((prevState) => ({ ...prevState, loading: false }));
     }
   };
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    const fileSizeInMB = file.size / (1024 * 1024); 
 
-    if (fileSizeInMB > 200) {
-        setSelectedFile(null);
-        setVideoUrl('')
-      dispatch(
-        pushAlertMessage({
-          message: 'Please select a video smaller than 200MB.',
-          type: 'error',
-        })
-      );
-      return;
-      // setErrorMessage('Please select a video smaller than 200MB.');
-      // setSelectedFile(null);
-    } else {
-      const videoUrl = URL.createObjectURL(file);
-      setVideoUrl(videoUrl);
-      setSelectedFile(file);
-      setErrorMessage('');    
-    }
-  };
   const RemoveDocument = (key: number, newDocument?: boolean) => {
     if (newDocument) {
       const newDocuments = [
@@ -574,17 +573,20 @@ export const ProductFormulationLogs = () => {
       conductedByUserId,
       formulationResult,
       preparationSteps,
+      objective,
+      inference,
       preparedByUserId,
       kpis,
     } = kpiDataProp;
     const { comment } = state
-
     const update = {
       formulationId: grp.formulation_id,
       approvedByUserId,
       conductedByUserId,
       formulationResult,
       preparationSteps,
+      objective,
+      inference,
       formulationData,
       preparedByUserId,
       formulationName: grp.formulation_name,
@@ -595,7 +597,8 @@ export const ProductFormulationLogs = () => {
           user_product_kpi_lookup_id: val.value,
           user_product_kpi_lookup_value: val.lookupValue,
           user_product_kpi_lookup_result: val.lookupResult,
-          observation_log:val.observationLog
+          observation_log:val.observationLog,
+          is_tested_in_external_lab: val.is_tested_in_external_lab
         };
       })
     }
@@ -691,18 +694,7 @@ export const ProductFormulationLogs = () => {
 
     return (
       <>
-
-    
-     {  ['mp4','mov','webm'].includes(fileType) ? (<>
-     
-      <div className="video_wrap">
-      <video controls width="200" height="200">
-            <source src={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} />
-          </video>
-      
-     </div>
-     </>) :(<>
-     <div className="doc_wrap">
+     {<div className="doc_wrap">
         <div className="docUploadInner">
           <div className="docImg">
             {!disabled && (
@@ -727,7 +719,7 @@ export const ProductFormulationLogs = () => {
               </>
             ) : (
               <img
-                src={fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
                 className="document-image"
                 alt=""
               />
@@ -735,8 +727,7 @@ export const ProductFormulationLogs = () => {
           </div>
           <span className="file-name">{fileName}</span> 
         </div>
-      </div>
-     </>)}   
+      </div>}   
       </>
     );
   };
@@ -1042,81 +1033,7 @@ export const ProductFormulationLogs = () => {
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
                 <div className="form-outline mb-4 formInput col-sm-12">
-                  <label className="form-label" htmlFor="form2Example1">
-                    KPI
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-               
-                  
-                  {kpiDataProp.kpis.map((val, index) => {
-                    return (
-                      <div className="row mb-2">
-                 
-                        <div className="col-md-4">
-                          <Select
-                            value={val.value}
-                            placeholder={'Select KPI'}
-                            name="value"
-                            onChange={(e) => handleSelectKPI(e, index)}
-                            required={true}
-                            disabled={state.loading || Boolean(val.value)}
-                            // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
- 
-                            options={KPIListOptions}
-                          />
-                        </div>
-                        {/* {
-                    renderKPIValueField(val, index)
-                  } */}
-                
-                        {val.isQuantify ? (
-                          <>
-                          <div className="col-md-4">
-                            <input
-                              value={val.lookupValue}
-                              style={{ width: '100%', height: '100%' }}
-                              placeholder="KPI value"
-                              disabled={state.loading}
-                              type="text"
-                              name="lookupValue"
-                              onChange={(e) => handleSelectKPI(e, index)}
-                            />
-                          </div>
-                          <div className="col-md-4" >
-                           <input
-                             value={val.observationLog || ''}
-                             style={{ width: '100%', height: '100%' }}
-                             placeholder={"observation Log"}
-                             disabled={state.loading}
-                             type="text"
-                             name="observationLog"
-                             onChange={(e) => handleSelectKPI(e, index)}
-                       
-                           />
-                         </div>
-                          
-                          </>
-                        ) : (
-                          <div className="col-md-4">
-                            <Select
-                              value={val.lookupResult}
-                              placeholder={'KPI Result'}
-                              name="lookupResult"
-                              onChange={(e) => handleSelectKPI(e, index)}
-                              required={true}
-                              disabled={state.loading}
-                              options={[
-                                { label: 'Pass', value: 1 },
-                                { label: 'Fail', value: 0 },
-                              ]}
-                            />
-                          </div>
-                        )}
-                       
-                        
-                      </div>
-                    );
-                  })}
+                  <EditProductFormulationTable kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions}/>
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}
                     type={'error'}
@@ -1241,6 +1158,36 @@ export const ProductFormulationLogs = () => {
                   <MessageAlertDiv
                     message={kpiDataProp.preparationStepsError}
                     type={'error'}
+                  />
+                </div>
+                <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                   Objective
+                    {/* <b className="text-danger m-lg-1">*</b> */}
+                  </label>
+                  <textarea
+                    rows="7"
+                    disabled={state.loading}
+                    className="w-100 "
+                    name={'objective'}
+                    value={kpiDataProp.objective}
+                    onChange={handleSelectProp}
+                  
+                  />
+               
+                </div>
+                <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                    Inference
+                    {/* <b className="text-danger m-lg-1">*</b> */}
+                  </label>
+                  <textarea
+                    rows="7"
+                    disabled={state.loading}
+                    className="w-100 "
+                    name={'inference'}
+                    value={kpiDataProp.inference}
+                    onChange={handleSelectProp}
                   />
                 </div>
               </div>
@@ -1395,6 +1342,16 @@ export const ProductFormulationLogs = () => {
                                   'jpeg',
                                   'png',
                                   'webp',
+                                  'mp4',
+                                  'mov', 
+                                  'wmv', 
+                                  'webm', 
+                                  'mpg', 
+                                  'mp2', 
+                                  'mpge', 
+                                  'mpe', 
+                                  'mpv',
+                                  'video/quicktime'
                                 ]}
                               >
                                 <label
@@ -1408,13 +1365,13 @@ export const ProductFormulationLogs = () => {
                                   />
                                   <div>
                                     <div className="mt-2">
-                                      Drag and drop documents or images
+                                      Drag and drop documents or images or videos
                                     </div>
                                     <div>
                                       <span className="">
                                         Extensions allowed are doc, docx, odt,
-                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png
-                                        and webp.
+                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png,
+                                        webp, mp4, mov, wmv, webm, mpg, mp2, mpge, mpe, and mpv.
                                       </span>
                                     </div>
                                   </div>
@@ -1426,15 +1383,6 @@ export const ProductFormulationLogs = () => {
                       )}
                         
                     </div>
-                     <div className='upload_video_wrap mb-2'>
-                     <label className="form-label" htmlFor="form2Example1">
-                        Video
-                      </label>
-                     <input type="file" accept=".mp4,.mov,.webm" onChange={handleFileChange} />
-                     {videoUrl && <iframe title="video" src={videoUrl} width="200" height="200" />}
-                    
-                     </div>
-               
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Tags
