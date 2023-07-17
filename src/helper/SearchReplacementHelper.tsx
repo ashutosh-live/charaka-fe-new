@@ -733,19 +733,40 @@ export function GetFilteredReplacements(
       };
  
       data.push(recordData);
-    });
-    if(functionalityOptions && functionalityOptions.length || search)
+    }); 
+   
+    if(functionalityOptions && functionalityOptions.length || search ||
+       productCategoryOptions && productCategoryOptions.length || foodCategoryOptions && foodCategoryOptions.length )
     {
       const desiredFunctionalities = functionalityOptions.map(item => item.value);
-      const filteredData = desiredFunctionalities && search
+      const desiredProductCategory = productCategoryOptions.map(item => item.value);
+      const desiredFoodCategory = foodCategoryOptions.map(item => item.value);
+      const filteredData = search
       ? recordSortedData.filter((plant) => {
-          const plantNameLower = plant.plant?.plant_name?.toLowerCase() || ''; 
-          return plantNameLower.includes(search.toLowerCase()) && desiredFunctionalities.includes(plant.functionality_name);
-        })
-      : recordSortedData.filter(item => desiredFunctionalities.includes(item.functionality_name));
-    
-     const  secondFitler = filteredData && filteredData.slice().sort(sortByProductOrFoodCategory);
-       const mappData =    secondFitler && secondFitler.map((record)=>{
+        const plantNameLower = plant.plant?.plant_name?.toLowerCase() || ''; 
+        return plantNameLower.includes(search.toLowerCase()) 
+      })
+      : recordSortedData.filter((plant) => {
+        const matchesSearch = plant?.functionality_name?.toLowerCase().includes(search.toLowerCase())
+        || (plant?.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
+        tag.productCategory?.name.toLowerCase().includes(search.toLowerCase())
+        )) ||  (plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
+        tag.foodCategory?.name.toLowerCase().includes(search.toLowerCase())
+        ));
+        const matchesFunctionality = desiredFunctionalities.includes(plant.functionality_name);
+        const matchesProductCategory = plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
+        desiredProductCategory.includes(tag.productCategory?.name)
+        );
+        const matchesFoodCategory = plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
+        desiredFoodCategory.includes(tag.foodCategory?.name)
+        );
+        return matchesSearch && (matchesFunctionality || matchesProductCategory || matchesFoodCategory);
+      });
+      
+      
+      const  secondFitler = filteredData && filteredData.slice().sort(sortByProductOrFoodCategory);
+
+     const mappData = secondFitler && secondFitler.map((record)=>{
       const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
       const filterAdditiveValue = additiveReplacementTags.filter((el)=>  el?.foodCategory !==null)
       const productCategoryfilter = additiveReplacementTags.filter((el)=>  el?.productCategory !==null)
@@ -779,7 +800,7 @@ export function GetFilteredReplacements(
       shelf_life_score: "",
       sustainability_score: "",
       functionalities: record.functionality_name,
-      additive_names: [productAdditive?.additive_name],
+      additive_names: productAdditive?.additive_name ? [productAdditive?.additive_name] : '',
        plant_images: plant?.plantImages,
       flavour: (plantOrganolepticSensoryProperties &&
         plantOrganolepticSensoryProperties?.taste_purge_trap) ??
@@ -793,7 +814,6 @@ export function GetFilteredReplacements(
        
      })
      
-
 
     data.push(...mappData)
  

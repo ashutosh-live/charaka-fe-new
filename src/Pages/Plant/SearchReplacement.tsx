@@ -823,7 +823,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />}
 
-                {/* <MultiSelectOption
+                <MultiSelectOption
                   selected={state.product_category}
                   title={'Product Category'}
                   placeholder={'Select Product Category'}
@@ -841,7 +841,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   onChange={handleSelect}
                   options={state.foodCategoryOptions}
                   className="multi-form-select"
-                /> */}
+                />
               </div>
             </div>
       <div className="col searchRight">
