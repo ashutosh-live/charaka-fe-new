@@ -805,7 +805,7 @@ export function GetFilteredReplacements(
       shelf_life_score: "",
       sustainability_score: "",
       functionalities: record.functionality_name,
-      additive_names: productAdditive?.additive_name ? [productAdditive?.additive_name] : '',
+      additive_names: productAdditive?.additive_name ? [productAdditive?.additive_name] : [],
        plant_images: plant?.plantImages,
       flavour: (plantOrganolepticSensoryProperties &&
         plantOrganolepticSensoryProperties?.taste_purge_trap) ??
