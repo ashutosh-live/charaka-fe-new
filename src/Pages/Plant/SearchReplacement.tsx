@@ -212,8 +212,6 @@ export const SearchReplacement = () => {
         }
         await dispatch(stopAnimation());
       }
-     
-     
     }
 
     if (getLocation.includes("addsearchReplacement")) {
@@ -416,8 +414,13 @@ export const SearchReplacement = () => {
 
   const searchByName = async (search: string) => {
     if(location.pathname.includes('addsearchReplacement')){
+      await dispatch(startAnimation());
       await dispatch(getPlantPreparationReplacementData(productId, {
         keyword: search
+      }, async(response: any) => {
+        if (!!response.status) {
+       await dispatch(stopAnimation());
+        }
       }));
     }else{
       setState({ ...state, search: search });
@@ -641,7 +644,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
         
         </div>
       </section>
-
       <section className="searchResults">
         <div className="container">
           <div className="row">

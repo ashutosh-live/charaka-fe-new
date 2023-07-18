@@ -60,7 +60,35 @@ export interface SelectedReplacementDetailInterface {
   plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
   plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface | null;
 }
+export interface filterReplacementInterface{
+  label: string;
+  value: string;
+}
+export const filterReplacementData =(functionalityOptions:filterReplacementInterface[], productCategoryOptions:filterReplacementInterface[], foodCategoryOptions:filterReplacementInterface[], search:string, recordSortedData:PlantReplacementInterface[])=>
+{
+  const desiredFunctionalities = functionalityOptions.map(item => item.value);
+  const desiredProductCategory = productCategoryOptions.map(item => item.value);
+  const desiredFoodCategory = foodCategoryOptions.map(item => item.value);
+  const  filteredData = recordSortedData.filter((obj) => {
+      const matchesSearch = obj?.functionality_name?.toLowerCase().includes(search.toLowerCase())
+        || (obj?.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+            tag.productCategory?.name.toLowerCase().includes(search.toLowerCase())
+          )) ||  (obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+            tag.foodCategory?.name.toLowerCase().includes(search.toLowerCase())
+          ));
+      const matchesFunctionality = desiredFunctionalities.includes(obj.functionality_name);
+      const matchesProductCategory = obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+      tag.productCategory?.name && desiredProductCategory.includes(tag.productCategory.name)
+      );
 
+      const matchesFoodCategory = obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+       tag.foodCategory?.name && desiredFoodCategory.includes(tag.foodCategory.name)
+     );
+      return matchesSearch && (matchesFunctionality || matchesProductCategory || matchesFoodCategory);
+    });
+  
+  return filteredData;
+}
 export const ReplacementOptions = (
   replacementData: PlantReplacementInterface[]
 ) => {
@@ -734,36 +762,13 @@ export function GetFilteredReplacements(
  
       data.push(recordData);
     }); 
+
    
     if(functionalityOptions && functionalityOptions.length || search ||
        productCategoryOptions && productCategoryOptions.length || foodCategoryOptions && foodCategoryOptions.length )
     {
-      const desiredFunctionalities = functionalityOptions.map(item => item.value);
-      const desiredProductCategory = productCategoryOptions.map(item => item.value);
-      const desiredFoodCategory = foodCategoryOptions.map(item => item.value);
-      const filteredData = search
-      ? recordSortedData.filter((plant) => {
-        const plantNameLower = plant.plant?.plant_name?.toLowerCase() || ''; 
-        return plantNameLower.includes(search.toLowerCase()) 
-      })
-      : recordSortedData.filter((plant) => {
-        const matchesSearch = plant?.functionality_name?.toLowerCase().includes(search.toLowerCase())
-        || (plant?.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
-        tag.productCategory?.name.toLowerCase().includes(search.toLowerCase())
-        )) ||  (plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
-        tag.foodCategory?.name.toLowerCase().includes(search.toLowerCase())
-        ));
-        const matchesFunctionality = desiredFunctionalities.includes(plant.functionality_name);
-        const matchesProductCategory = plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
-        desiredProductCategory.includes(tag.productCategory?.name)
-        );
-        const matchesFoodCategory = plant.additiveReplacementTags && plant.additiveReplacementTags.some((tag) =>
-        desiredFoodCategory.includes(tag.foodCategory?.name)
-        );
-        return matchesSearch && (matchesFunctionality || matchesProductCategory || matchesFoodCategory);
-      });
-      
-      
+   
+      const filteredData = filterReplacementData(functionalityOptions, productCategoryOptions, foodCategoryOptions, search, recordSortedData)
       const  secondFitler = filteredData && filteredData.slice().sort(sortByProductOrFoodCategory);
 
      const mappData = secondFitler && secondFitler.map((record)=>{
