@@ -107,7 +107,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 onChange={searchData}
                 placeholder="Keyword Search"
               />
-              <button className="search-btn background-transparent" onClick={handleSubmit}>
+              <button className="search-btn background-transparent" disabled={!searchValue} onClick={handleSubmit}>
                 <img src={Images.SearchGreenSvg} className="" alt="" />
               </button>
             </form>
