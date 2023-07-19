@@ -5,6 +5,7 @@ import {
   AddProductFormulationLog,
   getProductCategories,
   GetProductFormulationById,
+  GetProductFormulations,
   GetProductFormulationLog,
   GetProductFormulationLogTags,
   ProductFormulationLogsFileInterface,
@@ -14,6 +15,8 @@ import {
   stopAnimation,
   UpdateProductFormulation,
   UpdateProductFormulationLog,
+  getRefreshProduct,
+  GetPlantReplacementGroups
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -156,6 +159,7 @@ export const ProductFormulationLogs = () => {
     preparedByUserIdError: '',
     conductedByUserIdError: '',
     preparationStepsError: '',
+    objectiveError:'',
     approvedByUserIdError: '',
     formulationResultError: '',
     kpis: [],
@@ -194,6 +198,7 @@ export const ProductFormulationLogs = () => {
     replacementGroupList,
     productFormulationDatas
   } = useAppSelector((state) => state.searchReplacement);
+
   const {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
@@ -217,6 +222,9 @@ export const ProductFormulationLogs = () => {
       await dispatch(GetProductFormulationById(productFormulationId))
       await dispatch(getKPIByProductId(productId))
       await dispatch(getUsers());
+      await dispatch(GetPlantReplacementGroups(productId))
+      await dispatch(GetProductFormulations(productId));
+      await dispatch(getRefreshProduct(productId))
       await dispatch(getTrialByFormulationId(productFormulationId))
       await dispatch(stopAnimation());
     }
@@ -261,6 +269,7 @@ export const ProductFormulationLogs = () => {
       });
     }
   }, [formulationDataForProduct, kpis])
+  
 
   useEffect(() => {
     const newData = searchProductFormulationList;
@@ -428,6 +437,18 @@ export const ProductFormulationLogs = () => {
     return error;
   };
 
+
+  const checkObjectiveValidationError = () => {
+    let error = false;
+    if (kpiDataProp.objective.trim().length > 2048) {
+      setkpiDataProp((prevState) => ({
+            ...prevState,
+            objectiveError: 'objective.length',
+        }));
+        error = true;
+    }
+    return error;
+};
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
   };
@@ -439,8 +460,6 @@ export const ProductFormulationLogs = () => {
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
- 
-    
     if (!checkValidationError()) {
       const {
         tags,
@@ -568,6 +587,9 @@ export const ProductFormulationLogs = () => {
     };
   });
   const handleUpdate = async () => {
+
+    if(!checkObjectiveValidationError())
+   {
     const {
       approvedByUserId,
       conductedByUserId,
@@ -612,6 +634,7 @@ export const ProductFormulationLogs = () => {
       )
     )
     navigate(`/productDetail/${params.productId}`, { replace: true });
+   }
   };
 
   const navigateBack = () => {
@@ -765,7 +788,6 @@ export const ProductFormulationLogs = () => {
           }
         });
     }
-
     if (productFormulationData &&
       productFormulationData.isReplacementExist) {
       data2 = replacementData
@@ -801,6 +823,7 @@ export const ProductFormulationLogs = () => {
         });
     }
     const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData];
+ 
     return data.length === 0 ? null : <>
       <div className="primary-box">
         <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
@@ -1172,9 +1195,13 @@ export const ProductFormulationLogs = () => {
                     name={'objective'}
                     value={kpiDataProp.objective}
                     onChange={handleSelectProp}
-                  
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('objective')}
                   />
-               
+                 <MessageAlertDiv
+                    message={kpiDataProp.objectiveError}
+                    type={'error'}
+                  />
                 </div>
                 <div className="form-outline mb-4 formInput col-sm-12 ">
                   <label className="form-label" htmlFor="form2Example1">
