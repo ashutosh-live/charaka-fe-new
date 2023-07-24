@@ -341,7 +341,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
       <label className="form-label" htmlFor="form2Example1">
               {'Assessment Date'}
          </label>
-         <div className='date-picker-tags'>
+         <div className='date-picker-trail'>
           <input type='date' name="assessmentDate" value={assessmentDate} onChange={handleDateChangeValue}
            ></input>
           
