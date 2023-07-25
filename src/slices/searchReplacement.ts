@@ -730,7 +730,7 @@ export const getSuggestedSearchReplacementData =
   };
 
   export const getPlantPreparationReplacementData =
-  (productId: number, queryParams: PlantPreparationQueryInterface) =>
+  (productId: number, queryParams: PlantPreparationQueryInterface, callback?: Function) =>
   async (dispatch: AppDispatch) => {
     const response: any =
       await SearchReplacementService.GetPlantPreparationReplacementData(
@@ -740,6 +740,7 @@ export const getSuggestedSearchReplacementData =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(setReplacementData(response.data));
+      callback && callback(response);
     }
   };
 

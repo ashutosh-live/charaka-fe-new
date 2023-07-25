@@ -56,6 +56,9 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
       //   search(value);
       // }
     }
+      if (!value.length) {
+        search(value);
+      }
     setSearch(value);
   };
 
@@ -104,7 +107,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
                 onChange={searchData}
                 placeholder="Keyword Search"
               />
-              <button className="search-btn background-transparent" onClick={handleSubmit}>
+              <button className="search-btn background-transparent" disabled={!searchValue} onClick={handleSubmit}>
                 <img src={Images.SearchGreenSvg} className="" alt="" />
               </button>
             </form>
@@ -243,7 +246,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     product_category_names,
     food_category_names,
   } = props;
-
+  
   return (
     <div className="SearchBox">
       <div className="searchIMg">
@@ -331,11 +334,12 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
           <span>Functionalities:</span> {checkAvailable(functionalities)}
         </div>
         <div className="tagBOx">
-          {(additive_names?.length || product_category_names?.length || food_category_names?.length) && _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
+
+          {(additive_names?.length || product_category_names?.length || food_category_names?.length) ? _.map([...additive_names, ...product_category_names, ...food_category_names], (tag, key) => (
             <span key={key} className="text-capitalize mx-200Ellipsis me-2">
               {tag}
             </span>
-          ))}
+          )):''}
         </div>
       </div>
       <div className="contentRight">
