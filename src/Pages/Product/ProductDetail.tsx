@@ -76,6 +76,9 @@ export const ProductDetail = () => {
   const { projectSettings } = useAppSelector(
     (state) => state.projectSettings
   );
+  const productTeamMemberData = useAppSelector(
+    (state) => state.productTeamMembers.teamMemberData
+  );
 
   useEffect(() => {
     async function GetData() {
@@ -190,6 +193,7 @@ export const ProductDetail = () => {
                 limit={10}
                 searchAvailable={true}
                 productId={productId}
+                productTeamMemberData={productTeamMemberData}
                 projectSettingsFlag={projectSettings.length ? fetchProjectSettings(projectSettings) : false}
               />
 

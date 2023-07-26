@@ -23,6 +23,7 @@ import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Camelize, encrypt, matchWords } from '../../helper';
 import { Link, useNavigate } from 'react-router-dom';
+import { ProductTeamMembers } from '../../slices/productTeamMembers';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -43,6 +44,7 @@ interface IngredientListProps {
   title: string;
   className?: string | null;
   productId: number;
+  productTeamMemberData: ProductTeamMembers[];
   searchAvailable?: boolean;
   limit?: number | null;
   projectSettingsFlag: boolean;
@@ -56,7 +58,7 @@ interface IngredientListInterface extends IObjectKeys {
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-  const { title, searchAvailable, productId, limit, className, projectSettingsFlag } = props;
+  const { title, searchAvailable, productId, limit, className, projectSettingsFlag, productTeamMemberData} = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const animalBasedKeywords: string[] = ["Milk", "Cream", "Butter", "Cow"];
@@ -228,10 +230,9 @@ export const IngredientList = (props: IngredientListProps) => {
       (state.showMore ? ingredients.slice(0, limit) : ingredients);
   }
 
-  const currentUserProduct =
-    currentUser && currentUser.id === state.userProductId;
-
-    return (
+  const currentUserProduct = ((currentUser && currentUser.id === state.userProductId) || ((productTeamMemberData && productTeamMemberData.length) ? productTeamMemberData.filter((obj) => obj.user_id === (currentUser && currentUser.id)) : false));
+    
+  return (
     <>
       <div className={className ?? ''}>
         <h4>{title}</h4>
