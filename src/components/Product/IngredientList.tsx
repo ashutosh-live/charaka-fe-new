@@ -230,8 +230,9 @@ export const IngredientList = (props: IngredientListProps) => {
       (state.showMore ? ingredients.slice(0, limit) : ingredients);
   }
 
-  const currentUserProduct = ((currentUser && currentUser.id === state.userProductId) || productTeamMemberData.filter((obj) => obj.user_id === (currentUser && currentUser.id)));
-    return (
+  const currentUserProduct = ((currentUser && currentUser.id === state.userProductId) || ((productTeamMemberData && productTeamMemberData.length) ? productTeamMemberData.filter((obj) => obj.user_id === (currentUser && currentUser.id)) : false));
+    
+  return (
     <>
       <div className={className ?? ''}>
         <h4>{title}</h4>
