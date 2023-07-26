@@ -298,6 +298,17 @@ export function dataUrlToFile(dataUrl: any, filename: string) {
   }
   return new File([u8arr], filename, { type: mime });
 }
+interface LabSample {
+  sample_name: string;
+  sample_no: string;
+}
+
+
+interface LabSampleInfo {
+  lab_sample_id: number;
+  status?: number;
+  labSamples: LabSample[]; 
+}
 
 interface ReplacementDataInterface {
   plantImage: any;
@@ -310,6 +321,7 @@ interface ReplacementDataInterface {
   user_product_additive_replacement_id: number;
   replacement_log_id: null | number;
   additive_name: string;
+  extractionSample?:LabSampleInfo[] | null
 }
 
 export const FilterReplacementListData = (
@@ -364,7 +376,7 @@ export const FilterReplacementListData = (
         }
 
         if (plantExtractions) {
-          const { plant, plantForms, plantParts } = plantExtractions;
+          const { plant, plantForms, plantParts ,extractionSample} = plantExtractions;
 
           if (plant) {
             const plantImages = plant?.plantImages;
@@ -382,6 +394,10 @@ export const FilterReplacementListData = (
           }
           if (plantForms) {
             extractionData = { ...extractionData, plantForm: plantForms.name };
+          }
+          if(extractionSample.length)
+          {
+            extractionData = {...extractionData ,extractionSample:extractionSample}
           }
 
           if (plantParts) {
