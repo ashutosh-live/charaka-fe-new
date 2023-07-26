@@ -395,7 +395,7 @@ export const FilterReplacementListData = (
           if (plantForms) {
             extractionData = { ...extractionData, plantForm: plantForms.name };
           }
-          if(extractionSample.length)
+          if(extractionSample && extractionSample.length)
           {
             extractionData = {...extractionData ,extractionSample:extractionSample}
           }
