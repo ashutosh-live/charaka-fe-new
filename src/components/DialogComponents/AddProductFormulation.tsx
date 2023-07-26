@@ -1717,7 +1717,8 @@ const AddProductFormulation = (props: Props) => {
                               <div className="d-flex align-items-center mb-2">
                                 <span>{replacement.plantName}</span>
                               </div>
-                           { replacement?.extractionSample?.map((el:LabSample, sampleIndex:number) => (
+                           {replacement && replacement?.extractionSample && replacement?.extractionSample.length ?
+                           replacement?.extractionSample?.map((el:LabSample, sampleIndex:number) => (
                              <div  key={sampleIndex}>
                             {el.labSamples.map((labSample, labSampleIndex) => (
                               <div className="d-flex align-items-center" key={labSampleIndex}>
@@ -1738,7 +1739,7 @@ const AddProductFormulation = (props: Props) => {
                                  ))}
       
                             </div>
-                          ))}
+                          )) :''}
                          </td>
                             <td>
                             <div className='input-box'>
