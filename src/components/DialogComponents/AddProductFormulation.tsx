@@ -22,6 +22,18 @@ type Props = {
   formulationDataForKPI: any,
   isEdit: boolean
 };
+type TotalWeight = {
+  id: any;
+  weight: string;
+};
+interface LabSample {
+  lab_sample_id: number;
+  status: number;
+  labSamples: {
+    sample_name: string;
+    sample_no: string;
+  }[];
+}
 export const setGroupIdsFunc = (currentEditGroup: any) => {
 
   const groupIds: any = {};
@@ -72,11 +84,13 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
       ) {
         if(grp.weight !== null)
         {
+  
           Object.assign(additivePlantReplacementIds, {
             [grp.additivePlantReplacementId]: {
               checked: true,
               weight: grp.weight,
-              measurement_type: grp.measurement_type || "weight"
+              measurement_type: grp.measurement_type || "weight",
+              ...(grp.labSampleId && { sample_id: grp.labSampleId })
             },
           });
         }else{
@@ -84,7 +98,8 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
             [grp.additivePlantReplacementId]: {
               checked: true,
               percent: grp.percentage,
-              measurement_type: grp.measurement_type || "percentage"
+              measurement_type: grp.measurement_type || "percentage",
+              ...(grp.labSampleId && { sample_id: grp.labSampleId })
             },
           });
         }
@@ -195,10 +210,7 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
   }
   return replacementGroupData;
 };
-type TotalWeight = {
-  id: any;
-  weight: string;
-};
+
 const updatePercentOnToggle =(groupIdsData:any)=>{
   let data ={...groupIdsData}
   for (const key in data) {
@@ -253,7 +265,7 @@ const AddProductFormulation = (props: Props) => {
   const [groupIdsData, setGroupIdsData] = useState<any>(
     setGroupIdsFunc(currentEditGroup)
   );
-
+  
 
   const [kpiDataProp, setkpiDataProp] = useState({
     preparedByUserId: 0,
@@ -271,7 +283,7 @@ const AddProductFormulation = (props: Props) => {
     kpisError: ''
   }); 
   const { alerts } = useSelector((state:any) => state.alerts);
-  const [totalWeight ,setTotalWeight] = useState<TotalWeight[]>([])
+  const [totalWeight ,setTotalWeight] = useState<TotalWeight[]>([]);
   const [calculate,seTotalPercentage]= useState(0);
   // const [showWeight ,setWeight] = useState(0)
   const [edit,setEdit] = useState(false)
@@ -376,12 +388,8 @@ const AddProductFormulation = (props: Props) => {
   },[currentEditGroup])
 
   useEffect(()=>{
-
-  
     if( selectedOption == 'percentage' && !toggle && toggle !== undefined)
     {
-      
-     
       let calculateWeight = totalWeight.reduce((accumulator, currentValue) => {
         if (currentValue.weight !== null && currentValue.weight !== "") {
             return accumulator + parseInt(currentValue.weight);
@@ -389,8 +397,8 @@ const AddProductFormulation = (props: Props) => {
             return accumulator;
         }
     }, 0);
-  
-   let cloned ={...groupIdsData};
+     
+    let cloned ={...groupIdsData};
     for (const key in cloned) {
       let item = cloned[key];
      
@@ -441,7 +449,6 @@ const AddProductFormulation = (props: Props) => {
        delete clonedAdditives[key].weight;
       }  
     }
-    
    
      setGroupIdsData(cloned)
      setAdditivePlantReplacementIds(clonedAdditiveids)
@@ -469,8 +476,6 @@ const AddProductFormulation = (props: Props) => {
       
       }
     }
- 
-
 
   },[selectedOption])
 
@@ -643,7 +648,6 @@ const AddProductFormulation = (props: Props) => {
     });
   };
  
-  
   const handleFocus = (event:any,id:any,additive_id?:any) => {
     let updatedArray;
 
@@ -667,18 +671,37 @@ const AddProductFormulation = (props: Props) => {
 
     if (event.target.id == 'additivesPlantReplacementIdweight' || event.target.id == 'additivesPlantReplacementId') {
       const cloned = {...additivePlantReplacementIds}
-         if( additivePlantReplacementIds[id]?.weight !== 0)
+      if( toggle && additivePlantReplacementIds[id])
          {
+          if(additivePlantReplacementIds[id]?.sample_id)
+        {
+          updatedArray = {
+            ...cloned,
+            [id]: { ...additivePlantReplacementIds[id], checked: true,sample_id:additivePlantReplacementIds[id].sample_id },
+          };
+        }else{
           updatedArray = {
             ...cloned,
             [id]: { ...additivePlantReplacementIds[id], checked: true },
           };
-         }else{
+        }
+         }
+         else if( !toggle && additivePlantReplacementIds[id])
+         {
+          if(additivePlantReplacementIds[id]?.sample_id)
+        {
           updatedArray = {
             ...cloned,
-            [id]: { checked: true, weight: 0 },
+            [id]: { ...additivePlantReplacementIds[id], checked: true,sample_id:additivePlantReplacementIds[id].sample_id },
           };
+        }else{
+          updatedArray = {
+            ...cloned,
+            [id]: { ...additivePlantReplacementIds[id], checked: true },
+          };
+        }
          }
+      
          setAdditivePlantReplacementIds(updatedArray);
          formulationData.additivePlantReplacementIds = updatedArray;
     } 
@@ -727,7 +750,6 @@ const AddProductFormulation = (props: Props) => {
   //   setIsFocused(false);
   // };
   const onWeightChange = (event: React.ChangeEvent<HTMLInputElement>,grpId:any,additive_id?:any) => {
-  
     if (event.currentTarget.id === 'weight') {
       const updatedArray = {
         ...groupIdsData,
@@ -762,6 +784,7 @@ const AddProductFormulation = (props: Props) => {
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
     } else if (event.currentTarget.id === 'additivesPlantReplacementIdweight') {
+      const { sample_id, ...rest } = additivePlantReplacementIds[event.currentTarget.name] 
       const updatedArray = {
         ...additivePlantReplacementIds,
         [event.currentTarget.name]: {
@@ -771,7 +794,8 @@ const AddProductFormulation = (props: Props) => {
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
-              measurement_type: "weight"
+              measurement_type: "weight",
+              ...(sample_id && { sample_id }), 
         },
       };
       setAdditivePlantReplacementIds(updatedArray);
@@ -886,6 +910,7 @@ const AddProductFormulation = (props: Props) => {
       });
      
     } else if (event.currentTarget.id === 'additivesPlantReplacementId') {
+      const { sample_id, ...rest } = additivePlantReplacementIds[event.currentTarget.name] 
       const updatedArray = {
         ...additivePlantReplacementIds,
         [event.currentTarget.name]: {
@@ -894,11 +919,11 @@ const AddProductFormulation = (props: Props) => {
             !isNaN(+event.currentTarget.value) &&
             +event.currentTarget.value <= 100
               ? event.currentTarget.value
-              : additivePlantReplacementIds[event.currentTarget.name].percent,
-              measurement_type: "percentage"
+              : additivePlantReplacementIds[event.currentTarget.name]?.percent || 0,
+          measurement_type: "percentage",
+          ...(sample_id && { sample_id }), 
         },
       };
-   
       setAdditivePlantReplacementIds(updatedArray);
       formulationData.additivePlantReplacementIds = updatedArray;
       setReplacementGroupData({
@@ -1027,7 +1052,6 @@ const AddProductFormulation = (props: Props) => {
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
-  
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
           Object.entries(value).length > 0 &&
@@ -1138,10 +1162,6 @@ const AddProductFormulation = (props: Props) => {
   // };
   const handleNext = () => { 
     let totalPercentage =0;
-
-
-  
-
     if(selectedOption === 'percentage')
     {
         const filterGroupIdsPercent = filterNullPercentage(groupIdsData);
@@ -1152,7 +1172,6 @@ const AddProductFormulation = (props: Props) => {
      formulationData.additivePlantReplacementIds = filterReplacementIds;
      const filteradditiveIds=filterNullPercentage(additiveProductIds)
      formulationData.additiveProductIds = filteradditiveIds;
-     
      setReplacementGroupData({
        ...replacementGroupData,
        ['formulationData']: formulationData,
@@ -1266,7 +1285,40 @@ const AddProductFormulation = (props: Props) => {
     const theOne = productKPIList.find(innerVal => innerVal.productKPIDetails.id === outerVal)
     return {label: theOne.productKPIDetails.name, value: theOne.productKPIDetails.id}
   })
- 
+
+  const onChangeRadioButton = (id:number,labSampleId:number) => {
+    const cloned = {...additivePlantReplacementIds};
+    let updatedArray
+    if(additivePlantReplacementIds[id])
+    {
+      if(toggle)
+      {
+        const { weight } = additivePlantReplacementIds[id];
+        updatedArray = {
+          ...cloned,
+          [id]: { checked: true,weight:weight ? weight : 0, sample_id:labSampleId },
+        };
+      }
+      else{
+        const { percent } = additivePlantReplacementIds[id];
+      updatedArray = {
+        ...cloned,
+        [id]: { checked: true,percent:percent ? percent : 0, sample_id:labSampleId },
+      };
+      }
+      
+    }else{
+      updatedArray = {
+        ...cloned,
+        [id]: { checked: true, sample_id:labSampleId },
+      };
+    }
+    setAdditivePlantReplacementIds(updatedArray);
+    formulationData.additivePlantReplacementIds = updatedArray;
+  };
+
+
+  
   return (
     <>
       <div>
@@ -1324,7 +1376,7 @@ const AddProductFormulation = (props: Props) => {
                   } */}
                   {val.isQuantify ? <div className="col-md-6">
 
-<input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)}/>
+                      <input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)}/>
 {/* <input value={val.observationLog} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="hidden" name="observationLog" /> */}
 </div> : 
 <div className="col-md-6">
@@ -1541,30 +1593,21 @@ const AddProductFormulation = (props: Props) => {
                       <div className="custom_formulation_radio">
                         <div className="form-check">
                           <input className="form-check-input" type="radio" name="percentage" id="percentage"    value="percentage"
-          checked={selectedOption === 'percentage'}
-          onChange={handleOptionChange}  />
+                            checked={selectedOption === 'percentage'}
+                            onChange={handleOptionChange}  />
                           <label className="form-check-label" for="percentage">
                             Percentage
                           </label>
                         </div>
                         <div className="form-check">
                           <input className="form-check-input" type="radio" name="percentage" id="weight"   value="weight"
-          checked={selectedOption === 'weight'}
-          onChange={handleOptionChange} />
+                           checked={selectedOption === 'weight'}
+                            onChange={handleOptionChange} />
                           <label className="form-check-label" for="weight">
                             Weight
                           </label>
                         </div>
                       </div>
-
-
-                      {/* <div className='weight-percentage'> Percentage <Switch
-                          onChange={handleIsTestSwitch}
-                          checked={!toggle}
-                          checkedIcon={false}
-                          uncheckedIcon={false}
-                        />  Weight</div> */}
-                        
                     </th>
                    
                   </tr>
@@ -1622,7 +1665,6 @@ const AddProductFormulation = (props: Props) => {
                                   }
                                   onChange={(event)=>onPercentChange(event,replacement.groupId)}
                                   onFocus={(event)=>handleFocus(event,replacement.groupId)}
-                                  // onFocus={()=>handleFocus(replacement.groupId)}
                                 />
 
                                <input
@@ -1636,7 +1678,6 @@ const AddProductFormulation = (props: Props) => {
                                   }
                                   onChange={(event)=>onWeightChange(event,replacement.groupId)}
                                   onFocus={(event)=>handleFocus(event,replacement.groupId)}
-                                  // onBlur={handleBlur}
                                 />
                                 </div>
                               </td>
@@ -1651,7 +1692,7 @@ const AddProductFormulation = (props: Props) => {
                       <tr>
                         <td colSpan={3}>
                           <div className="firstDiv">
-                            <label htmlFor="test">Replacements</label>
+                            <label htmlFor="test">Replacements / Lab Samples</label>
                           </div>
                         </td>
                       </tr>
@@ -1666,17 +1707,39 @@ const AddProductFormulation = (props: Props) => {
                                 value={replacement.additives_plant_replacement_id}
                                 checked={
                                   !!additivePlantReplacementIds[
-                                  replacement.additives_plant_replacement_id
+                                    replacement.additives_plant_replacement_id
                                   ]
                                 }
                                 onChange={onChangeCheckBox}
-                              />
+                                />
                             </td>
                             <td>
-                              <div className="d-flex align-items-center">
+                              <div className="d-flex align-items-center mb-2">
                                 <span>{replacement.plantName}</span>
                               </div>
-                            </td>
+                           { replacement?.extractionSample?.map((el:LabSample, sampleIndex:number) => (
+                             <div  key={sampleIndex}>
+                            {el.labSamples.map((labSample, labSampleIndex) => (
+                              <div className="d-flex align-items-center" key={labSampleIndex}>
+                                 <input
+                                  type="radio"
+                                  name={`labSample_${index}`}
+                                  value={labSample.lab_sample_id}
+                                  checked={additivePlantReplacementIds[
+                                  replacement.additives_plant_replacement_id
+                                  ]?.sample_id ==  el.lab_sample_id}
+                                  onChange={() => onChangeRadioButton(replacement.additives_plant_replacement_id,
+                                     el.lab_sample_id)}
+                                 />
+                                   <label className='ms-2' htmlFor={`labSample_${index}`}>
+                                 {labSample.sample_name},{labSample.sample_no}
+                                </label>
+                              </div>
+                                 ))}
+      
+                            </div>
+                          ))}
+                         </td>
                             <td>
                             <div className='input-box'>
                          
@@ -1725,7 +1788,7 @@ const AddProductFormulation = (props: Props) => {
                                 onFocus={(event)=>handleFocus(event,replacement.additives_plant_replacement_id)}
                                 onChange={(event)=>onWeightChange(event,replacement.additives_plant_replacement_id)}
                               />
-                            
+                          
                               </div>
                             </td>
                           </tr>
