@@ -116,9 +116,9 @@ export const PrivateLayout = () => {
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
-    console.log('I am here in layout chatRoomList');
+    console.log('I am here in layout notificationCount');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, chatRoomList]);
+  }, [notificationCount]);
 
   useEffect(() => {
     if (user) {
