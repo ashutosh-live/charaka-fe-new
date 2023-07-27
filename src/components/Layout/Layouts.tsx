@@ -117,7 +117,8 @@ export const PrivateLayout = () => {
       socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    console.log('I am here in layour');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
   useEffect(() => {
