@@ -97,7 +97,9 @@ export const PrivateLayout = () => {
   const dispatch = useAppDispatch();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const { notificationCount, socket } = useAppSelector((state) => state.chat);
+  const { notificationCount, socket, chatRoomList } = useAppSelector(
+    (state) => state.chat
+  );
 
   useEffect(() => {
     dispatch(getProjectSettings({ appName }));
@@ -119,7 +121,7 @@ export const PrivateLayout = () => {
       });
     console.log('I am here in layour');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket]);
+  }, [socket, chatRoomList]);
 
   useEffect(() => {
     if (user) {
