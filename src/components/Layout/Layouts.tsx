@@ -8,7 +8,9 @@ import {
   openDialog,
 } from '../../slices';
 import {
+  clearActiveChatRoom,
   clearStateAfterClose,
+  closeSocketConnection,
   setChatRoomList,
   setOnlineUsers,
   setSocketConnection,
@@ -95,20 +97,10 @@ export const PrivateLayout = () => {
   const dispatch = useAppDispatch();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const notificationCount = useAppSelector(
-    (state) => state.chat?.notificationCount
-  );
+  const { notificationCount } = useAppSelector((state) => state.chat);
 
   useEffect(() => {
     dispatch(getProjectSettings({ appName }));
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      setUserFullName(`${user.firstName ?? ''} ${user.lastName ?? ''}`);
-    } else {
-      setUserFullName(``);
-    }
     const socketConnection = io(`${socketUrl}`, {
       transports: ['websocket'],
       query: { token: token },
@@ -124,6 +116,14 @@ export const PrivateLayout = () => {
         .on('getChatRoomList', (response: any) => {
           dispatch(setChatRoomList(response.data));
         });
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      setUserFullName(`${user.firstName ?? ''} ${user.lastName ?? ''}`);
+    } else {
+      setUserFullName(``);
+    }
   }, [user]);
 
   if (authStatus === AUTH_STATUS.FAILED) {

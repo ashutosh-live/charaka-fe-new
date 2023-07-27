@@ -28,8 +28,8 @@ import ChatSendMessage from '../Chat/ChatSendMessage';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
-  // const socketUrl = process.env.SOCKET_URL;
-  // const token = useAppSelector((state) => state.auth.userDetails?.token);
+  const socketUrl = process.env.SOCKET_URL;
+  const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
   const {
     chatRoomUser,
@@ -50,21 +50,23 @@ const ChatPopUp = () => {
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
-    // const socketConnection = io(`${socketUrl}`, {
-    //   transports: ['websocket'],
-    //   query: { token: token },
-    // });
-    // setSocket(socketConnection);
-    // dispatch(setSocketConnection(socketConnection));
-    // socketConnection.on('onlineUsersList', (response: any) => {
-    //   dispatch(setOnlineUsers(response.data));
-    // });
-    // socketConnection
-    //   .emit('getChatRoomList')
-    //   .on('getChatRoomList', (response: any) => {
-    //     dispatch(setChatRoomList(response.data));
-    //   });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!socket) {
+      const socketConnection = io(`${socketUrl}`, {
+        transports: ['websocket'],
+        query: { token: token },
+      });
+      // setSocket(socketConnection);
+      dispatch(setSocketConnection(socketConnection));
+      socketConnection.on('onlineUsersList', (response: any) => {
+        dispatch(setOnlineUsers(response.data));
+      });
+      socketConnection
+        .emit('getChatRoomList')
+        .on('getChatRoomList', (response: any) => {
+          dispatch(setChatRoomList(response.data));
+        });
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -184,7 +184,6 @@ export const chatSlice = createSlice({
     },
     getLatestMessage: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
-      console.log(action.payload);
       const activeGrpIds = state.activeTabPropId.split(',');
       if (
         activeGrpIds.includes(action.payload.userId.toString()) &&
@@ -323,6 +322,7 @@ export const closeSocketConnection = () => async (dispatch: AppDispatch) => {
   dispatch(clearStateAfterClose());
 };
 export const clearActiveChatRoom = () => async (dispatch: AppDispatch) => {
+  console.log('i am here');
   dispatch(clearActiveChat());
 };
 export const setChatRoomList =
