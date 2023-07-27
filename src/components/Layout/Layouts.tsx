@@ -112,6 +112,15 @@ export const PrivateLayout = () => {
 
   useEffect(() => {
     socket &&
+      socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+    console.log('I am here in layour socket');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket]);
+
+  useEffect(() => {
+    socket &&
       socket.on('onlineUsersList', (response: any) => {
         dispatch(setOnlineUsers(response.data));
       });
@@ -119,9 +128,9 @@ export const PrivateLayout = () => {
       socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
-    console.log('I am here in socket');
+    console.log('I am here in layout chatRoomList');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket]);
+  }, [chatRoomList]);
 
   useEffect(() => {
     if (user) {
