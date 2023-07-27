@@ -8,6 +8,7 @@ import {
   openDialog,
 } from '../../slices';
 import {
+  clearStateAfterClose,
   setChatRoomList,
   setOnlineUsers,
   setSocketConnection,
@@ -137,6 +138,7 @@ export const PrivateLayout = () => {
     event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
   ) => {
     event.preventDefault();
+    dispatch(clearStateAfterClose());
     dispatch(logout());
   };
 

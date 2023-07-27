@@ -115,12 +115,15 @@ export const chatSlice = createSlice({
             chatRoomId: obj.chatRoomId,
             userId: obj.userId,
           });
+          totalCount = totalCount + 0;
           return {
             ...obj,
             unreadCount: 0,
           };
+        } else {
+          totalCount = totalCount + obj.unreadCount;
         }
-        totalCount = totalCount + obj.unreadCount;
+
         return obj;
       });
       state.notificationCount = totalCount;
@@ -141,6 +144,7 @@ export const chatSlice = createSlice({
       //   ...action.payload.chatRoomDetails,
       // ];
       state.chatRoomDetails = action.payload.chatRoomDetails;
+
       if (action.payload.messageData) {
         state.socket.emit('updateUnreadCount', {
           chatRoomId: action.payload.messageData.chatRoomId,
@@ -149,11 +153,13 @@ export const chatSlice = createSlice({
         const updatedChatRoomList = state.chatRoomList.map((obj) => {
           // 👇️ if id equals 2, update country property
           if (obj.userId.toString() == state.activeTabPropId) {
+            console.log(obj);
             return {
               ...obj,
               unreadCount: 0,
             };
           }
+
           return obj;
         });
         state.chatRoomList = updatedChatRoomList;
@@ -162,12 +168,12 @@ export const chatSlice = createSlice({
     setChatRoomUserSuccessful: (state, action: PayloadAction<any>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomUser = action.payload.data;
-      console.log(state.chatRoomUser);
+      ///console.log(state.chatRoomUser);
     },
     getChatRoomUserId: (state, action: PayloadAction<number>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomUser.chatRoomId = action.payload;
-      console.log(state.chatRoomUser.chatRoomId);
+      //console.log(state.chatRoomUser.chatRoomId);
     },
     getSendMessageData: (state, action: PayloadAction<SendMessage>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -239,7 +245,7 @@ export const chatSlice = createSlice({
       const index = state.chatRoomList.findIndex(
         (a) => a.chatRoomId == action.payload.chatRoomId
       );
-      console.log(index);
+      //console.log(index);
       if (index > -1) {
         state.chatRoomList[index].chatRoomName = action.payload.chatRoomName;
       }
