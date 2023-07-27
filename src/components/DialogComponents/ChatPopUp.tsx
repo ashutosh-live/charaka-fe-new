@@ -28,8 +28,8 @@ import ChatSendMessage from '../Chat/ChatSendMessage';
 
 const ChatPopUp = () => {
   const dispatch = useAppDispatch();
-  const socketUrl = process.env.SOCKET_URL;
-  const token = useAppSelector((state) => state.auth.userDetails?.token);
+  // const socketUrl = process.env.SOCKET_URL;
+  // const token = useAppSelector((state) => state.auth.userDetails?.token);
   const authUser = useAppSelector((state) => state.auth.userDetails);
   const {
     chatRoomUser,

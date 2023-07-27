@@ -22,6 +22,7 @@ interface Chat {
   lastPrimaryKey: string;
   sendAttachments: object[];
   sendMessageStatus: SERVICE_STATUS;
+  notificationCount: number;
 }
 const initialState: Chat = {
   status: SERVICE_STATUS.IDLE,
@@ -40,6 +41,7 @@ const initialState: Chat = {
   lastPrimaryKey: '',
   sendAttachments: <object[]>[],
   sendMessageStatus: SERVICE_STATUS.IDLE,
+  notificationCount: 0,
 };
 export const chatSlice = createSlice({
   name: 'chat',
@@ -121,8 +123,7 @@ export const chatSlice = createSlice({
         totalCount = totalCount + obj.unreadCount;
         return obj;
       });
-      console.log(totalCount);
-
+      state.notificationCount = totalCount;
       state.chatRoomList = updatedChatRoomList;
     },
     getActiveTabPropId: (state, action: PayloadAction<string>) => {

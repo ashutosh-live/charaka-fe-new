@@ -94,6 +94,9 @@ export const PrivateLayout = () => {
   const dispatch = useAppDispatch();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
+  const notificationCount = useAppSelector(
+    (state) => state.chat?.notificationCount
+  );
 
   useEffect(() => {
     dispatch(getProjectSettings({ appName }));
@@ -288,6 +291,11 @@ export const PrivateLayout = () => {
               <Link to="#">Privacy Policy</Link>
             </div>
             <div className="chat-icon">
+              {notificationCount && (
+                <div className="notification-count">
+                  <span>{notificationCount}</span>
+                </div>
+              )}
               <img
                 src={Images.ChatIcon}
                 alt=""
