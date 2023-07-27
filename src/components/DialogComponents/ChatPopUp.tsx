@@ -86,6 +86,8 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
+    console.log(socket);
+    console.log('I am in chatpop up socket');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
@@ -144,7 +146,6 @@ const ChatPopUp = () => {
           dispatch(setChatRoomIcon(response.data));
         }
       });
-    console.log('I am in chatpop up sockety');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
