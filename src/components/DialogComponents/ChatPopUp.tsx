@@ -91,14 +91,14 @@ const ChatPopUp = () => {
         dispatch(setChatRoomList(response.data));
       });
 
-    socket &&
-      socket.on('sendMessageToChatRoom', async (response: any) => {
-        if (!response.error) {
-          setShowUploadContainer(false);
-          dispatch(setLatestMessage(response.data));
-          scrollToMyRef();
-        }
-      });
+    // socket &&
+    //   socket.on('sendMessageToChatRoom', async (response: any) => {
+    //     if (!response.error) {
+    //       setShowUploadContainer(false);
+    //       dispatch(setLatestMessage(response.data));
+    //       scrollToMyRef();
+    //     }
+    //   });
 
     socket &&
       socket.on('createNewGroup', (response: any) => {
@@ -139,7 +139,6 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('changeGroupImage', (response: any) => {
-        console.log(response.data);
         if (response.data) {
           dispatch(setChatRoomIcon(response.data));
         }

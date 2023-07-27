@@ -8,11 +8,9 @@ import {
   openDialog,
 } from '../../slices';
 import {
-  clearActiveChatRoom,
   clearStateAfterClose,
-  closeSocketConnection,
   setChatRoomList,
-  setOnlineUsers,
+  setLatestMessage,
   setSocketConnection,
 } from '../../slices/chat';
 import { Copyright, Footer } from '.';
@@ -97,9 +95,7 @@ export const PrivateLayout = () => {
   const dispatch = useAppDispatch();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const { notificationCount, socket, chatRoomList } = useAppSelector(
-    (state) => state.chat
-  );
+  const { notificationCount, socket } = useAppSelector((state) => state.chat);
 
   useEffect(() => {
     dispatch(getProjectSettings({ appName }));
@@ -108,7 +104,7 @@ export const PrivateLayout = () => {
       query: { token: token },
     });
     dispatch(setSocketConnection(socketConnection));
-    socketConnection && socketConnection.emit('getChatRoomList');
+    socket && socket.emit('getChatRoomList');
   }, []);
 
   useEffect(() => {
@@ -116,9 +112,14 @@ export const PrivateLayout = () => {
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
-    console.log('I am here in layout notificationCount');
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        if (!response.error) {
+          dispatch(setLatestMessage(response.data));
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notificationCount]);
+  }, [socket]);
 
   useEffect(() => {
     if (user) {
