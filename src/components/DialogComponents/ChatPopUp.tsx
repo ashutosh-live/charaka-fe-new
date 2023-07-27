@@ -86,8 +86,6 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
-    console.log(socket);
-    console.log('I am in chatpop up socket');
     socket &&
       socket.on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));

@@ -118,7 +118,7 @@ export const PrivateLayout = () => {
       });
     console.log('I am here in layout chatRoomList');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatRoomList]);
+  }, [socket, chatRoomList]);
 
   useEffect(() => {
     if (user) {
