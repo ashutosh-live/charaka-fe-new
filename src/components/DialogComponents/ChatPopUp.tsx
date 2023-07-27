@@ -41,31 +41,29 @@ const ChatPopUp = () => {
     chatRoomDetails,
     sendAttachments,
     sendMessageStatus,
-    socket,
   } = useAppSelector((state) => state.chat);
   const chatScroll = useRef<HTMLDivElement>(null);
-  //const [socket, setSocket] = useState<any>(null);
+  const [socket, setSocket] = useState<any>(null);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [addPeople, setAddPeople] = useState<boolean>(false);
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!socket) {
-      const socketConnection = io(`${socketUrl}`, {
-        transports: ['websocket'],
-        query: { token: token },
+    const socketConnection = io(`${socketUrl}`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
+    setSocket(socketConnection);
+    dispatch(setSocketConnection(socketConnection));
+    socketConnection.on('onlineUsersList', (response: any) => {
+      dispatch(setOnlineUsers(response.data));
+    });
+    socketConnection
+      .emit('getChatRoomList')
+      .on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
       });
-      // setSocket(socketConnection);
-      dispatch(setSocketConnection(socketConnection));
-      socketConnection.on('onlineUsersList', (response: any) => {
-        dispatch(setOnlineUsers(response.data));
-      });
-      socketConnection
-        .emit('getChatRoomList')
-        .on('getChatRoomList', (response: any) => {
-          dispatch(setChatRoomList(response.data));
-        });
-    }
+
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
