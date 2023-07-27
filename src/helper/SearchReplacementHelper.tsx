@@ -60,7 +60,35 @@ export interface SelectedReplacementDetailInterface {
   plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
   plantOrganolepticSensoryProperties: PlantOrganolepticSensoryPropertyInterface | null;
 }
+export interface filterReplacementInterface{
+  label: string;
+  value: string;
+}
+export const filterReplacementData =(functionalityOptions:filterReplacementInterface[], productCategoryOptions:filterReplacementInterface[], foodCategoryOptions:filterReplacementInterface[], search:string, recordSortedData:PlantReplacementInterface[])=>
+{
+  const desiredFunctionalities = functionalityOptions.map(item => item.value);
+  const desiredProductCategory = productCategoryOptions.map(item => item.value);
+  const desiredFoodCategory = foodCategoryOptions.map(item => item.value);
+  const  filteredData = recordSortedData.filter((obj) => {
+      const matchesSearch = obj?.functionality_name?.toLowerCase().includes(search.toLowerCase())
+        || (obj?.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+            tag.productCategory?.name.toLowerCase().includes(search.toLowerCase())
+          )) ||  (obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+            tag.foodCategory?.name.toLowerCase().includes(search.toLowerCase())
+          ));
+      const matchesFunctionality = desiredFunctionalities.includes(obj.functionality_name);
+      const matchesProductCategory = obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+      tag.productCategory?.name && desiredProductCategory.includes(tag.productCategory.name)
+      );
 
+      const matchesFoodCategory = obj.additiveReplacementTags && obj.additiveReplacementTags.some((tag) =>
+       tag.foodCategory?.name && desiredFoodCategory.includes(tag.foodCategory.name)
+     );
+      return matchesSearch && (matchesFunctionality || matchesProductCategory || matchesFoodCategory);
+    });
+  
+  return filteredData;
+}
 export const ReplacementOptions = (
   replacementData: PlantReplacementInterface[]
 ) => {
@@ -733,19 +761,17 @@ export function GetFilteredReplacements(
       };
  
       data.push(recordData);
-    });
-    if(functionalityOptions && functionalityOptions.length || search)
+    }); 
+
+   
+    if(functionalityOptions && functionalityOptions.length || search ||
+       productCategoryOptions && productCategoryOptions.length || foodCategoryOptions && foodCategoryOptions.length )
     {
-      const desiredFunctionalities = functionalityOptions.map(item => item.value);
-      const filteredData = desiredFunctionalities && search
-      ? recordSortedData.filter((plant) => {
-          const plantNameLower = plant.plant?.plant_name?.toLowerCase() || ''; 
-          return plantNameLower.includes(search.toLowerCase()) && desiredFunctionalities.includes(plant.functionality_name);
-        })
-      : recordSortedData.filter(item => desiredFunctionalities.includes(item.functionality_name));
-    
-     const  secondFitler = filteredData && filteredData.slice().sort(sortByProductOrFoodCategory);
-       const mappData =    secondFitler && secondFitler.map((record)=>{
+   
+      const filteredData = filterReplacementData(functionalityOptions, productCategoryOptions, foodCategoryOptions, search, recordSortedData)
+      const  secondFitler = filteredData && filteredData.slice().sort(sortByProductOrFoodCategory);
+
+     const mappData = secondFitler && secondFitler.map((record)=>{
       const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
       const filterAdditiveValue = additiveReplacementTags.filter((el)=>  el?.foodCategory !==null)
       const productCategoryfilter = additiveReplacementTags.filter((el)=>  el?.productCategory !==null)
@@ -779,7 +805,7 @@ export function GetFilteredReplacements(
       shelf_life_score: "",
       sustainability_score: "",
       functionalities: record.functionality_name,
-      additive_names: [productAdditive?.additive_name],
+      additive_names: productAdditive?.additive_name ? [productAdditive?.additive_name] : [],
        plant_images: plant?.plantImages,
       flavour: (plantOrganolepticSensoryProperties &&
         plantOrganolepticSensoryProperties?.taste_purge_trap) ??
@@ -793,7 +819,6 @@ export function GetFilteredReplacements(
        
      })
      
-
 
     data.push(...mappData)
  

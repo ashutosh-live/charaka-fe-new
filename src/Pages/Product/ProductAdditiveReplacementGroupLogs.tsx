@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   AddReplacementGroupLog,
+  getRefreshProduct,
   getProductCategories,
   GetReplacementGroupLog,
   GetReplacementGroupLogTags,
@@ -32,6 +33,7 @@ import {
   MultipleSelectTag,
   ReactMultiSelectInterface,
 } from '../../components/Select';
+import { GetPlantReplacementGroups } from '../../slices';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -76,6 +78,8 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const productReplacementGroupAdditiveId =
     +params.productReplacementGroupAdditiveId;
   const windowHistory = window.history;
+  const productGroupId = +params.productId
+
   const [state, setState] =
     useState<ProductAdditiveReplacementGroupStateInterface>(
       DefaultProductAdditiveReplacementGroupState
@@ -95,7 +99,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   const replacementListData = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
-
+ 
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -108,6 +112,18 @@ export const ProductAdditiveReplacementGroupLogs = () => {
     }
     GetData();
   }, []);
+  
+  useEffect(()=>{
+    async function GetData() {      
+      await dispatch(
+        GetPlantReplacementGroups(productId)
+      );
+            await dispatch(
+              getRefreshProduct(productGroupId)
+      );
+    }
+    GetData();
+  },[])
 
   useEffect(() => {
     const newData = searchReplacementListData;
@@ -465,6 +481,21 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   // console.log(replacementListData);
   // console.log('----****--', replacementGroupLogData);
   const replacementData: any = FilterReplacementListData(replacementListData);
+
+  let matchedGroupData = [];
+  const groupData = replacementGroupData?.groupData;
+  if (groupData) {
+    for (let i = 0; i < groupData.length; i++) {
+      const rData = groupData[i];
+      const rgData =
+        replacementData.find(
+          (item: any) =>
+            rData.additivesPlantReplacementId ===
+            item.additives_plant_replacement_id
+        ) || {};
+      matchedGroupData.push({ ...rData, ...rgData });
+    }
+  }
   return (
     <>
       <section className="main-section">
@@ -493,55 +524,41 @@ export const ProductAdditiveReplacementGroupLogs = () => {
                   <h4>Replacement Group - {replacementGroupData.groupName}</h4>
                   <div className="smallBOx">
                     <div className="prdcttext custom-3Col">
-                      {replacementData
-                        .reduce((acc, rData) => {
-                          const rgData = (
-                            replacementGroupData?.groupData || []
-                          ).find(
-                            ({ additivesPlantReplacementId }) =>
-                              additivesPlantReplacementId ===
-                              rData.additives_plant_replacement_id
-                          );
-
-                          return rgData
-                            ? [...acc, { ...rData, ...rgData }]
-                            : acc;
-                        }, [])
-                        .map((data: any) => {
-                          return (
-                            <div
-                              className="smallBOx smallBOx-inner"
-                              key={data.additives_plant_replacement_id}
-                            >
-                              <div className="prdctImg">
-                                <S3PlantImage
-                                  image={data.plantImage}
-                                  src={Images.DefaultProduct}
-                                  alt=""
-                                />
-                              </div>
-                              <div className="prdcttext">
-                                <h6>{data.plantName}</h6>
-                                <span>
-                                  <strong>Part of Plant: </strong>
-                                  {data.plantParts ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Form: </strong>
-                                  {data.plantForm ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Functionalities: </strong>
-                                  {data.functionalities ?? 'N/A'}
-                                </span>
-                                <span>
-                                  <strong>Percentage: </strong>
-                                  {`${data.percentage}%`}
-                                </span>
-                              </div>
+                      {matchedGroupData.map((data: any) => {
+                        return (
+                          <div
+                            className="smallBOx smallBOx-inner"
+                            key={data.additivesPlantReplacementId}
+                          >
+                            <div className="prdctImg">
+                              <S3PlantImage
+                                image={data.plantImage}
+                                src={Images.DefaultProduct}
+                                alt=""
+                              />
                             </div>
-                          );
-                        })}
+                            <div className="prdcttext">
+                              <h6>{data.name}</h6>
+                              <span>
+                                <strong>Part of Plant: </strong>
+                                {data.plantParts ?? 'N/A'}
+                              </span>
+                              <span>
+                                <strong>Form: </strong>
+                                {data.plantForm ?? 'N/A'}
+                              </span>
+                              <span>
+                                <strong>Functionalities: </strong>
+                                {data.functionalities ?? 'N/A'}
+                              </span>
+                              <span>
+                                <strong>Percentage: </strong>
+                                {`${data.percentage}%`}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </>

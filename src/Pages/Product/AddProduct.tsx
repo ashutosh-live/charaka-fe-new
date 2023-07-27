@@ -145,6 +145,7 @@ useEffect(()=>{
   const fitlerList = sensoryKpiLisitng.filter((el:any)=> el.food_category_id == state.food_category_id)
 
   const kpiListingOptions = GetKpiListing(fitlerList)
+
   setFilterSensoryKpi(kpiListingOptions)
   setSensoryKPIs(kpiListingOptions)
  }
@@ -641,11 +642,11 @@ useEffect(()=>{
     // sensory kpi errors
   
     
-    if(!sensoryKPI.length)
-    {
-      setSensoryError('sensory evaluation required')
-      error=true
-    }
+    // if(!sensoryKPI.length)
+    // {
+    //   setSensoryError('sensory evaluation required')
+    //   error=true
+    // }
     if (state.product_name.trim() === '') {
       setState((prevState) => ({
         ...prevState,
@@ -1122,6 +1123,7 @@ useEffect(()=>{
 
 
                       <MultipleSelect
+                                  isClearable ={false}
                                   disabled={state.loading}
                                   placeholder={'Add Sensory Evaluation'}
                                   name={'kpi_Listing'}

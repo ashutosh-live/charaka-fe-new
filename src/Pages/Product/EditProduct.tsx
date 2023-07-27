@@ -238,6 +238,17 @@ export const EditProduct = () => {
       setProductData();
     }
   }, [productData]);
+  useEffect(()=>{
+    if(state.food_category_id)
+    {
+     const fitlerList = sensoryKpiLisitng.filter((el:any)=> el.food_category_id == state.food_category_id)
+   
+     const kpiListingOptions = GetKpiListing(fitlerList)
+    //  setFoodSensory(kpiListingOptions)
+     setSensoryKPIs(kpiListingOptions)
+
+    }
+   },[state.food_category_id])
 
   useEffect(() => {
     if (productTeamMemberData && productTeamMemberData.length) {
@@ -317,19 +328,15 @@ export const EditProduct = () => {
 
   useEffect(() => {
     if (productSensoryEvaluations && productSensoryEvaluations.length) {
-      let data: any = [...productSensoryEvaluations];
+    
+      const  data2 = productSensoryEvaluations.map((el)=>({
+        label: el.sensory_evaluation_kpi,
+        value:parseInt(el.sensory_evaluation_kpi_id),
+        id:el.id
+      }))
      
-      let result: ResultType = []
-
-      data.forEach((el)=>{
-       const getValue = kpiListingOptions.find((ele)=> ele.value == el.sensory_evaluation_kpi_id);
-       if(getValue)
-       {
-        result.push({label:getValue.label,  value: parseInt(el.sensory_evaluation_kpi_id),
-          id: el.id})
-       }
-      })
-      setSensoryKPIs(result);
+   
+      setSensoryKPIs(data2)
   
     }
   }, [productSensoryEvaluations]);
@@ -348,11 +355,12 @@ export const EditProduct = () => {
 
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
+
     // setSensoryKPIs(value);
-    if(value.length)
-    {
-      setSensoryError('')
-    }
+    // if(value.length)
+    // {
+    //   setSensoryError('')
+    // }
   
   };
 
@@ -1311,11 +1319,11 @@ export const EditProduct = () => {
     setSensoryError('')
 
     // sensory kpi errors
-    if(sensoryKPI.length === 0)
-    {
-      setSensoryError('sensory kpi required');
-      error = true
-    }
+    // if(sensoryKPI.length === 0)
+    // {
+    //   setSensoryError('sensory kpi required');
+    //   error = true
+    // }
     if (state.product_name.length === 0) {
       setState((prevState) => ({
         ...prevState,
@@ -1430,6 +1438,7 @@ export const EditProduct = () => {
   const { image_files, existing_images } = state;
   return (
     <>
+
       <section className="main-section">
      
         <div className="container">
@@ -1509,6 +1518,7 @@ export const EditProduct = () => {
                           Food Category
                           <b className="text-danger m-lg-1">*</b>
                         </label>
+                
                         <Select
                           value={state.food_category_id}
                           name="food_category_id"
@@ -1872,9 +1882,9 @@ export const EditProduct = () => {
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
                       </label>
-                    
                       <div className="col-md-4">
                              <MultipleSelect
+                                  isClearable ={false}
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
                          name={'kpi_Listing'}
@@ -1882,10 +1892,10 @@ export const EditProduct = () => {
                           sensoryError ? 'error' : ''
                         }`}
                           onChange={handleSensoryKPI}
-                        selected={productSensoryEvaluations.map((val:any) => {
+                        selected={sensoryKPI.map((val:any) => {
                           return {
-                            value: val.sensory_evaluation_kpi_id,
-                            label: val.sensory_evaluation_kpi,
+                            value: val.value,
+                            label: val.label,
                             id: val.id,
                           };
                         })}

@@ -9,6 +9,7 @@ import {
   setReplacementGroupList,
   setDefaultReplacementGroupLog,
   setProductAdditivePicklist,
+  setProductAdditive,
   setProductFormulationList,
 } from '.';
 import { closeDialog } from '../slices/dialog';
@@ -372,10 +373,32 @@ export const getProduct =
       dispatch(
         setProductAdditivePicklist(response.data?.productAdditivePicklist)
       );
+      dispatch(setProductAdditive(response.data?.product_additives))
     }
     return response.data;
   };
 
+  export const getRefreshProduct =
+  (id: number, callBack?: VoidFunction) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.getProduct(id);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      if (callBack) {
+        callBack();
+      }
+    } else {
+      dispatch(setProductData({ product: response.data }));
+      dispatch(SaveProductIngredientData(response.data?.product_additives));
+      dispatch(SetProductReplacementListData(response.data?.replacementData));
+      dispatch(
+        setProductCommentData({
+          product_comment: response.data.product_comment,
+        })
+      );
+   
+    }
+    return response.data;
+  };
 export const getProducts =
   (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
     const response = await ProductService.getProducts(query);

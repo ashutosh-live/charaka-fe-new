@@ -39,6 +39,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     const [productValue, setProductValue] = useState([]);
     const [selectedOptions, setSelectedOptions] = useState<SelectedOption[]>([])
     const [selectedValue, setSelectedValue] = useState(null);
+    const [assessmentError,setAssessmentError] = useState('')
  
     const defaultValue = {
         userId: 0,
@@ -185,6 +186,13 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             }));
             error = true;
         }
+
+        if(assessmentDate === '')
+        {
+            setAssessmentError('Please Select Assessment Date')
+            error = true
+        }
+        
          let cloned = [...productValue];
          if(!productFormulationTrialData)
            {
@@ -276,6 +284,10 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     const handleDateChangeValue = (event) => {
         const { name, value } = event.target;
     setAssessmentDate(value)
+    if(value)
+    {
+        setAssessmentError('')
+    }
       };
     return <>
         <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Formulation Trial</h4>
@@ -325,27 +337,47 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
      
     
       <div className='form-outline formInput col-sm-6 my-2'>
+        
       <label className="form-label" htmlFor="form2Example1">
               {'Assessment Date'}
          </label>
-         <div className='date-picker-tags'>
+         <div className='date-picker-trail'>
           <input type='date' name="assessmentDate" value={assessmentDate} onChange={handleDateChangeValue}
            ></input>
+          
        </div>
+       <MessageAlertDiv
+           message={assessmentError}
+           type={'error'}
+          />
         </div>
         
          {!productFormulationTrialData  ? <>
          
          
-         <div>
+         <div >
+              <div className='row my-2'>
+              <div className='col-sm-6'>
+         <label className="form-label" htmlFor="form2Example1">
+                        Sensory Evaluation KPI
+                        <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    </div>
+                    <div className='col-sm-6'>
+                    <label className="form-label" htmlFor="form2Example1">
+                        KPI value
+                        <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    </div>
+                    </div>
             {
             productValue.map((el,index)=>{
                 return <div className='row my-2'>
                     <div className='col-sm-6'>
-                  <label className="form-label" htmlFor="form2Example1">
+                  {/* <label className="form-label" htmlFor="form2Example1">
                         Sensory Evaluation KPI
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
+                    </label> */}
                   
                        <input
             type="text"
@@ -361,10 +393,10 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             /> 
             </div>
             <div className='col-sm-6'>
-                 <label className="form-label" htmlFor="form2Example1">
+                 {/* <label className="form-label" htmlFor="form2Example1">
                         KPI value
                         <b className="text-danger m-lg-1">*</b>
-                    </label>
+                    </label> */}
             <ReactSelect
               isMulti={false}
               options={options}
