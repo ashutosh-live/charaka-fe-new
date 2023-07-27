@@ -293,7 +293,7 @@ export const PrivateLayout = () => {
               <Link to="#">Privacy Policy</Link>
             </div>
             <div className="chat-icon">
-              {notificationCount && (
+              {notificationCount > 0 && (
                 <div className="notification-count">
                   <span>{notificationCount}</span>
                 </div>
