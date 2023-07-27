@@ -1,18 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  useLocation,
-  Navigate,
-  Outlet,
-  Link,
-  useNavigate,
-} from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { AUTH_STATUS, getProjectSettings, logout, openDialog } from '../../slices';
-import { closeSocketConnection } from '../../slices/chat';
+import {
+  AUTH_STATUS,
+  getProjectSettings,
+  logout,
+  openDialog,
+} from '../../slices';
+import {
+  setChatRoomList,
+  setOnlineUsers,
+  setSocketConnection,
+} from '../../slices/chat';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
-import { Base64Image, S3UserImage } from '../../helper';
+import { S3UserImage } from '../../helper';
 import { CHAT_POP_UP } from '../DialogComponents';
+import { io } from 'socket.io-client';
 
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -79,21 +83,21 @@ export const BaseLayout = () => {
 };
 
 export const PrivateLayout = () => {
-  const appName :string = 'charaka'; 
+  const appName = 'charaka';
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
   const [userFullName, setUserFullName] = useState<string>('');
-  let buttonRef = useRef<HTMLButtonElement>();
+  const buttonRef = useRef<HTMLButtonElement>();
   const authStatus = useAppSelector((state) => state.auth.status);
   const user = useAppSelector((state) => state.auth.userDetails);
   const location = useLocation();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const socketUrl = process.env.SOCKET_URL;
+  const token = useAppSelector((state) => state.auth.userDetails?.token);
 
   useEffect(() => {
-   dispatch(getProjectSettings({appName}));
-
-  }, [])
+    dispatch(getProjectSettings({ appName }));
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -101,6 +105,21 @@ export const PrivateLayout = () => {
     } else {
       setUserFullName(``);
     }
+    const socketConnection = io(`${socketUrl}`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
+    dispatch(setSocketConnection(socketConnection));
+    socketConnection &&
+      socketConnection.on('onlineUsersList', (response: any) => {
+        dispatch(setOnlineUsers(response.data));
+      });
+    socketConnection &&
+      socketConnection
+        .emit('getChatRoomList')
+        .on('getChatRoomList', (response: any) => {
+          dispatch(setChatRoomList(response.data));
+        });
   }, [user]);
 
   if (authStatus === AUTH_STATUS.FAILED) {
@@ -138,7 +157,6 @@ export const PrivateLayout = () => {
         options: {
           close: () => {
             setShowChatPopUp(false);
-            dispatch(closeSocketConnection());
           },
         },
       })
@@ -281,22 +299,6 @@ export const PrivateLayout = () => {
           </div>
         </div>
       </footer>
-      {/* {showChatPopUp && (
-            dispatch(
-              openDialog({
-                config: CONFIRMATION_BOX,
-                options: {
-                  confirmationText: 'Are you sure you want to revoke this email?',
-                  submit: () => {},
-                  close: () => setShowChatPopUp(false),
-                },
-              })
-            );
-        <ChatPopUp
-          showChatPopUp={showChatPopUp}
-          handleClose={() => setShowChatPopUp(false)}
-        />
-      )} */}
     </>
   );
 };

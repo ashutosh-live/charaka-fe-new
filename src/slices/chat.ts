@@ -3,6 +3,7 @@ import type { AppDispatch } from '../store';
 // eslint-disable-next-line import/no-named-as-default
 
 import { ChatUser, SendMessage, SERVICE_STATUS } from '../utils/types';
+import { io } from 'socket.io-client';
 
 interface Chat {
   status: SERVICE_STATUS;
@@ -104,6 +105,7 @@ export const chatSlice = createSlice({
     getChatRoomList: (state, action: PayloadAction<ChatUser[]>) => {
       state.status = SERVICE_STATUS.SUCCESS;
       state.chatRoomList = action.payload;
+      let totalCount = 0;
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
         if (obj.userId.toString() === state.activeTabPropId) {
@@ -116,10 +118,12 @@ export const chatSlice = createSlice({
             unreadCount: 0,
           };
         }
+        totalCount = totalCount + obj.unreadCount;
         return obj;
       });
+      console.log(totalCount);
+
       state.chatRoomList = updatedChatRoomList;
-      console.log('I am done');
     },
     getActiveTabPropId: (state, action: PayloadAction<string>) => {
       state.status = SERVICE_STATUS.SUCCESS;
@@ -196,7 +200,6 @@ export const chatSlice = createSlice({
       state.sendMessageData.chatRoomId = action.payload.chatRoomId;
       state.sendMessageData.recieverId = action.payload.userId;
       state.chatRoomDetails = [];
-      console.log('getChatGroupInChatList---->', state.chatRoomUser.chatRoomId);
     },
     getUserInChatGroup: (state, action: PayloadAction<any>) => {
       if (
@@ -210,21 +213,14 @@ export const chatSlice = createSlice({
         });
         state.activeTabPropId = state.chatRoomUser.userId.toString();
       } else {
-        console.log('I am in else');
         state.socket
           .emit('getChatRoomList')
           .on('getChatRoomList', (response: any) => {
-            console.log('addUserInChatGroup');
             setChatRoomList(response.data);
           });
       }
     },
     getChatRoomGroupUsers: (state, action: PayloadAction<any>) => {
-      console.log(
-        'getChatRoomGroupUsers--->',
-        state.chatRoomUser.chatRoomId,
-        action.payload.chatRoomId
-      );
       if (state.chatRoomUser.chatRoomId == action.payload.chatRoomId) {
         state.chatRoomUser.chatGroupUser =
           state.chatRoomUser.chatGroupUser.filter(
@@ -304,16 +300,14 @@ export const {
   getChatRoomIcon,
 } = chatSlice.actions;
 
-// export const connectSocket =
-//   (connectSocket: any) => async (dispatch: AppDispatch) => {
-//     //console.log(token);
-//     // const socket = io(`http://localhost:4000`, {
-//     //   transports: ['websocket'],
-//     //   query: { token: token },
-//     // });
-//     //console.log(socket);
-//    // dispatch(socketConnectionSuccessful(connectSocket));
-//   };
+export const connectSocket =
+  (token: string) => async (dispatch: AppDispatch) => {
+    const socket = io(`http://localhost:4000`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
+    dispatch(getSocketConnection(socket));
+  };
 
 export const setSocketConnection =
   (socket: any) => async (dispatch: AppDispatch) => {
@@ -327,7 +321,6 @@ export const clearActiveChatRoom = () => async (dispatch: AppDispatch) => {
 };
 export const setChatRoomList =
   (chatRoomList: ChatUser[]) => async (dispatch: AppDispatch) => {
-    console.log('setChatRoomList');
     dispatch(getChatRoomList(chatRoomList));
   };
 export const setChatRoomUser =
