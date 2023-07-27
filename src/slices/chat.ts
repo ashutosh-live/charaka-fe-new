@@ -115,15 +115,13 @@ export const chatSlice = createSlice({
             chatRoomId: obj.chatRoomId,
             userId: obj.userId,
           });
-          totalCount = totalCount + 0;
+          state.notificationCount = state.notificationCount - obj.unreadCount;
           return {
             ...obj,
             unreadCount: 0,
           };
-        } else {
-          totalCount = totalCount + obj.unreadCount;
         }
-
+        totalCount = totalCount + obj.unreadCount;
         return obj;
       });
       state.notificationCount = totalCount;
@@ -144,7 +142,7 @@ export const chatSlice = createSlice({
       //   ...action.payload.chatRoomDetails,
       // ];
       state.chatRoomDetails = action.payload.chatRoomDetails;
-
+      let totalCount = 0;
       if (action.payload.messageData) {
         state.socket.emit('updateUnreadCount', {
           chatRoomId: action.payload.messageData.chatRoomId,
@@ -153,15 +151,16 @@ export const chatSlice = createSlice({
         const updatedChatRoomList = state.chatRoomList.map((obj) => {
           // 👇️ if id equals 2, update country property
           if (obj.userId.toString() == state.activeTabPropId) {
-            console.log(obj);
+            state.notificationCount = state.notificationCount - obj.unreadCount;
             return {
               ...obj,
               unreadCount: 0,
             };
           }
-
+          totalCount = totalCount + obj.unreadCount;
           return obj;
         });
+        state.notificationCount = totalCount;
         state.chatRoomList = updatedChatRoomList;
       }
     },
