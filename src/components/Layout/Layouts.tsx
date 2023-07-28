@@ -119,7 +119,7 @@ export const PrivateLayout = () => {
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket]);
+  }, [socket, notificationCount]);
 
   useEffect(() => {
     if (user) {
