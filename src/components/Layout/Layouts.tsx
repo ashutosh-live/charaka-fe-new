@@ -95,7 +95,9 @@ export const PrivateLayout = () => {
   const dispatch = useAppDispatch();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const { notificationCount, socket } = useAppSelector((state) => state.chat);
+  const { notificationCount, socket, chatRoomList } = useAppSelector(
+    (state) => state.chat
+  );
 
   useEffect(() => {
     dispatch(getProjectSettings({ appName }));
@@ -104,9 +106,17 @@ export const PrivateLayout = () => {
       query: { token: token },
     });
     dispatch(setSocketConnection(socketConnection));
-    socket &&
-      socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
-        dispatch(setChatRoomList(response.data));
+    socketConnection &&
+      socketConnection
+        .emit('getChatRoomList')
+        .on('getChatRoomList', (response: any) => {
+          dispatch(setChatRoomList(response.data));
+        });
+    socketConnection &&
+      socketConnection.on('sendMessageToChatRoom', async (response: any) => {
+        if (!response.error) {
+          dispatch(setLatestMessage(response.data));
+        }
       });
   }, []);
 
@@ -121,8 +131,9 @@ export const PrivateLayout = () => {
           dispatch(setLatestMessage(response.data));
         }
       });
+    console.log('I am useEffect socket, chatRoomList, notificationCount');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, notificationCount]);
+  }, [socket, chatRoomList, notificationCount]);
 
   useEffect(() => {
     if (user) {
