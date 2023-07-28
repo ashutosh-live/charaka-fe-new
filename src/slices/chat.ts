@@ -147,9 +147,10 @@ export const chatSlice = createSlice({
       state.chatRoomDetails = action.payload.chatRoomDetails;
       let totalCount = 0;
       if (action.payload.messageData) {
-        state.socket.emit('updateUnreadCount', {
-          chatRoomId: action.payload.messageData.chatRoomId,
-        });
+        //commented for the mohit code
+        // state.socket.emit('updateUnreadCount', {
+        //   chatRoomId: action.payload.messageData.chatRoomId,
+        // });
         //set latest message, unread count and latest time in chatRoomList
         const updatedChatRoomList = state.chatRoomList.map((obj) => {
           console.log('---->', obj.userId.toString(), state.activeTabPropId);
