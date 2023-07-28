@@ -106,9 +106,7 @@ export const PrivateLayout = () => {
       query: { token: token },
     });
     dispatch(setSocketConnection(socketConnection));
-    socketConnection &&
-      socketConnection
-        .emit('getChatRoomList');
+    socketConnection && socketConnection.emit('getChatRoomList');
     socketConnection &&
       socketConnection.on('sendMessageToChatRoom', async (response: any) => {
         if (!response.error) {
@@ -130,7 +128,7 @@ export const PrivateLayout = () => {
       });
     console.log('I am useEffect socket, chatRoomList, notificationCount');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, chatRoomList]);
+  }, [socket, chatRoomList, notificationCount]);
 
   useEffect(() => {
     if (user) {
