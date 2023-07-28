@@ -111,10 +111,10 @@ export const chatSlice = createSlice({
       const updatedChatRoomList = state.chatRoomList.map((obj) => {
         // 👇️ if id equals 2, update country property
         if (obj.userId.toString() === state.activeTabPropId) {
-          state.socket.emit('updateUnreadCount', {
-            chatRoomId: obj.chatRoomId,
-            userId: obj.userId,
-          });
+          // state.socket.emit('updateUnreadCount', {
+          //   chatRoomId: obj.chatRoomId,
+          //   userId: obj.userId,
+          // });
           state.notificationCount = state.notificationCount - obj.unreadCount;
           return {
             ...obj,
