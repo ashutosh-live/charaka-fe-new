@@ -700,6 +700,11 @@ const AddProductFormulation = (props: Props) => {
             [id]: { ...additivePlantReplacementIds[id], checked: true },
           };
         }
+         }else{
+          updatedArray = {
+            ...cloned,
+            [id]: { ...additivePlantReplacementIds[id], checked: true },
+          };
          }
       
          setAdditivePlantReplacementIds(updatedArray);
@@ -1806,8 +1811,9 @@ const AddProductFormulation = (props: Props) => {
                           </div>
                         </td>
                       </tr>
-                      {_.map(
-                        productAdditivePicklist,
+                      {productAdditivePicklist.filter(
+                        (obj) => {return !(obj && obj?.plant_extraction_id) }
+                      ).map(
                         (replacement: any, index: number) => {
                           return (
                             <tr key={index}>
@@ -1942,6 +1948,87 @@ const AddProductFormulation = (props: Props) => {
                                   }
                                   onChange={(event)=>onWeightChange(event,productAdditve?.id,productAdditve?.additive_id)}
                                   onFocus={(event)=>handleFocus(event,productAdditve?.id,productAdditve?.additive_id)}
+                                />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
+                  
+                  {productAdditivePicklist && productAdditivePicklist.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Plant Based Ingredients</label>
+                          </div>
+                        </td>
+                      </tr>
+                      {productAdditivePicklist.filter(
+                        (obj) => {return obj && obj?.plant_extraction_id }
+                      ).map(
+                        (replacement: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
+                         
+                                <input
+                                  type="checkbox"
+                                  id="user_product_additives_ids"
+                                  name="user_product_additives_ids"
+                                  value={replacement.value}
+                                  checked={
+                                    !!userProductadditiveIds[replacement.value]
+                                  }
+                                  onChange={onChangeCheckBox}
+                                />
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>{replacement.label}</span>
+                                </div>
+                              </td>
+                              <td>
+                              <div className='input-box'> 
+                            
+                                <input
+                                  type="text"
+                                  id="userProductadditiveId"
+                                  className={`groupField-Input ${ toggle ? '' :'active'}`}
+                                  name={replacement.value}
+                                  // readOnly={
+                                  //   !userProductadditiveIds[replacement.value]
+                                  // }
+                                  value={
+                                    userProductadditiveIds[replacement.value]?.percent
+                                      ? userProductadditiveIds[replacement.value]
+                                        .percent
+                                      : ''
+                                  }
+                                  onFocus={(event)=>handleFocus(event,replacement.value)}
+                                  onChange={(event)=>onPercentChange(event,replacement.value)}
+                                  // onChange={onPercentChange}
+                                />
+                                 <input
+                                  type="text"
+                                  id="userProductadditiveIdWeight"
+                                  className={`groupField-Input ${ toggle ? 'active' :''}`}
+                                  name={replacement.value}
+                                  // readOnly={
+                                  //   !userProductadditiveIds[replacement.value]
+                                  // }
+                                  value={
+                                    userProductadditiveIds[replacement.value]?.weight
+                                      ? userProductadditiveIds[replacement.value]
+                                        .weight
+                                      : ''
+                                  }
+                                  // onChange={onPercentChange}
+                                  onFocus={(event)=>handleFocus(event,replacement.value)}
+                                  onChange={(event)=>onWeightChange(event,replacement.value)}
                                 />
                                 </div>
                               </td>
