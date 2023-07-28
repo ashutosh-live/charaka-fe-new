@@ -29,8 +29,8 @@ interface SearchedReplacementProps {
   encryptedProductId: any;
   addReplacementToList: Function;
   deleteReplacementToList: Function;
-  searchIngrediants:string,
-  ingrediantsList?:boolean,
+  searchIngredients:string,
+  ingredientsList?:boolean,
   linkIngredient:Function
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
@@ -43,17 +43,17 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     addReplacementToList,
     linkIngredient,
     deleteReplacementToList,
-    searchIngrediants,
-    ingrediantsList
+    searchIngredients,
+    ingredientsList
   } = props;
-  const [searchValue, setSearch] = useState<string>(searchIngrediants);
+  const [searchValue, setSearch] = useState<string>(searchIngredients);
   const [timeout, setTimeoutEvent] = useState<any>();
    useEffect(()=>{
-    if(searchIngrediants !==undefined)
+    if(searchIngredients !==undefined)
     {
-     setSearch(searchIngrediants)
+     setSearch(searchIngredients)
     }
-   },[searchIngrediants])
+   },[searchIngredients])
   const searchData = (e: any) => {
     const { value } = e.target;
     if (e.keyCode === 13) {
@@ -86,7 +86,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     <>
       <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
         {
-          ingrediantsList ? '':(
+          ingredientsList ? '':(
             <div className="searchBoxNEw">
            <Link
              to={`/productDetail/${encryptedProductId}`}
@@ -141,7 +141,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
               addReplacementToList={addReplacementToList}
               encryptedProductId={encryptedProductId}
               deleteReplacementToList={deleteReplacementToList}
-              ingrediantsList={ingrediantsList}
+              ingredientsList={ingredientsList}
               linkIngredient={linkIngredient}
               {...record}
               key={key}
@@ -262,7 +262,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     additives_plant_replacement_id,
     product_category_names,
     food_category_names,
-    ingrediantsList,
+    ingredientsList,
     linkIngredient
   } = props;
 
@@ -307,7 +307,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
             additives_plant_replacement_id ? (
             <>
             {
-              ingrediantsList ? '' :(<>
+              ingredientsList ? '' :(<>
                 <Tooltip title="Remove from List">
                 <span
                   className="addedInList cursor-pointer"
@@ -331,7 +331,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
           ) : (
             <>
             {
-              ingrediantsList ? (<>
+              ingredientsList ? (<>
 
                   <span
                 className="addList cursor-pointer"

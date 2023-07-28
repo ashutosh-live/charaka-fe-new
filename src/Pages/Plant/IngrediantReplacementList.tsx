@@ -48,7 +48,7 @@ import {
   ReplacementOptions,
   SuggestedReplacementOptions
 } from '../../helper';
-import { ADD_INGREDIENTS, LINK_INGREDIANT } from '../../components/DialogComponents';
+import { ADD_INGREDIENTS, LINK_INGREDIENT } from '../../components/DialogComponents';
 
 import _ from 'lodash';
 
@@ -102,7 +102,7 @@ interface SearchReplacementState extends IObjectKeys {
   foodCategoryOptions: string[];
 }
 
-export const IngrediantReplacementList = () => {
+export const IngredientReplacementList = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
   const navigate = useNavigate();
@@ -113,8 +113,8 @@ export const IngrediantReplacementList = () => {
 
 
   const [initialRender, setInitialRender] = useState(false);
-  const [ingrediantsList,setIngrediantsList] = useState(false)
-  const [searchIngrediants,setSearchIngrediants] = useState('')
+  const [ingredientsList,setIngredientsList] = useState(false)
+  const [searchIngredients,setSearchIngredients] = useState('')
 
 
   if (isNaN(productId)) {
@@ -214,8 +214,8 @@ export const IngrediantReplacementList = () => {
         const firstWord = fetchIngrediant && fetchIngrediant.additive_name.split(' ')[0];
          if(firstWord?.length)
          {
-            setSearchIngrediants(firstWord)
-            setIngrediantsList(true)
+            setSearchIngredients(firstWord)
+            setIngredientsList(true)
          }
         await dispatch(startAnimation());
         await GetReplacementFromApi(additiveIdsNotNull);
@@ -329,9 +329,9 @@ export const IngrediantReplacementList = () => {
   const linkIngredient = async (id: number,plantName:string,plant_extraction_id:number) => {
     dispatch(
         openDialog({
-          config: LINK_INGREDIANT,
+          config: LINK_INGREDIENT,
           options: {
-            confirmationText: `Do you want to link ${searchIngrediants} and ${plantName}?`,
+            confirmationText: `Do you want to link ${searchIngredients} and ${plantName}?`,
             submit: async () => {
               closeDialogBox();
               await dispatch(startAnimation());
@@ -704,12 +704,12 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               addReplacementToList={addReplacementToList}
               deleteReplacementToList={deleteReplacementToList}
               linkIngredient={linkIngredient}
-              records={ state.search ? replacementRecords : replacementRecords.slice(0, 10)}
+              records={ state.search ? replacementRecords : replacementRecords.slice(0, 20)}
               search={searchByName}
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
-              searchIngrediants={searchIngrediants}
-              ingrediantsList={ingrediantsList}
+              searchIngredients={searchIngredients}
+              ingredientsList={ingredientsList}
             />
           
           </>) :(<>
@@ -721,8 +721,8 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               search={searchByName}
               encryptedProductId={params.product_id}
               toggleFilters={() => toggleValue('hideFilters')}
-              searchIngrediant={searchIngrediants}
-              ingrediantsList={ingrediantsList}
+              searchIngredients={searchIngredients}
+              ingredientsList={ingredientsList}
             />
           
           </>)

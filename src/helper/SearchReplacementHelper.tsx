@@ -49,7 +49,7 @@ export interface ReplacementRecordInterface {
   foodCategoryValue: string;
   product_category_names: string[];
   food_category_names: string[];
-  ingrediantsList?:boolean
+  ingredientsList?:boolean
 }
 
 export interface SelectedReplacementDetailInterface {

@@ -7,7 +7,7 @@ type Props = {
   confirmationText: string;
 };
 
-const IngrediantsConfirmation = (props: Props) => {
+const IngredientsConfirmation = (props: Props) => {
   const { confirmationText, close, submit } = props;
   return (
     <>
@@ -34,4 +34,4 @@ const IngrediantsConfirmation = (props: Props) => {
   );
 };
 
-export default IngrediantsConfirmation;
+export default IngredientsConfirmation;

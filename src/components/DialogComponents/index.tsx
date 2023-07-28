@@ -10,7 +10,7 @@ import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
 import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
-import IngrediantsConfirmation from './IngrediantsConfirmation';
+import IngredientsConfirmation from './IngrediantsConfirmation';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -93,8 +93,8 @@ export const Formulation_Status = {
   className: 'max500',
 };
 
-export const LINK_INGREDIANT = {
-  component: IngrediantsConfirmation,
+export const LINK_INGREDIENT = {
+  component: IngredientsConfirmation,
   title: 'Confirmation Alert',
   className: 'max500',
 };
