@@ -7381,3 +7381,7 @@ display: none;
   vertical-align: middle !important;
   content: "×" !important;
 }
+.sup-hover {
+  cursor: pointer;
+  padding-left: 2px;
+}
