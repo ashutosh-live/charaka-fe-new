@@ -427,7 +427,7 @@ const RenderIngredient = (props: IngredientProps) => {
   const productId = +params.product_id;
   
   const handleSupClick = () => {
-    navigate(`/ingrediateReplacementlist/${productId}/${id}`)
+    navigate(`/ingredientReplacementlist/${productId}/${id}`)
   };
 
   return (

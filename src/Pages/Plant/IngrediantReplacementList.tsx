@@ -219,7 +219,7 @@ export const IngredientReplacementList = () => {
          }
         await dispatch(startAnimation());
         await GetReplacementFromApi(additiveIdsNotNull);
-        if(location.pathname.includes('ingrediateReplacementlist')){
+        if(location.pathname.includes('ingredientReplacementlist')){
           await dispatch(getPlantPreparationReplacementData(productId, {
             keyword: firstWord}));
         }else{
@@ -230,7 +230,7 @@ export const IngredientReplacementList = () => {
       }
     }
 
-    if (getLocation.includes("ingrediateReplacementlist")) {
+    if (getLocation.includes("ingredientReplacementlist")) {
       GetData();
       setInitialRender(true)
      
@@ -304,7 +304,7 @@ export const IngredientReplacementList = () => {
             getSearchReplacementData(productId, { additivesId: additivesIds })
           );
         }
-        if(location.pathname.includes('ingrediateReplacementlist')){
+        if(location.pathname.includes('ingredientReplacementlist')){
           await dispatch(getPlantPreparationReplacementData(productId, {
             keyword: state.search,
             }));
