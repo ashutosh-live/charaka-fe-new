@@ -809,6 +809,15 @@ footer a {
   color: #4f4f4f;
 }
 
+.inner-section .report-datepicker input[type='text'] {
+  width: 100%;
+  border: 1px solid #bdbdbd;
+  padding: 8px 40px 8px 18px;
+}
+
+.inner-section .report-datepicker .react-datepicker-wrapper {
+  width: 100%;
+}
 .search-form img {
   position: absolute;
   right: 30px;
@@ -7300,4 +7309,75 @@ button.filter-icon {
   line-height: 22px;
   height: 40px;
   color: #4f4f4f;
+}
+
+.reportDownloadIcon {
+  gap: 5px;
+  color: #6A7587;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 19px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.reportDownloadIcon .imghover{
+display: none;
+}
+.reportDownloadIcon:hover .imgFirst{
+  display: none;
+}
+.reportDownloadIcon:hover .imghover{
+  display: block;
+}
+.react-datepicker__day--keyboard-selected:hover, .react-datepicker__month-text--keyboard-selected:hover, .react-datepicker__quarter-text--keyboard-selected:hover, .react-datepicker__year-text--keyboard-selected:hover {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--keyboard-selected, .react-datepicker__month-text--keyboard-selected, .react-datepicker__quarter-text--keyboard-selected, .react-datepicker__year-text--keyboard-selected {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--in-selecting-range:not(.react-datepicker__day--in-range, .react-datepicker__month-text--in-range, .react-datepicker__quarter-text--in-range, .react-datepicker__year-text--in-range), .react-datepicker__month-text--in-selecting-range:not(.react-datepicker__day--in-range, .react-datepicker__month-text--in-range, .react-datepicker__quarter-text--in-range, .react-datepicker__year-text--in-range), .react-datepicker__quarter-text--in-selecting-range:not(.react-datepicker__day--in-range, .react-datepicker__month-text--in-range, .react-datepicker__quarter-text--in-range, .react-datepicker__year-text--in-range), .react-datepicker__year-text--in-selecting-range:not(.react-datepicker__day--in-range, .react-datepicker__month-text--in-range, .react-datepicker__quarter-text--in-range, .react-datepicker__year-text--in-range) {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--selected:hover, .react-datepicker__day--in-selecting-range:hover, .react-datepicker__day--in-range:hover, .react-datepicker__month-text--selected:hover, .react-datepicker__month-text--in-selecting-range:hover, .react-datepicker__month-text--in-range:hover, .react-datepicker__quarter-text--selected:hover, .react-datepicker__quarter-text--in-selecting-range:hover, .react-datepicker__quarter-text--in-range:hover, .react-datepicker__year-text--selected:hover, .react-datepicker__year-text--in-selecting-range:hover, .react-datepicker__year-text--in-range:hover {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--selected, .react-datepicker__day--in-selecting-range, .react-datepicker__day--in-range, .react-datepicker__month-text--selected, .react-datepicker__month-text--in-selecting-range, .react-datepicker__month-text--in-range, .react-datepicker__quarter-text--selected, .react-datepicker__quarter-text--in-selecting-range, .react-datepicker__quarter-text--in-range, .react-datepicker__year-text--selected, .react-datepicker__year-text--in-selecting-range, .react-datepicker__year-text--in-range {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__close-icon {
+  cursor: pointer  !important;
+  background-color: transparent  !important;
+  border: 0  !important;
+  outline: 0  !important;
+  padding: 0 6px 0 0  !important;
+  position: absolute  !important;
+  top: 0px  !important;
+  right: 3px  !important;
+  height: 100%  !important;
+  display: table-cell  !important;
+  vertical-align: middle  !important;
+}
+
+.react-datepicker__close-icon::after {
+  cursor: pointer !important;
+  background-color: transparent !important;
+  color: #707070 !important;
+  border-radius: 50% !important;
+  height: 20px !important;
+  width: 20px !important;
+  padding: 0px !important;
+  font-size: 29px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  display: table-cell !important;
+  vertical-align: middle !important;
+  content: "×" !important;
 }

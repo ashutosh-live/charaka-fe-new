@@ -14,6 +14,8 @@ import CloseImageRedIcon from './close-red.svg';
 import DeleteSvg from './delete.svg';
 import DeleteBlackSvg from './dlt.svg';
 import DownloadBlackSvg from './download-black.svg';
+import DownloadIcon from './download-icon.png';
+import DownloadIconHover from './download-icon-hover.png';
 import DummySvg from './dummy.svg';
 import EyeSvg from './eye.svg';
 import EyeOverlaySvg from './eye-overlay.svg';
@@ -117,6 +119,8 @@ export {
   DeleteSvg,
   DeleteBlackSvg,
   DownloadBlackSvg,
+  DownloadIcon,
+  DownloadIconHover,
   DummySvg,
   EyeSvg,
   EyeOverlaySvg,

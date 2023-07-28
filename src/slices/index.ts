@@ -10,3 +10,4 @@ export * from './additives';
 export * from './ingredients';
 export * from './plants';
 export * from './projectSettings';
+export * from './reports';
