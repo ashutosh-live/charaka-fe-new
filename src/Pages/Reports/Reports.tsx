@@ -1,0 +1,296 @@
+import { Link } from 'react-router-dom';
+import Select from 'react-select';
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
+import { subDays, format, getTime } from 'date-fns';
+import * as FileSaver from 'file-saver';
+import XLSX from 'sheetjs-style';
+import _ from 'lodash';
+import * as Images from '../../assets/images';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { useEffect, useState } from 'react';
+import { DEFAULT_DATE_TIME_FORMAT, DEFAULT_REPORT_DATE_FORMAT } from '../../utils/constant';
+import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation } from '../../slices';
+import { DecodeEntities } from '../../helper';
+import { Tooltip } from '@mui/material';
+
+const getJson = (reportFuncRow: Record<string, CommonReportSingleRowDataType> | undefined = {}) =>
+  Object.keys(reportFuncRow).reduce(
+    (acc, rowCellKey) => ({
+      ...acc,
+      [_.startCase(rowCellKey)]:
+        reportFuncRow[rowCellKey].label || reportFuncRow[rowCellKey].value,
+    }),
+    {}
+  );
+export const FORMULATION_REPORT = 'formulationReport';
+
+const Reports = () => {
+  const dispatch = useAppDispatch();
+  const [reportTypeFilters, setReportTypeFilters] = useState<ReportTypeFilter>({
+    reportType: '',
+    startDate: null,
+    endDate: null,
+  });
+  const { reportsList, reportTypeListData } = useAppSelector(
+    (state) => state.reports
+  );
+
+  useEffect(() => {
+    async function GetData() {
+      // Update the document title using the browser API
+      await dispatch(startAnimation());
+      await dispatch(getReportListData());
+      await dispatch(stopAnimation());
+    }
+    GetData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSelect = (selectedOption: ReportsListData) => {
+    dispatch(resetReportStateFn());
+    setReportTypeFilters({
+      ...reportTypeFilters,
+      ['reportType']: selectedOption.value.toString(),
+      ['startDate']:
+        selectedOption.value.toString() != '0'
+          ? getTime(subDays(new Date(), 6))
+          : null,
+      ['endDate']:
+        selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
+    });
+  };
+  const handleDateChange = (dates: any) => {
+    if (dates) {
+      const [updatedStart, updatedEnd] = dates || [null, null];
+      setReportTypeFilters({
+        ...reportTypeFilters,
+        ['startDate']: updatedStart ? getTime(updatedStart) : updatedStart,
+        ['endDate']: updatedEnd ? getTime(updatedEnd) : updatedEnd,
+      });
+    }
+  };
+
+  const handleRunReport = () => {
+    if (
+      reportTypeFilters.reportType &&
+      reportTypeFilters.startDate &&
+      reportTypeFilters.endDate
+    ) {
+      (async () => {
+        await dispatch(startAnimation());
+        await dispatch(runReport(reportTypeFilters));
+        await dispatch(stopAnimation());
+      })();
+    }
+  };
+
+  const exportToExcel = async () => {
+    const fileType =
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+    const fileExtension = '.xlsx';
+    const jsonArray: any[] = [];
+    reportTypeListData.rowList.map((rowObj) => {
+      jsonArray.push(getJson(rowObj?.data));
+    });
+    const ws = XLSX.utils.json_to_sheet(jsonArray);
+    const wb = { Sheets: { data: ws }, SheetNames: ['data'] };
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const data = new Blob([excelBuffer], { type: fileType });
+    FileSaver.saveAs(data, reportTypeListData.reportSlug + fileExtension);
+  };
+
+  return (
+    <>
+      <section className="main-section">
+        <div className="container">
+          <div className="inner-section">
+            <h2>Reports</h2>
+            <div className='row'>
+              <div className='col-sm-12'>
+                <form id={'login-form'} role="form">
+                  <div className="row">
+                    <div className="col-sm-8">
+                      <div className="row">
+                        <div className="col-sm-4">
+                          <div className="form-outline mb-4 formInput">
+                            <label className="form-label" htmlFor="form2Example1">
+                              Report Type
+                            </label>
+
+                            <Select
+                              className={`single-form-select`}
+                              name="reportType"
+                              onChange={handleSelect}
+                              options={reportsList}
+                              value={reportsList.find(
+                                (obj) => obj.value === reportTypeFilters.reportType
+                              )}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="col-sm-4">
+                          <div className="form-outline formInput report-datepicker">
+                            <label className="form-label" htmlFor="dateRange">Date Range</label>
+                            <DatePicker
+                              maxDate={new Date()}
+                              startDate={reportTypeFilters.startDate}
+                              endDate={reportTypeFilters.endDate}
+                              onChange={(dates: any) => handleDateChange(dates)}
+                              onCalendarClose={() => handleDateChange(null)}
+                              onChangeRaw={(e: any) => e.preventDefault()}
+                              placeholderText="Select date range"
+                              selectsRange
+                              isClearable={true}
+                              dateFormat={DEFAULT_REPORT_DATE_FORMAT}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-sm-4 mt-1 d-flex justify-content-start align-items-center">
+                          <button
+                            className="btn-primary"
+                            type={'button'}
+                            disabled={!(reportTypeFilters.reportType &&
+                              reportTypeFilters.startDate &&
+                              reportTypeFilters.endDate)}
+                            onClick={handleRunReport}
+                          >
+                            Run Report
+                            {/* <LoaderButtonIcon loading={state.loading} /> */}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    {reportTypeListData && reportTypeListData.rowList &&
+                      reportTypeListData.rowList.length > 0 &&
+                      (
+                        <div className="col-sm-4 text-end">
+                          <Link
+                            className="reportDownloadIcon"
+                            to="#"
+                            onClick={() => exportToExcel()}
+                          >
+                            <span>
+                              <img src={Images.DownloadIcon} width={'30px'} height={'30px'} className="imgFirst img-fluid" alt="" />
+                              <img src={Images.DownloadIconHover} width={'30px'} height={'30px'} className="imghover img-fluid" alt="" />
+                            </span>
+                            Download Report
+                          </Link>
+                        </div>
+                      )}
+                  </div>
+                </form>
+              </div>
+            </div>
+            {reportTypeListData && reportTypeListData.reportSlug &&
+              (
+                <div className="subHeading">
+                  <h2>
+                    {_.startCase(reportTypeListData.reportSlug)} ({' '}
+                    {reportTypeListData.startDate &&
+                      format(+reportTypeListData.startDate, DEFAULT_REPORT_DATE_FORMAT)}{' '}
+                    -{' '}
+                    {reportTypeListData.endDate &&
+                      format(+reportTypeListData.endDate, DEFAULT_REPORT_DATE_FORMAT)}
+                    )
+                  </h2>
+                </div>
+              )}
+            {reportTypeListData && reportTypeListData.reportSlug === FORMULATION_REPORT &&
+              (
+                <div className="table-responsive">
+                  <table className="table withoutStrips">
+                    <thead>
+                      <tr>
+                        <th>
+                          Product Id
+                        </th>
+                        <th>Product Name
+                        </th>
+                        <th>Product Created By
+                        </th>
+                        <th>Product Created On
+                        </th>
+                        <th>Formulation Name
+                        </th>
+                        <th>Formulation Created By
+                        </th>
+                        <th>Number of Formulation
+                        </th>
+                        <th>Last Updated Date
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reportTypeListData &&
+                        reportTypeListData.rowList && reportTypeListData.rowList.length > 0 ? (
+                        _.map(
+                          reportTypeListData.rowList,
+                          (reportTypeData: ReportAllRowData, index: number) => {
+                            const data: ReportSingleRowData | any = reportTypeData && reportTypeData.data;
+                            const LastUpdatedTime = data.lastUpdatedOn?.label && new Date(data.lastUpdatedOn?.label).getTime();
+                            const ProductCreatedOnTime = data.productCreatedOn?.label && new Date(data.productCreatedOn?.label).getTime();
+                            return (
+                              <tr key={index}>
+                                <td>
+                                  {data.productId?.label || '-'}
+                                </td>
+                                <Tooltip title={data.productName && data.productName?.label}>
+                                  <td>
+                                    <span className="productGroupOne">
+                                      {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
+                                    </span>
+                                  </td>
+                                </Tooltip>
+                                <td>
+                                  {data.productCreatedBy?.label || '-'}
+                                </td>
+                                <td>
+                                  {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
+                                </td>
+                                <Tooltip title={data.formulationName && data.formulationName?.label}>
+                                  <td>
+                                    <span className="productGroupOne">
+                                      {data.formulationName?.label || '-'}
+                                    </span>
+                                  </td>
+                                </Tooltip>
+                                <td>
+                                  {data.formulationCreatedBy?.label || '-'}
+                                </td>
+                                <td>
+                                  {data.numberOfFormulation?.label || '-'}
+                                </td>
+                                <td>
+                                  {format(LastUpdatedTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
+                                </td>
+                              </tr>
+                            );
+                          }
+                        )
+                      ) : (
+                        <tr>
+                          <td colSpan={8}>
+                            <div
+                              className={
+                                'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                              }
+                            >
+                              No Record Present
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default Reports;

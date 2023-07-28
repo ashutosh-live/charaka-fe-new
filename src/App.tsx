@@ -25,6 +25,7 @@ import {
 import { ChangePassword, EditProfile } from './Pages/User';
 import { Additives } from './Pages/Additives';
 import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
+import Reports from './Pages/Reports/Reports';
 
 const App = () => (
   <Routes>
@@ -88,6 +89,10 @@ const App = () => (
       {/* Additive Route Start*/}
       <Route path="/plants" element={<Plants />} />
       {/* Additive Route End*/}
+
+      {/* Reports Route Start*/}
+      <Route path="/reports" element={<Reports />} />
+      {/* Reports Route End*/}
 
       <Route path="*" element={<NotFound />} />
     </Route>
