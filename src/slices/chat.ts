@@ -121,10 +121,13 @@ export const chatSlice = createSlice({
             unreadCount: 0,
           };
         }
-        totalCount = totalCount + obj.unreadCount;
         return obj;
       });
+      updatedChatRoomList.map((obj) => {
+        totalCount = totalCount + obj.unreadCount;
+      });
       state.notificationCount = totalCount;
+      console.log('--> in getChatRoomList', totalCount);
       state.chatRoomList = updatedChatRoomList;
     },
     getActiveTabPropId: (state, action: PayloadAction<string>) => {
