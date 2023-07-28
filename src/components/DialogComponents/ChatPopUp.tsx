@@ -146,6 +146,7 @@ const ChatPopUp = () => {
           dispatch(setChatRoomIcon(response.data));
         }
       });
+      console.log('In chatPopup');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
