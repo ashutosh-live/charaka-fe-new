@@ -133,7 +133,7 @@ export const PrivateLayout = () => {
       });
     console.log('I am useEffect socket, chatRoomList, notificationCount');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, chatRoomList, notificationCount]);
+  }, [socket]);
 
   useEffect(() => {
     if (user) {
