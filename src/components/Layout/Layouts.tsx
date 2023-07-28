@@ -104,7 +104,10 @@ export const PrivateLayout = () => {
       query: { token: token },
     });
     dispatch(setSocketConnection(socketConnection));
-    socket && socket.emit('getChatRoomList');
+    socket &&
+      socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
   }, []);
 
   useEffect(() => {
