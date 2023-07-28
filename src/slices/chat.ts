@@ -123,6 +123,7 @@ export const chatSlice = createSlice({
         }
         return obj;
       });
+      console.log('*****', updatedChatRoomList);
       updatedChatRoomList.map((obj) => {
         totalCount = totalCount + obj.unreadCount;
       });
@@ -153,7 +154,7 @@ export const chatSlice = createSlice({
         // });
         //set latest message, unread count and latest time in chatRoomList
         const updatedChatRoomList = state.chatRoomList.map((obj) => {
-          console.log('---->', obj.userId.toString(), state.activeTabPropId);
+          //console.log('---->', obj.userId.toString(), state.activeTabPropId);
           // 👇️ if id equals 2, update country property
           if (obj.userId.toString() == state.activeTabPropId) {
             console.log('****>', obj.userId.toString(), state.activeTabPropId);

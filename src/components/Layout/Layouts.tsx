@@ -126,12 +126,9 @@ export const PrivateLayout = () => {
           dispatch(setLatestMessage(response.data));
         }
       });
-    console.log(
-      'I am useEffect socket, chatRoomList, notificationCount',
-      notificationCount
-    );
+    console.log('I am useEffect , notificationCount', notificationCount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, chatRoomList, notificationCount]);
+  }, [socket]);
 
   useEffect(() => {
     if (user) {
