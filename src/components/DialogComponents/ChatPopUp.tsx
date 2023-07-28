@@ -50,7 +50,8 @@ const ChatPopUp = () => {
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
-    !socket &&
+    if (!socket) {
+      console.log('I am in reconnection');
       dispatch(
         setSocketConnection(
           io(`${socketUrl}`, {
@@ -59,6 +60,8 @@ const ChatPopUp = () => {
           })
         )
       );
+    }
+
     // const socketConnection = io(`${socketUrl}`, {
     //   transports: ['websocket'],
     //   query: { token: token },
@@ -86,10 +89,10 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
-    socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        dispatch(setChatRoomList(response.data));
-      });
+    // socket &&
+    //   socket.on('getChatRoomList', (response: any) => {
+    //     dispatch(setChatRoomList(response.data));
+    //   });
 
     // socket &&
     //   socket.on('sendMessageToChatRoom', async (response: any) => {
