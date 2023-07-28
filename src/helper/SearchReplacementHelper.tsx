@@ -49,6 +49,7 @@ export interface ReplacementRecordInterface {
   foodCategoryValue: string;
   product_category_names: string[];
   food_category_names: string[];
+  ingrediantsList?:boolean
 }
 
 export interface SelectedReplacementDetailInterface {
@@ -501,7 +502,6 @@ export function GetFilteredReplacements(
       if (functionality_name) {
         functionalityName = functionality_name;
       }
-   
       if((plant)){
         plant_id = plant.plant_id;
         plant_name = (plant && plant.plant_name) ?? '';
@@ -531,6 +531,10 @@ export function GetFilteredReplacements(
         })
         // productCategoryValue = (additiveReplacementTags && additiveReplacementTags.productCategory && additiveReplacementTags.productCategory.name) ?? "";
         // foodCategoryValue = (additiveReplacementTags && additiveReplacementTags.foodCategory && additiveReplacementTags.foodCategory.name) ?? "";
+      }
+      if(plantExtractions)
+      {
+        plant_extraction_id = plantExtractions.id
       }
 
       if((plantPhysicochemicalProperties)){
