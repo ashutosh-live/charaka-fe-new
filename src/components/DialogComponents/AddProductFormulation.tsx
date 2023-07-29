@@ -734,8 +734,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-            +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
               measurement_type: "weight"
@@ -1021,7 +1020,7 @@ const AddProductFormulation = (props: Props) => {
         ['productId']: productId,
         approvedByUserId, conductedByUserId, preparationSteps,inference,objective, preparedByUserId,
         ...(isEdit ? {formulationResult} : null),
-        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog,is_tested_in_external_lab: val.is_tested_in_external_lab, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
+        formulationKPIData: isEdit ? kpis.map(val => {return {id: val.id, user_product_kpi_lookup_id: val.value, user_product_kpi_lookup_value: val.lookupValue, observation_log: val.observationLog,is_tested_in_external_lab: val.is_tested_in_external_lab,objective: val.objective, user_product_kpi_lookup_result: val.lookupResult}}) : kpis.map(val => val.value)
       };
 
       setReplacementGroupData(updatedData);
@@ -1322,23 +1321,7 @@ const AddProductFormulation = (props: Props) => {
                   {/* {
                     renderKPIValueField(val, index)
                   } */}
-                  {val.isQuantify ? <div className="col-md-6">
-
-<input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)}/>
-{/* <input value={val.observationLog} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="hidden" name="observationLog" /> */}
-</div> : 
-<div className="col-md-6">
-<Select
-                      value={val.lookupResult}
-                      placeholder={'KPI Result'}
-                      name="lookupResult"
-                      onChange={(e) => handleSelectKPI(e, index)}
-                      required={true}
-                      disabled={state.loading}
-                      options={[{label: 'Pass', value: 1}, {label: 'Fail', value: 0}]}
-                    />
-                    </div>
-                    }
+                 
                 </div>
               })
               :<MultipleSelect
@@ -1458,6 +1441,18 @@ const AddProductFormulation = (props: Props) => {
                 type={'error'}
               />
             </div>
+            <div className="form-outline mb-4 formInput col-sm-12">
+            <label className="form-label" htmlFor="form2Example1">
+               Objective
+                {/* <b className="text-danger m-lg-1">*</b> */}
+              </label>
+          <textarea className='w-100'
+          name={'objective'}
+          value={kpiDataProp.objective}
+          onChange={handleSelectProp}
+          className={`single-form-select d-block w-100`}
+          />
+        </div>
             <div className="form-outline mb-4 formInput col-sm-12">
             <label className="form-label" htmlFor="form2Example1">
                 Preparation Steps

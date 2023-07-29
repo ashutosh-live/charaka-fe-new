@@ -1055,7 +1055,7 @@ export const ProductFormulationLogs = () => {
              
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
-                <div className="form-outline mb-4 formInput col-sm-12">
+               <div className="form-outline mb-4 formInput col-sm-12">
                   <EditProductFormulationTable kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions}/>
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}

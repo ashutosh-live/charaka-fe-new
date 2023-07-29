@@ -414,6 +414,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                       Status
                     </th>}
                     <th className='text-end pe-4'>
+                      Created At
+                    </th>
+                    <th className='text-end pe-4'>
                       Actions
                     </th>
 
@@ -534,8 +537,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
                               </td>
                             }
+                            <td className="tableWorkflow">
+                             {new Date(grp.createAt).toISOString().substring(0, 10)}
+                            </td>
                             <td className="text-end tableWorkflow">
-                              <Link
+                            <Link
                                 to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
                                 className="tableBtn smallIcon cursor-pointer"
                               >
@@ -568,6 +574,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   }
                                 />
                               </Link>
+
                             </td>
                           </tr>
                         );
