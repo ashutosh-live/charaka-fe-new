@@ -58,8 +58,8 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
     return <>
     
     <div className="d-flex flex-wrap mb-4 align-items-center">
-          <h4 className="m-0">Formulation Trials</h4>
-          <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New Trial</button>
+          <h4 className="m-0">Sensory Evaluation Trials</h4>
+          <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New</button>
     </div>
 
     <div className="table-responsive">
@@ -71,8 +71,9 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
         </th>
         <th>KPI</th>
         <th>KPI Value</th>
-        <th>User</th>
-        <th>Entry By</th>
+        <th>Evaluated By</th>
+        <th>Username (external only)</th>
+        <th>Date</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -99,6 +100,9 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                 <td scope="col">
                   {val.sensory_evaluation_kpi_user_name || '-'} 
                 </td>
+                <td scope="col">
+                  {val.assessment_date && new Date(val.assessment_date).toISOString().substring(0, 10)} 
+                </td>                
                 <td colSpan={2} scope="col" >
               
                   <Link

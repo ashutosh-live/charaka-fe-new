@@ -290,11 +290,11 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
     }
       };
     return <>
-        <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Formulation Trial</h4>
+        <h4 className="my-4">{productFormulationTrialData ? 'Update' : 'Create'} Sensory Evaluation Trial</h4>
         <div className="row mt-4">
         <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
              <label className="form-label" htmlFor="form2Example1">
-                                Formulation done by user
+                                Evaluated by
                   </label>
              <Select
                value={state.userId}
@@ -316,7 +316,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
 
      <div className={`form-outline formInput col-sm-${sensoryKPI.length > 1 ? '5' : '6'}`}>
          <label className="form-label" htmlFor="form2Example1">
-              {'User Name'}
+              {'Username (external only)'}
          </label>
         <div className="formulationName">
            <input
