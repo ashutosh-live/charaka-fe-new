@@ -279,6 +279,7 @@ const AddProductFormulation = (props: Props) => {
     conductedByUserIdError: '',
     approvedByUserIdError: '',
     formulationResultError: '',
+    objectiveError:'',
     kpis: [],
     kpisError: ''
   }); 
@@ -1004,7 +1005,8 @@ const AddProductFormulation = (props: Props) => {
       conductedByUserIdError: '',
       approvedByUserIdError: '',
       formulationResultError: '',
-      kpisError: ''
+      kpisError: '',
+      objectiveError:''
     }));
     if (kpiDataProp.preparedByUserId === 0) {
       setkpiDataProp((prevState) => ({
@@ -1033,6 +1035,13 @@ const AddProductFormulation = (props: Props) => {
         kpisError: 'kpi.kpisError',
       }));
       error = true;
+    }
+    if (kpiDataProp.objective.trim().length < 100 ) {
+      setkpiDataProp((prevState) => ({
+            ...prevState,
+            objectiveError: 'formulationObjective.length',
+        }));
+        error = true;
     }
     return !error;
   }
@@ -1086,25 +1095,34 @@ const AddProductFormulation = (props: Props) => {
           })
         )
       } else{
-        if(updatedData){
-          if(state.comment && !state.commentError){
-            const updatedDataWithComment = {
-              ...updatedData,
-              ["comment"]: state.comment
-            }
-            if(!validate()) {return}
-              submit(updatedDataWithComment)
-          } else if(!nextStep){ 
-            setNextStep(!nextStep);
-          } else {
+        if(updatedData && state.comment)
+        {
+          const updatedDataWithComment = {
+            ...updatedData,
+            ["comment"]: state.comment
+          }
+          if(!validate()) {return}
+            submit(updatedDataWithComment)
+        }else{
+          if(kpiDataProp.objective && !kpiDataProp.objectiveError)
+          {
+   
+            debugger
+            if(!validate() ) {return}
+            submit(updatedData)
+          }else{
+            if(alertShow)
+           {
             dispatch(
               pushAlertMessage({
                 type: 'error',
                 message:
-                  'Log is required.',
+                  'objective is required.',
               })
             )
           }
+          }
+         
         }
       }
     } else {
@@ -1114,57 +1132,26 @@ const AddProductFormulation = (props: Props) => {
   const handleCommentChange = (comment: any) => {
     setState((prevState) => ({ ...prevState, comment: comment }));
   };
-  const resetErrorMessage = () => {
-    setState((prevState) => ({ ...prevState, commentError: '' }));
-  };
+ 
 
-  const handleIsTestSwitch = (event: boolean) => {
 
-  //  setToggle(!isTested)
-  };
-
-  const checkValidationError = () => {
-    let comment = state.comment;
-    comment = comment.replace(/\n/g, '');
-    comment = comment.split('<br>').join('');
-    comment = comment.split('&nbsp;').join('');
-    comment = comment.replace(/ style="[^"]*"/g, '');
-    comment = comment.split('<p></p>').join('');
-    comment = comment.split('<div></div>').join('');
-    comment = comment.split('<pre></pre>').join('');
-    comment = comment.split('<div></div>').join('');
-    comment = comment.split('<h1></h1>').join('');
-    comment = comment.split('<h2></h2>').join('');
-    comment = comment.split('<h3></h3>').join('');
-    comment = comment.split('<h4></h4>').join('');
-    comment = comment.split('<h5></h5>').join('');
-    comment = comment.split('<h6></h6>').join('');
+  const checkObjectiveValidationError = () => {
     let error = false;
-    if (comment.trim().length === 0) {
-      setState((prevState) => ({
-        ...prevState,
-        commentError: 'comment.required',
-      }));
-      error = true;
-    } else if (comment.trim().length < 100) {
-      setState((prevState) => ({
-        ...prevState,
-        commentError: 'comment.length',
-      }));
-      error = true;
+    if (kpiDataProp.objective.trim().length <100) {
+      setkpiDataProp((prevState) => ({
+            ...prevState,
+            objectiveError: 'formulationObjective.length',
+        }));
+        error = true;
     }
     return error;
-  };
+};
 
 
   const handleBack = () => {
     setNextStep(!nextStep);
   };
-  // const handleNext = () => {
-  //   if (!nextStep) {
-  //     setNextStep(!nextStep);
-  //   }
-  // };
+ 
   const handleNext = () => { 
     let totalPercentage =0;
     if(selectedOption === 'percentage')
@@ -1527,8 +1514,28 @@ const AddProductFormulation = (props: Props) => {
           className={`single-form-select d-block w-100`}
           />
         </div>
-            </div>
-            <label className="form-label fmtBold">Add Log</label>
+        </div>
+            <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                   Objective
+                  </label>
+                  <textarea
+                    rows="7"
+                    disabled={state.loading}
+                    className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''}`}
+                    name={'objective'}
+                    value={kpiDataProp.objective}
+                    onChange={handleSelectProp}
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('objective')}
+                  />
+                 <MessageAlertDiv
+                    message={kpiDataProp.objectiveError}
+                    type={'error'}
+                  />
+                </div>
+              {isEdit ? ( <>
+                <label className="form-label fmtBold">Add Log</label>
             <TinyMCEEditor
               value={state.comment}
               init={{
@@ -1543,23 +1550,21 @@ const AddProductFormulation = (props: Props) => {
                       element.style.borderColor = '#eee';
                     }
                   });
-                  editor.on('blur', function () {
-                    const element = editor.getContainer();
-                    if (element) {
-                      element.style.borderColor = 'red';
-                    }
-                  });
+                  // editor.on('blur', function () {
+                  //   const element = editor.getContainer();
+                  //   if (element) {
+                  //     element.style.borderColor = 'red';
+                  //   }
+                  // });
                 },
               }}
-              className={`error`}
-              onFocus={resetErrorMessage}
-              onBlur={checkValidationError}
+              // className={`error`}
               onEditorChange={handleCommentChange}
             />
-            <MessageAlertDiv
-              message={state.commentError}
-              type={'error'}
-            />
+              
+              </>):''}
+      
+         
           </div>
           :
           <>
