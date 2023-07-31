@@ -766,8 +766,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-            +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
               measurement_type: "weight"
@@ -829,8 +828,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-            +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additiveProductIds[event.currentTarget.name].weight,
               measurement_type: "weight",
