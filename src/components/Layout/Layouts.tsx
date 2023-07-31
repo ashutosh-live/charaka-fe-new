@@ -1,18 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  useLocation,
-  Navigate,
-  Outlet,
-  Link,
-  useNavigate,
-} from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { AUTH_STATUS, getProjectSettings, logout, openDialog } from '../../slices';
-import { closeSocketConnection } from '../../slices/chat';
+import {
+  AUTH_STATUS,
+  getProjectSettings,
+  logout,
+  openDialog,
+} from '../../slices';
+import {
+  clearStateAfterClose,
+  setChatRoomList,
+  setLatestMessage,
+  setSocketConnection,
+} from '../../slices/chat';
 import { Copyright, Footer } from '.';
 import * as Images from '../../assets/images';
-import { Base64Image, S3UserImage } from '../../helper';
+import { S3UserImage } from '../../helper';
 import { CHAT_POP_UP } from '../DialogComponents';
+import { io } from 'socket.io-client';
 
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -79,21 +84,51 @@ export const BaseLayout = () => {
 };
 
 export const PrivateLayout = () => {
-  const appName :string = 'charaka'; 
+  const appName = 'charaka';
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
   const [userFullName, setUserFullName] = useState<string>('');
-  let buttonRef = useRef<HTMLButtonElement>();
+  const buttonRef = useRef<HTMLButtonElement>();
   const authStatus = useAppSelector((state) => state.auth.status);
   const user = useAppSelector((state) => state.auth.userDetails);
   const location = useLocation();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const socketUrl = process.env.SOCKET_URL;
+  const token = useAppSelector((state) => state.auth.userDetails?.token);
+  const { notificationCount, socket, chatRoomList } = useAppSelector(
+    (state) => state.chat
+  );
 
   useEffect(() => {
-   dispatch(getProjectSettings({appName}));
+    dispatch(getProjectSettings({ appName }));
+    const socketConnection = io(`${socketUrl}`, {
+      transports: ['websocket'],
+      query: { token: token },
+    });
+    dispatch(setSocketConnection(socketConnection));
+    socketConnection && socketConnection.emit('getChatRoomList');
+    socketConnection &&
+      socketConnection.on('sendMessageToChatRoom', async (response: any) => {
+        if (!response.error) {
+          dispatch(setLatestMessage(response.data));
+        }
+      });
+  }, []);
 
-  }, [])
+  useEffect(() => {
+    socket &&
+      socket.on('getChatRoomList', (response: any) => {
+        dispatch(setChatRoomList(response.data));
+      });
+    socket &&
+      socket.on('sendMessageToChatRoom', async (response: any) => {
+        if (!response.error) {
+          dispatch(setLatestMessage(response.data));
+        }
+      });
+    console.log('I am useEffect , notificationCount', notificationCount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket]);
 
   useEffect(() => {
     if (user) {
@@ -115,6 +150,7 @@ export const PrivateLayout = () => {
     event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
   ) => {
     event.preventDefault();
+    dispatch(clearStateAfterClose());
     dispatch(logout());
   };
 
@@ -138,7 +174,6 @@ export const PrivateLayout = () => {
         options: {
           close: () => {
             setShowChatPopUp(false);
-            dispatch(closeSocketConnection());
           },
         },
       })
@@ -281,6 +316,11 @@ export const PrivateLayout = () => {
               <Link to="#">Privacy Policy</Link>
             </div>
             <div className="chat-icon">
+              {notificationCount > 0 && (
+                <div className="notification-count">
+                  <span>{notificationCount}</span>
+                </div>
+              )}
               <img
                 src={Images.ChatIcon}
                 alt=""
@@ -292,22 +332,6 @@ export const PrivateLayout = () => {
           </div>
         </div>
       </footer>
-      {/* {showChatPopUp && (
-            dispatch(
-              openDialog({
-                config: CONFIRMATION_BOX,
-                options: {
-                  confirmationText: 'Are you sure you want to revoke this email?',
-                  submit: () => {},
-                  close: () => setShowChatPopUp(false),
-                },
-              })
-            );
-        <ChatPopUp
-          showChatPopUp={showChatPopUp}
-          handleClose={() => setShowChatPopUp(false)}
-        />
-      )} */}
     </>
   );
 };
