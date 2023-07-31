@@ -1106,8 +1106,6 @@ const AddProductFormulation = (props: Props) => {
         }else{
           if(kpiDataProp.objective && !kpiDataProp.objectiveError)
           {
-   
-            debugger
             if(!validate() ) {return}
             submit(updatedData)
           }else{
