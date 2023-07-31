@@ -22,7 +22,7 @@ import * as Images from '../../assets/images';
 import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Camelize, encrypt, matchWords } from '../../helper';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate,useParams } from 'react-router-dom';
 import { ProductTeamMembers } from '../../slices/productTeamMembers';
 
 interface IObjectKeys {
@@ -38,6 +38,7 @@ interface IngredientProps extends IngredientInterface {
   selectedIngredient: number[];
   handleFeedbackModel: (ingredientName: string) => void;
   projectSettingsFlag: boolean;
+  plant_extraction_id:number;
 }
 
 interface IngredientListProps {
@@ -419,7 +420,15 @@ const RenderIngredient = (props: IngredientProps) => {
     selectedIngredient,
     handleFeedbackModel,
     projectSettingsFlag,
+    plant_extraction_id
   } = props;
+  const navigate = useNavigate();
+  const params = useParams();
+  const productId = +params.product_id;
+  
+  const handleSupClick = () => {
+    navigate(`/ingredientReplacementlist/${productId}/${id}`)
+  };
 
   return (
     <tr>
@@ -451,6 +460,7 @@ const RenderIngredient = (props: IngredientProps) => {
             "ingredient-list-green": "ingredient-list-green"}
             text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
+              {!isExistInDB && !plant_extraction_id ? <sup onClick={handleSupClick} className="sup-hover"><u>link plant preparation</u></sup> : ''}
             </span>
             {!isExistInDB && (
               <Tooltip title="Not available in our database">
