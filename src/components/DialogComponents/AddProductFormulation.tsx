@@ -1117,7 +1117,7 @@ const AddProductFormulation = (props: Props) => {
               pushAlertMessage({
                 type: 'error',
                 message:
-                  'objective is required.',
+                  'Objective is required.',
               })
             )
           }
