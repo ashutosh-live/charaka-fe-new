@@ -1095,32 +1095,23 @@ const AddProductFormulation = (props: Props) => {
           })
         )
       } else{
-        if(updatedData && state.comment)
-        {
+        if (updatedData && state.comment) {
           const updatedDataWithComment = {
             ...updatedData,
-            ["comment"]: state.comment
+            ["comment"]: state.comment,
+          };
+          if (!validate()) return;
+          submit(updatedDataWithComment);
+        } else {
+          if (kpiDataProp.objective && !kpiDataProp.objectiveError) {
+            if (!validate()) return;
+            submit(updatedData);
+          } else if (alertShow) {
+            dispatch(pushAlertMessage({
+              type: 'error',
+              message: 'Objective is required.',
+            }));
           }
-          if(!validate()) {return}
-            submit(updatedDataWithComment)
-        }else{
-          if(kpiDataProp.objective && !kpiDataProp.objectiveError)
-          {
-            if(!validate() ) {return}
-            submit(updatedData)
-          }else{
-            if(alertShow)
-           {
-            dispatch(
-              pushAlertMessage({
-                type: 'error',
-                message:
-                  'Objective is required.',
-              })
-            )
-          }
-          }
-         
         }
       }
     } else {
