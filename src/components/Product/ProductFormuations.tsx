@@ -419,7 +419,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                     {checkStatusTeamLead && <th >
                       Status
                     </th>}
-                    <th className='text-end pe-4'>
+                    <th>
                       Created At
                     </th>
                     <th className='text-end pe-4'>
