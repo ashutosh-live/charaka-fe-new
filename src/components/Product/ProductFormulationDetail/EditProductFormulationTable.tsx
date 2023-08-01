@@ -41,6 +41,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                     <th className="text-left">Sr. no</th>
                     <th className="text-center">KPI Name</th>
                     <th className="text-center">KPI Value</th>
+                    <th className="text-center">KPI Result</th>
                     <th className="text-center">Observation Log</th>
                     <th className="text-end" style={{minWidth: "200px"}}>Tested by an external lab</th>
                 </tr>
@@ -65,7 +66,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                     </div>
                                 </td>
                                 <td scope="col" className="text-center">
-                                    {el.isQuantify ? (
+                                  
                                         <div>
                                             <input
                                                 value={el.lookupValue}
@@ -77,7 +78,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 onChange={(e) => handleSelectKPI(e, index)}
                                             />
                                         </div>
-                                    ) : (
+                                </td>
+                                <td scope="col" className="text-center">
                                         <div>
                                             <Select
                                                 value={el.lookupResult}
@@ -92,7 +94,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 ]}
                                             />
                                         </div>
-                                    )}
+                                   
                                 </td>
                                 <td scope="col" className="text-center">
                                     {

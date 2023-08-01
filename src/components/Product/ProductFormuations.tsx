@@ -18,7 +18,9 @@ import {
   GetProductFormulations,
   UpdateProductFormulation,
   AddDuplicateProductFormulation,
-  productWorkflowStatus
+  productWorkflowStatus,
+  startAnimation,
+  stopAnimation
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -155,6 +157,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         config: configSettings,
         options: {
           submit: async (formulationData: any) => {
+            await dispatch(startAnimation());
             formulationData && editGroup.formulationId
               ? await dispatch(
                 UpdateProductFormulation(
@@ -167,7 +170,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 CreateProductFormulation(productId, formulationData)
               );
             await dispatch(GetProductFormulations(productId));
-
+            await dispatch(stopAnimation());
             setEditFormulation({
               formulationData: {},
               formulationName: '',
@@ -268,7 +271,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         options: {
           confirmationText: `Are you sure you want to delete ${formulationName} ?`,
           submit: async () => {
-            dispatch(DeleteProductFormulation(productId, formulationId));
+            await dispatch(startAnimation());
+            await dispatch(DeleteProductFormulation(productId, formulationId));
+            await dispatch(stopAnimation());
           },
         },
       })
@@ -285,13 +290,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         config: Formulation_Status,
         options: {
           submit: async (data: any) => {
+            await dispatch(startAnimation());
             await dispatch(productWorkflowStatus(productId, product_formulation_id, data, (response: any) => {
               if (!!response) {
                 dispatch(GetProductFormulations(productId));
                 closeDialogBox();
               }
             }))
-
+            await dispatch(stopAnimation());
           }
         },
       })
@@ -414,6 +420,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                       Status
                     </th>}
                     <th className='text-end pe-4'>
+                      Created At
+                    </th>
+                    <th className='text-end pe-4'>
                       Actions
                     </th>
 
@@ -534,8 +543,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
                               </td>
                             }
+                            <td className="tableWorkflow">
+                             {new Date(grp.createAt).toISOString().substring(0, 10)}
+                            </td>
                             <td className="text-end tableWorkflow">
-                              <Link
+                            <Link
                                 to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
                                 className="tableBtn smallIcon cursor-pointer"
                               >
@@ -568,6 +580,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   }
                                 />
                               </Link>
+
                             </td>
                           </tr>
                         );
