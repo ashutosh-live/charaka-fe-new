@@ -1245,17 +1245,17 @@ const AddProductFormulation = (props: Props) => {
     let updatedArray
     if (additivePlantReplacementIds[id]) {
       if (toggle) {
-        const { weight } = additivePlantReplacementIds[id];
+        const { weight,measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId },
+          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId ,...(measurement_type && { measurement_type })},
         };
       }
       else {
-        const { percent } = additivePlantReplacementIds[id];
+        const { percent,measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId },
+          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId,...(measurement_type && { measurement_type }) },
         };
       }
 
@@ -1584,7 +1584,6 @@ const AddProductFormulation = (props: Props) => {
 
                   </tr>
                 </thead>
-
                 <tbody>
                   {replacementGroupList && replacementGroupList.length > 0 && (
                     <>
