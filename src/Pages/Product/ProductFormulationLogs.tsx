@@ -729,15 +729,17 @@ export const ProductFormulationLogs = () => {
     let data1 = [], data2 = [];
     if (productFormulationData && productFormulationData.isReplacementGroupExist) {
       data1 = productFormulationData.formulationData
-        .map((formulationDt) => {
-          const groupIndex = replacementGroupList.findIndex(
-            (item) => item.groupId === formulationDt.groupId
-            );
-            const gData = replacementGroupList[groupIndex];  
-          return groupIndex > -1
-            ? {
+      .map((formulationDt) => {
+        const groupIndex = replacementGroupList.findIndex(
+          (item) => item.groupId === formulationDt.groupId
+        );
+        const gData = replacementGroupList[groupIndex];
+        return groupIndex > -1
+          ? {
               groupName: formulationDt.replacementGroupName,
-              groupPercentage: formulationDt.percentage,
+              groupPercentage: !!formulationDt.weight ?formulationDt.weight :formulationDt.percentage,
+              measurement_type: formulationDt.measurement_type,
+              groupId:gData.groupId,
               data: replacementData.reduce((acc, rData) => {
                 const rgData = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
@@ -748,15 +750,31 @@ export const ProductFormulationLogs = () => {
                   // return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
               }, []),
             }
-            : null;
-        })
-        .filter((val) => val)
-        .map((val) => {
-
-          if (val) {
-            return val.data;
-          }
-        });
+          : null;
+      })
+      .filter((val) => val)
+      .map((val) => {
+        if (val.measurement_type ==="percentage") {
+          return [
+            {
+              percentage: val.groupPercentage,
+              groupName: val.groupName,
+              groupId: val.groupId,
+            },
+            ...val.data,
+          ];
+        }else{
+          return [
+            {
+              weight: val.groupPercentage,
+              groupName: val.groupName,
+              groupId: val.groupId,
+            },
+            ...val.data,
+          ];
+        }
+      });
+    
     }
     if (productFormulationData &&
       productFormulationData.isReplacementExist) {
@@ -813,25 +831,24 @@ export const ProductFormulationLogs = () => {
       
             {
               data.map((val, index) => {
-                const  lengthOfNumberAfterFixedSplit = val?.percentage.toString().split('.').length
+                const  lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length
 
                 if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) 
                 {
                   val.percentage =  parseInt(val.percentage).toFixed(1)
                 }
-              
-                
+
                 return <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
-                    {val?.groupId ? `${val?.groupName} ${val?.name}` : val?.plantName}
+                    {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name:''}` : val?.plantName}
                   </td>
                   <td>
                     {val?.plantForm ? val?.plantForm : '-'}
                   </td>
                   <td>
-                 
-                    {val?.measurement_type === "percentage" ? val?.percentage : val?.measurement_type === "weight" ? val?.weight : ""}
+                   { productFormulationData?.toggle ? Number(val?.weight).toFixed(3) :val?.percentage }
+                    {/* {!productFormulationData?.toggle ? val?.percentage : productFormulationData?.toggle ? val?.weight : ""} */}
                   </td>
                 </tr>
               })
