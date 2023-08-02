@@ -57,7 +57,6 @@ const AddGroup = ({
       size: file.size,
       chatRoomId: chatRoomUser.chatRoomId,
     }));
-    console.log(chatRoomIconFile[0]);
     dispatch(saveChatRoomIcon(socket, chatRoomIconFile[0]));
   };
   return (
@@ -168,15 +167,16 @@ const AddGroup = ({
                           : 'status-badge'
                       }
                     >
-                      {chatGrp.profilePic != '' && chatGrp.profilePic != null && (
-                        <S3UserImage
-                          user={{
-                            id: chatGrp.userId,
-                            profileImage: chatGrp.profilePic,
-                          }}
-                          className="img-fluid"
-                        />
-                      )}
+                      {chatGrp.profilePic != '' &&
+                        chatGrp.profilePic != null && (
+                          <S3UserImage
+                            user={{
+                              id: chatGrp.userId,
+                              profileImage: chatGrp.profilePic,
+                            }}
+                            className="img-fluid"
+                          />
+                        )}
                       {(chatGrp.profilePic == '' ||
                         chatGrp.profilePic == null) && (
                         <img src={Images.UserImage} alt="" className="" />

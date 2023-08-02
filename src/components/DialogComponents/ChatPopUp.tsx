@@ -41,32 +41,43 @@ const ChatPopUp = () => {
     chatRoomDetails,
     sendAttachments,
     sendMessageStatus,
-    chatRoomIcon,
+    socket,
   } = useAppSelector((state) => state.chat);
   const chatScroll = useRef<HTMLDivElement>(null);
-  const [socket, setSocket] = useState<any>(null);
+  //const [socket, setSocket] = useState<any>(null);
   const [showUploadContainer, setShowUploadContainer] = useState(false);
   const [addPeople, setAddPeople] = useState<boolean>(false);
   const [showGrpDetails, setShowGrpDetails] = useState<boolean>(false);
 
   useEffect(() => {
-    const socketConnection = io(`${socketUrl}`, {
-      transports: ['websocket'],
-      query: { token: token },
-    });
+    if (!socket) {
+      console.log('I am in reconnection');
+      dispatch(
+        setSocketConnection(
+          io(`${socketUrl}`, {
+            transports: ['websocket'],
+            query: { token: token },
+          })
+        )
+      );
+    }
 
-    setSocket(socketConnection);
-    dispatch(setSocketConnection(socketConnection));
-
-    socketConnection.on('onlineUsersList', (response: any) => {
-      dispatch(setOnlineUsers(response.data));
-    });
-    socketConnection
-      .emit('getChatRoomList')
-      .on('getChatRoomList', (response: any) => {
+    // const socketConnection = io(`${socketUrl}`, {
+    //   transports: ['websocket'],
+    //   query: { token: token },
+    // });
+    // setSocket(socketConnection);
+    //dispatch(setSocketConnection(socketConnection));
+    socket &&
+      socket.on('onlineUsersList', (response: any) => {
+        dispatch(setOnlineUsers(response.data));
+      });
+    socket &&
+      socket.emit('getChatRoomList').on('getChatRoomList', (response: any) => {
         dispatch(setChatRoomList(response.data));
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -78,19 +89,19 @@ const ChatPopUp = () => {
   }, [chatRoomDetails, chatRoomList, activeTabPropId, socket]);
 
   useEffect(() => {
-    socket &&
-      socket.on('getChatRoomList', (response: any) => {
-        dispatch(setChatRoomList(response.data));
-      });
+    // socket &&
+    //   socket.on('getChatRoomList', (response: any) => {
+    //     dispatch(setChatRoomList(response.data));
+    //   });
 
-    socket &&
-      socket.on('sendMessageToChatRoom', async (response: any) => {
-        if (!response.error) {
-          setShowUploadContainer(false);
-          dispatch(setLatestMessage(response.data));
-          scrollToMyRef();
-        }
-      });
+    // socket &&
+    //   socket.on('sendMessageToChatRoom', async (response: any) => {
+    //     if (!response.error) {
+    //       setShowUploadContainer(false);
+    //       dispatch(setLatestMessage(response.data));
+    //       scrollToMyRef();
+    //     }
+    //   });
 
     socket &&
       socket.on('createNewGroup', (response: any) => {
@@ -131,11 +142,11 @@ const ChatPopUp = () => {
 
     socket &&
       socket.on('changeGroupImage', (response: any) => {
-        console.log(response.data);
         if (response.data) {
           dispatch(setChatRoomIcon(response.data));
         }
       });
+      console.log('In chatPopup');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 

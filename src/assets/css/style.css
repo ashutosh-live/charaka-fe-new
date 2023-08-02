@@ -39,7 +39,7 @@ a.view-all {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 999;
+  z-index: 9999;
 }
 
 .loading-overlay img {
@@ -809,6 +809,15 @@ footer a {
   color: #4f4f4f;
 }
 
+.inner-section .report-datepicker input[type='text'] {
+  width: 100%;
+  border: 1px solid #bdbdbd;
+  padding: 8px 40px 8px 18px;
+}
+
+.inner-section .report-datepicker .react-datepicker-wrapper {
+  width: 100%;
+}
 .search-form img {
   position: absolute;
   right: 30px;
@@ -928,18 +937,18 @@ footer a {
   box-shadow: none !important;
   padding: 0 20px;
 }
-.add-product-outer .formInput .css-13cymwt-control ,.add-product-outer .formInput .css-t3ipsp-control
-{
+.add-product-outer .formInput .css-13cymwt-control,
+.add-product-outer .formInput .css-t3ipsp-control {
   border: 1px solid #bdbdbd;
-    box-sizing: border-box;
-    border-radius: 250px;
-    background: #fff;
-    min-height: 40px;
-    box-shadow: none !important;
-    padding: 0 1px 0 12px;
+  box-sizing: border-box;
+  border-radius: 250px;
+  background: #fff;
+  min-height: 40px;
+  box-shadow: none !important;
+  padding: 0 1px 0 12px;
 }
-.add-product-outer  .formInput .css-13cymwt-control input[type='text'] , .add-product-outer  .formInput .css-t3ipsp-control input[type='text']
-{
+.add-product-outer .formInput .css-13cymwt-control input[type='text'],
+.add-product-outer .formInput .css-t3ipsp-control input[type='text'] {
   height: auto !important;
 }
 .small-btn {
@@ -961,8 +970,7 @@ footer a {
 {
   border-width: 1px !important;
 } */
-.inner-section .sensory-container input[type='text']
-{
+.inner-section .sensory-container input[type='text'] {
   padding: 10px 18px 10px 18px;
 }
 
@@ -992,7 +1000,7 @@ footer a {
 .btn-primary {
   padding: 8px 35px;
   border-radius: 30px;
-  background: #5e8e22 ;
+  background: #5e8e22;
   font-weight: 700;
   font-size: 14px;
   line-height: 20px;
@@ -1000,7 +1008,7 @@ footer a {
   border: 1px solid #5e8e22;
 }
 
-.btn-primary.btn-outline{
+.btn-primary.btn-outline {
   color: #5e8e22;
   background-color: transparent;
 }
@@ -1381,8 +1389,7 @@ hr {
   align-items: center;
   margin-bottom: 15px;
 }
-.date-picker-tags  h6
-{
+.date-picker-tags h6 {
   font-weight: bold;
   margin-right: 10px;
 }
@@ -1442,54 +1449,54 @@ hr {
   padding: 0.5rem 1rem;
   vertical-align: middle;
 }
-.addTables td .firstDiv{
-  display:block; 
+.addTables td .firstDiv {
+  display: block;
   margin-bottom: 5px;
 }
-.addTables td .firstDiv:last-child{
-  margin-bottom:0px;  
+.addTables td .firstDiv:last-child {
+  margin-bottom: 0px;
 }
-.addTables td .firstDiv label{
+.addTables td .firstDiv label {
   display: inline-block;
   margin-right: 10px;
   font-weight: 400;
   color: #000;
 }
-.addTables td .firstDiv span{
-  display:inline-block;   
-  font-weight:400;  
-  color:#666666;
+.addTables td .firstDiv span {
+  display: inline-block;
+  font-weight: 400;
+  color: #666666;
 }
 .table tr:nth-child(odd) td {
   background: #f4f5f7;
 }
-.heading-small-New{
-  float:left;
-  width:100%;   
+.heading-small-New {
+  float: left;
+  width: 100%;
   margin-bottom: 10px;
 }
-.heading-small-New .firstHead{
-  float:left;
-  width:100%;    
-  margin-bottom:0px; 
+.heading-small-New .firstHead {
+  float: left;
+  width: 100%;
+  margin-bottom: 0px;
 }
-.heading-small-New .firstHead strong{
+.heading-small-New .firstHead strong {
   display: inline-block;
   font-size: 14px;
   margin-right: 10px;
 }
-.heading-small-New .firstHead span{
-  display:inline-block;
-  font-size:14px;  
+.heading-small-New .firstHead span {
+  display: inline-block;
+  font-size: 14px;
 }
-.heading-small-New .secHead strong{
+.heading-small-New .secHead strong {
   display: inline-block;
   font-size: 14px;
   margin-right: 10px;
 }
-.heading-small-New .secHead span{
-  display:inline-block;
-  font-size:14px;  
+.heading-small-New .secHead span {
+  display: inline-block;
+  font-size: 14px;
 }
 .red {
   color: rgba(251, 2, 2, 1);
@@ -2331,17 +2338,17 @@ span.addList:hover {
 .addGroupTable .table tbody tr td {
   vertical-align: middle;
 }
-.addGroupTable .table tbody tr td .firstDiv{
-  display:block; 
+.addGroupTable .table tbody tr td .firstDiv {
+  display: block;
   margin-left: -7px;
 }
-.addGroupTable .table tbody tr td .firstDiv label{
+.addGroupTable .table tbody tr td .firstDiv label {
   display: inline-block;
   margin-right: 0;
   font-weight: 600;
   background: #efefef;
-  padding:5px 15px;
-  border-radius: 15px; 
+  padding: 5px 15px;
+  border-radius: 15px;
 }
 .addGroupTable .table tbody tr td:first-child input[type='checkbox'] {
   margin-top: 5px;
@@ -2595,7 +2602,6 @@ span.addList:hover {
   top: 12px;
   pointer-events: none;
 }
-
 
 .searchBoxNEw .search-btn {
   position: absolute;
@@ -3477,9 +3483,8 @@ th.mw-170px {
 .multi-select-tag .css-1s2u09g-control,
 .multi-select-tag .css-1pahdxg-control,
 .multi-form-select .css-1s2u09g-control,
-.multi-form-select .css-1pahdxg-control ,
-.single-form-select .css-1s2u09g-control
-{
+.multi-form-select .css-1pahdxg-control,
+.single-form-select .css-1s2u09g-control {
   border-radius: 50px !important;
   font-weight: 400 !important;
   font-size: 16px !important;
@@ -6968,16 +6973,15 @@ label.disabled {
   margin-left: auto;
   max-width: 235px;
 }
-.opacity-0 
-{
+.opacity-0 {
   opacity: 0;
 }
 
-.plus-icon{
+.plus-icon {
   height: 25px;
 }
 
-.feedback-icon{
+.feedback-icon {
   height: 17px;
 }
 
@@ -6992,49 +6996,48 @@ label.disabled {
 .ingredient-list-pink {
   color: #e97b8e;
   padding: 5px;
-  border-radius:5px;
+  border-radius: 5px;
 }
 .ingredient-list-green {
   color: #5e8e22;
   padding: 5px;
-  border-radius:5px;
+  border-radius: 5px;
 }
 .ingredient-list-black {
   color: black;
   padding: 5px;
-  border-radius:5px;
+  border-radius: 5px;
 }
 .ingredient-list-blue {
   color: #045a97;
   padding: 5px;
-  border-radius:5px;
+  border-radius: 5px;
 }
-.table-responsive .table .custom-group-btn{
+.table-responsive .table .custom-group-btn {
   color: #5e8e22;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 20px;
-    text-transform: none;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  text-transform: none;
 }
-.table-responsive .table .custom-group-btn:focus{
+.table-responsive .table .custom-group-btn:focus {
   color: #5e8e22;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 20px;
-    text-transform: none;
-    outline: none;
-    box-shadow: none;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  text-transform: none;
+  outline: none;
+  box-shadow: none;
 }
-.table-responsive .table .custom-group-btn:disabled{
+.table-responsive .table .custom-group-btn:disabled {
   color: #6c7487bf;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 20px;
-    text-transform: none;
-    outline: none;
-    box-shadow: none;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  text-transform: none;
+  outline: none;
+  box-shadow: none;
 }
-
 
 .productGroup {
   max-width: 220px;
@@ -7068,33 +7071,28 @@ label.disabled {
   cursor: pointer;
   color: #aaa;
 }
-.hand:hover
-{
+.hand:hover {
   color: #dc3545;
 }
 .Upimg {
   position: sticky;
   top: 100px;
 }
-.kpibox
-{
+.kpibox {
   margin: 0;
   background: #f3f3f375;
   padding: 10px 0;
-  
 }
-.kpibox-outer
-{
+.kpibox-outer {
   margin-bottom: 20px;
 }
-.kpibox + .kpibox
-{
+.kpibox + .kpibox {
   border-top: 1px solid #e5e5e566;
 }
 
 table.withoutStripsSensory {
-  padding: .5rem .5rem;
-  background-color:  #ebebeb;
+  padding: 0.5rem 0.5rem;
+  background-color: #ebebeb;
   border-bottom-width: 1px;
   box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg);
 }
@@ -7105,15 +7103,13 @@ table.withoutStripsSensory {
   border-radius: 7px;
 }
 
-@media (min-width: 576px){
+@media (min-width: 576px) {
   .sensoryForm .modal-dialog {
     max-width: 770px;
   }
 }
 
-
-.weight-percentage
-{
+.weight-percentage {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -7123,14 +7119,12 @@ table.withoutStripsSensory {
   gap: 10px;
 }
 
-.input-box input 
-{
+.input-box input {
   pointer-events: none;
   opacity: 0.5;
   border: 1px solid #cccccc;
 }
-.input-box input.active 
-{
+.input-box input.active {
   pointer-events: inherit;
   opacity: 1;
   border-color: #707070;
@@ -7150,7 +7144,8 @@ table.withoutStripsSensory {
   overflow: hidden;
 }
 
-.custom_formulation_radio label,.custom_formulation_radio .form-check {
+.custom_formulation_radio label,
+.custom_formulation_radio .form-check {
   margin: 0;
   height: 100%;
   display: flex;
@@ -7175,7 +7170,7 @@ table.withoutStripsSensory {
   cursor: pointer;
 }
 
-.custom_formulation_radio .form-check input[type="radio"]:checked + label {
+.custom_formulation_radio .form-check input[type='radio']:checked + label {
   background: #92c321;
   color: #fff;
 }
@@ -7191,21 +7186,21 @@ table.withoutStripsSensory {
   display: flex;
   flex: 0 0 100%;
 }
-.upload_video_wrap{
+.upload_video_wrap {
   display: flex;
   flex-direction: column;
-  }
-.upload_video_wrap iframe{
-    margin-top: 10px;
-  }
+}
+.upload_video_wrap iframe {
+  margin-top: 10px;
+}
 .tableWorkflow {
-    min-width: 120px;
-  }
- .workflowStatus {
+  min-width: 120px;
+}
+.workflowStatus {
   height: 28px;
   border-radius: 8px;
-  background-color: #F5FEF9;
-  color: #5e8e22;;
+  background-color: #f5fef9;
+  color: #5e8e22;
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 0;
@@ -7230,7 +7225,7 @@ table.withoutStripsSensory {
 .date-picker-tags {
   display: none;
   width: 100%;
-    margin-top: 10px;
+  margin-top: 10px;
 }
 .form-outer {
   display: flex;
@@ -7249,25 +7244,11 @@ button.filter-icon {
   display: flex;
 }
 
-.approvedWorkFlow{
-  height: 28px;
-    border-radius: 8px;
-    background-color: #F5F8FF;
-    color: #004EFF;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 0;
-    line-height: 28px;
-    display: inline-block;
-    text-align: center;
-    padding: 0 10px !important;
-    max-width: 100%;
-}
-.rejectWorkFlow{
+.approvedWorkFlow {
   height: 28px;
   border-radius: 8px;
-  background-color: #FFF3F6;
-  color: #EB557B;
+  background-color: #f5f8ff;
+  color: #004eff;
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 0;
@@ -7277,11 +7258,25 @@ button.filter-icon {
   padding: 0 10px !important;
   max-width: 100%;
 }
-.duplicateFormulation{
+.rejectWorkFlow {
+  height: 28px;
+  border-radius: 8px;
+  background-color: #fff3f6;
+  color: #eb557b;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 28px;
+  display: inline-block;
+  text-align: center;
+  padding: 0 10px !important;
+  max-width: 100%;
+}
+.duplicateFormulation {
   color: #5e8e22;
 }
 
-.date-picker-trail{
+.date-picker-trail {
   margin-left: auto;
   display: flex;
   gap: 10px;
@@ -7300,4 +7295,152 @@ button.filter-icon {
   line-height: 22px;
   height: 40px;
   color: #4f4f4f;
+}
+
+.reportDownloadIcon {
+  gap: 5px;
+  color: #6a7587;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 19px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.reportDownloadIcon .imghover {
+  display: none;
+}
+.reportDownloadIcon:hover .imgFirst {
+  display: none;
+}
+.reportDownloadIcon:hover .imghover {
+  display: block;
+}
+.react-datepicker__day--keyboard-selected:hover,
+.react-datepicker__month-text--keyboard-selected:hover,
+.react-datepicker__quarter-text--keyboard-selected:hover,
+.react-datepicker__year-text--keyboard-selected:hover {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__month-text--keyboard-selected,
+.react-datepicker__quarter-text--keyboard-selected,
+.react-datepicker__year-text--keyboard-selected {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--in-selecting-range:not(
+    .react-datepicker__day--in-range,
+    .react-datepicker__month-text--in-range,
+    .react-datepicker__quarter-text--in-range,
+    .react-datepicker__year-text--in-range
+  ),
+.react-datepicker__month-text--in-selecting-range:not(
+    .react-datepicker__day--in-range,
+    .react-datepicker__month-text--in-range,
+    .react-datepicker__quarter-text--in-range,
+    .react-datepicker__year-text--in-range
+  ),
+.react-datepicker__quarter-text--in-selecting-range:not(
+    .react-datepicker__day--in-range,
+    .react-datepicker__month-text--in-range,
+    .react-datepicker__quarter-text--in-range,
+    .react-datepicker__year-text--in-range
+  ),
+.react-datepicker__year-text--in-selecting-range:not(
+    .react-datepicker__day--in-range,
+    .react-datepicker__month-text--in-range,
+    .react-datepicker__quarter-text--in-range,
+    .react-datepicker__year-text--in-range
+  ) {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--selected:hover,
+.react-datepicker__day--in-selecting-range:hover,
+.react-datepicker__day--in-range:hover,
+.react-datepicker__month-text--selected:hover,
+.react-datepicker__month-text--in-selecting-range:hover,
+.react-datepicker__month-text--in-range:hover,
+.react-datepicker__quarter-text--selected:hover,
+.react-datepicker__quarter-text--in-selecting-range:hover,
+.react-datepicker__quarter-text--in-range:hover,
+.react-datepicker__year-text--selected:hover,
+.react-datepicker__year-text--in-selecting-range:hover,
+.react-datepicker__year-text--in-range:hover {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__day--selected,
+.react-datepicker__day--in-selecting-range,
+.react-datepicker__day--in-range,
+.react-datepicker__month-text--selected,
+.react-datepicker__month-text--in-selecting-range,
+.react-datepicker__month-text--in-range,
+.react-datepicker__quarter-text--selected,
+.react-datepicker__quarter-text--in-selecting-range,
+.react-datepicker__quarter-text--in-range,
+.react-datepicker__year-text--selected,
+.react-datepicker__year-text--in-selecting-range,
+.react-datepicker__year-text--in-range {
+  background-color: #5e8e22 !important;
+  color: #fff !important;
+}
+.react-datepicker__close-icon {
+  cursor: pointer !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  padding: 0 6px 0 0 !important;
+  position: absolute !important;
+  top: 0px !important;
+  right: 3px !important;
+  height: 100% !important;
+  display: table-cell !important;
+  vertical-align: middle !important;
+}
+
+.react-datepicker__close-icon::after {
+  cursor: pointer !important;
+  background-color: transparent !important;
+  color: #707070 !important;
+  border-radius: 50% !important;
+  height: 20px !important;
+  width: 20px !important;
+  padding: 0px !important;
+  font-size: 29px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  display: table-cell !important;
+  vertical-align: middle !important;
+  content: '×' !important;
+}
+.sup-hover {
+  cursor: pointer;
+  padding-left: 2px;
+}
+.notification-count {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #ff3366;
+  border-radius: 50px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  z-index: 99;
+}
+.notification-count span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  color: #fff;
+  font-weight: 400;
+  font-size: 11px;
 }

@@ -17,6 +17,8 @@ import {
   DeletePlantReplacementGroup,
   UpdateReplacementGroup,
   AddDuplicateReplacementGroups,
+  startAnimation,
+  stopAnimation,
 } from '../../slices';
 import { Button, Tooltip } from '@mui/material';
 
@@ -81,6 +83,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
         config: configSettings,
         options: {
           submit: async (replacementGrpData: any) => {
+            await dispatch(startAnimation());
             replacementGrpData && editGroup.groupId
               ? await dispatch(
                   UpdateReplacementGroup(
@@ -93,7 +96,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                   CreateReplacementGroup(productId, replacementGrpData)
                 );
             await dispatch(GetPlantReplacementGroups(productId));
-
+            await dispatch(stopAnimation());
             setCurrentEditGroup({
               groupData: {},
               groupName: '',
@@ -173,7 +176,9 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
         options: {
           confirmationText: `Are you sure you want to delete ${groupName} ?`,
           submit: async () => {
-            dispatch(DeletePlantReplacementGroup(productId, groupId));
+            await dispatch(startAnimation());
+            await dispatch(DeletePlantReplacementGroup(productId, groupId));
+            await dispatch(stopAnimation());
           },
         },
       })

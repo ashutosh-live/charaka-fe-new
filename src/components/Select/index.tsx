@@ -8,7 +8,7 @@ type OptionType = {
 };
 
 export interface ReactSelectInterface {
-  target: { name: string | null; value: number | string | null };
+  target: { name: any; value: number | string | null };
 }
 
 type Props = {
@@ -20,6 +20,8 @@ type Props = {
   required?: boolean;
   disabled?: boolean;
   onChange: (event: any) => void;
+  onFocus?: (event: any) => void;
+  onBlur?: (event: any) => void;
 };
 
 const Select = (props: Props) => {
