@@ -743,19 +743,11 @@ export const ProductFormulationLogs = () => {
               data: replacementData.reduce((acc, rData) => {
                 const rgData = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
-                    additivesPlantReplacementId ===
-                    rData.additives_plant_replacement_id
-                );
-                if (rgData) {
-                  acc.push({
-                    ...rData,
-                    ...rgData,
-                    formulationName: formulationDt.formulationName,
-                    weight: formulationDt.weight,
-                    measurement_type: formulationDt.measurement_type,
-                  });
-                }
-                return acc;
+                  additivesPlantReplacementId ===
+                  rData.additives_plant_replacement_id
+                  );
+                  return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
+                  // return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
               }, []),
             }
           : null;
