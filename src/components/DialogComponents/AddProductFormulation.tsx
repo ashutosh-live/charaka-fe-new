@@ -1008,7 +1008,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective ||kpiDataProp.objective.trim().length < 100) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',

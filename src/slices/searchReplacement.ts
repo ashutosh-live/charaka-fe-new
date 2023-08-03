@@ -991,9 +991,13 @@ export const GetReplacementGroupLog =
   };
 ///
 export const GetProductFormulations =
-  (productId: number, callback?: Function) => async (dispatch: AppDispatch) => {
+  (productId: number,formulationResult?:number |null,
+    tags?:string|null, callback?: Function) => async (dispatch: AppDispatch) => {
+    
     const response: any = await SearchReplacementService.GetProductFormulations(
-      productId
+      productId,
+      formulationResult,
+      tags
     );
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -1015,7 +1019,7 @@ export const DeleteProductFormulation =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       callback && callback();
     } else {
-      dispatch(GetProductFormulations(productId));
+      dispatch(GetProductFormulations(productId,null,null));
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })
       );

@@ -351,7 +351,7 @@ export const ProductFormulationLogs = () => {
           : null,
       }));
     }
-
+     
     if (productFormulationLogData && productFormulationLogData?.id) {
       const {
         id,
@@ -411,7 +411,7 @@ export const ProductFormulationLogs = () => {
 
   const checkObjectiveValidationError = () => {
     let error = false;
-    if (kpiDataProp.objective.trim().length > 2048) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length<100) {
       setkpiDataProp((prevState) => ({
             ...prevState,
             objectiveError: 'objective.length',
@@ -1178,12 +1178,13 @@ export const ProductFormulationLogs = () => {
                   <textarea
                     rows="7"
                     disabled={state.loading}
-                    className="w-100 "
                     name={'objective'}
                     value={kpiDataProp.objective}
                     onChange={handleSelectProp}
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('objective')}
+                    className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
+                  }`}
                   />
                  <MessageAlertDiv
                     message={kpiDataProp.objectiveError}
@@ -1456,7 +1457,6 @@ export const ProductFormulationLogs = () => {
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
                     
-
                     <label htmlFor="tags">Tags</label>
 
                     {state.tags && state.tags.length ? (
