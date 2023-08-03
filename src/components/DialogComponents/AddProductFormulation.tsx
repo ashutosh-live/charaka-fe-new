@@ -1004,7 +1004,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.kpis.length) {
+    if (!isEdit && !kpiDataProp.kpis.length) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         kpisError: 'kpi.kpisError',
@@ -1287,7 +1287,7 @@ const AddProductFormulation = (props: Props) => {
               <div className="form-outline mb-4 formInput col-sm-6">
                 <label className="form-label" htmlFor="form2Example1">
                   KPI
-                  <b className="text-danger m-lg-1">*</b>
+                  {isEdit ? "" : <b className="text-danger m-lg-1">*</b>}
                 </label>
                 {/* <Select
                 value={kpiDataProp.preparedByUserId}
@@ -1307,6 +1307,7 @@ const AddProductFormulation = (props: Props) => {
                   }`}
               /> */}
                 {isEdit ?
+                  kpiDataProp.kpis && kpiDataProp.kpis.length > 0 ? 
                   kpiDataProp.kpis.map((val: any, index: number) => {
                     return <div className="row mb-2">
 
@@ -1346,7 +1347,8 @@ const AddProductFormulation = (props: Props) => {
                         </div>
                       }
                     </div>
-                  })
+                  }) : 
+                  <div className='text-muted'>{"No Kpis"}</div>
                   : <MultipleSelect
                     // disabled={state.loading}
                     placeholder={'Add KPIs'}
@@ -1356,10 +1358,10 @@ const AddProductFormulation = (props: Props) => {
                     selected={kpiDataProp.kpis}
                     options={KPIListOptions}
                   />}
-                <MessageAlertDiv
+                {isEdit ? <></> : <MessageAlertDiv
                   message={kpiDataProp.kpisError}
                   type={'error'}
-                />
+                />}
               </div>
               {isEdit && <div className="form-outline mb-4 formInput col-sm-6">
                 <label className="form-label" htmlFor="form2Example1">

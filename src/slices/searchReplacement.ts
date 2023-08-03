@@ -1113,4 +1113,13 @@ export const GetProductFormulationLog =
         callback && callback(response.status);
       }
   };
+export const deleteProductFormulationKPI = (productId: number, productFormulationId: number, productFormulationKpiId: number, callBack: Function) => async (dispatch: AppDispatch) => {
+  const response = await SearchReplacementService.deleteProductFormulationKPI(productId,
+    productFormulationId, productFormulationKpiId);
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    callBack && callBack(response.status);
+  }
+};
 export default searchReplacementSlice.reducer;

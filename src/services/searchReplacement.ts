@@ -272,3 +272,15 @@ export const productWorkflowstatus = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const deleteProductFormulationKPI = async (
+  productId:number,
+  formulationId:number,
+  formulationKpiId:number,
+) => {
+ 
+  return API.delete(
+    `/products/${productId}/delete-product-formulation/${formulationId}/kpi/${formulationKpiId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
