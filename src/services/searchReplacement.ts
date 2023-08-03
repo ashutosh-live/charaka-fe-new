@@ -189,8 +189,9 @@ export const GetReplacementGroupLog = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
-export const GetProductFormulations = async (productId: number) => {
-  return API.get(`products/${productId}/get-product-formulation`)
+export const GetProductFormulations = async (productId: number,formulationResult?:number |null,tags?:string|null) => {
+  const filterData = `${(formulationResult !== null && tags) ? `?formulation_result=${formulationResult}&tags=${tags}` : (formulationResult === null && tags) ? `?tags=${tags}` :(formulationResult ==undefined && !tags)?'': (formulationResult !== null && !tags) ? `?formulation_result=${formulationResult}` : ''}`
+  return API.get(`products/${productId}/get-product-formulation${filterData}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

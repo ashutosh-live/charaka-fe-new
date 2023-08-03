@@ -209,7 +209,7 @@ export const EditProduct = () => {
         getProduct(productId, () => navigate('/', { replace: true }))
       );
       await dispatch(
-        GetProductFormulations(productId, () =>
+        GetProductFormulations(productId,null,null, () =>
           navigate('/', { replace: true })
         )
       );

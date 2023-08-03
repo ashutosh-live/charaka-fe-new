@@ -800,7 +800,7 @@ footer a {
 
 .inner-section input[type='text'] {
   background: #ffffff;
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   border-radius: 250px;
   padding: 10px 40px 10px 18px;
   font-weight: 400;
@@ -998,7 +998,7 @@ footer a {
 }
 
 .btn-primary {
-  padding: 8px 35px;
+  padding: 9px 35px;
   border-radius: 30px;
   background: #5e8e22;
   font-weight: 700;
@@ -1395,7 +1395,7 @@ hr {
 }
 .date-picker-tags input {
   background: #ffffff;
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   border-radius: 250px;
   padding: 5px 10px;
   font-weight: 400;
@@ -3470,14 +3470,41 @@ th.mw-170px {
 }
 
 .single-form-select .css-14el2xx-placeholder,
-.multi-form-select .css-14el2xx-placeholder {
+.multi-form-select .css-14el2xx-placeholder , 
+.multi-select-tag .css-14el2xx-placeholder
+ {
   font-weight: 400;
-  font-size: 16px;
+  font-size: 13px;
   line-height: 22px;
   color: #4f4f4f;
   font-family: 'PT Sans';
 }
-
+.filterDropdown input {
+  width: 100%  !important;
+  max-width: 100%;
+}
+.filterDropdown  .single-form-select , .filterDropdown .form-outline
+{
+  width: 100%;
+}
+.filterDropdown .row .col-sm-4 {
+  display: inline-flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.filterDropdown .row {
+  row-gap: 15px;
+}
+.multi-select-tag .css-6j8wv5-Input  ,  .single-form-select .css-6j8wv5-Input
+{
+  margin: 0;
+  padding: 0;
+}
+.multi-select-tag .css-319lph-ValueContainer  , .single-form-select .css-319lph-ValueContainer{
+  padding-top: 0;
+  padding-bottom: 0;
+}
 .single-form-select .css-1s2u09g-control,
 .single-form-select .css-1pahdxg-control,
 .multi-select-tag .css-1s2u09g-control,
@@ -7443,4 +7470,11 @@ button.filter-icon {
   color: #fff;
   font-weight: 400;
   font-size: 11px;
+}
+.objective{
+  max-width: 300px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block
 }

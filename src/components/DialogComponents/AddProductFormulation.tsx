@@ -738,8 +738,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
           measurement_type: "weight"
@@ -752,7 +751,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -772,8 +771,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
           measurement_type: "weight",
@@ -786,7 +784,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
       const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
@@ -804,8 +802,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
           measurement_type: "weight"
@@ -817,7 +814,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -837,21 +834,21 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additiveProductIds[event.currentTarget.name].weight,
           measurement_type: "weight",
           additiveId: additive_id
         },
       };
+      
       setFormulationAdditiveIds(updatedArray);
       formulationData.additiveProductIds = updatedArray;
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -1011,7 +1008,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective ||kpiDataProp.objective.trim().length < 100) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
@@ -1328,24 +1325,7 @@ const AddProductFormulation = (props: Props) => {
                       {/* {
                     renderKPIValueField(val, index)
                   } */}
-                      {val.isQuantify ? <div className="col-md-6">
 
-                        <input value={val.lookupValue} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="text" name="lookupValue" onChange={(e) => handleSelectKPI(e, index)} />
-                        {/* <input value={val.observationLog} style={{ width: '100%', height: '100%' }} placeholder="KPI value" type="hidden" name="observationLog" /> */}
-                      </div> :
-                        <div className="col-md-6">
-                          <Select
-                            className=''
-                            value={val.lookupResult}
-                            placeholder={'KPI Result'}
-                            name="lookupResult"
-                            onChange={(e) => handleSelectKPI(e, index)}
-                            required={true}
-                            // disabled={state.loading}
-                            options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
-                          />
-                        </div>
-                      }
                     </div>
                   }) : 
                   <div className='text-muted'>{"No Kpis"}</div>
