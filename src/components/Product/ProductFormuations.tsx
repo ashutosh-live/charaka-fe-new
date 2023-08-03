@@ -354,7 +354,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     }
  
   };
- 
+  
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target;
     setFormulationResult(value)
@@ -450,10 +450,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 />
               </div>
               <div className='col-sm-4'>
-                <label>Tag Search</label>
+                <label>Tags</label>
                 <MultiSelectOption
                   selected={tagSearch}
-                  placeholder={'Tag Search'}
+                  placeholder={'Search one or more tags'}
                   name="tagSearch"
                   onChange={handleSelect}
                   options={tageSearchOption || []}
@@ -465,7 +465,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 <label>Formulation Result</label>
                 <Select
                   value={formulationResult}
-                  placeholder={'Formulation Result'}
+                  placeholder={'Select formulation result'}
                   name="formulationResult"
                   required={true}
                   // disabled={state.loading}
