@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState, AppDispatch } from '../store';
 import * as AuthService from '../services/auth';
 import { pushAlertMessage } from './alerts';
+import { closeSocketConnection } from './chat';
 
 export enum AUTH_STATUS {
   SUCCESS,

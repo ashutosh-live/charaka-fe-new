@@ -1,7 +1,8 @@
 import * as Images from '../../../assets/images';
 import Slider from 'react-slick';
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import {
+  Camelize,
   encrypt,
   functionalityRangeParams,
   ReplacementRecordInterface,
@@ -9,7 +10,7 @@ import {
 } from '../../../helper';
 import _, { isNaN } from 'lodash';
 import { Link } from 'react-router-dom';
-import { PlantImageInterface } from '../../../slices';
+import { PlantImageInterface} from '../../../slices';
 import { Tooltip } from '@mui/material';
 
 const sliderSetting = {
@@ -28,6 +29,9 @@ interface SearchedReplacementProps {
   encryptedProductId: any;
   addReplacementToList: Function;
   deleteReplacementToList: Function;
+  searchIngredients:string,
+  ingredientsList?:boolean,
+  linkIngredient:Function
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
   const {
@@ -37,11 +41,19 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     search,
     encryptedProductId,
     addReplacementToList,
+    linkIngredient,
     deleteReplacementToList,
+    searchIngredients,
+    ingredientsList
   } = props;
-  const [searchValue, setSearch] = useState<string>('');
+  const [searchValue, setSearch] = useState<string>(searchIngredients);
   const [timeout, setTimeoutEvent] = useState<any>();
-
+   useEffect(()=>{
+    if(searchIngredients !==undefined)
+    {
+     setSearch(searchIngredients)
+    }
+   },[searchIngredients])
   const searchData = (e: any) => {
     const { value } = e.target;
     if (e.keyCode === 13) {
@@ -51,17 +63,17 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
       }
       search(value);
       // if (searchValue.length < value.length) {
-      //   setTimeoutEvent(setTimeout(() => search(value), 3000));
-      // } else {
+        //   setTimeoutEvent(setTimeout(() => search(value), 3000));
+        // } else {
       //   search(value);
       // }
     }
-      if (!value.length) {
-        search(value);
-      }
+    if (!value.length) {
+      search(value);
+    }
     setSearch(value);
   };
-
+  
   const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     if (timeout) {
@@ -73,16 +85,18 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
   return(
     <>
       <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
-          
-          <div className="searchBoxNEw">
-           
-            <Link
-              to={`/productDetail/${encryptedProductId}`}
-              className="btn-primary"
-            >
-              Continue to Analysis
-            </Link>
-          </div>
+        {
+          ingredientsList ? '':(
+            <div className="searchBoxNEw">
+           <Link
+             to={`/productDetail/${encryptedProductId}`}
+             className="btn-primary"
+           >
+             Continue to Analysis
+           </Link>
+         </div>
+          )
+        }  
         </div>
         <div className="d-flex align-items-center mb-3 flex-wrap">
           <h4 className=" col">
@@ -127,6 +141,8 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
               addReplacementToList={addReplacementToList}
               encryptedProductId={encryptedProductId}
               deleteReplacementToList={deleteReplacementToList}
+              ingredientsList={ingredientsList}
+              linkIngredient={linkIngredient}
               {...record}
               key={key}
             />
@@ -206,6 +222,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
 interface ReplacementSearchedBoxProps extends ReplacementRecordInterface {
   addReplacementToList: Function;
   deleteReplacementToList: Function;
+  linkIngredient:Function;
   encryptedProductId: string;
 }
 const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
@@ -245,8 +262,10 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     additives_plant_replacement_id,
     product_category_names,
     food_category_names,
+    ingredientsList,
+    linkIngredient
   } = props;
-  
+
   return (
     <div className="SearchBox">
       <div className="searchIMg">
@@ -287,7 +306,9 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
           productAdditiveReplacementData.additives_plant_replacement_id ===
             additives_plant_replacement_id ? (
             <>
-              <Tooltip title="Remove from List">
+            {
+              ingredientsList ? '' :(<>
+                <Tooltip title="Remove from List">
                 <span
                   className="addedInList cursor-pointer"
                   onClick={() =>
@@ -303,10 +324,31 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                   Added to list
                 </span>
               </Tooltip>
+              </>)
+            }
+            
             </>
           ) : (
             <>
-              <span
+            {
+              ingredientsList ? (<>
+
+                  <span
+                className="addList cursor-pointer"
+                onClick={() => linkIngredient(additives_plant_replacement_id, Camelize(plant_name),plant_extraction_id)}
+                aria-hidden="true"
+              >
+                <img
+                  className="me-2"
+                  src={Images.PlusCircleOutlineSvg}
+                  alt=""
+                />
+                  Link to ingredients
+              </span>
+              
+              </> ) :(
+                <>
+                <span
                 className="addList cursor-pointer"
                 onClick={() =>
                   addReplacementToList(additives_plant_replacement_id)
@@ -318,8 +360,12 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
                   src={Images.PlusCircleOutlineSvg}
                   alt=""
                 />
-                Add to list
+                   Add to list
               </span>
+                </>
+              )
+            }
+          
             </>
           )}
         </h6>
