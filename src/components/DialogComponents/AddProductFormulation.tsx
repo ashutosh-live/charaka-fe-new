@@ -752,7 +752,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -772,8 +772,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
           measurement_type: "weight",
@@ -786,7 +785,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
       const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
@@ -804,8 +803,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
           measurement_type: "weight"
@@ -817,7 +815,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -837,8 +835,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value) 
               ? event.currentTarget.value
               : additiveProductIds[event.currentTarget.name].weight,
           measurement_type: "weight",
@@ -852,7 +849,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) && +event.currentTarget.value <= 100
+      const weightValue = !isNaN(+event.currentTarget.value) 
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
