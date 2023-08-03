@@ -4,9 +4,10 @@ import Select from "../../Select";
 interface EditProductFormulationTableProps {
     loading: boolean;
     kpisData: EditProductFormulationKPIDataInterface[];
-    handleSelectKPI: (e: Event, index: number) => void;
-    handleIsestedByExternalLabCheckbox: (e: Event, index: number) => void;
-    KPIListOptions: [];
+    handleSelectKPI: (e: React.ChangeEvent<HTMLInputElement>, index: number) => void;
+    handleIsestedByExternalLabCheckbox: (e: React.ChangeEvent<HTMLInputElement>, index: number) => void;
+    handledeleteKPI: (e: React.MouseEvent<HTMLIFrameElement>, index: number) => void;
+    KPIListOptions: any;
 }
 export enum IsTestedInExternalLabEnum {
     "y",
@@ -27,6 +28,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
         kpisData: data,
         handleSelectKPI,
         handleIsestedByExternalLabCheckbox,
+        handledeleteKPI,
         loading,
         KPIListOptions
     } = props;
@@ -34,108 +36,126 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
         <h4> KPI<b className="text-danger">*</b>
         </h4>
         <div className="addTables">
-        <div className="table-responsive addGroupTable tableSticky-hideScroll">
-              <table className="table withoutStrips">
-            <thead>
-                <tr>
-                    <th className="text-left">Sr. no</th>
-                    <th className="text-center">KPI Name</th>
-                    <th className="text-center">KPI Value</th>
-                    <th className="text-center">KPI Result</th>
-                    <th className="text-center">Observation Log</th>
-                    <th className="text-end" style={{minWidth: "200px"}}>Tested by an external lab</th>
-                </tr>
-            </thead>
-            <tbody>
-                {
-                    data.map((el: EditProductFormulationKPIDataInterface, index: number) => {
-                        return (
-                            <tr key={index}>
-                                <td scope="col" className="text-left">{index + 1}</td>
-                                <td scope="col" className="text-center">
-                                    <div>
-                                        <Select
-                                            value={el.value}
-                                            placeholder={'Select KPI'}
-                                            name="value"
-                                            onChange={(e: Event) => handleSelectKPI(e, index)}
-                                            required={true}
-                                            disabled={loading || Boolean(el.value)}
-                                            options={KPIListOptions}
-                                        />
-                                    </div>
-                                </td>
-                                <td scope="col" className="text-center">
-                                  
-                                        <div>
-                                            <input
-                                                value={el.lookupValue}
-                                                style={{ width: '100%', height: '100%', borderRadius: '5px' }}
-                                                placeholder="KPI value"
-                                                disabled={loading}
-                                                type="text"
-                                                name="lookupValue"
-                                                onChange={(e) => handleSelectKPI(e, index)}
-                                            />
-                                        </div>
-                                </td>
-                                <td scope="col" className="text-center">
-                                        <div>
-                                            <Select
-                                                value={el.lookupResult}
-                                                placeholder={'KPI Result'}
-                                                name="lookupResult"
-                                                onChange={(e) => handleSelectKPI(e, index)}
-                                                required={true}
-                                                disabled={loading}
-                                                options={[
-                                                    { label: 'Pass', value: 1 },
-                                                    { label: 'Fail', value: 0 },
-                                                ]}
-                                            />
-                                        </div>
-                                   
-                                </td>
-                                <td scope="col" className="text-center">
-                                    {
-                                        el.isQuantify ? (
+            <div className="table-responsive addGroupTable tableSticky-hideScroll">
+                <table className="table withoutStrips">
+                    <thead>
+                        <tr>
+                            <th className="text-left">Sr. no</th>
+                            <th className="text-center" style={{ minWidth: "150px" }}>KPI Name</th>
+                            <th className="text-center">KPI Value</th>
+                            <th className="text-center">KPI Result</th>
+                            <th className="text-center">Observation Log</th>
+                            <th className="text-center" style={{ minWidth: "200px" }}>Tested by an external lab</th>
+                            <th className="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            data.length > 0 ?
+                            data.map((el: EditProductFormulationKPIDataInterface, index: number) => {
+                                return (
+                                    <tr key={index}>
+                                        <td scope="col" className="text-left">{index + 1}</td>
+                                        <td scope="col" className="text-center">
+                                            <div>
+                                                <Select
+                                                    className=""
+                                                    value={el.value}
+                                                    placeholder={'Select KPI'}
+                                                    name="value"
+                                                    onChange={(e: Event) => handleSelectKPI(e, index)}
+                                                    required={true}
+                                                    disabled={loading || Boolean(el.value)}
+                                                    options={KPIListOptions}
+                                                />
+                                            </div>
+                                        </td>
+                                        <td scope="col" className="text-center">
+
                                             <div>
                                                 <input
-                                                    value={el.observationLog || ''}
+                                                    value={el.lookupValue}
                                                     style={{ width: '100%', height: '100%', borderRadius: '5px' }}
-                                                    placeholder={"observation Log"}
+                                                    placeholder="KPI value"
                                                     disabled={loading}
                                                     type="text"
-                                                    name="observationLog"
+                                                    name="lookupValue"
                                                     onChange={(e) => handleSelectKPI(e, index)}
+                                                />
+                                            </div>
+                                        </td>
+                                        <td scope="col" className="text-center">
+                                            <div>
+                                                <Select
+                                                    className=""
+                                                    value={el.lookupResult}
+                                                    placeholder={'KPI Result'}
+                                                    name="lookupResult"
+                                                    onChange={(e) => handleSelectKPI(e, index)}
+                                                    required={true}
+                                                    disabled={loading}
+                                                    options={[
+                                                        { label: 'Pass', value: 1 },
+                                                        { label: 'Fail', value: 0 },
+                                                    ]}
+                                                />
+                                            </div>
+
+                                        </td>
+                                        <td scope="col" className="text-center">
+                                            {
+                                                el.isQuantify ? (
+                                                    <div>
+                                                        <input
+                                                            value={el.observationLog || ''}
+                                                            style={{ width: '100%', height: '100%', borderRadius: '5px' }}
+                                                            placeholder={"observation Log"}
+                                                            disabled={loading}
+                                                            type="text"
+                                                            name="observationLog"
+                                                            onChange={(e) => handleSelectKPI(e, index)}
+
+                                                        />
+                                                    </div>
+                                                ) : '-'
+                                            }
+                                        </td>
+                                        <td scope="col" className="text-center">{
+                                            <div className="form-check">
+                                                <input
+                                                    className="form-check-input cursor-pointer"
+                                                    value={el.is_tested_in_external_lab}
+                                                    disabled={loading}
+                                                    type="checkbox"
+                                                    checked={el.is_tested_in_external_lab === "y"}
+                                                    name="is_tested_in_external_lab"
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleIsestedByExternalLabCheckbox(e, index)}
 
                                                 />
                                             </div>
-                                        ) : '-'
-                                    }
-                                </td>
-                                <td scope="col" className="text-end">{
-                                    <div className="form-check">
-                                    <input
-                                    className="form-check-input cursor-pointer"
-                                        value={el.is_tested_in_external_lab}
-                                        disabled={loading}
-                                        type="checkbox"
-                                        checked={el.is_tested_in_external_lab === "y"}
-                                        name="is_tested_in_external_lab"
-                                        onChange={(e) => handleIsestedByExternalLabCheckbox(e, index)}
+                                        }</td>
+                                        <td className="text-end">
+                                            <div className="form-check">
+                                                <i
+                                                    className="fa fa-trash hand"
+                                                    onClick={(event: React.MouseEvent<HTMLIFrameElement>) =>
+                                                        handledeleteKPI(event, index)
+                                                    }
+                                                    aria-hidden="true"
+                                                ></i>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )
+                            }) :
+                            (<tr>
+                                <td className="text-center" colSpan={8}>{"No Data Found!"}</td>
+                            </tr>)
+                        }
+                    </tbody>
+                </table>
 
-                                    />
-                                </div>
-                                }</td>
-                            </tr>
-                        )
-                    })
-                }
-            </tbody>
-        </table>
-
-    </div>
-    </div>
+            </div>
+        </div>
     </div>
 };
