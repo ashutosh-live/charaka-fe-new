@@ -845,6 +845,7 @@ const AddProductFormulation = (props: Props) => {
           additiveId: additive_id
         },
       };
+      
       setFormulationAdditiveIds(updatedArray);
       formulationData.additiveProductIds = updatedArray;
       setReplacementGroupData({
