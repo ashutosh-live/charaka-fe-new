@@ -13,7 +13,7 @@ export interface ReactSelectInterface {
 
 type Props = {
   name: string;
-  value: string | undefined | number;
+  value: string | undefined | number |null;
   options: OptionType[];
   className: string;
   placeholder?: string;
@@ -60,6 +60,12 @@ export interface ReactMultiSelectInterface {
   target: {
     name: string | null;
     value: string[];
+  };
+}
+export interface ProductReactMultiSelectInterface {
+  target: {
+    name: number | null;
+    value: number;
   };
 }
 

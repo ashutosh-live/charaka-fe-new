@@ -24,6 +24,7 @@ import {
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
+import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
 
 
 interface ReplacementGroupsProps {
@@ -45,6 +46,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [filterProductFormulationList, seFilterProductFormulationList] = useState<any>([])
   const [searchValue, setSearch] = useState<string>('');
   const [showAll, toggleShowAll] = useState<boolean>(false);
+  const [tagSearch, setTagSearch] = useState<any>([]);
+  const [tageSearchOption, setTagSearchOption] = useState<any>([]);
+  const [formulationResult, setFormulationResult] = useState<number | null>(null)
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -56,18 +60,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   });
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [productTeamLeadId, setProductTeamLeadId] = useState<Number>(0)
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
 
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
-  const userId = useAppSelector(
-    (state) => state.auth?.userDetails?.id);
-
-  const checkStatusTeamLead = productTeamLeadId && userId ? productTeamLeadId === userId : false
-
 
   useEffect(() => {
     const filteredData = FilterReplacementListData(data);
@@ -113,31 +111,34 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     }
   }, [productFormulationList])
 
-  useEffect(() => {
-    if (productTeamMemberList && productTeamMemberList.length) {
-      const data = [...productTeamMemberList];
-      // check for the lead
-      const leadIndex = data.findIndex(
-        (val: any) => val.team_member_role_id === productTeamMemberLeadRoleId
-      );
-      if (leadIndex !== -1) {
-        const [lead] = data.splice(leadIndex, 1);
-        setProductTeamLeadId(lead.user_id)
-      }
-    }
-  }, [productTeamMemberList])
+
   useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
 
+      const tagsArray: any = [];
+  
+        productFormulationList.forEach((item: any) => {
+          if (item.tags) {
+            tagsArray.push(...item.tags);
+          }
+        });
+     
+     
+      if(tagsArray.length)
+       {
+        setTagSearchOption(tagsArray)
+       }
+   
+
       if (searchValue) {
-        filteredList = filteredList.filter(item =>
+        filteredList = filteredList.filter((item: any) =>
           item.formulationName.toLowerCase().includes(searchValue.toLowerCase())
         );
       }
 
       if (startDate && endDate) {
-        const filteredByDate = filteredList.filter(item => {
+        const filteredByDate = filteredList.filter((item: any) => {
           const productDate = new Date(item.createAt.substring(0, 10))
           return productDate >= new Date(startDate) && productDate <= new Date(endDate)
         });
@@ -146,7 +147,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
       seFilterProductFormulationList(filteredList);
     }
-  }, [productFormulationList, searchValue, startDate, endDate]);
+  }, [productFormulationList, searchValue, startDate, endDate, tagSearch]);
 
   const openAddProductFormulationModal = (
     configSettings: any,
@@ -322,12 +323,65 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       setEndDate(value);
     }
   };
-  const handleClear = () => {
+  const handleClear = async () => {
     setStartDate('')
     setEndDate('')
     setSearch('')
     seFilterProductFormulationList(productFormulationList)
+    if (tagSearch.length || formulationResult !== undefined) {
+      await dispatch(startAnimation());
+      await dispatch(GetProductFormulations(productId, null, null))
+      await dispatch(stopAnimation())
+      setFormulationResult(null);
+      setTagSearch([])
+    }
   }
+
+  const handleSelect = async (e: ReactMultiSelectInterface) => {
+    const {  value } = e.target;
+    setTagSearch(value)
+    if (value) {
+      const newArr = value.map((obj: any) => obj.value).join(",")
+      await dispatch(startAnimation());
+      await dispatch(GetProductFormulations(productId, null, newArr))
+      await dispatch(stopAnimation())
+    }
+    if(formulationResult)
+    {
+      await dispatch(startAnimation());
+      await dispatch(GetProductFormulations(productId, formulationResult,null))
+      await dispatch(stopAnimation())
+    }
+ 
+  };
+ 
+  const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setFormulationResult(value)
+    if (value === 0 || value === 1) {
+      await dispatch(startAnimation());
+      await dispatch(GetProductFormulations(productId, value))
+      await dispatch(stopAnimation())
+    }
+   if(value ===1 && tagSearch.length)
+  {
+    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId, value,newArr))
+    await dispatch(stopAnimation())
+  }
+  };
+  const getWorkflowStatus = (grp: any) => {
+    if (grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject') {
+      return grp.worksFlowStatus;
+    } else if (grp.worksFlowStatus == 'documentation_complete') {
+      return 'Document Complete';
+    } else if (grp.worksFlowStatus == 'trial_complete') {
+      return 'Trial Complete';
+    } else {
+      return 'In Draft';
+    }
+  };
   return (
     <>
       <h4 className="mt-4">Product Formulations
@@ -374,21 +428,56 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               Add Formulation
             </Link>
           </div>
-          <div className={`date-picker-tags ${activeFilter ? 'active' : ''}`} >
-            From
-            <input type='date' name="startDate" value={startDate}
-              onChange={handleDateChangeValue}></input>
-            To
-            <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
-            <input
-              type="text"
-              name="search"
-              value={searchValue}
-              onChange={searchData}
-              placeholder="Keyword Search"
-            />
-            <button className="btn btn-primary" onClick={handleClear}>Clear</button>
+          <div className={`date-picker-tags filterDropdown ${activeFilter ? 'active' : ''}`} >
+            <div className='row'>
+              <div className='col-sm-4'>
+                <label>From</label>
+                <input type='date' name="startDate" value={startDate}
+                  onChange={handleDateChangeValue}></input>
+              </div>
+              <div className='col-sm-4'>
+                <label>To</label>
+                <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
+              </div>
+              <div className='col-sm-4'>
+                <label>Search</label>
+                <input
+                  type="text"
+                  name="search"
+                  value={searchValue}
+                  onChange={searchData}
+                  placeholder="Keyword Search"
+                />
+              </div>
+              <div className='col-sm-4'>
+                <label>Tag Search</label>
+                <MultiSelectOption
+                  selected={tagSearch}
+                  placeholder={'Tag Search'}
+                  name="tagSearch"
+                  onChange={handleSelect}
+                  options={tageSearchOption || []}
+                  className="multi-form-select"
+                />
+
+              </div>
+              <div className='col-sm-4'>
+                <label>Formulation Result</label>
+                <Select
+                  value={formulationResult}
+                  placeholder={'Formulation Result'}
+                  name="formulationResult"
+                  required={true}
+                  // disabled={state.loading}
+                  onChange={handleFormulation}
+                  options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
+                  className={`single-form-select`}
+                />
+              </div>
+              <div className='col-sm-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
+            </div>
           </div>
+
         </div>
         <div className="table-responsive">
           {state.loading ? (
@@ -414,11 +503,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-                    <th >Replacements
+                    <th >Objective
                     </th>
-                    {checkStatusTeamLead && <th >
+                    <th >
                       Status
-                    </th>}
+                    </th>
                     <th>
                       Created At
                     </th>
@@ -466,88 +555,47 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                 </div>
                               </td>
                             </Tooltip>
-                            <Tooltip title={grp.replacement}>
+                             {grp.objective && grp.objective.length ?(<>
+                              <Tooltip title={grp.objective}>
                               <td scope="col">
-                                <span className="productGroup-new cursor-pointer">
-                                  {grp.replacement}
+                                <span className="objective cursor-pointer">
+                                  {grp.objective}
                                 </span>
-                                {/* {grp.formulationData.map((data, key) => {
-                            if (
-                              data.replacementGroupName != '' &&
-                              data.replacementGroupName != null
-                            ) {
-                              return (
-                                <div className="firstDiv">
-                                  <label htmlFor="replacementGrp">
-                                    Replacement Groups:
-                                  </label>
-                                  <span>{data.replacementGroupName}</span>
-                                </div>
-                              );
-                            } else if (
-                              data.replacementGroupName != '' &&
-                              data.replacementGroupName != null
-                            ) {
-                              return (
-                                <div className="firstDiv">
-                                  <label htmlFor="replacementGrp">
-                                    Replacements:
-                                  </label>
-                                  <span>{data.plantReplacementName}</span>
-                                </div>
-                              );
-                            } else if (
-                              data.additiveName != '' &&
-                              data.additiveName != null
-                            ) {
-                              return (
-                                <div className="firstDiv">
-                                  <label htmlFor="replacementGrp">
-                                    Non-replacement Additives:
-                                  </label>
-                                  <span>{data.additiveName}</span>
-                                </div>
-                              );
-                            }
-                          })} */}
-                                {/* <div className="firstDiv">
-                            <label htmlFor="replacementGrp">
-                              Replacement Groups:
-                            </label>
-                            <span>{grp.replacement}</span>
-                          </div>
-                          <div className="firstDiv">
-                            <label htmlFor="replacementGrp">
-                              Additive Plant Replacements:
-                            </label>
-                            <span>{grp.replacement}</span>
-                          </div>
-                          <div className="firstDiv">
-                            <label htmlFor="replacementGrp">
-                              Non-replacement Additives:
-                            </label>
-                            <span>{grp.replacement}</span>
-                          </div> */}
                               </td>
                             </Tooltip>
-                            {checkStatusTeamLead &&
-                              <td>
-                                <button
-                                  className={`${grp.worksFlowStatus === 'Approve' ? 'approvedWorkFlow' :
-                                    grp.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
-                                    } 
+                             </>):(<>
+                             <td>
+                             <div>
+                              -
+                             </div>
+                             </td>
+                             </>)}
+                            
+                            <td>
+                              <button
+                                className={`${grp.worksFlowStatus === 'Approve'
+                                  || grp.worksFlowStatus === 'documentation_complete' ||
+                                  grp.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
+                                  grp.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
+                                  } 
                            `}
-                                  disabled={grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus == 'Reject' ? true : false}
-                                  onClick={() => handleDraft(grp.formulationId)}  >
-                                  {grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject' ? grp.worksFlowStatus : `In Draft`}</button>
+                                disabled={grp.worksFlowStatus === 'documentation_complete' ||
+                                  grp.worksFlowStatus === 'Approve' ||
+                                  grp.worksFlowStatus === 'Reject' ||
+                                  grp.worksFlowStatus === 'trial_complete'
+                                  ? true : false}
+                                onClick={() => handleDraft(grp.formulationId)}  >
 
-                              </td>
-                            }
+                                {getWorkflowStatus(grp)}
+                              </button>
+
+                            </td>
+
                             <td className="tableWorkflow">
-                             {new Date(grp.createAt).toISOString().substring(0, 10)}
+                              {new Date(grp.createAt).toISOString().substring(0, 10)}
                             </td>
                             <td className="text-end tableWorkflow">
-                            <Link
+                              <Link
                                 to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
                                 className="tableBtn smallIcon cursor-pointer"
                               >
@@ -614,6 +662,27 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             </>
           )}
         </div>
+      </div>
+    </>
+  );
+};
+
+interface MultiOptionProps {
+  // value: number[] | string[] | null;
+  options: number[] | string[] ;
+  className?: string;
+  selected: any;
+  placeholder?: string;
+  name: string;
+  onChange: (event: ReactMultiSelectInterface) => void;
+}
+
+const MultiSelectOption = (props: MultiOptionProps) => {
+  const { options, ...otherProps } = props;
+  return (
+    <>
+      <div className="form-outline formInput">
+        <MultipleSelect {...otherProps} options={options} />
       </div>
     </>
   );

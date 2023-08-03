@@ -76,7 +76,7 @@ export const UploadLabel = () => {
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
       );
-      await dispatch(GetProductFormulations(productId, () => navigate('/', { replace: true }))
+      await dispatch(GetProductFormulations(productId,null,null, () => navigate('/', { replace: true }))
       );
       await dispatch(stopAnimation());
     }
