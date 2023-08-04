@@ -305,7 +305,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     );
   }
 
-  const handleDateChangeValue = (event: any) => {
+  const handleDateChangeValue =(event: any) => {
 
     const { name, value } = event.target;
 
@@ -363,7 +363,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       await dispatch(GetProductFormulations(productId, value))
       await dispatch(stopAnimation())
     }
-   if(value ===1 && tagSearch.length)
+   else if(value ===1 && tagSearch.length)
+  {
+    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId, value,newArr))
+    await dispatch(stopAnimation())
+  }
+  else if(value ===0 && tagSearch.length)
   {
     const newArr = tagSearch.map((obj: any) => obj.value).join(",")
     await dispatch(startAnimation());
@@ -457,8 +464,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   name="tagSearch"
                   onChange={handleSelect}
                   options={tageSearchOption || []}
-                  className="multi-form-select"
-                />
+                  className={`multi-form-select wkSelect`}
+                  classManage={true}
+                /> 
 
               </div>
               <div className='col-sm-4'>
@@ -471,7 +479,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   // disabled={state.loading}
                   onChange={handleFormulation}
                   options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
-                  className={`single-form-select`}
+                  className={`single-form-select wkSelect`}
                 />
               </div>
               <div className='col-sm-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
@@ -674,6 +682,7 @@ interface MultiOptionProps {
   selected: any;
   placeholder?: string;
   name: string;
+  classManage?:boolean;
   onChange: (event: ReactMultiSelectInterface) => void;
 }
 
