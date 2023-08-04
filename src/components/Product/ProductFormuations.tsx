@@ -119,11 +119,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       const tagsArray: any = [];
   
         productFormulationList.forEach((item: any) => {
-          if (item.tags) {
-            tagsArray.push(...item.tags);
+
+          if (item?.tags) {
+            const trimTags = item.tags.map((obj: any) => obj?.replace(/^\s+/g, ''))
+            tagsArray.push(...trimTags);
           }
         });
-     
      
       if(tagsArray.length)
        {
@@ -346,19 +347,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       await dispatch(GetProductFormulations(productId, null, newArr))
       await dispatch(stopAnimation())
     }
-    if(formulationResult)
+   if(formulationResult)
     {
       await dispatch(startAnimation());
       await dispatch(GetProductFormulations(productId, formulationResult,null))
       await dispatch(stopAnimation())
     }
- 
+   
   };
-  
+
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
-    const { name, value } = e.target;
-    setFormulationResult(value)
-    if (value === 0 || value === 1) {
+    const { name, value } = e.target; 
+      setFormulationResult(value)
+    if ((value === 0 || !tagSearch.length  )|| ( value === 1 && !tagSearch.length )) {
+
       await dispatch(startAnimation());
       await dispatch(GetProductFormulations(productId, value))
       await dispatch(stopAnimation())
@@ -369,8 +371,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId, value,newArr))
     await dispatch(stopAnimation())
-  }
-  else if(value ===0 && tagSearch.length)
+  }else if(value ===0 && tagSearch.length)
   {
     const newArr = tagSearch.map((obj: any) => obj.value).join(",")
     await dispatch(startAnimation());
@@ -536,7 +537,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         }
                         return (
                           <tr key={index}>
-                            <Tooltip title={grp.formulationName}>
+                            <Tooltip title={grp?.formulationName}>
                               <td>
                                 <div className="form-check">
                                   <div className="d-flex align-items-center">
@@ -545,7 +546,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                       type="checkbox"
                                       id="productReplacement"
                                       onChange={() =>
-                                        handleProduct(grp.formulationId)
+                                        handleProduct(grp?.formulationId)
                                       }
                                       checked={state.productFormuationGroupIds.includes(
                                         grp.formulationId
@@ -556,18 +557,18 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                       htmlFor="productReplacements"
                                     >
                                       <span className="productGroupOne">
-                                        {grp.formulationName}
+                                        {grp?.formulationName}
                                       </span>
                                     </label>
                                   </div>
                                 </div>
                               </td>
                             </Tooltip>
-                             {grp.objective && grp.objective.length ?(<>
-                              <Tooltip title={grp.objective}>
+                             {grp?.objective && grp?.objective?.length ?(<>
+                              <Tooltip title={grp?.objective}>
                               <td scope="col">
                                 <span className="objective cursor-pointer">
-                                  {grp.objective}
+                                  {grp?.objective}
                                 </span>
                               </td>
                             </Tooltip>
@@ -581,16 +582,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             
                             <td>
                               <button
-                                className={`${grp.worksFlowStatus === 'Approve'
-                                  || grp.worksFlowStatus === 'documentation_complete' ||
-                                  grp.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
-                                  grp.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
+                                className={`${grp?.worksFlowStatus === 'Approve'
+                                  || grp?.worksFlowStatus === 'documentation_complete' ||
+                                  grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
+                                  grp?.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
                                   } 
                            `}
-                                disabled={grp.worksFlowStatus === 'documentation_complete' ||
-                                  grp.worksFlowStatus === 'Approve' ||
-                                  grp.worksFlowStatus === 'Reject' ||
-                                  grp.worksFlowStatus === 'trial_complete'
+                                disabled={grp?.worksFlowStatus === 'documentation_complete' ||
+                                  grp?.worksFlowStatus === 'Approve' ||
+                                  grp?.worksFlowStatus === 'Reject' ||
+                                  grp?.worksFlowStatus === 'trial_complete'
                                   ? true : false}
                                 onClick={() => handleDraft(grp.formulationId)}  >
 
@@ -604,7 +605,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </td>
                             <td className="text-end tableWorkflow">
                               <Link
-                                to={`/productFormulationLog/${encryptedProductId}/${grp.formulationId}`}
+                                to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
                                 className="tableBtn smallIcon cursor-pointer"
                               >
                                 <img src={Images.PlusGraySvg} alt="" />
