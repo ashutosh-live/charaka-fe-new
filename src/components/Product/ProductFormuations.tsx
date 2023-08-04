@@ -329,7 +329,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setEndDate('')
     setSearch('')
     seFilterProductFormulationList(productFormulationList)
-    if (tagSearch.length || formulationResult !== undefined) {
+    if (tagSearch.length ||  (formulationResult !== null && formulationResult !== undefined)) {
       await dispatch(startAnimation());
       await dispatch(GetProductFormulations(productId, null, null))
       await dispatch(stopAnimation())
