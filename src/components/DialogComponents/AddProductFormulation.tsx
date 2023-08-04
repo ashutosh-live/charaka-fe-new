@@ -1462,6 +1462,7 @@ const AddProductFormulation = (props: Props) => {
             <div className="form-outline mb-4 formInput col-sm-12 ">
               <label className="form-label" htmlFor="form2Example1">
                 Objective
+                <b className="text-danger m-lg-1">*</b>
               </label>
               <textarea
                 rows={7}

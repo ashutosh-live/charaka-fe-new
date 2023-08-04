@@ -3496,15 +3496,11 @@ th.mw-170px {
 .filterDropdown .row {
   row-gap: 15px;
 }
-.multi-select-tag .css-6j8wv5-Input  ,  .single-form-select .css-6j8wv5-Input
-{
+.wkSelect [aria-live="polite"] + div div {
+  padding: 0 5px;
   margin: 0;
-  padding: 0;
 }
-.multi-select-tag .css-319lph-ValueContainer  , .single-form-select .css-319lph-ValueContainer{
-  padding-top: 0;
-  padding-bottom: 0;
-}
+
 .single-form-select .css-1s2u09g-control,
 .single-form-select .css-1pahdxg-control,
 .multi-select-tag .css-1s2u09g-control,
