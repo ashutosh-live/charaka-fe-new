@@ -448,7 +448,8 @@ export const ProductFormulationLogs = () => {
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
     const { value } = event.target;
-    setState((prevProps) => ({ ...prevProps, tags: value }));
+    const trimValue = value.length>0 ? value.map((obj: any) => obj?.replace(/^\s+/g, '')) :[] ;
+    setState((prevProps) => ({ ...prevProps, tags: trimValue }));
   };
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
