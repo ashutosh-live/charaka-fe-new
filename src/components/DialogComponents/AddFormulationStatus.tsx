@@ -19,7 +19,14 @@ const AddFormulationStatus = (props: Props) => {
     }, {
         label: 'Reject',
         value: 'Reject'
-    }]
+    },{
+        label: 'Documentation Complete',
+        value: 'documentation_complete'
+    }, {
+        label: 'Trial Complete',
+        value: 'trial_complete'
+    }
+]
     const [state, setState] = useState({ workflow_status: "", comment: "", commentError: "" });
 
     const checkValidationError = () => {

@@ -138,7 +138,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
       ) : (
         <>
           <tr>
-            <td colSpan={6}>
+            <td colSpan={8}>
               <div
                 className={
                   'd-flex mt-2 justify-content-center align-items-center flex-wrap'

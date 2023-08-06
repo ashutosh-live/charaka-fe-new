@@ -1001,14 +1001,14 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.kpis.length) {
+    if (!isEdit && !kpiDataProp.kpis.length) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         kpisError: 'kpi.kpisError',
       }));
       error = true;
     }
-    if (kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective ||kpiDataProp.objective.trim().length < 100) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
@@ -1242,17 +1242,17 @@ const AddProductFormulation = (props: Props) => {
     let updatedArray
     if (additivePlantReplacementIds[id]) {
       if (toggle) {
-        const { weight } = additivePlantReplacementIds[id];
+        const { weight,measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId },
+          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId ,...(measurement_type && { measurement_type })},
         };
       }
       else {
-        const { percent } = additivePlantReplacementIds[id];
+        const { percent,measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId },
+          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId,...(measurement_type && { measurement_type }) },
         };
       }
 
@@ -1284,7 +1284,7 @@ const AddProductFormulation = (props: Props) => {
               <div className="form-outline mb-4 formInput col-sm-6">
                 <label className="form-label" htmlFor="form2Example1">
                   KPI
-                  <b className="text-danger m-lg-1">*</b>
+                  {isEdit ? "" : <b className="text-danger m-lg-1">*</b>}
                 </label>
                 {/* <Select
                 value={kpiDataProp.preparedByUserId}
@@ -1304,6 +1304,7 @@ const AddProductFormulation = (props: Props) => {
                   }`}
               /> */}
                 {isEdit ?
+                  kpiDataProp.kpis && kpiDataProp.kpis.length > 0 ? 
                   kpiDataProp.kpis.map((val: any, index: number) => {
                     return <div className="row mb-2">
 
@@ -1326,7 +1327,8 @@ const AddProductFormulation = (props: Props) => {
                   } */}
 
                     </div>
-                  })
+                  }) : 
+                  <div className='text-muted'>{"No Kpis"}</div>
                   : <MultipleSelect
                     // disabled={state.loading}
                     placeholder={'Add KPIs'}
@@ -1336,10 +1338,10 @@ const AddProductFormulation = (props: Props) => {
                     selected={kpiDataProp.kpis}
                     options={KPIListOptions}
                   />}
-                <MessageAlertDiv
+                {isEdit ? <></> : <MessageAlertDiv
                   message={kpiDataProp.kpisError}
                   type={'error'}
-                />
+                />}
               </div>
               {isEdit && <div className="form-outline mb-4 formInput col-sm-6">
                 <label className="form-label" htmlFor="form2Example1">
@@ -1460,6 +1462,7 @@ const AddProductFormulation = (props: Props) => {
             <div className="form-outline mb-4 formInput col-sm-12 ">
               <label className="form-label" htmlFor="form2Example1">
                 Objective
+                <b className="text-danger m-lg-1">*</b>
               </label>
               <textarea
                 rows={7}
@@ -1564,7 +1567,6 @@ const AddProductFormulation = (props: Props) => {
 
                   </tr>
                 </thead>
-
                 <tbody>
                   {replacementGroupList && replacementGroupList.length > 0 && (
                     <>
