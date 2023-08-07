@@ -617,7 +617,7 @@ export const ProductFormulationLogs = () => {
         };
       })
     }
-
+    await dispatch(startAnimation());
     await dispatch(
       UpdateProductFormulation(
         productId,
@@ -625,7 +625,7 @@ export const ProductFormulationLogs = () => {
         update
       )
     )
-    scrollTo(0, 0);
+    await dispatch(stopAnimation());
    }
   };
 

@@ -21,7 +21,8 @@ import {
   productWorkflowStatus,
   startAnimation,
   stopAnimation,
-  getProductFormulationFilter
+  getProductFormulationFilter,
+  pushAlertMessage
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -317,20 +318,17 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         setEndDate('');
       }
       setStartDate(value);
-      if(value && endDate)
-      {
         setFilters({...filters,start_date:value})
-       
-      }
     
     } else if (name === 'endDate') {
       if (value < startDate || value == startDate) {
-       return
-      }
-      setEndDate(value);
-      if(value && startDate)
-      {
-    
+        dispatch(pushAlertMessage({
+          type: 'error',
+          message: 'Start Date and End Date can not be same or less',
+        }));  
+        setEndDate('')
+      }else{
+        setEndDate(value);
         setFilters({...filters,end_date:value})
       }
     }
@@ -378,6 +376,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       return 'In Draft';
     }
   };
+  const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
       <h4 className="mt-4">Product Formulations
@@ -428,12 +427,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             <div className='row'>
               <div className='col-sm-4'>
                 <label>From</label>
-                <input type='date' name="startDate" value={startDate}
+                <input type='date' name="startDate" max={disableDatePickerAfterToday} value={startDate}
                   onChange={handleDateChangeValue}></input>
               </div>
               <div className='col-sm-4'>
                 <label>To</label>
-                <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
+                <input type='date' name="endDate" value={endDate} max={disableDatePickerAfterToday} onChange={handleDateChangeValue}></input>
               </div>
               <div className='col-sm-4'>
                 <label>Search</label>
@@ -581,7 +580,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   grp?.worksFlowStatus === 'Reject' ||
                                   grp?.worksFlowStatus === 'trial_complete'
                                   ? true : false}
-                                onClick={() => handleDraft(grp.formulationId)}  >
+                                  onClick={() => handleDraft(grp.formulationId)}  >
 
                                 {getWorkflowStatus(grp)}
                               </button>
