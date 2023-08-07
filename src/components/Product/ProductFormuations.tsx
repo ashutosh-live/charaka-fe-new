@@ -312,19 +312,27 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     const { name, value } = event.target;
 
     if (name === 'startDate') {
-      if (value > endDate) {
+      if (value > endDate || value == endDate) {
 
         setEndDate('');
       }
       setStartDate(value);
-      setFilters({...filters,start_date:value})
+      if(value && endDate)
+      {
+        setFilters({...filters,start_date:value})
+       
+      }
+    
     } else if (name === 'endDate') {
-      if (value < startDate) {
-
-        setStartDate('');
+      if (value < startDate || value == startDate) {
+       return
       }
       setEndDate(value);
-      setFilters({...filters,end_date:value})
+      if(value && startDate)
+      {
+    
+        setFilters({...filters,end_date:value})
+      }
     }
   };
   const handleClear = async () => {

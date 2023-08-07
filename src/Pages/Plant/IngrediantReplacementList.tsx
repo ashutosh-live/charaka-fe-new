@@ -453,10 +453,11 @@ export const IngredientReplacementList = () => {
   };
 
   const searchByName = async (search: string) => {
-    if(location.pathname.includes('addsearchReplacement')){
+    if(location.pathname.includes('ingredientReplacementlist')){
+      const findIngredients = search ? search : searchIngredients
       await dispatch(startAnimation());
       await dispatch(getPlantPreparationReplacementData(productId, {
-        keyword: search
+        keyword: findIngredients
       }, async(response: any) => {
         if (!!response.status) {
        await dispatch(stopAnimation());
@@ -695,6 +696,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
 
             
             </div>
+            {console.log("fffffff",state.search)}
     
       <div className="col searchRight">
         {

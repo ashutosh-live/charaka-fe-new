@@ -617,7 +617,6 @@ export const ProductFormulationLogs = () => {
         };
       })
     }
-    // setReplacementGroupData(updatedData);
 
     await dispatch(
       UpdateProductFormulation(
@@ -626,7 +625,7 @@ export const ProductFormulationLogs = () => {
         update
       )
     )
-    navigate(`/productDetail/${params.productId}`, { replace: true });
+    scrollTo(0, 0);
    }
   };
 
@@ -777,26 +776,17 @@ export const ProductFormulationLogs = () => {
       })
       .filter((val:any) => val)
       .map((val:any) => {
-        if (val.measurement_type ==="percentage") {
-          return [
-            {
-              percentage: val.groupPercentage,
-              groupName: val.groupName,
-              groupId: val.groupId,
-            },
-            ...val.data,
-          ];
-        }else{
-          return [
-            {
-              weight: val.groupPercentage,
-              groupName: val.groupName,
-              groupId: val.groupId,
-            },
-            ...val.data,
-          ];
-        }
+        const groupData = {
+          groupName: val.groupName,
+          groupId: val.groupId,
+        };
+        return val.data.length === 0
+          ? val.measurement_type === 'weight'
+            ? [{ weight: val.groupPercentage, ...groupData }, ...val.data]
+            : [{ percentage: val.groupPercentage, ...groupData }, ...val.data]
+          : val.data;
       });
+
     
     }
     if (productFormulationData &&
