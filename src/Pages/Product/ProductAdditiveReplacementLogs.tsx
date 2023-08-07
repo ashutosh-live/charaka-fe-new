@@ -121,7 +121,7 @@ export const ProductAdditiveReplacementLogs = () => {
       await dispatch(
         getProduct(productId, () => navigate('/', { replace: true }))
       );
-      await dispatch(GetProductFormulations(productId, null,null,() => navigate('/', { replace: true }))
+      await dispatch(GetProductFormulations(productId,{},() => navigate('/', { replace: true }))
       );
       await dispatch(GetReplacementLogTags(productId));
       await dispatch(stopAnimation());

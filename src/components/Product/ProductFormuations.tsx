@@ -20,7 +20,8 @@ import {
   AddDuplicateProductFormulation,
   productWorkflowStatus,
   startAnimation,
-  stopAnimation
+  stopAnimation,
+  getProductFormulationFilter
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -61,12 +62,24 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-
+   const [filters,setFilters]=useState<getProductFormulationFilter>({})
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
+  useEffect( ()=>{
+    async function setFilters(){
+    if(filters && Object.keys(filters).length >0)
+       {
+        await dispatch(startAnimation());
+        await dispatch(GetProductFormulations(productId,filters))
+        await dispatch(stopAnimation())
+    }
 
+  }
+  setFilters()
+  
+},[filters,productId])
   useEffect(() => {
     const filteredData = FilterReplacementListData(data);
     setFilteredData(filteredData);
@@ -132,23 +145,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
        }
    
 
-      if (searchValue) {
-        filteredList = filteredList.filter((item: any) =>
-          item.formulationName.toLowerCase().includes(searchValue.toLowerCase())
-        );
-      }
-
-      if (startDate && endDate) {
-        const filteredByDate = filteredList.filter((item: any) => {
-          const productDate = new Date(item.createAt.substring(0, 10))
-          return productDate >= new Date(startDate) && productDate <= new Date(endDate)
-        });
-        filteredList = filteredByDate;
-      }
 
       seFilterProductFormulationList(filteredList);
     }
-  }, [productFormulationList, searchValue, startDate, endDate, tagSearch]);
+  }, [productFormulationList,tagSearch]);
 
   const openAddProductFormulationModal = (
     configSettings: any,
@@ -263,6 +263,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     setSearch(value)
+    setFilters({...filters,formulation_name:value})
 
   };
 
@@ -316,12 +317,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         setEndDate('');
       }
       setStartDate(value);
+      setFilters({...filters,start_date:value})
     } else if (name === 'endDate') {
       if (value < startDate) {
 
         setStartDate('');
       }
       setEndDate(value);
+      setFilters({...filters,end_date:value})
     }
   };
   const handleClear = async () => {
@@ -329,56 +332,33 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setEndDate('')
     setSearch('')
     seFilterProductFormulationList(productFormulationList)
-    if (tagSearch.length ||  (formulationResult !== null && formulationResult !== undefined)) {
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, null, null))
-      await dispatch(stopAnimation())
-      setFormulationResult(null);
-      setTagSearch([])
-    }
+    if(filters && Object.keys(filters).length >0)
+{
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId))
+    setFilters({})
+    await dispatch(stopAnimation())
+}
   }
 
   const handleSelect = async (e: ReactMultiSelectInterface) => {
     const {  value } = e.target;
     setTagSearch(value)
     if (value) {
-      const newArr = value.map((obj: any) => obj.value).join(",")
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, null, newArr))
-      await dispatch(stopAnimation())
+      const tags = value.map((obj: any) => obj.value).join(",")
+      setFilters({...filters,tags})
     }
-   if(formulationResult)
-    {
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, formulationResult,null))
-      await dispatch(stopAnimation())
-    }
-   
   };
 
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target; 
       setFormulationResult(value)
-    if ((value === 0 || !tagSearch.length  )|| ( value === 1 && !tagSearch.length )) {
+    if (value === 0 ||  value === 1 ) {
 
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, value))
-      await dispatch(stopAnimation())
+     setFilters({...filters,formulation_result:value})
     }
-   else if(value ===1 && tagSearch.length)
-  {
-    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId, value,newArr))
-    await dispatch(stopAnimation())
-  }else if(value ===0 && tagSearch.length)
-  {
-    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId, value,newArr))
-    await dispatch(stopAnimation())
-  }
   };
+
   const getWorkflowStatus = (grp: any) => {
     if (grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject') {
       return grp.worksFlowStatus;
