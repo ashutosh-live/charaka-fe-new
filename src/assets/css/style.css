@@ -7521,3 +7521,12 @@ border: none;
   background-color: #5e8e22;
   color: #fff
 }
+
+.plantPreparationfafa{
+  color:red
+}
+
+.productFormulationRows table tbody tr:hover {
+  background-color: #ebebeb;
+  cursor: pointer;
+}

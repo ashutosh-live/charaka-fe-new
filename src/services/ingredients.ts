@@ -27,10 +27,11 @@ export const updateIngredient = (
 export const linkProductIngredient = (
   updatedIngredientsData: LinkIngredientInterface
 ) => {
-  const { productId, additiveId, additive_name ,plant_extraction_id } = updatedIngredientsData;
+  const { productId, additiveId, additive_name ,plant_extraction_id ,isPlantLinked} = updatedIngredientsData;
   return API.put(`/products/${productId}/link-product-ingredient/${additiveId}`, {
     additive_name,
-    plant_extraction_id
+    plant_extraction_id,
+    isPlantLinked
   })
     .then((response) => response.data)
     .then(ReturnData)

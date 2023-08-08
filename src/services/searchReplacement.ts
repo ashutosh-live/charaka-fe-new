@@ -1,6 +1,30 @@
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
-import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface } from '../slices';
+import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter } from '../slices';
+
+
+const generateQueryParams = (params:getProductFormulationFilter) => {
+  const queryParams = [];
+
+  if (params.start_date && params.end_date) {
+      queryParams.push(`start_date=${params.start_date}&end_date=${params.end_date}`);
+  }
+
+  if (params.formulation_name) {
+      queryParams.push(`formulation_name=${params.formulation_name}`);
+  }
+
+  if (params.tags) {
+      queryParams.push(`tags=${params.tags}`);
+  }
+
+  if ([0,1].includes(params.formulation_result)) {
+      queryParams.push(`formulation_result=${params.formulation_result}`);
+  }
+
+  return queryParams.join('&');
+};
+
 
 export const GetSearchReplacementData = async (
   productId: number,
@@ -189,9 +213,12 @@ export const GetReplacementGroupLog = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
-export const GetProductFormulations = async (productId: number,formulationResult?:number |null,tags?:string|null) => {
-  const filterData = `${(formulationResult !== null && tags) ? `?formulation_result=${formulationResult}&tags=${tags}` : (formulationResult === null && tags) ? `?tags=${tags}` :(formulationResult ==undefined && !tags)?'': (formulationResult !== null && !tags) ? `?formulation_result=${formulationResult}` : ''}`
-  return API.get(`products/${productId}/get-product-formulation${filterData}`)
+
+
+export const GetProductFormulations = async (productId: number,filters?:getProductFormulationFilter) => {
+const queryParams = filters&& Object.keys(filters) ? generateQueryParams(filters) : '' ;
+const filterData = queryParams ? `?${queryParams}` : '';
+return API.get(`products/${productId}/get-product-formulation${filterData}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

@@ -44,17 +44,12 @@ export interface EditIngredientInterface {
   id: number;
   additive_name: string;
 }
-interface linkIngredientInterface {
-  additive_name: string;
-  additiveId: number;
-  productId: number;
-  plant_extraction_id: number;
-}
 export interface LinkIngredientInterface {
   productId: number;
   additiveId: number;
   additive_name: string;
-  plant_extraction_id:number
+  plant_extraction_id?:number;
+  isPlantLinked?:number
 }
 
 interface IngredientState {
@@ -201,7 +196,7 @@ export const updateIngredients =
     }
   };
   export const linkProductIngredient =
-  (updateIngredientsData: linkIngredientInterface) =>
+  (updateIngredientsData: LinkIngredientInterface) =>
   async (dispatch: AppDispatch) => {
     const response = await IngredientService.linkProductIngredient(
       updateIngredientsData
