@@ -50,7 +50,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [showAll, toggleShowAll] = useState<boolean>(false);
   const [tagSearch, setTagSearch] = useState<any>([]);
   const [tageSearchOption, setTagSearchOption] = useState<any>([]);
-  const [formulationResult, setFormulationResult] = useState<number | null>(null)
+  const [formulationResult, setFormulationResult] = useState<number | null>(null);
+  const [alertShow, setAlertShow] = useState<boolean>(true);
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -106,6 +107,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     (state) => state.searchReplacement.productAdditives
   );
 
+  const { alerts } = useAppSelector((state: any) => state.alerts);
+
 
   const filterAdditives = productFormualtionAdditive && productFormualtionAdditive.length &&
     productFormualtionAdditive.filter(({ id: id1 }) => !productAdditivePicklist.some(({ value: id2 }) => id2 === id1)).filter((obj: any) => obj?.additive_id);
@@ -150,6 +153,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       seFilterProductFormulationList(filteredList);
     }
   }, [productFormulationList,tagSearch]);
+
+  useEffect(() => {
+    const isLength = alerts.filter((obj: any) => obj.type === 'error').length > 0
+    if (isLength) {
+      setAlertShow(false);
+    } else {
+      setAlertShow(true);
+    }
+
+  }, [alerts.length])
 
   const openAddProductFormulationModal = (
     configSettings: any,
@@ -318,18 +331,19 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         setEndDate('');
       }
       setStartDate(value);
-        setFilters({...filters,start_date:value})
-    
     } else if (name === 'endDate') {
       if (value < startDate || value == startDate) {
-        dispatch(pushAlertMessage({
-          type: 'error',
-          message: 'Start Date and End Date can not be same or less',
-        }));  
-        setEndDate('')
+        if(alertShow)
+        {
+          dispatch(pushAlertMessage({
+            type: 'error',
+            message: 'Start Date and End Date can not be same or less',
+          }));  
+          setEndDate('')
+        }
       }else{
         setEndDate(value);
-        setFilters({...filters,end_date:value})
+        setFilters({...filters,start_date:startDate,end_date:value})
       }
     }
   };
@@ -337,7 +351,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setStartDate('')
     setEndDate('')
     setSearch('')
-    seFilterProductFormulationList(productFormulationList)
     if(filters && Object.keys(filters).length >0)
 {
     await dispatch(startAnimation());
@@ -475,7 +488,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           </div>
 
         </div>
-        <div className="table-responsive">
+        <div className="table-responsive productFormulationRows">
           {state.loading ? (
             <Loader loading={state.loading} />
           ) : (
@@ -542,6 +555,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                     <label
                                       className="form-check-label"
                                       htmlFor="productReplacements"
+                                      onClick={() => handleDraft(grp.formulationId)}
                                     >
                                       <span className="productGroupOne">
                                         {grp?.formulationName}
@@ -553,21 +567,21 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </Tooltip>
                              {grp?.objective && grp?.objective?.length ?(<>
                               <Tooltip title={grp?.objective}>
-                              <td scope="col">
+                              <td scope="col"   onClick={() => handleDraft(grp.formulationId)}>
                                 <span className="objective cursor-pointer">
                                   {grp?.objective}
                                 </span>
                               </td>
                             </Tooltip>
                              </>):(<>
-                             <td>
+                             <td onClick={() => handleDraft(grp.formulationId)}>
                              <div>
                               -
                              </div>
                              </td>
                              </>)}
                             
-                            <td>
+                            <td onClick={() => handleDraft(grp.formulationId)}>
                               <button
                                 className={`${grp?.worksFlowStatus === 'Approve'
                                   || grp?.worksFlowStatus === 'documentation_complete' ||
@@ -580,14 +594,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   grp?.worksFlowStatus === 'Reject' ||
                                   grp?.worksFlowStatus === 'trial_complete'
                                   ? true : false}
-                                  onClick={() => handleDraft(grp.formulationId)}  >
+                                  >
 
                                 {getWorkflowStatus(grp)}
                               </button>
 
                             </td>
 
-                            <td className="tableWorkflow">
+                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId)}>
                               {new Date(grp.createAt).toISOString().substring(0, 10)}
                             </td>
                             <td className="text-end tableWorkflow">

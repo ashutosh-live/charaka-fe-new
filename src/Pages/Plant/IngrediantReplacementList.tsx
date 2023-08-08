@@ -696,7 +696,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
 
             
             </div>
-            {console.log("fffffff",state.search)}
+          
     
       <div className="col searchRight">
         {

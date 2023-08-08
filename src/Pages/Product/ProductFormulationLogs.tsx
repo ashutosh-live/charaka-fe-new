@@ -462,12 +462,13 @@ export const ProductFormulationLogs = () => {
         existingDocumentDeletedIds,
       } = state;
       const formData = new FormData();
+      const filterComment = comment ?? '';
       formData.append(`tags`, tags.join(','));
       newDocuments &&
         _.map(newDocuments, async (imageFile: File, index: number) => {
           formData.append(`file${index + 1}`, imageFile);
         });
-      formData.append('comment', comment);
+      formData.append('comment', filterComment);
    
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
@@ -579,8 +580,8 @@ export const ProductFormulationLogs = () => {
       value: theOne.productKPIDetails.id,
     };
   });
-  const handleUpdate = async () => {
 
+  const handleUpdate = async () => {
     if(!checkObjectiveValidationError())
    {
     const {

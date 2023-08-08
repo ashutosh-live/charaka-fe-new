@@ -7474,3 +7474,11 @@ button.filter-icon {
   text-overflow: ellipsis;
   display: inline-block
 }
+.plantPreparationfafa{
+  color:red
+}
+
+.productFormulationRows table tbody tr:hover {
+  background-color: #ebebeb;
+  cursor: pointer;
+}
