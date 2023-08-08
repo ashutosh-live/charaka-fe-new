@@ -618,7 +618,7 @@ export const ProductFormulationLogs = () => {
       })
     }
     // setReplacementGroupData(updatedData);
-
+    await dispatch(startAnimation());
     await dispatch(
       UpdateProductFormulation(
         productId,
@@ -626,6 +626,7 @@ export const ProductFormulationLogs = () => {
         update
       )
     )
+    await dispatch(stopAnimation());
     navigate(`/productDetail/${params.productId}`, { replace: true });
    }
   };
