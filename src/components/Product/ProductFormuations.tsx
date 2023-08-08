@@ -20,7 +20,9 @@ import {
   AddDuplicateProductFormulation,
   productWorkflowStatus,
   startAnimation,
-  stopAnimation
+  stopAnimation,
+  getProductFormulationFilter,
+  pushAlertMessage
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -48,7 +50,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [showAll, toggleShowAll] = useState<boolean>(false);
   const [tagSearch, setTagSearch] = useState<any>([]);
   const [tageSearchOption, setTagSearchOption] = useState<any>([]);
-  const [formulationResult, setFormulationResult] = useState<number | null>(null)
+  const [formulationResult, setFormulationResult] = useState<number | null>(null);
+  const [alertShow, setAlertShow] = useState<boolean>(true);
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -61,12 +64,24 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-
+   const [filters,setFilters]=useState<getProductFormulationFilter>({})
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
+  useEffect( ()=>{
+    async function setFilters(){
+    if(filters && Object.keys(filters).length >0)
+       {
+        await dispatch(startAnimation());
+        await dispatch(GetProductFormulations(productId,filters))
+        await dispatch(stopAnimation())
+    }
 
+  }
+  setFilters()
+  
+},[filters,productId])
   useEffect(() => {
     const filteredData = FilterReplacementListData(data);
     setFilteredData(filteredData);
@@ -91,6 +106,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productFormualtionAdditive = useAppSelector(
     (state) => state.searchReplacement.productAdditives
   );
+
+  const { alerts } = useAppSelector((state: any) => state.alerts);
 
 
   const filterAdditives = productFormualtionAdditive && productFormualtionAdditive.length &&
@@ -132,23 +149,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
        }
    
 
-      if (searchValue) {
-        filteredList = filteredList.filter((item: any) =>
-          item.formulationName.toLowerCase().includes(searchValue.toLowerCase())
-        );
-      }
-
-      if (startDate && endDate) {
-        const filteredByDate = filteredList.filter((item: any) => {
-          const productDate = new Date(item.createAt.substring(0, 10))
-          return productDate >= new Date(startDate) && productDate <= new Date(endDate)
-        });
-        filteredList = filteredByDate;
-      }
 
       seFilterProductFormulationList(filteredList);
     }
-  }, [productFormulationList, searchValue, startDate, endDate, tagSearch]);
+  }, [productFormulationList,tagSearch]);
+
+  useEffect(() => {
+    const isLength = alerts.filter((obj: any) => obj.type === 'error').length > 0
+    if (isLength) {
+      setAlertShow(false);
+    } else {
+      setAlertShow(true);
+    }
+
+  }, [alerts.length])
 
   const openAddProductFormulationModal = (
     configSettings: any,
@@ -263,6 +277,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     setSearch(value)
+    setFilters({...filters,formulation_name:value})
 
   };
 
@@ -311,74 +326,58 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     const { name, value } = event.target;
 
     if (name === 'startDate') {
-      if (value > endDate) {
+      if (value > endDate || value == endDate) {
 
         setEndDate('');
       }
       setStartDate(value);
     } else if (name === 'endDate') {
-      if (value < startDate) {
-
-        setStartDate('');
+      if (value < startDate || value == startDate) {
+        if(alertShow)
+        {
+          dispatch(pushAlertMessage({
+            type: 'error',
+            message: 'Start Date and End Date can not be same or less',
+          }));  
+          setEndDate('')
+        }
+      }else{
+        setEndDate(value);
+        setFilters({...filters,start_date:startDate,end_date:value})
       }
-      setEndDate(value);
     }
   };
   const handleClear = async () => {
     setStartDate('')
     setEndDate('')
     setSearch('')
-    seFilterProductFormulationList(productFormulationList)
-    if (tagSearch.length ||  (formulationResult !== null && formulationResult !== undefined)) {
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, null, null))
-      await dispatch(stopAnimation())
-      setFormulationResult(null);
-      setTagSearch([])
-    }
+    if(filters && Object.keys(filters).length >0)
+{
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId))
+    setFilters({})
+    await dispatch(stopAnimation())
+}
   }
 
   const handleSelect = async (e: ReactMultiSelectInterface) => {
     const {  value } = e.target;
     setTagSearch(value)
     if (value) {
-      const newArr = value.map((obj: any) => obj.value).join(",")
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, null, newArr))
-      await dispatch(stopAnimation())
+      const tags = value.map((obj: any) => obj.value).join(",")
+      setFilters({...filters,tags})
     }
-   if(formulationResult)
-    {
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, formulationResult,null))
-      await dispatch(stopAnimation())
-    }
-   
   };
 
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target; 
       setFormulationResult(value)
-    if ((value === 0 || !tagSearch.length  )|| ( value === 1 && !tagSearch.length )) {
+    if (value === 0 ||  value === 1 ) {
 
-      await dispatch(startAnimation());
-      await dispatch(GetProductFormulations(productId, value))
-      await dispatch(stopAnimation())
+     setFilters({...filters,formulation_result:value})
     }
-   else if(value ===1 && tagSearch.length)
-  {
-    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId, value,newArr))
-    await dispatch(stopAnimation())
-  }else if(value ===0 && tagSearch.length)
-  {
-    const newArr = tagSearch.map((obj: any) => obj.value).join(",")
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId, value,newArr))
-    await dispatch(stopAnimation())
-  }
   };
+
   const getWorkflowStatus = (grp: any) => {
     if (grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject') {
       return grp.worksFlowStatus;
@@ -390,6 +389,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       return 'In Draft';
     }
   };
+  const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
       <h4 className="mt-4">Product Formulations
@@ -440,12 +440,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             <div className='row'>
               <div className='col-sm-4'>
                 <label>From</label>
-                <input type='date' name="startDate" value={startDate}
+                <input type='date' name="startDate" max={disableDatePickerAfterToday} value={startDate}
                   onChange={handleDateChangeValue}></input>
               </div>
               <div className='col-sm-4'>
                 <label>To</label>
-                <input type='date' name="endDate" value={endDate} onChange={handleDateChangeValue}></input>
+                <input type='date' name="endDate" value={endDate} max={disableDatePickerAfterToday} onChange={handleDateChangeValue}></input>
               </div>
               <div className='col-sm-4'>
                 <label>Search</label>
@@ -488,7 +488,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           </div>
 
         </div>
-        <div className="table-responsive">
+        <div className="table-responsive productFormulationRows">
           {state.loading ? (
             <Loader loading={state.loading} />
           ) : (
@@ -555,6 +555,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                     <label
                                       className="form-check-label"
                                       htmlFor="productReplacements"
+                                      onClick={() => handleDraft(grp.formulationId)}
                                     >
                                       <span className="productGroupOne">
                                         {grp?.formulationName}
@@ -566,21 +567,21 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </Tooltip>
                              {grp?.objective && grp?.objective?.length ?(<>
                               <Tooltip title={grp?.objective}>
-                              <td scope="col">
+                              <td scope="col"   onClick={() => handleDraft(grp.formulationId)}>
                                 <span className="objective cursor-pointer">
                                   {grp?.objective}
                                 </span>
                               </td>
                             </Tooltip>
                              </>):(<>
-                             <td>
+                             <td onClick={() => handleDraft(grp.formulationId)}>
                              <div>
                               -
                              </div>
                              </td>
                              </>)}
                             
-                            <td>
+                            <td onClick={() => handleDraft(grp.formulationId)}>
                               <button
                                 className={`${grp?.worksFlowStatus === 'Approve'
                                   || grp?.worksFlowStatus === 'documentation_complete' ||
@@ -593,14 +594,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   grp?.worksFlowStatus === 'Reject' ||
                                   grp?.worksFlowStatus === 'trial_complete'
                                   ? true : false}
-                                onClick={() => handleDraft(grp.formulationId)}  >
+                                  >
 
                                 {getWorkflowStatus(grp)}
                               </button>
 
                             </td>
 
-                            <td className="tableWorkflow">
+                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId)}>
                               {new Date(grp.createAt).toISOString().substring(0, 10)}
                             </td>
                             <td className="text-end tableWorkflow">

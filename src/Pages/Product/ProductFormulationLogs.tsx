@@ -462,12 +462,13 @@ export const ProductFormulationLogs = () => {
         existingDocumentDeletedIds,
       } = state;
       const formData = new FormData();
+      const filterComment = comment ?? '';
       formData.append(`tags`, tags.join(','));
       newDocuments &&
         _.map(newDocuments, async (imageFile: File, index: number) => {
           formData.append(`file${index + 1}`, imageFile);
         });
-      formData.append('comment', comment);
+      formData.append('comment', filterComment);
    
       if (existingDocumentDeletedIds.length) {
         formData.append('fileIds', existingDocumentDeletedIds.join(','));
@@ -579,8 +580,8 @@ export const ProductFormulationLogs = () => {
       value: theOne.productKPIDetails.id,
     };
   });
-  const handleUpdate = async () => {
 
+  const handleUpdate = async () => {
     if(!checkObjectiveValidationError())
    {
     const {
@@ -617,8 +618,7 @@ export const ProductFormulationLogs = () => {
         };
       })
     }
-    // setReplacementGroupData(updatedData);
-
+    await dispatch(startAnimation());
     await dispatch(
       UpdateProductFormulation(
         productId,
@@ -626,7 +626,7 @@ export const ProductFormulationLogs = () => {
         update
       )
     )
-    navigate(`/productDetail/${params.productId}`, { replace: true });
+    await dispatch(stopAnimation());
    }
   };
 
@@ -777,26 +777,17 @@ export const ProductFormulationLogs = () => {
       })
       .filter((val:any) => val)
       .map((val:any) => {
-        if (val.measurement_type ==="percentage") {
-          return [
-            {
-              percentage: val.groupPercentage,
-              groupName: val.groupName,
-              groupId: val.groupId,
-            },
-            ...val.data,
-          ];
-        }else{
-          return [
-            {
-              weight: val.groupPercentage,
-              groupName: val.groupName,
-              groupId: val.groupId,
-            },
-            ...val.data,
-          ];
-        }
+        const groupData = {
+          groupName: val.groupName,
+          groupId: val.groupId,
+        };
+        return val.data.length === 0
+          ? val.measurement_type === 'weight'
+            ? [{ weight: val.groupPercentage, ...groupData }, ...val.data]
+            : [{ percentage: val.groupPercentage, ...groupData }, ...val.data]
+          : val.data;
       });
+
     
     }
     if (productFormulationData &&

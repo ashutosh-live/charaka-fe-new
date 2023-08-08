@@ -31,7 +31,7 @@ interface SearchedReplacementProps {
   deleteReplacementToList: Function;
   searchIngredients:string,
   ingredientsList?:boolean,
-  linkIngredient:Function
+  linkIngredient?:Function
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
   const {
