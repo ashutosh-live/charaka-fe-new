@@ -36,7 +36,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
     return <div className="sensory-table my-4">
         <h4> KPI<b className="text-danger">*</b>
         </h4>
-        <div className="addTables">
+        <div className="addTables abTables">
             <div className="table-responsive addGroupTable tableSticky-hideScroll">
                 <table className="table withoutStrips">
                     <thead>
@@ -44,9 +44,9 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             <th className="text-left">Sr. no</th>
                             <th className="text-center" style={{ minWidth: "150px" }}>KPI Name</th>
                             <th className="text-center">KPI Value</th>
-                            <th className="text-center">KPI Result</th>
-                            <th className="text-center">Observation Log</th>
-                            <th className="text-center">Tested by an external lab</th>
+                            <th className="text-center"  style={{ minWidth: "120px" }}>KPI Result</th>
+                            <th className="text-center obeservation" >Observation Log</th>
+                            <th className="text-center tested_external">Tested by an external lab</th>
                             <th className="text-end" style={{ width: "80px" }}>Actions</th>
                         </tr>
                     </thead>
@@ -76,7 +76,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 <div>
                                                     <input
                                                         value={el.lookupValue}
-                                                        style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px" }}
+                                                        style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px",padding:"10px" }}
                                                         placeholder="KPI value"
                                                         disabled={loading}
                                                         type="text"
