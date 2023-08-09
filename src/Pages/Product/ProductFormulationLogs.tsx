@@ -336,34 +336,33 @@ export const ProductFormulationLogs = () => {
       );
     };
 
-  const handleSelectKPI = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    const { name, value } = e.target;
-    const cloned: any = [...kpiDataProp.kpis];
-    cloned[index] = {
-      ...cloned[index],
-      [name]: value,
-    };
-    if (name === 'value') {
-      cloned[index].isQuantify = productKPIList.find(
-        (innerVal: any) => {
-          if(innerVal && Object.keys(innerVal).length > 0 && innerVal.productKPIDetails && Object.keys(innerVal.productKPIDetails).length > 0){
-            innerVal.productKPIDetails.id === value
-          }
+    const handleSelectKPI = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+      const { name, value } = e.target;
+      const cloned = [...kpiDataProp.kpis];
+      
+      cloned[index] = {
+        ...cloned[index],
+        [name]: value,
+      };
+      
+      if (name === 'value') {
+        const selectedProductKPI = productKPIList.find((innerVal: any) => innerVal.productKPIDetails.id === value);
+        
+        if (selectedProductKPI && selectedProductKPI.productKPIDetails.is_quantify) {
+          cloned[index].isQuantify = true;
+          cloned[index].lookupResult = null;
+        } else {
+          cloned[index].isQuantify = false;
+          cloned[index].lookupValue = null;
         }
-      ).productKPIDetails.is_quantify;
-      if (cloned[index].isQuantify) {
-        cloned[index].lookupResult = null;
-      } else {
-        cloned[index].lookupValue = null;
       }
-    }
-  
-    setkpiDataProp({
-      ...kpiDataProp,
-      kpis: cloned,
-    });
-  };
-
+    
+      setkpiDataProp({
+        ...kpiDataProp,
+        kpis: cloned,
+      });
+    };
+    
   useEffect(() => {
     if (productFormulationLogData) {
       setState((prevState) => ({
@@ -618,6 +617,7 @@ export const ProductFormulationLogs = () => {
         };
       })
     }
+    // setReplacementGroupData(updatedData);
     await dispatch(startAnimation());
     await dispatch(
       UpdateProductFormulation(
