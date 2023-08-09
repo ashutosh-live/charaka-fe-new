@@ -221,6 +221,18 @@ export const CreateProductFormulation = async (
     .then(ReturnSuccess)
     .catch(ReturnError);
 };
+export const CreateBaseProductFormulation = async (
+  productId: number,
+  formulationData: object
+) => {
+  return API.post(
+    `/products/${productId}/create-base-product-formulation`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
 export const updateProductFormulation = async (
   productId: number | string,
   formulationId: number | string,

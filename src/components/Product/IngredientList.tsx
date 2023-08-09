@@ -12,6 +12,7 @@ import {
   UserDetailInterface,
   linkProductIngredient,
   getProduct,
+  GetProductFormulations,
 } from '../../slices';
 import {
   ADD_FEEDBACK,
@@ -176,6 +177,7 @@ export const IngredientList = (props: IngredientListProps) => {
    await dispatch(
     getProduct(productId)
   );
+  await dispatch(GetProductFormulations(productId))
    await dispatch(stopAnimation());
 
 }
