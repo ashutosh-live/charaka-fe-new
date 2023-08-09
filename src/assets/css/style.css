@@ -3714,6 +3714,12 @@ label.disabled {
 }
 
 @media screen and (max-width: 1023px) {
+.abTables th
+{
+  white-space: nowrap;
+}
+
+
   body {
     background-position-y: -16px;
   }
@@ -7276,6 +7282,7 @@ button.filter-icon {
   font-weight: bold;
   letter-spacing: 0;
   line-height: 28px;
+  white-space: nowrap;
   display: inline-block;
   text-align: center;
   padding: 0 10px !important;
@@ -7504,7 +7511,7 @@ ul.options {
   text-align: center;
 }
 .options li {
-  padding: 9px 10px;
+  padding: 5px 10px;
   cursor: pointer;
   border-bottom: 1px solid #bdbdbd;
 }
