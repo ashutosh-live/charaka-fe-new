@@ -33,14 +33,12 @@ interface LabSample {
   }[];
 }
 export const setGroupIdsFunc = (currentEditGroup: any) => {
-
   const groupIds: any = {};
   if (
     currentEditGroup &&
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
-
     currentEditGroup.formulationData.map((grp: any) => {
       if (grp.groupId && grp.groupId > 0) {
         if (grp.weight !== null) {
@@ -63,8 +61,6 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
       }
     });
   }
-
-
   return groupIds;
 };
 export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
@@ -130,16 +126,12 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             measurement_type: grp.measurement_type || "percentage"
           };
         }
-
       }
-
     });
   }
 
   return userProductadditiveIds;
 };
-
-
 
 export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
   const replacementGroupData: any = {
@@ -198,18 +190,14 @@ const AddBaseProductFormulation = (props: Props) => {
     setGroupIdsFunc(currentEditGroup)
   );
 
-
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
   const [selectedOption, setSelectedOption] = useState('percentage');
-
   const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
     useState<any>(setAdditivePlantReplacementIdsFunc(currentEditGroup));
-
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
     setAdditiveIdsFunc(currentEditGroup)
   );
-
   const formulationData = {
     groupIds: groupIdsData,
     additivePlantReplacementIds: additivePlantReplacementIds,
@@ -222,7 +210,6 @@ const AddBaseProductFormulation = (props: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [alertShow, setAlertShow] = useState<boolean>(true);
   const [toggle, setToggle] = useState<any>()
-
 
   useEffect(() => {
     if (selectedOption == 'percentage' && !toggle && toggle !== undefined) {
@@ -250,7 +237,6 @@ const AddBaseProductFormulation = (props: Props) => {
       let clonedAdditiveids = { ...additivePlantReplacementIds }
       for (const key in clonedAdditiveids) {
         let item = clonedAdditiveids[key];
-
         if ("weight" in item) {
           const weight = clonedAdditiveids[key].weight;
           const calculatedPercent = (weight * 100 / calculateWeight).toFixed(2);
@@ -262,7 +248,6 @@ const AddBaseProductFormulation = (props: Props) => {
       let clonedUserProductAdditives = { ...userProductadditiveIds };
       for (const key in clonedUserProductAdditives) {
         let item = clonedUserProductAdditives[key];
-
         if ("weight" in item) {
           const weight = clonedUserProductAdditives[key].weight;
           const calculatedPercent = (weight * 100 / calculateWeight).toFixed(2);
@@ -270,20 +255,14 @@ const AddBaseProductFormulation = (props: Props) => {
           clonedUserProductAdditives[key].measurement_type = "percentage"
           delete clonedUserProductAdditives[key].weight;
         }
-
-
       }
-
       setGroupIdsData(cloned)
       setAdditivePlantReplacementIds(clonedAdditiveids)
       setAdditiveIds(clonedUserProductAdditives)
-      // setEdit(false)
     }
     if (selectedOption === 'weight') {
       if (Object.keys(groupIdsData).length || Object.keys(userProductadditiveIds).length ||
         Object.keys(additivePlantReplacementIds).length) {
-
-        // const updateValueGroupIds = updatePercentOnToggle(groupIdsData)
         const updateValueGroupIds = updatePercentOnToggle(groupIdsData)
         setGroupIdsData(updateValueGroupIds)
         const updateuserProductadditiveIds = updatePercentOnToggle(userProductadditiveIds)
@@ -380,7 +359,6 @@ const AddBaseProductFormulation = (props: Props) => {
 
   const handleFocus = (event: any, id: any, additive_id?: any) => {
     let updatedArray;
-
     if (event.target.id == 'weight' || event.target.id == 'groupId') {
       const cloned = { ...groupIdsData }
       if (groupIdsData[id]?.weight !== 0) {
@@ -550,7 +528,6 @@ const AddBaseProductFormulation = (props: Props) => {
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
     }
-
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>, grpId: any, additive_id?: any) => {
@@ -630,7 +607,6 @@ const AddBaseProductFormulation = (props: Props) => {
       setToggle(!toggle)
       setSelectedOption(event.target.value);
     }
-
   };
 
   const handleSubmit = () => {
@@ -720,8 +696,6 @@ const AddBaseProductFormulation = (props: Props) => {
         <h4 className="d-flex align-items-center">
           <img src={Images.PlusCircleSvg} className="me-3 " alt="" /> {title}
         </h4>
-
-
       </div>
       <div>
         <div className="form-outline formInput">
@@ -960,7 +934,6 @@ const AddBaseProductFormulation = (props: Props) => {
                     return (
                       <tr key={index}>
                         <td>
-
                           <input
                             type="checkbox"
                             id="user_product_additives_ids"
@@ -979,7 +952,6 @@ const AddBaseProductFormulation = (props: Props) => {
                         </td>
                         <td>
                           <div className='input-box'>
-
                             <input
                               type="text"
                               id="userProductadditiveId"

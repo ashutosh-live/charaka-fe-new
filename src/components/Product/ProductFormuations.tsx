@@ -85,7 +85,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         await dispatch(GetProductFormulations(productId,filters))
         await dispatch(stopAnimation())
     }
-
   }
   setFilters()
   
@@ -155,13 +154,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
        {
         setTagSearchOption(tagsArray)
        }
-   
-   
-
-
-
-
-
       seFilterProductFormulationList(filteredList);
     }
   }, [productFormulationList,tagSearch]);

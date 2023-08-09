@@ -36,14 +36,12 @@ interface LabSample {
   }[];
 }
 export const setGroupIdsFunc = (currentEditGroup: any) => {
-
   const groupIds: any = {};
   if (
     currentEditGroup &&
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
-
     currentEditGroup.formulationData.map((grp: any) => {
       if (grp.groupId && grp.groupId > 0) {
         if (grp.weight !== null) {
@@ -66,8 +64,6 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
       }
     });
   }
-
-
   return groupIds;
 };
 export const setBasedFormulationFun = (currentEditGroup: any) => {
@@ -77,7 +73,6 @@ export const setBasedFormulationFun = (currentEditGroup: any) => {
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
-
     currentEditGroup.formulationData.map((grp: any) => {
       if (grp.baseProductFormulationId && grp.baseProductFormulationId > 0) {
         if (grp.weight !== null) {
@@ -100,7 +95,6 @@ export const setBasedFormulationFun = (currentEditGroup: any) => {
       }
     });
   }
-
   return baseProductFormulationIds;
 };
 export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
@@ -221,7 +215,6 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
       additivePlantReplacementIds: {},
       userProductadditiveIds: {},
       additiveProductIds: {},
-
     },
   };
   if (
@@ -1182,7 +1175,7 @@ const AddProductFormulation = (props: Props) => {
       };
 
       setReplacementGroupData(updatedData);
-      let totalPercentage = 0;
+      let totalPercentage = 0.0;
       //
       Object.entries(updatedData.formulationData).forEach(
         ([key, value]: any) => {
