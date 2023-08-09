@@ -5,6 +5,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState, useRef } from 'react';
 import {
+  ADD_BASE_PRODUCT_FORMULATION,
   ADD_PRODUCT_FORMULATION,
   CONFIRMATION_BOX,
   EDIT_PRODUCT_FORMULATION,
@@ -17,6 +18,7 @@ import {
   CreateProductFormulation,
   GetProductFormulations,
   UpdateProductFormulation,
+  CreateBaseProductFormulation,
   AddDuplicateProductFormulation,
   productWorkflowStatus,
   startAnimation,
@@ -69,6 +71,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
   );
+  const baseFormulation = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
+  const filterBaseFormultion = baseFormulation.filter((el:any)=> el.isBaseformulation ==1
+  )
+
   useEffect( ()=>{
     async function setFilters(){
     if(filters && Object.keys(filters).length >0)
@@ -148,6 +156,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         setTagSearchOption(tagsArray)
        }
    
+   
+
+
+
 
 
       seFilterProductFormulationList(filteredList);
@@ -201,6 +213,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
           productAdditve: filterAdditives,
+          filterBaseFormultion:filterBaseFormultion,
           productTeamMemberList,
           productKPIList,
           formulationDataForKPI: Array.isArray(editGroup.formulationData) ? editGroup.formulationData[0] : {
@@ -211,6 +224,38 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             formulationResult: 0,
           },
           isEdit: configSettings['title'] === EDIT_PRODUCT_FORMULATION.title
+        },
+      })
+    );
+  };
+  const openBaseAddProductFormulationModal = (
+    configSettings: any,
+    editGroup: any
+  ) => {
+    dispatch(
+      openDialog({
+        config: configSettings,
+        options: {
+          submit: async (formulationData: any) => {
+            await dispatch(startAnimation());
+            await dispatch(
+              CreateBaseProductFormulation(productId, formulationData)
+            )
+            await dispatch(GetProductFormulations(productId));
+            await dispatch(stopAnimation());
+            setEditFormulation({
+              formulationData: {},
+              formulationName: '',
+              formulationId: '',
+            });
+          },
+          defaultTags: [],
+          existingTags: [],
+          filteredData: filteredData,
+          productId: productId,
+          currentEditGroup: editGroup,
+          productAdditivePicklist: productAdditivePicklist,
+          replacementGroupList: replacementGroupList,
         },
       })
     );
@@ -253,6 +298,15 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     };
     setEditFormulation(clickedGroup);
     openAddProductFormulationModal(ADD_PRODUCT_FORMULATION, clickedGroup);
+  };
+  const handleBaseProductFormulation = () => {
+    const clickedGroup = {
+      formulationData: {},
+      formulationName: '',
+      formulationId: '',
+    };
+    setEditFormulation(clickedGroup); 
+    openBaseAddProductFormulationModal(ADD_BASE_PRODUCT_FORMULATION, clickedGroup);
   };
   const handleDuplicateGroup = async () => {
     const formulationIds = [...state.productFormuationGroupIds];
@@ -398,6 +452,19 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
+          <button
+              className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
+              onClick={handleBaseProductFormulation}
+            >
+             <img
+                className="me-2"
+                src={Images.PlusGreenSvg}
+                alt={Images.PlusGreenSvg}
+                aria-hidden={true}
+                onClick={handleBaseProductFormulation}
+              />
+              Base Formulation
+            </button>
             <button
               className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
               disabled={!state.productFormuationGroupIds?.length}
@@ -529,8 +596,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 <tbody>
                   {filterProductFormulationList &&
                     filterProductFormulationList.length > 0 ? (
-                    _.map(
-                      filterProductFormulationList,
+                    _.filter( filterProductFormulationList,
+                      (grp: any) => !grp.isBaseformulation).map(
                       (grp: any, index: number) => {
                         if (!showAll && index > 9) {
                           return null;
@@ -638,7 +705,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   }
                                 />
                               </Link>
-
                             </td>
                           </tr>
                         );

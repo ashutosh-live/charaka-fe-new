@@ -11,8 +11,8 @@ interface EditProductFormulationTableProps {
     KPIListOptions: any;
 }
 export enum IsTestedInExternalLabEnum {
-    "y",
-    "n"
+    "y"="y",
+    "n"="n"
 }
 export interface EditProductFormulationKPIDataInterface {
     id: number;
@@ -44,7 +44,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             <th className="text-left">Sr. no</th>
                             <th className="text-center" style={{ minWidth: "150px" }}>KPI Name</th>
                             <th className="text-center">KPI Value</th>
-                            <th className="text-center"  style={{ minWidth: "120px" }}>KPI Result</th>
+                            <th className="text-center"  style={{ minWidth: "130px" }}>KPI Result</th>
                             <th className="text-center obeservation" >Observation Log</th>
                             <th className="text-center tested_external">Tested by an external lab</th>
                             <th className="text-end" style={{ width: "80px" }}>Actions</th>
@@ -64,7 +64,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         value={el.value}
                                                         placeholder={'Select KPI'}
                                                         name="value"
-                                                        onChange={(e: Event) => handleSelectKPI(e, index)}
+                                                        onChange={(e) => handleSelectKPI(e, index)}
                                                         required={true}
                                                         disabled={loading || Boolean(el.value)}
                                                         options={KPIListOptions}
@@ -115,21 +115,21 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                 name="observationLog"
                                                                 onChange={(e) => handleSelectKPI(e, index)}
 
-                                                            />
-                                                        </div>
-                                                    ) : '-'
-                                                }
-                                            </td>
-                                            <td className="text-center">{
-                                                <div className="form-check">
-                                                    <input
-                                                        className="form-check-input cursor-pointer"
-                                                        value={el.is_tested_in_external_lab}
-                                                        disabled={loading}
-                                                        type="checkbox"
-                                                        checked={el.is_tested_in_external_lab === "y"}
-                                                        name="is_tested_in_external_lab"
-                                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleIsestedByExternalLabCheckbox(e, index)}
+                                                        />
+                                                    </div>
+                                                ) : '-'
+                                            }
+                                        </td>
+                                        <td scope="col" className="text-center">{
+                                            <div className="form-check">
+                                                <input
+                                                    className="form-check-input cursor-pointer"
+                                                    value={el.is_tested_in_external_lab}
+                                                    disabled={loading}
+                                                    type="checkbox"
+                                                    checked={el.is_tested_in_external_lab === "y"}
+                                                    name="is_tested_in_external_lab"
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleIsestedByExternalLabCheckbox(e, index)}
 
                                                     />
                                                 </div>
@@ -139,7 +139,6 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                     {data.length === 1 ? "-" :
                                                         <i
                                                             className="fa fa-trash hand"
-
                                                             onClick={(event: React.MouseEvent<HTMLIFrameElement>) => { handledeleteKPI(event, index) }
                                                             }
                                                             aria-hidden="true"
