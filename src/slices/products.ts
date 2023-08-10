@@ -700,6 +700,24 @@ export const CreateProductFormulation =
     callback && callback(response);
   };
 
+  export const CreateBaseProductFormulation =
+  (productId: number, replacementData: any, callback?: Function) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.CreateBaseProductFormulation(
+      productId,
+      replacementData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
 export const UpdateProductFormulation =
   (
     productId: number,

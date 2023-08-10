@@ -467,6 +467,14 @@ interface productWrokflowStatus {
   workflowStatus: string;
   comment : string;
 }
+
+export interface getProductFormulationFilter{
+  formulation_result?:number ;
+  tags?:string;
+  start_date?:string;
+  end_date?:string;
+  formulation_name?:string
+}
 // --------------------- Payload and State Interfaces END ---------------------
 
 const initialState: searchReplacementStateInterface = {
@@ -991,13 +999,10 @@ export const GetReplacementGroupLog =
   };
 ///
 export const GetProductFormulations =
-  (productId: number,formulationResult?:number |null,
-    tags?:string|null, callback?: Function) => async (dispatch: AppDispatch) => {
-    
+  (productId: number,filters?:getProductFormulationFilter, callback?: Function) => async (dispatch: AppDispatch) => {
     const response: any = await SearchReplacementService.GetProductFormulations(
       productId,
-      formulationResult,
-      tags
+      filters
     );
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
@@ -1019,7 +1024,7 @@ export const DeleteProductFormulation =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       callback && callback();
     } else {
-      dispatch(GetProductFormulations(productId,null,null));
+      dispatch(GetProductFormulations(productId));
       dispatch(
         pushAlertMessage({ type: 'success', message: response.message })
       );

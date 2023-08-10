@@ -20,6 +20,7 @@ type Props = {
   productTeamMemberList: [],
   productKPIList: [] | any,
   formulationDataForKPI: any,
+  filterBaseFormultion: [],
   isEdit: boolean
 };
 type TotalWeight = {
@@ -35,14 +36,12 @@ interface LabSample {
   }[];
 }
 export const setGroupIdsFunc = (currentEditGroup: any) => {
-
   const groupIds: any = {};
   if (
     currentEditGroup &&
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
-
     currentEditGroup.formulationData.map((grp: any) => {
       if (grp.groupId && grp.groupId > 0) {
         if (grp.weight !== null) {
@@ -65,9 +64,38 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
       }
     });
   }
-
-
   return groupIds;
+};
+export const setBasedFormulationFun = (currentEditGroup: any) => {
+  const baseProductFormulationIds: any = {};
+  if (
+    currentEditGroup &&
+    currentEditGroup.formulationData &&
+    currentEditGroup.formulationId > 0
+  ) {
+    currentEditGroup.formulationData.map((grp: any) => {
+      if (grp.baseProductFormulationId && grp.baseProductFormulationId > 0) {
+        if (grp.weight !== null) {
+          Object.assign(baseProductFormulationIds, {
+            [grp.baseProductFormulationId]: {
+              checked: true,
+              weight: grp.weight,
+              measurement_type: grp.measurement_type || "weight"
+            },
+          });
+        } else {
+          Object.assign(baseProductFormulationIds, {
+            [grp.baseProductFormulationId]: {
+              checked: true,
+              percent: grp.percentage,
+              measurement_type: grp.measurement_type || "percentage"
+            },
+          });
+        }
+      }
+    });
+  }
+  return baseProductFormulationIds;
 };
 export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
   const additivePlantReplacementIds: any = {};
@@ -186,7 +214,7 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
       groupIds: {},
       additivePlantReplacementIds: {},
       userProductadditiveIds: {},
-      additiveProductIds: {}
+      additiveProductIds: {},
     },
   };
   if (
@@ -204,6 +232,8 @@ export const setReplacementGroupDataFunc = (currentEditGroup: any) => {
       setAdditiveIdsFunc(currentEditGroup);
     replacementGroupData.formulationData.additiveProductIds =
       setProductAdditiveIds(currentEditGroup);
+    replacementGroupData.formulationData.baseProductFormulationIds
+      = setBasedFormulationFun(currentEditGroup)
   }
   return replacementGroupData;
 };
@@ -254,6 +284,7 @@ const AddProductFormulation = (props: Props) => {
     productTeamMemberList,
     productKPIList,
     formulationDataForKPI,
+    filterBaseFormultion,
     isEdit
   } = props;
 
@@ -285,7 +316,7 @@ const AddProductFormulation = (props: Props) => {
   const [selectedOption, setSelectedOption] = useState('percentage');
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
-    setkpiDataProp({ ...kpiDataProp, [name]: value});
+    setkpiDataProp({ ...kpiDataProp, [name]: value });
   };
   const resetSelectError = (name: string) => {
     setkpiDataProp((prevState: any) => ({ ...prevState, [`${name}Error`]: `` }));
@@ -308,7 +339,7 @@ const AddProductFormulation = (props: Props) => {
   );
 
   const [additiveProductIds, setFormulationAdditiveIds] = useState<any>(setProductAdditiveIds(currentEditGroup))
-
+  const [baseProductFormulationIds, setBaseProductFormulationIds] = useState<any>(setBasedFormulationFun(currentEditGroup))
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
     const { value } = event.target;
@@ -319,7 +350,8 @@ const AddProductFormulation = (props: Props) => {
     groupIds: groupIdsData,
     additivePlantReplacementIds: additivePlantReplacementIds,
     userProductadditiveIds: userProductadditiveIds,
-    additiveProductIds: additiveProductIds
+    additiveProductIds: additiveProductIds,
+    baseProductFormulationIds: baseProductFormulationIds
   };
 
 
@@ -440,16 +472,28 @@ const AddProductFormulation = (props: Props) => {
           delete clonedAdditives[key].weight;
         }
       }
+      let clonedBasedProductFormulationIds = { ...baseProductFormulationIds };
+      for (const key in clonedBasedProductFormulationIds) {
+        let item = clonedBasedProductFormulationIds[key];
+
+        if ("weight" in item) {
+          const weight = clonedBasedProductFormulationIds[key].weight;
+          const calculatedPercent = (weight * 100 / calculateWeight).toFixed(2);
+          clonedBasedProductFormulationIds[key].percent = parseInt(calculatedPercent);
+          clonedBasedProductFormulationIds[key].measurement_type = "percentage"
+          delete clonedBasedProductFormulationIds[key].weight;
+        }
+      }
 
       setGroupIdsData(cloned)
       setAdditivePlantReplacementIds(clonedAdditiveids)
       setAdditiveIds(clonedUserProductAdditives)
       setFormulationAdditiveIds(clonedAdditives)
-
+      setBaseProductFormulationIds(clonedBasedProductFormulationIds)
       // setEdit(false)
     }
     if (selectedOption === 'weight') {
-      if (Object.keys(groupIdsData).length || Object.keys(userProductadditiveIds).length ||
+      if (Object.keys(groupIdsData).length || Object.keys(userProductadditiveIds).length || Object.keys(baseProductFormulationIds).length ||
         Object.keys(additivePlantReplacementIds).length || Object.keys(additiveProductIds).length) {
 
         // const updateValueGroupIds = updatePercentOnToggle(groupIdsData)
@@ -461,7 +505,8 @@ const AddProductFormulation = (props: Props) => {
         setAdditivePlantReplacementIds(updateadditivePlantReplacementIds)
         const updateAdditiveIds = updatePercentOnToggle(additiveProductIds)
         setFormulationAdditiveIds(updateAdditiveIds)
-
+        const updateBaseProductFormulation = updatePercentOnToggle(baseProductFormulationIds)
+        setBaseProductFormulationIds(updateBaseProductFormulation)
 
       }
     }
@@ -545,6 +590,34 @@ const AddProductFormulation = (props: Props) => {
 
         setGroupIdsData(updatedArray);
         formulationData.groupIds = updatedArray;
+      }
+    }
+    if (event.currentTarget.name === 'base_ids') {
+      if (baseProductFormulationIds[groupDataId]) {
+        const { [groupDataId]: removeKey, ...updatedGroupData } = baseProductFormulationIds;
+        setBaseProductFormulationIds(updatedGroupData);
+        formulationData.baseProductFormulationIds = updatedGroupData;
+
+        const cloned = [...totalWeight];
+        const findIndex = cloned.findIndex((el) => el.id === groupDataId);
+        cloned.splice(findIndex, 1);
+        setTotalWeight(cloned);
+      } else {
+        let updatedArray;
+        if (toggle) {
+          updatedArray = {
+            ...baseProductFormulationIds,
+            [groupDataId]: { checked: true, weight: 0 },
+          };
+        } else {
+          updatedArray = {
+            ...baseProductFormulationIds,
+            [groupDataId]: { checked: true, percent: 0 },
+          };
+        }
+
+        setBaseProductFormulationIds(updatedArray);
+        formulationData.baseProductFormulationIds = updatedArray;
       }
     }
 
@@ -636,7 +709,22 @@ const AddProductFormulation = (props: Props) => {
 
   const handleFocus = (event: any, id: any, additive_id?: any) => {
     let updatedArray;
-
+    if (event.target.id == 'baseProductFormulationIds' || event.target.id === 'weightBaseProductIds') {
+      const cloned = { ...baseProductFormulationIds }
+      if (baseProductFormulationIds[id]?.weight !== 0) {
+        updatedArray = {
+          ...cloned,
+          [id]: { ...baseProductFormulationIds[id], checked: true },
+        };
+      } else {
+        updatedArray = {
+          ...cloned,
+          [id]: { checked: true, weight: 0 },
+        };
+      }
+      setBaseProductFormulationIds(updatedArray);
+      formulationData.baseProductFormulationIds = updatedArray;
+    }
     if (event.target.id == 'weight' || event.target.id == 'groupId') {
       const cloned = { ...groupIdsData }
       if (groupIdsData[id]?.weight !== 0) {
@@ -728,9 +816,6 @@ const AddProductFormulation = (props: Props) => {
 
   };
 
-  // const handleBlur = () => {
-  //   setIsFocused(false);
-  // };
   const onWeightChange = (event: React.ChangeEvent<HTMLInputElement>, grpId: any, additive_id?: any) => {
     if (event.currentTarget.id === 'weight') {
       const updatedArray = {
@@ -738,7 +823,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) 
+            !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
           measurement_type: "weight"
@@ -751,7 +836,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) 
+      const weightValue = !isNaN(+event.currentTarget.value)
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -771,7 +856,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) 
+            !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
           measurement_type: "weight",
@@ -784,7 +869,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) 
+      const weightValue = !isNaN(+event.currentTarget.value)
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
       const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
@@ -802,7 +887,7 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) 
+            !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
           measurement_type: "weight"
@@ -814,7 +899,7 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) 
+      const weightValue = !isNaN(+event.currentTarget.value)
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -834,21 +919,54 @@ const AddProductFormulation = (props: Props) => {
         [event.currentTarget.name]: {
           checked: true,
           weight:
-            !isNaN(+event.currentTarget.value) 
+            !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
               : additiveProductIds[event.currentTarget.name].weight,
           measurement_type: "weight",
           additiveId: additive_id
         },
       };
-      
+
       setFormulationAdditiveIds(updatedArray);
       formulationData.additiveProductIds = updatedArray;
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
-      const weightValue = !isNaN(+event.currentTarget.value) 
+      const weightValue = !isNaN(+event.currentTarget.value)
+        ? event.currentTarget.value
+        : groupIdsData[event.currentTarget.name].weight;
+
+      const existingIndex = totalWeight.findIndex((item) => item.id === grpId);
+      if (existingIndex !== -1) {
+        const updatedWeight = [...totalWeight];
+        updatedWeight[existingIndex].weight = weightValue;
+        setTotalWeight(updatedWeight);
+      } else {
+        const totalCalculation = { id: grpId, weight: weightValue };
+        setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
+      }
+    }
+    else if (event.currentTarget.id === 'weightBaseProductIds') {
+      const updatedArray = {
+        ...baseProductFormulationIds,
+        [event.currentTarget.name]: {
+          checked: true,
+          weight:
+            !isNaN(+event.currentTarget.value)
+              ? event.currentTarget.value
+              : baseProductFormulationIds[event.currentTarget.name].weight,
+          measurement_type: "weight",
+        },
+      };
+
+      setBaseProductFormulationIds(updatedArray);
+      formulationData.baseProductFormulationIds = updatedArray;
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['formulationData']: formulationData,
+      });
+      const weightValue = !isNaN(+event.currentTarget.value)
         ? event.currentTarget.value
         : groupIdsData[event.currentTarget.name].weight;
 
@@ -865,7 +983,6 @@ const AddProductFormulation = (props: Props) => {
   };
 
   const onPercentChange = (event: React.ChangeEvent<HTMLInputElement>, grpId: any, additive_id?: any) => {
-
     if (event.currentTarget.id === 'groupId') {
       const updatedArray = {
         ...groupIdsData,
@@ -952,6 +1069,28 @@ const AddProductFormulation = (props: Props) => {
         ...replacementGroupData,
         ['formulationData']: formulationData,
       });
+    } else if (event.currentTarget.id === 'baseProductFormulationIds') {
+      const updatedArray = {
+        ...baseProductFormulationIds,
+        [event.currentTarget.name]: {
+          checked: true,
+          percent:
+            !isNaN(+event.currentTarget.value) &&
+              +event.currentTarget.value <= 100
+              ? event.currentTarget.value
+              : baseProductFormulationIds[event.currentTarget.name].percent,
+          measurement_type: "percentage"
+          // weight:''
+        },
+      };
+
+      setBaseProductFormulationIds(updatedArray);
+      formulationData.baseProductFormulationIds = updatedArray;
+      setReplacementGroupData({
+        ...replacementGroupData,
+        ['formulationData']: formulationData,
+      });
+
     }
 
   };
@@ -1008,7 +1147,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.objective ||kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 100) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
@@ -1052,7 +1191,7 @@ const AddProductFormulation = (props: Props) => {
               } else if (key == 'userProductadditiveIds' && objKey != null) {
                 totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
               }
-              else if (key == 'additiveProductIds' && objKey != null) {
+              else if (key == 'baseProductFormulationIds' && objKey != null) {
                 totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
               }
             });
@@ -1124,6 +1263,8 @@ const AddProductFormulation = (props: Props) => {
       formulationData.additivePlantReplacementIds = filterReplacementIds;
       const filteradditiveIds = filterNullPercentage(additiveProductIds)
       formulationData.additiveProductIds = filteradditiveIds;
+      const filterBaseProductIds = filterNullPercentage(baseProductFormulationIds)
+      formulationData.baseProductFormulationIds = filterBaseProductIds;
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
@@ -1145,6 +1286,9 @@ const AddProductFormulation = (props: Props) => {
               else if (key == 'additiveProductIds' && objKey != null) {
                 totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
               }
+              else if (key == 'baseProductFormulationIds' && objKey != null) {
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
+              }
             });
         }
       );
@@ -1158,6 +1302,8 @@ const AddProductFormulation = (props: Props) => {
       formulationData.additivePlantReplacementIds = fitlerPlantIds
       const filterAdditiveIds = filterNullWeight(additiveProductIds)
       formulationData.additiveProductIds = filterAdditiveIds
+      const filterBaseProductIds = filterNullWeight(baseProductFormulationIds)
+      formulationData.baseProductFormulationIds = filterBaseProductIds
       setReplacementGroupData({
         ...replacementGroupData,
         ['formulationData']: formulationData,
@@ -1173,7 +1319,7 @@ const AddProductFormulation = (props: Props) => {
               'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  ' + totalPercentage,
           }))
       }
-    } else if (!Object.keys(groupIdsData).length && !Object.keys(userProductadditiveIds).length && !Object.keys(additivePlantReplacementIds).length && !Object.keys(additiveProductIds).length) {
+    } else if (!Object.keys(groupIdsData).length && !Object.keys(userProductadditiveIds).length && !Object.keys(additivePlantReplacementIds).length && !Object.keys(additiveProductIds).length && !Object.keys(baseProductFormulationIds).length) {
       dispatch(
         pushAlertMessage({
           type: 'error',
@@ -1221,7 +1367,7 @@ const AddProductFormulation = (props: Props) => {
   }
 
   const prepardListOption = Array.from(
-    new Set(productTeamMemberList.map((val : any) => val.user_id))
+    new Set(productTeamMemberList.map((val: any) => val.user_id))
   ).map((outerVal) => {
     const theOne: any = productTeamMemberList.find(
       (innerVal: any) => innerVal.user_id === outerVal
@@ -1242,17 +1388,17 @@ const AddProductFormulation = (props: Props) => {
     let updatedArray
     if (additivePlantReplacementIds[id]) {
       if (toggle) {
-        const { weight,measurement_type } = additivePlantReplacementIds[id];
+        const { weight, measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId ,...(measurement_type && { measurement_type })},
+          [id]: { checked: true, weight: weight ? weight : 0, sample_id: labSampleId, ...(measurement_type && { measurement_type }) },
         };
       }
       else {
-        const { percent,measurement_type } = additivePlantReplacementIds[id];
+        const { percent, measurement_type } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
-          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId,...(measurement_type && { measurement_type }) },
+          [id]: { checked: true, percent: percent ? percent : 0, sample_id: labSampleId, ...(measurement_type && { measurement_type }) },
         };
       }
 
@@ -1304,31 +1450,31 @@ const AddProductFormulation = (props: Props) => {
                   }`}
               /> */}
                 {isEdit ?
-                  kpiDataProp.kpis && kpiDataProp.kpis.length > 0 ? 
-                  kpiDataProp.kpis.map((val: any, index: number) => {
-                    return <div className="row mb-2">
+                  kpiDataProp.kpis && kpiDataProp.kpis.length > 0 ?
+                    kpiDataProp.kpis.map((val: any, index: number) => {
+                      return <div className="row mb-2">
 
-                      <div className="col-md-6">
-                        <Select
-                          className=''
-                          value={val.value}
-                          placeholder={'Select KPI'}
-                          name="value"
-                          onChange={(e) => handleSelectKPI(e, index)}
-                          required={true}
-                          // disabled={state.loading}
-                          // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
+                        <div className="col-md-6">
+                          <Select
+                            className=''
+                            value={val.value}
+                            placeholder={'Select KPI'}
+                            name="value"
+                            onChange={(e) => handleSelectKPI(e, index)}
+                            required={true}
+                            // disabled={state.loading}
+                            // options={...new Set(productKPIList.map(val => {return {label: val.productKPIDetails.name, value: val.productKPIDetails.id}}))}
 
-                          options={KPIListOptions}
-                        />
-                      </div>
-                      {/* {
+                            options={KPIListOptions}
+                          />
+                        </div>
+                        {/* {
                     renderKPIValueField(val, index)
                   } */}
 
-                    </div>
-                  }) : 
-                  <div className='text-muted'>{"No Kpis"}</div>
+                      </div>
+                    }) :
+                    <div className='text-muted'>{"No Kpis"}</div>
                   : <MultipleSelect
                     // disabled={state.loading}
                     placeholder={'Add KPIs'}
@@ -1540,7 +1686,7 @@ const AddProductFormulation = (props: Props) => {
                   <tr>
                     <th scope="col">Select</th>
                     <th scope="col">
-                      Replacement Groups / Replacements / Non-Replaced Ingredients
+                      Base Formulation/Replacement Groups / Replacements / Non-Replaced Ingredients
                     </th>
 
                     <th scope="col">
@@ -1568,6 +1714,76 @@ const AddProductFormulation = (props: Props) => {
                   </tr>
                 </thead>
                 <tbody>
+                  {filterBaseFormultion && filterBaseFormultion.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Base Formulation</label>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {_.map(
+                        filterBaseFormultion,
+                        (baseFormulation: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  id="base_ids"
+                                  name="base_ids"
+                                  value={baseFormulation.formulationId}
+                                  checked={!!baseProductFormulationIds[baseFormulation.formulationId]}
+                                  onChange={onChangeCheckBox}
+                                />
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>
+                                    {baseFormulation.formulationName}
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                <div className='input-box'>
+                                  <input
+                                    type="text"
+                                    id="baseProductFormulationIds"
+                                    className={`groupField-Input ${toggle ? '' : 'active'}`}
+                                    name={baseFormulation.formulationId}
+                                    value={
+                                      baseProductFormulationIds[baseFormulation.formulationId]?.percent
+                                        ? baseProductFormulationIds[baseFormulation.formulationId].percent
+                                        : ''
+                                    }
+                                    onChange={(event) => onPercentChange(event, baseFormulation.formulationId)}
+                                    onFocus={(event) => handleFocus(event, baseFormulation.formulationId)}
+                                  />
+
+                                  <input
+                                    type="text"
+                                    id="weightBaseProductIds"
+                                    className={`groupField-Input ${toggle ? 'active' : ''}`}
+                                    name={baseFormulation.formulationId}
+                                    // readOnly={!groupIdsData[replacement.groupId]}
+                                    value={
+                                      baseProductFormulationIds[baseFormulation.formulationId]?.weight
+                                        ? baseProductFormulationIds[baseFormulation.formulationId].weight
+                                        : ''
+                                    }
+                                    onChange={(event) => onWeightChange(event, baseFormulation.formulationId)}
+                                    onFocus={(event) => handleFocus(event, baseFormulation.formulationId)}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
                   {replacementGroupList && replacementGroupList.length > 0 && (
                     <>
                       <tr>
@@ -1624,7 +1840,6 @@ const AddProductFormulation = (props: Props) => {
                                     id="weight"
                                     className={`groupField-Input ${toggle ? 'active' : ''}`}
                                     name={replacement.groupId}
-                                    // readOnly={!groupIdsData[replacement.groupId]}
                                     value={
                                       groupIdsData[replacement.groupId]?.weight ? groupIdsData[replacement.groupId].weight : ''
                                     }
@@ -1699,14 +1914,8 @@ const AddProductFormulation = (props: Props) => {
                                 <input
                                   type="text"
                                   id="additivesPlantReplacementId"
-
                                   className={`groupField-Input ${toggle ? '' : 'active'}`}
                                   name={replacement.additives_plant_replacement_id}
-                                  // readOnly={
-                                  //   !additivePlantReplacementIds[
-                                  //   replacement.additives_plant_replacement_id
-                                  //   ]
-                                  // }
                                   value={
                                     additivePlantReplacementIds[
                                       replacement.additives_plant_replacement_id
@@ -1724,11 +1933,6 @@ const AddProductFormulation = (props: Props) => {
                                   id="additivesPlantReplacementIdweight"
                                   className={`groupField-Input ${toggle ? 'active' : ''}`}
                                   name={replacement.additives_plant_replacement_id}
-                                  // readOnly={
-                                  //   !additivePlantReplacementIds[
-                                  //   replacement.additives_plant_replacement_id
-                                  //   ]
-                                  // }
                                   value={
                                     additivePlantReplacementIds[
                                       replacement.additives_plant_replacement_id
@@ -1790,9 +1994,6 @@ const AddProductFormulation = (props: Props) => {
                                     id="userProductadditiveId"
                                     className={`groupField-Input ${toggle ? '' : 'active'}`}
                                     name={replacement.value}
-                                    // readOnly={
-                                    //   !userProductadditiveIds[replacement.value]
-                                    // }
                                     value={
                                       userProductadditiveIds[replacement.value]?.percent
                                         ? userProductadditiveIds[replacement.value]
@@ -1801,23 +2002,18 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onPercentChange(event, replacement.value)}
-                                  // onChange={onPercentChange}
                                   />
                                   <input
                                     type="text"
                                     id="userProductadditiveIdWeight"
                                     className={`groupField-Input ${toggle ? 'active' : ''}`}
                                     name={replacement.value}
-                                    // readOnly={
-                                    //   !userProductadditiveIds[replacement.value]
-                                    // }
                                     value={
                                       userProductadditiveIds[replacement.value]?.weight
                                         ? userProductadditiveIds[replacement.value]
                                           .weight
                                         : ''
                                     }
-                                    // onChange={onPercentChange}
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onWeightChange(event, replacement.value)}
                                   />
@@ -1870,7 +2066,6 @@ const AddProductFormulation = (props: Props) => {
                                     id="additiveProductPercentageIds"
                                     className={`groupField-Input ${toggle ? '' : 'active'}`}
                                     name={productAdditve?.id}
-                                    // readOnly={!groupIdsData[replacement.groupId]}
                                     value={
                                       additiveProductIds[productAdditve?.id]?.percent
                                         ? additiveProductIds[productAdditve?.id].percent
@@ -1880,7 +2075,6 @@ const AddProductFormulation = (props: Props) => {
                                     )}
                                     onFocus={(event) => handleFocus(event, productAdditve?.id, productAdditve.additive_id
                                     )}
-                                  // onFocus={()=>handleFocus(replacement.groupId)}
                                   />
 
                                   <input
@@ -1946,9 +2140,6 @@ const AddProductFormulation = (props: Props) => {
                                     id="userProductadditiveId"
                                     className={`groupField-Input ${toggle ? '' : 'active'}`}
                                     name={replacement.value}
-                                    // readOnly={
-                                    //   !userProductadditiveIds[replacement.value]
-                                    // }
                                     value={
                                       userProductadditiveIds[replacement.value]?.percent
                                         ? userProductadditiveIds[replacement.value]
@@ -1957,23 +2148,18 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onPercentChange(event, replacement.value)}
-                                  // onChange={onPercentChange}
                                   />
                                   <input
                                     type="text"
                                     id="userProductadditiveIdWeight"
                                     className={`groupField-Input ${toggle ? 'active' : ''}`}
                                     name={replacement.value}
-                                    // readOnly={
-                                    //   !userProductadditiveIds[replacement.value]
-                                    // }
                                     value={
                                       userProductadditiveIds[replacement.value]?.weight
                                         ? userProductadditiveIds[replacement.value]
                                           .weight
                                         : ''
                                     }
-                                    // onChange={onPercentChange}
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onWeightChange(event, replacement.value)}
                                   />
@@ -2027,6 +2213,7 @@ const AddProductFormulation = (props: Props) => {
                     ?.length > 0 ||
                     Object.keys(formulationData?.groupIds)?.length > 0 ||
                     Object.keys(formulationData?.additiveProductIds)?.length > 0 ||
+                    Object.keys(formulationData?.baseProductFormulationIds)?.length > 0 ||
                     Object.keys(formulationData?.userProductadditiveIds)?.length >
                     0)
                   ? false
@@ -2054,6 +2241,7 @@ const AddProductFormulation = (props: Props) => {
                     ?.length > 0 ||
                     Object.keys(formulationData?.groupIds)?.length > 0 ||
                     Object.keys(formulationData?.additiveProductIds)?.length > 0 ||
+                    Object.keys(formulationData?.baseProductFormulationIds)?.length > 0 ||
                     Object.keys(formulationData?.userProductadditiveIds)?.length >
                     0)
                   ? false

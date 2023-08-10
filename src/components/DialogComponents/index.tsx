@@ -10,6 +10,7 @@ import AddProductFormulation from './AddProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
 import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
+import AddBaseProductFormulation from './AddBaseProductFormulation';
 import IngredientsConfirmation from './IngrediantsConfirmation';
 
 export const ADD_INGREDIENTS = {
@@ -69,6 +70,11 @@ export const EDIT_REPLACEMENT_GROUP = {
 export const ADD_PRODUCT_FORMULATION = {
   title: 'Add Product Formulation',
   component: AddProductFormulation,
+  className: 'addReplacementGroup-container',
+};
+export const ADD_BASE_PRODUCT_FORMULATION = {
+  title: 'Add Base Product Formulation',
+  component: AddBaseProductFormulation,
   className: 'addReplacementGroup-container',
 };
 export const EDIT_PRODUCT_FORMULATION = {

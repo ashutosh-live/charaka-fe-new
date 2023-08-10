@@ -10,6 +10,9 @@ import {
   stopAnimation,
   startAnimation,
   UserDetailInterface,
+  linkProductIngredient,
+  getProduct,
+  GetProductFormulations,
 } from '../../slices';
 import {
   ADD_FEEDBACK,
@@ -39,6 +42,8 @@ interface IngredientProps extends IngredientInterface {
   handleFeedbackModel: (ingredientName: string) => void;
   projectSettingsFlag: boolean;
   plant_extraction_id:number;
+  is_plant_linked : number,
+  linkPlantPrepration :(productId:number,additiveId: number, additive_name: string ,isPlantLinked:number) => void;
 }
 
 interface IngredientListProps {
@@ -158,7 +163,25 @@ export const IngredientList = (props: IngredientListProps) => {
       })
     );
   };
+ 
+  const linkPlantPrepration= async(productId:number,additiveId: number, additive_name: string ,isPlantLinked:number)=>{
+    await dispatch(startAnimation());
+    await dispatch(
+     linkProductIngredient({
+     additive_name,
+      additiveId,
+   productId: productId,
+   isPlantLinked
+  })
+   );
+   await dispatch(
+    getProduct(productId)
+  );
+  await dispatch(GetProductFormulations(productId))
+   await dispatch(stopAnimation());
 
+}
+ 
   const toggleSelectedIngredient = (id: number) => {
     let { selectedIngredient } = state;
     const included = selectedIngredient.includes(id);
@@ -327,6 +350,7 @@ export const IngredientList = (props: IngredientListProps) => {
                         deleteIngredient={openDeleteIngredientModal}
                         editIngredient={openEditIngredientModal}
                         handleFeedbackModel={handleFeedbackModel}
+                        linkPlantPrepration={linkPlantPrepration}
                         projectSettingsFlag={projectSettingsFlag}
                         {...ingredient}
                       />
@@ -416,23 +440,35 @@ const RenderIngredient = (props: IngredientProps) => {
     toggleCheckBox,
     className,
     editIngredient,
+    linkPlantPrepration,
     deleteIngredient,
     selectedIngredient,
     handleFeedbackModel,
     projectSettingsFlag,
-    plant_extraction_id
+    plant_extraction_id,
+    is_plant_linked
   } = props;
   const navigate = useNavigate();
   const params = useParams();
   const productId = +params.product_id;
-  
+
   const handleSupClick = () => {
     navigate(`/ingredientReplacementlist/${productId}/${id}`)
   };
 
+  const plantPreparationRemove= async(additiveId:number,additive_name:string)=>{
+    const plantPreparation =1
+    linkPlantPrepration(   
+      productId,
+      additiveId,
+     additive_name,
+     plantPreparation,
+     
+    )
+  }
   return (
-    <tr>
-      <td>
+  <tr>
+      <td >
         <div className="form-check">
           {currentUserProduct && isExistInDB && !additive?.is_ultraprocessed && (
             <input
@@ -460,9 +496,14 @@ const RenderIngredient = (props: IngredientProps) => {
             "ingredient-list-green": "ingredient-list-green"}
             text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
-              {!isExistInDB && !plant_extraction_id ? <sup onClick={handleSupClick} className="sup-hover"><u>link plant preparation</u></sup> : ''}
+              {!isExistInDB && !plant_extraction_id && !is_plant_linked? (
+                <>
+              <sup onClick={handleSupClick} className="sup-hover"><u>link plant preparation</u> </sup>
+              <sup><i className="fa fa-close cursor-pointer plantPreparationfafa" onClick={()=>plantPreparationRemove(id,additive_name)}></i></sup>
+              </>
+              ): ''}
             </span>
-            {!isExistInDB && (
+            {!isExistInDB && !is_plant_linked && (
               <Tooltip title="Not available in our database">
                 <i className="ms-2 fa-solid fa-circle-info align-items-center" />
               </Tooltip>
