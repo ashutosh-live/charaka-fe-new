@@ -1013,7 +1013,7 @@ const AddProductFormulation = (props: Props) => {
           checked: true,
           percent:
             !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 20
+              +event.currentTarget.value <= 100
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name]?.percent || 0,
           measurement_type: "percentage",
@@ -1147,7 +1147,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
