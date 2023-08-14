@@ -86,7 +86,7 @@ const errors = {
   'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.',
   'formulationComment.length':'Comment cannot be greater than 2048 characters',
   'objective.length':'Objective cannot be smaller than 100 characters',
-  'formulationObjective.length':'Objective cannot be smaller than 100 characters'
+  'formulationObjective.length':'Objective cannot be smaller than 20 characters'
 };
 
 export const convertError = (value: string) => {
