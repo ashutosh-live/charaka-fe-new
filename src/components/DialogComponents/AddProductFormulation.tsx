@@ -1237,7 +1237,7 @@ const AddProductFormulation = (props: Props) => {
 
   const checkObjectiveValidationError = () => {
     let error = false;
-    if (kpiDataProp.objective.trim().length < 100) {
+    if (kpiDataProp.objective.trim().length < 20) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
