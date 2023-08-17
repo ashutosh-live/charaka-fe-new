@@ -32,8 +32,12 @@ export type ReportSingleRowData = {
     productCreatedOn: CommonReportSingleRowDataType;
     formulationName: CommonReportSingleRowDataType;
     formulationCreatedBy: CommonReportSingleRowDataType;
-    numberOfFormulation: CommonReportSingleRowDataType;
-    lastUpdatedOn: CommonReportSingleRowDataType;
+    numberOfFormulation?: CommonReportSingleRowDataType;
+    lastUpdatedOn?: CommonReportSingleRowDataType;
+    kpiData?:CommonReportSingleRowDataType;
+    objective?:CommonReportSingleRowDataType;
+    formulationResult?:CommonReportSingleRowDataType;
+    formulationCreatedOn?:CommonReportSingleRowDataType;
 };
 
 // BE MAPPING

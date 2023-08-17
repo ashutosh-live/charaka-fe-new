@@ -218,15 +218,17 @@ h6 {
 }
 
 textarea.error {
-  border: 2px solid red !important;
+  border-color: red !important;
 }
 
 input.error {
-  border: 2px solid red !important;
+  border-color: red !important;
 }
-
+.error .select {
+  border-color: red !important;
+}
 select.error {
-  border: 2px solid red !important;
+  border-color: red !important;
 }
 
 input.disabled {

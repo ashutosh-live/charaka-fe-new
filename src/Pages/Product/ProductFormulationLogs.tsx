@@ -123,6 +123,7 @@ export const ProductFormulationLogs = () => {
   const location = useLocation();
 
   const [grp, setGrp] = useState<any>(null);
+  const [alertShow, setAlertShow] = useState<boolean>(true);
 
 
   const searchProductFormulationList = useAppSelector(
@@ -139,6 +140,7 @@ export const ProductFormulationLogs = () => {
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
+  const { alerts } = useAppSelector((state: any) => state.alerts);
 
 
   const [userProductadditiveIds, setAdditiveIds] = useState<any>(
@@ -164,12 +166,13 @@ export const ProductFormulationLogs = () => {
     conductedByUserIdError: '',
     preparationStepsError: '',
     objectiveError:'',
+    inferenceError:'',
     approvedByUserIdError: '',
     formulationResultError: '',
     kpis: [],
     kpisError: '',
   });
-  
+
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
     setkpiDataProp({ ...kpiDataProp, [name]: value });
@@ -201,7 +204,7 @@ export const ProductFormulationLogs = () => {
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
   );
-  
+
   const replacementData: any = FilterReplacementListData(searchReplacementList);
 
   useEffect(() => {
@@ -243,7 +246,7 @@ export const ProductFormulationLogs = () => {
         formulationResult: formulation_result,
         preparationSteps: prepration_steps,
         objective: objective,
-        inference:inference,
+        inference: inference,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -262,7 +265,7 @@ export const ProductFormulationLogs = () => {
       });
     }
   }, [formulationDataForProduct, kpis])
-  
+
 
   useEffect(() => {
     const newData = searchProductFormulationList;
@@ -290,10 +293,20 @@ export const ProductFormulationLogs = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchProductFormulationList]);
 
+  useEffect(() => {
+    const isLength = alerts.filter((obj: any) => obj.type === 'error').length > 0
+    if (isLength) {
+      setAlertShow(false);
+    } else {
+      setAlertShow(true);
+    }
+
+  }, [alerts.length])
+
   const handleIsestedByExternalLabCheckbox = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const { name, checked } = e.target;
     const cloned: any = [...kpiDataProp.kpis];
-    if(checked){
+    if (checked) {
       cloned[index] = {
         ...cloned[index],
         [name]: "y",
@@ -311,58 +324,75 @@ export const ProductFormulationLogs = () => {
   }
 
   const handledeleteProductFormulationKPI = async (e: React.MouseEvent<HTMLIFrameElement>, index: number) => {
-      dispatch(
-        openDialog({
-          config: CONFIRMATION_BOX,
-          options: {
-            confirmationText: `Are you sure you want to delete?`,
-            submit: async () => {
-              dispatch(closeDialog());
-              const cloned: any = [...kpiDataProp.kpis];
-              const id: number = cloned[index].id;
-              await dispatch(startAnimation());
-              await dispatch(deleteProductFormulationKPI(productId, productFormulationId, id, async (response: any) => {
-                console.log(response)
-                cloned.splice(index, 1);
-                setkpiDataProp({
-                  ...kpiDataProp,
-                  kpis: cloned,
-                });
-              }));
-              await dispatch(stopAnimation());
-            },
+    dispatch(
+      openDialog({
+        config: CONFIRMATION_BOX,
+        options: {
+          confirmationText: `Are you sure you want to delete?`,
+          submit: async () => {
+            dispatch(closeDialog());
+            const cloned: any = [...kpiDataProp.kpis];
+            const id: number = cloned[index].id;
+            await dispatch(startAnimation());
+            await dispatch(deleteProductFormulationKPI(productId, productFormulationId, id, async (response: any) => {
+              console.log(response)
+              cloned.splice(index, 1);
+              setkpiDataProp({
+                ...kpiDataProp,
+                kpis: cloned,
+              });
+            }));
+            await dispatch(stopAnimation());
           },
-        })
-      );
-    };
+        },
+      })
+    );
+  };
 
-    const handleSelectKPI = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-      const { name, value } = e.target;
-      const cloned = [...kpiDataProp.kpis];
-      
+
+  const handleSelectKPI = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    const { name, value } = e.target;
+    const cloned = [...kpiDataProp.kpis];
+
+    if (name === 'lookupValue') {
       cloned[index] = {
         ...cloned[index],
         [name]: value,
+        kpiValueError: '',
       };
-      
-      if (name === 'value') {
-        const selectedProductKPI = productKPIList.find((innerVal: any) => innerVal.productKPIDetails.id === value);
-        
-        if (selectedProductKPI && selectedProductKPI.productKPIDetails.is_quantify) {
-          cloned[index].isQuantify = true;
-          cloned[index].lookupResult = null;
-        } else {
-          cloned[index].isQuantify = false;
-          cloned[index].lookupValue = null;
-        }
+    }
+    else if (name === 'lookupResult') {
+      cloned[index] = {
+        ...cloned[index],
+        [name]: value,
+        kpiResultError: ''
+      };
+    } else if (name === 'observationLog') {
+      cloned[index] = {
+        ...cloned[index],
+        [name]: value,
+        kpiObservationError: ''
+      };
+    }
+
+    if (name === 'value') {
+      const selectedProductKPI = productKPIList.find((innerVal: any) => innerVal.productKPIDetails.id === value);
+
+      if (selectedProductKPI && selectedProductKPI.productKPIDetails.is_quantify) {
+        cloned[index].isQuantify = true;
+        cloned[index].lookupResult = null;
+      } else {
+        cloned[index].isQuantify = false;
+        cloned[index].lookupValue = null;
       }
-    
-      setkpiDataProp({
-        ...kpiDataProp,
-        kpis: cloned,
-      });
-    };
-    
+    }
+
+    setkpiDataProp({
+      ...kpiDataProp,
+      kpis: cloned,
+    });
+  };
+
   useEffect(() => {
     if (productFormulationLogData) {
       setState((prevState) => ({
@@ -372,7 +402,7 @@ export const ProductFormulationLogs = () => {
           : null,
       }));
     }
-     
+
     if (productFormulationLogData && productFormulationLogData?.id) {
       const {
         id,
@@ -422,92 +452,128 @@ export const ProductFormulationLogs = () => {
       />
     );
   }
+
+  const handleErrorKpis = () => {
+    let hasError = false;
+    const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
+      let updatedKpi = { ...kpi };
+      if (updatedKpi.lookupValue === '') {
+        updatedKpi.kpiValueError = true;
+        hasError = true;
+      }
+      if (updatedKpi.lookupResult === null) {
+        updatedKpi.kpiResultError = true;
+        hasError = true;
+      }
+      if (updatedKpi.observationLog === '' && updatedKpi.isQuantify) {
+        updatedKpi.kpiObservationError = true;
+        hasError = true;
+      }
+      return updatedKpi;
+    });
+    if (hasError && alertShow) {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message:
+            'Please Fill required field. ',
+        }))
+    }
+    setkpiDataProp((prevState: any) => ({
+      ...prevState,
+      kpis: updatedKpis,
+    }));
+    return !hasError;
+  };
+ 
   const handleCommentChange = (comment: any) => {
     setState((prevState) => ({ ...prevState, comment: comment }));
   };
 
- 
- 
-
-
   const checkObjectiveValidationError = () => {
     let error = false;
-    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length<100) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 100) {
       setkpiDataProp((prevState: any) => ({
-            ...prevState,
-            objectiveError: 'objective.length',
-        }));
-        error = true;
+        ...prevState,
+        objectiveError: 'objective.length',
+      }));
+      error = true;
+    }
+    if (!kpiDataProp.inference) {
+      setkpiDataProp((prevState: any) => ({
+        ...prevState,
+        inferenceError: 'inference.length',
+      }));
+      error = true;
     }
     return error;
-};
+  };
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
   };
 
   const changeEvent = (event: ReactMultiSelectInterface) => {
     const { value } = event.target;
-    const trimValue = value.length>0 ? value.map((obj: any) => obj?.replace(/^\s+/g, '')) :[] ;
+    const trimValue = value.length > 0 ? value.map((obj: any) => obj?.replace(/^\s+/g, '')) : [];
     setState((prevProps) => ({ ...prevProps, tags: trimValue }));
   };
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-      const {
-        tags,
-        comment,
-        newDocuments,
-        productFormulationLogId,
-        existingDocumentDeletedIds,
-      } = state;
-      const formData = new FormData();
-      const filterComment = comment ?? '';
-      formData.append(`tags`, tags.join(','));
-      newDocuments &&
-        _.map(newDocuments, async (imageFile: File, index: number) => {
-          formData.append(`file${index + 1}`, imageFile);
-        });
-      formData.append('comment', filterComment);
-   
-      if (existingDocumentDeletedIds.length) {
-        formData.append('fileIds', existingDocumentDeletedIds.join(','));
-      }
-      await setState((prevState) => ({ ...prevState, loading: true }));
-      if (productFormulationLogId) {
-        await dispatch(
-          UpdateProductFormulationLog(
-            productId,
-            productFormulationId,
-            productFormulationLogId,
-            formData,
-            async () => {
-              await dispatch(
-                GetProductFormulationLog(productId, productFormulationId)
-              );
-              setState((prevState) => ({ ...prevState, editForm: false }));
-              scrollTo(0, 0);
-            }
-          )
-        );
-      } else {
-        await dispatch(
-          AddProductFormulationLog(
-            productId,
-            productFormulationId,
-            formData,
-            async ({ id }: any) => {
-              scrollTo(0, 0);
-              setState((prevState) => ({
-                ...prevState,
-                editForm: false,
-                productFormulationLogId: id,
-              }));
-            }
-          )
-        );
-      }
-      await setState((prevState) => ({ ...prevState, loading: false }));
-    
+    const {
+      tags,
+      comment,
+      newDocuments,
+      productFormulationLogId,
+      existingDocumentDeletedIds,
+    } = state;
+    const formData = new FormData();
+    const filterComment = comment ?? '';
+    formData.append(`tags`, tags.join(','));
+    newDocuments &&
+      _.map(newDocuments, async (imageFile: File, index: number) => {
+        formData.append(`file${index + 1}`, imageFile);
+      });
+    formData.append('comment', filterComment);
+
+    if (existingDocumentDeletedIds.length) {
+      formData.append('fileIds', existingDocumentDeletedIds.join(','));
+    }
+    await setState((prevState) => ({ ...prevState, loading: true }));
+    if (productFormulationLogId) {
+      await dispatch(
+        UpdateProductFormulationLog(
+          productId,
+          productFormulationId,
+          productFormulationLogId,
+          formData,
+          async () => {
+            await dispatch(
+              GetProductFormulationLog(productId, productFormulationId)
+            );
+            setState((prevState) => ({ ...prevState, editForm: false }));
+            scrollTo(0, 0);
+          }
+        )
+      );
+    } else {
+      await dispatch(
+        AddProductFormulationLog(
+          productId,
+          productFormulationId,
+          formData,
+          async ({ id }: any) => {
+            scrollTo(0, 0);
+            setState((prevState) => ({
+              ...prevState,
+              editForm: false,
+              productFormulationLogId: id,
+            }));
+          }
+        )
+      );
+    }
+    await setState((prevState) => ({ ...prevState, loading: false }));
   };
 
   const RemoveDocument = (key: number, newDocument?: boolean) => {
@@ -538,12 +604,25 @@ export const ProductFormulationLogs = () => {
 
   const handleDocument = (files: File[]) => {
     if (files && files.length > 0) {
+      const maxSize = 100 * 1024 * 1024;
       const fileData = _.map(files, (file) => file);
+      const fileName = fileData[0]?.name;
+      const fileVideo = fileName && fileName.split('.');
+      const fileExtension = fileVideo && fileVideo[fileVideo.length - 1];
       const fixSizeExceeded = fileData.find((data) => data.size > 10 * 1024000);
-      if (fixSizeExceeded) {
+      const fixSizeExceededVideo = fileData.find((data) => data.size > maxSize);
+      if (fixSizeExceeded && !['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension)) {
         dispatch(
           pushAlertMessage({
             message: 'documentUpload.exceedSizeLimit10mb',
+            type: 'error',
+          })
+        );
+        return;
+      } else if (['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) && fixSizeExceededVideo) {
+        dispatch(
+          pushAlertMessage({
+            message: 'documentUpload.exceedSizeLimit100mb',
             type: 'error',
           })
         );
@@ -581,53 +660,52 @@ export const ProductFormulationLogs = () => {
   });
 
   const handleUpdate = async () => {
-    if(!checkObjectiveValidationError())
-   {
-    const {
-      approvedByUserId,
-      conductedByUserId,
-      formulationResult,
-      preparationSteps,
-      objective,
-      inference,
-      preparedByUserId,
-      kpis,
-    } = kpiDataProp;
-    const { comment } = state
-    const update = {
-      formulationId: grp.formulation_id,
-      approvedByUserId,
-      conductedByUserId,
-      formulationResult,
-      preparationSteps,
-      objective,
-      inference,
-      formulationData,
-      preparedByUserId,
-      formulationName: grp.formulation_name,
-      comment,
-      formulationKPIData: kpis.map((val: any) => {
-        return {
-          id: val.id,
-          user_product_kpi_lookup_id: val.value,
-          user_product_kpi_lookup_value: val.lookupValue,
-          user_product_kpi_lookup_result: val.lookupResult,
-          observation_log:val.observationLog,
-          is_tested_in_external_lab: val.is_tested_in_external_lab
-        };
-      })
-    }
-    // setReplacementGroupData(updatedData);
-    await dispatch(startAnimation());
-    await dispatch(
-      UpdateProductFormulation(
-        productId,
-        grp.formulation_id,
-        update
+    if (!checkObjectiveValidationError() && handleErrorKpis()) {
+      const {
+        approvedByUserId,
+        conductedByUserId,
+        formulationResult,
+        preparationSteps,
+        objective,
+        inference,
+        preparedByUserId,
+        kpis,
+      } = kpiDataProp;
+      const { comment } = state
+      const update = {
+        formulationId: grp.formulation_id,
+        approvedByUserId,
+        conductedByUserId,
+        formulationResult,
+        preparationSteps,
+        objective,
+        inference,
+        formulationData,
+        preparedByUserId,
+        formulationName: grp.formulation_name,
+        comment,
+        formulationKPIData: kpis.map((val: any) => {
+          return {
+            id: val.id,
+            user_product_kpi_lookup_id: val.value,
+            user_product_kpi_lookup_value: val.lookupValue,
+            user_product_kpi_lookup_result: val.lookupResult,
+            observation_log: val.observationLog,
+            is_tested_in_external_lab: val.is_tested_in_external_lab
+          };
+        })
+      }
+      // setReplacementGroupData(updatedData);
+      await dispatch(startAnimation());
+      await dispatch(
+        UpdateProductFormulation(
+          productId,
+          grp.formulation_id,
+          update
+        )
       )
-    )
-    await dispatch(stopAnimation());
-   }
+      await dispatch(stopAnimation());
+    }
   };
 
   const navigateBack = () => {
@@ -710,40 +788,40 @@ export const ProductFormulationLogs = () => {
 
     return (
       <>
-     {<div className="doc_wrap">
-        <div className="docUploadInner">
-          <div className="docImg">
-            {!disabled && (
-              <button className="removeBox" onClick={onDelete}>
-                <img src={Images.CrossGraySvg} alt="" />
-              </button>
-            )}
-            {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
-              <>
-                {type === 'existing' ? (
-                  <S3ProductFormulationImage
-                    image={image}
-                    src={Images.ImageFile}
-                    className="document-image"
-                  />
-                ) : (
-                  <ProductFormulationImage
-                    src={image ? URL.createObjectURL(image) : ''}
-                    className="document-image"
-                  />
-                )}
-              </>
-            ) : (
-              <img
-                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
-                className="document-image"
-                alt=""
-              />
-            )}        
+        {<div className="doc_wrap">
+          <div className="docUploadInner">
+            <div className="docImg">
+              {!disabled && (
+                <button className="removeBox" onClick={onDelete}>
+                  <img src={Images.CrossGraySvg} alt="" />
+                </button>
+              )}
+              {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+                <>
+                  {type === 'existing' ? (
+                    <S3ProductFormulationImage
+                      image={image}
+                      src={Images.ImageFile}
+                      className="document-image"
+                    />
+                  ) : (
+                    <ProductFormulationImage
+                      src={image ? URL.createObjectURL(image) : ''}
+                      className="document-image"
+                    />
+                  )}
+                </>
+              ) : (
+                <img
+                  src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                  className="document-image"
+                  alt=""
+                />
+              )}
+            </div>
+            <span className="file-name">{fileName}</span>
           </div>
-          <span className="file-name">{fileName}</span> 
-        </div>
-      </div>}   
+        </div>}
       </>
     );
   };
@@ -752,43 +830,43 @@ export const ProductFormulationLogs = () => {
     let data1 = [], data2 = [];
     if (productFormulationData && productFormulationData.isReplacementGroupExist) {
       data1 = productFormulationData.formulationData
-      .map((formulationDt: any) => {
-        const groupIndex = replacementGroupList.findIndex(
-          (item: any) => item.groupId === formulationDt.groupId
-        );
-        const gData:any = replacementGroupList[groupIndex];
-        return groupIndex > -1
-          ? {
+        .map((formulationDt: any) => {
+          const groupIndex = replacementGroupList.findIndex(
+            (item: any) => item.groupId === formulationDt.groupId
+          );
+          const gData:any = replacementGroupList[groupIndex];
+          return groupIndex > -1
+            ? {
               groupName: formulationDt.replacementGroupName,
-              groupPercentage: !!formulationDt.weight ?formulationDt.weight :formulationDt.percentage,
+              groupPercentage: !!formulationDt.weight ? formulationDt.weight : formulationDt.percentage,
               measurement_type: formulationDt.measurement_type,
               groupId:gData.groupId,
               data: replacementData.reduce((acc, rData) => {
                 const rgData: any = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
-                  additivesPlantReplacementId ===
-                  rData.additives_plant_replacement_id
-                  );
-                  return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
-                  // return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
+                    additivesPlantReplacementId ===
+                    rData.additives_plant_replacement_id
+                );
+                return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type }] : acc;
+                // return rgData ? [...acc, { ...rData, ...rgData, formulationName: formulationDt.formulationName, percentage: formulationDt.percentage, weight: formulationDt.weight, measurement_type: formulationDt.measurement_type}] : acc;
               }, []),
             }
-          : null;
-      })
-      .filter((val:any) => val)
-      .map((val:any) => {
-        const groupData = {
-          groupName: val.groupName,
-          groupId: val.groupId,
-        };
-        return val.data.length === 0
-          ? val.measurement_type === 'weight'
-            ? [{ weight: val.groupPercentage, ...groupData }, ...val.data]
-            : [{ percentage: val.groupPercentage, ...groupData }, ...val.data]
-          : val.data;
-      });
+            : null;
+        })
+        .filter((val:any) => val)
+        .map((val:any) => {
+          const groupData = {
+            groupName: val.groupName,
+            groupId: val.groupId,
+          };
+          return val.data.length === 0
+            ? val.measurement_type === 'weight'
+              ? [{ weight: val.groupPercentage, ...groupData }, ...val.data]
+              : [{ percentage: val.groupPercentage, ...groupData }, ...val.data]
+            : val.data;
+        });
 
-    
+
     }
     if (productFormulationData &&
       productFormulationData.isReplacementExist) {
@@ -797,7 +875,7 @@ export const ProductFormulationLogs = () => {
           const rgData: any = (
             productFormulationData?.formulationData || []
           ).find(
-            ({ additivePlantReplacementId }) =>
+            ({ additivePlantReplacementId}) =>
               additivePlantReplacementId ===
               rData.additives_plant_replacement_id
           );
@@ -818,14 +896,33 @@ export const ProductFormulationLogs = () => {
           return {
             plantName: data.additiveName,
             plantForm: data.plantForm ?? 'N/A',
-            percentage: data.weight === null ?  data.percentage : "0.0",
+            percentage: data.weight === null ? data.percentage : "0.0",
             weight: data.weight || "0",
             measurement_type: data.measurement_type || null
           };
         });
     }
-    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData];
- 
+    let baseFormulationData = [];
+    if (productFormulationData && productFormulationData.formulationData.length && productFormulationData.isBaseFormulation) {
+      baseFormulationData = productFormulationData.formulationData
+        .filter((data: any) => !data.isBaseformulation && data.baseProductFormulationId)
+        .map((data: any) => {
+          return {
+            groupId: data.formulationId,
+            groupName: data.baseFormulationName,
+            percentage: data.weight === null ? data.percentage : "0.0",
+            measurement_type: data.measurement_type || null
+          }
+        })
+    }
+    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData,...baseFormulationData];
+    const totalWeight = data.reduce((total, item) => {
+      if (item.measurement_type === "weight" && item.weight) {
+        return total + parseFloat(item.weight);
+      }
+      return total;
+    }, 0);
+
     return data.length === 0 ? null : <>
       <div className="primary-box">
         <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
@@ -834,32 +931,43 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th>S.no</th>
               <th>Ingredients</th>
-              <th>{productFormulationData?.toggle ? "Weight" :"% Range"}</th>
+              <th>Form</th>
+              <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
             </tr>
           </thead>
 
           <tbody>
-      
             {
               data.map((val, index) => {
-                const  lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length
+                const lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length
 
-                if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) 
-                {
-                  val.percentage =  parseInt(val.percentage).toFixed(1)
+                if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) {
+                  val.percentage = parseInt(val.percentage).toFixed(1)
                 }
 
                 return <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
-                    {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name:''}` : val?.plantName}
+                    {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name : ''}` : val?.plantName}
                   </td>
                   <td>
-                   { productFormulationData?.toggle ? Number(val?.weight).toFixed(3) :val?.percentage }
+                    {val?.plantForm ? val?.plantForm : '-'}
+                  </td>
+                  <td>
+                    {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
                     {/* {!productFormulationData?.toggle ? val?.percentage : productFormulationData?.toggle ? val?.weight : ""} */}
                   </td>
                 </tr>
               })
+            }
+            {
+              productFormulationData?.toggle ?
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td><b>Total Weight</b> </td>
+                  <td>{totalWeight.toFixed(3)}</td>
+                </tr> : ''
             }
           </tbody>
         </table>
@@ -1044,20 +1152,20 @@ export const ProductFormulationLogs = () => {
                 No Sensory Evaluation found!
               </div>}
               <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
-          
-               <ApexChart productFormulationTrialList={productFormulationTrialList}/>
-             
-             
+
+              <ApexChart productFormulationTrialList={productFormulationTrialList}/>
+
+
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
-               <div className="form-outline mb-4 formInput col-sm-12">
-                  <EditProductFormulationTable kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI}/>
+                <div className="form-outline mb-4 formInput col-sm-12">
+                  <EditProductFormulationTable handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} />
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}
                     type={'error'}
                   />
                 </div>
-                
+
 
                 <div className="form-outline mb-4 formInput col-sm-6">
                   <label className="form-label" htmlFor="form2Example1">
@@ -1177,7 +1285,7 @@ export const ProductFormulationLogs = () => {
                 </div>
                 <div className="form-outline mb-4 formInput col-sm-12 ">
                   <label className="form-label" htmlFor="form2Example1">
-                   Objective
+                    Objective
                     <b className="text-danger m-lg-1">*</b>
                   </label>
                   <textarea
@@ -1189,9 +1297,9 @@ export const ProductFormulationLogs = () => {
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('objective')}
                     className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
-                  }`}
+                      }`}
                   />
-                 <MessageAlertDiv
+                  <MessageAlertDiv
                     message={kpiDataProp.objectiveError}
                     type={'error'}
                   />
@@ -1199,15 +1307,22 @@ export const ProductFormulationLogs = () => {
                 <div className="form-outline mb-4 formInput col-sm-12 ">
                   <label className="form-label" htmlFor="form2Example1">
                     Inference
-                    {/* <b className="text-danger m-lg-1">*</b> */}
+                    <b className="text-danger m-lg-1">*</b>
                   </label>
                   <textarea
                     rows={7}
                     disabled={state.loading}
-                    className="w-100 "
                     name={'inference'}
                     value={kpiDataProp.inference}
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('inference')}
                     onChange={handleSelectProp}
+                    className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
+                      }`}
+                  />
+                  <MessageAlertDiv
+                    message={kpiDataProp.inferenceError}
+                    type={'error'}
                   />
                 </div>
               </div>
@@ -1328,7 +1443,7 @@ export const ProductFormulationLogs = () => {
                             deletedIds={state.existingDocumentDeletedIds}
                             removeDocument={RemoveDocument}
                           />
-                               
+
                         </div>
                       )}
 
@@ -1361,13 +1476,13 @@ export const ProductFormulationLogs = () => {
                                   'png',
                                   'webp',
                                   'mp4',
-                                  'mov', 
-                                  'wmv', 
-                                  'webm', 
-                                  'mpg', 
-                                  'mp2', 
-                                  'mpge', 
-                                  'mpe', 
+                                  'mov',
+                                  'wmv',
+                                  'webm',
+                                  'mpg',
+                                  'mp2',
+                                  'mpge',
+                                  'mpe',
                                   'mpv',
                                   'video/quicktime'
                                 ]}
@@ -1399,7 +1514,7 @@ export const ProductFormulationLogs = () => {
                           </div>
                         </div>
                       )}
-                        
+
                     </div>
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
@@ -1461,7 +1576,7 @@ export const ProductFormulationLogs = () => {
                     ) : (
                       <div className={'mt-2 mb-4'}>No Document Available.</div>
                     )}
-                    
+
                     <label htmlFor="tags">Tags</label>
 
                     {state.tags && state.tags.length ? (
