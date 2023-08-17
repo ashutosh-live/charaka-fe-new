@@ -19,6 +19,7 @@ export interface ProductTeamMembers {
 export interface Users {
     id: number;
     name: string,
+    companyId:number|null
 }
 
 export interface ProductTeamMembersRoles {
@@ -77,7 +78,7 @@ interface ProductTeamMembersState {
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      dispatch(saveUsers(response.data.rowList.map((val: any) => {return {id: val.id, name: val.data.name.label}})));
+      dispatch(saveUsers(response.data.rowList.map((val: any) => {return {id: val.id, name: val.data.name.label,companyId:val.data.companyId.label}})));
     }
   };
   export const deleteTeamMember = (id: number, callBack: Function) => async (dispatch: AppDispatch) => {
