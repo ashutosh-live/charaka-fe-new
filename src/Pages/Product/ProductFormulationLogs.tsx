@@ -902,7 +902,20 @@ export const ProductFormulationLogs = () => {
           };
         });
     }
-    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData];
+    let baseFormulationData = [];
+    if (productFormulationData && productFormulationData.formulationData.length && productFormulationData.isBaseFormulation) {
+      baseFormulationData = productFormulationData.formulationData
+        .filter((data: any) => !data.isBaseformulation && data.baseProductFormulationId)
+        .map((data: any) => {
+          return {
+            groupId: data.formulationId,
+            groupName: data.baseFormulationName,
+            percentage: data.weight === null ? data.percentage : "0.0",
+            measurement_type: data.measurement_type || null
+          }
+        })
+    }
+    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData,...baseFormulationData];
     const totalWeight = data.reduce((total, item) => {
       if (item.measurement_type === "weight" && item.weight) {
         return total + parseFloat(item.weight);
