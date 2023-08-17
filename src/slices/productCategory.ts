@@ -6,11 +6,11 @@ import * as ProductService from '../services/products';
 export interface ProductCategoryInterface {
   id: number;
   name: string;
-  status: number;
-  created_at: string | null;
-  created_by: string | null;
-  updated_at: string | null;
-  updated_by: string | null;
+  status?: number;
+  created_at?: string | null;
+  created_by?: string | null;
+  updated_at?: string | null;
+  updated_by?: string | null;
 }
 
 interface ProductCategoryState {
