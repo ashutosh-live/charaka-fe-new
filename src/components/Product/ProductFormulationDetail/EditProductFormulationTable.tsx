@@ -1,10 +1,12 @@
 import React from "react";
 import Select from "../../Select";
 import SelectWithPopover from "../../Popover/SelectWithPopover";
+import { MessageAlertDiv } from "../../../helper";
 
 interface EditProductFormulationTableProps {
     loading: boolean;
     kpisData: EditProductFormulationKPIDataInterface[];
+    handleErrorKpis: any;
     handleSelectKPI: (e: React.ChangeEvent<HTMLInputElement>, index: number) => void;
     handleIsestedByExternalLabCheckbox: (e: React.ChangeEvent<HTMLInputElement>, index: number) => void;
     handledeleteKPI: (e: React.MouseEvent<HTMLIFrameElement>, index: number) => void;
@@ -23,6 +25,9 @@ export interface EditProductFormulationKPIDataInterface {
     observationLog: any;
     is_tested_in_external_lab: IsTestedInExternalLabEnum;
     value: number;
+    kpiValueError?: string;
+    kpiResultError?:string;
+    kpiObservationError?:string
 }
 export const EditProductFormulationTable = (props: EditProductFormulationTableProps) => {
     const {
@@ -30,6 +35,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
         handleSelectKPI,
         handleIsestedByExternalLabCheckbox,
         handledeleteKPI,
+        handleErrorKpis,
         loading,
         KPIListOptions
     } = props;
@@ -44,7 +50,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             <th className="text-left">Sr. no</th>
                             <th className="text-center" style={{ minWidth: "150px" }}>KPI Name</th>
                             <th className="text-center">KPI Value</th>
-                            <th className="text-center"  style={{ minWidth: "130px" }}>KPI Result</th>
+                            <th className="text-center"  style={{ minWidth: "150px" }}>KPI Result</th>
                             <th className="text-center obeservation" >Observation Log</th>
                             <th className="text-center tested_external">Tested by an external lab</th>
                             <th className="text-end" style={{ width: "80px" }}>Actions</th>
@@ -68,9 +74,12 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         required={true}
                                                         disabled={loading || Boolean(el.value)}
                                                         options={KPIListOptions}
+                                                 
                                                     />
                                                 </div>
+                                          
                                             </td>
+                                               
                                             <td className="text-center">
 
                                                 <div>
@@ -82,13 +91,17 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         type="text"
                                                         name="lookupValue"
                                                         onChange={(e) => handleSelectKPI(e, index)}
-                                                    />
+                                                        onBlur={handleErrorKpis}
+                                                        className={`single-form-select ${el.kpiValueError ? 'error' : ''
+                                                    }`}
+                                                   />
+                                                       
                                                 </div>
                                             </td>
                                             <td className="text-center">
                                                 <div>
                                                     <SelectWithPopover 
-                                                        className="select-container cursor-pointer"
+                                                        // className="select-container cursor-pointer"
                                                         activeIndexValue={index}
                                                         value={el.lookupResult}
                                                         name="lookupResult"
@@ -98,7 +111,12 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                             { label: 'Pass', value: 1 },
                                                             { label: 'Fail', value: 0 },
                                                         ]}
+                                                        onBlur={handleErrorKpis}
+                                                     
+                                                    className={`select-container cursor-pointer single-form-select ${el.kpiResultError ? 'error' : ''
+                                                }`}
                                                     />
+                                                    
                                                 </div>
 
                                             </td>
@@ -114,11 +132,14 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                 type="text"
                                                                 name="observationLog"
                                                                 onChange={(e) => handleSelectKPI(e, index)}
-
+                                                                onBlur={handleErrorKpis}
+                                                                className={`single-form-select ${el.kpiObservationError ? 'error' : ''
+                                                            }`}
                                                         />
                                                     </div>
                                                 ) : '-'
                                             }
+                                             
                                         </td>
                                         <td scope="col" className="text-center">{
                                             <div className="form-check">

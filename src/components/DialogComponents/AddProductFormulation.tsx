@@ -1743,6 +1743,8 @@ const AddProductFormulation = (props: Props) => {
                                 <div className="d-flex align-items-center">
                                   <span>
                                     {baseFormulation.formulationName}
+                                    <br/>
+                                    {baseFormulation.replacement}
                                   </span>
                                 </div>
                               </td>
