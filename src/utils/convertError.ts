@@ -29,6 +29,7 @@ const errors = {
   'imageFiles.required': 'Images are required.',
   'ingredient.deleted': 'Ingredient deleted successfully.',
   'ingredient.updated': 'Ingredient updated successfully.',
+  'linkplantpreparation.updated': 'Linked Plant Preparation successfully.',
   'ingredient.listed': 'Ingredients display successfully.',
   'ingredient.added': 'Ingredients added successfully.',
   'ingredient.alreadyIncluded': 'Ingredient already exist in list.',

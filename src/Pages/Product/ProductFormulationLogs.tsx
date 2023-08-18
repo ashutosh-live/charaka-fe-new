@@ -457,7 +457,7 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '') {
+      if (updatedKpi.lookupValue === null) {
         updatedKpi.kpiValueError = true;
         hasError = true;
       }
@@ -465,13 +465,14 @@ export const ProductFormulationLogs = () => {
         updatedKpi.kpiResultError = true;
         hasError = true;
       }
-      if (updatedKpi.observationLog === '' && updatedKpi.isQuantify) {
+      if (updatedKpi.observationLog === null && updatedKpi.isQuantify) {
         updatedKpi.kpiObservationError = true;
         hasError = true;
       }
       return updatedKpi;
     });
     if (hasError && alertShow) {
+      window.scrollTo(0, document.body.scrollHeight / 2.5);
       dispatch(
         pushAlertMessage({
           type: 'error',
@@ -861,8 +862,8 @@ export const ProductFormulationLogs = () => {
           };
           return val.data.length === 0
             ? val.measurement_type === 'weight'
-              ? [{ weight: val.groupPercentage, ...groupData }, ...val.data]
-              : [{ percentage: val.groupPercentage, ...groupData }, ...val.data]
+              ? [{ measurement_type: val.measurement_type || null,weight: val.groupPercentage, ...groupData }, ...val.data]
+              : [{ measurement_type: val.measurement_type || null,percentage: val.groupPercentage, ...groupData }, ...val.data]
             : val.data;
         });
 
@@ -901,20 +902,21 @@ export const ProductFormulationLogs = () => {
             measurement_type: data.measurement_type || null
           };
         });
-    }
-    let baseFormulationData = [];
-    if (productFormulationData && productFormulationData.formulationData.length && productFormulationData.isBaseFormulation) {
-      baseFormulationData = productFormulationData.formulationData
+      }
+      let baseFormulationData = [];
+      if (productFormulationData && productFormulationData.isBaseFormulationExist) {
+        baseFormulationData = productFormulationData.formulationData
         .filter((data: any) => !data.isBaseformulation && data.baseProductFormulationId)
         .map((data: any) => {
           return {
             groupId: data.formulationId,
             groupName: data.baseFormulationName,
             percentage: data.weight === null ? data.percentage : "0.0",
+            weight: data.weight || "0",
             measurement_type: data.measurement_type || null
           }
         })
-    }
+      }
     const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData,...baseFormulationData];
     const totalWeight = data.reduce((total, item) => {
       if (item.measurement_type === "weight" && item.weight) {
