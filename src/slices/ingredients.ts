@@ -213,7 +213,7 @@ export const updateIngredients =
         })
       );
       dispatch(
-        pushAlertMessage({ message: 'ingredient.updated', type: 'success' })
+        pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
       );
       return true;
     }
