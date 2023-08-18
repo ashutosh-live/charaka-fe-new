@@ -516,7 +516,7 @@ const RenderIngredient = (props: IngredientProps) => {
               ): ''}
             </span>
             {(!isExistInDB && !is_plant_linked && !plants_extraction && plants_extraction?.plant?.name) || plants_extraction && plants_extraction?.plant?.name ? (
-            <Tooltip title={plants_extraction?.plant?.name || "Not available in our database"}>
+            <Tooltip title={`Preparation: Added ${plants_extraction?.plant?.name}` || "Not available in our database"}>
             <i className="ms-2 fa-solid fa-circle-info align-items-center" />
            </Tooltip>
              ) : null}
