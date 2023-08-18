@@ -31,7 +31,16 @@ import { ProductTeamMembers } from '../../slices/productTeamMembers';
 interface IObjectKeys {
   [key: string]: any;
 }
+interface Plant {
+  id: number;
+  name: string;
+};
 
+interface PlantInfo {
+  id: number;
+  plant_id: number;
+  plant: Plant;
+};
 interface IngredientProps extends IngredientInterface {
   currentUserProduct: boolean;
   toggleCheckBox: (key: number) => void;
@@ -44,6 +53,7 @@ interface IngredientProps extends IngredientInterface {
   plant_extraction_id:number;
   is_plant_linked : number,
   linkPlantPrepration :(productId:number,additiveId: number, additive_name: string ,isPlantLinked:number) => void;
+  plants_extraction: PlantInfo | null
 }
 
 interface IngredientListProps {
@@ -133,6 +143,7 @@ export const IngredientList = (props: IngredientListProps) => {
             closeDialogBox();
             await dispatch(startAnimation());
             await dispatch(deleteIngredients(productId, id));
+            await dispatch(getProduct(productId));
             await dispatch(stopAnimation());
           },
         },
@@ -446,7 +457,8 @@ const RenderIngredient = (props: IngredientProps) => {
     handleFeedbackModel,
     projectSettingsFlag,
     plant_extraction_id,
-    is_plant_linked
+    is_plant_linked,
+    plants_extraction
   } = props;
   const navigate = useNavigate();
   const params = useParams();
@@ -503,11 +515,11 @@ const RenderIngredient = (props: IngredientProps) => {
               </>
               ): ''}
             </span>
-            {!isExistInDB && !is_plant_linked && (
-              <Tooltip title="Not available in our database">
-                <i className="ms-2 fa-solid fa-circle-info align-items-center" />
-              </Tooltip>
-            )}
+            {(!isExistInDB && !is_plant_linked && !plants_extraction && plants_extraction?.plant?.name) || plants_extraction && plants_extraction?.plant?.name ? (
+            <Tooltip title={plants_extraction?.plant?.name || "Not available in our database"}>
+            <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+           </Tooltip>
+             ) : null}
           </label>
         </div>
       </td>
