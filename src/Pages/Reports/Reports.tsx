@@ -24,6 +24,7 @@ const getJson = (reportFuncRow: Record<string, CommonReportSingleRowDataType> | 
     {}
   );
 export const FORMULATION_REPORT = 'formulationReport';
+export const FORMULATION_RESULT = "formulationResult"
 
 const Reports = () => {
   const dispatch = useAppDispatch();
@@ -47,18 +48,21 @@ const Reports = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSelect = (selectedOption: ReportsListData) => {
-    dispatch(resetReportStateFn());
-    setReportTypeFilters({
+  const handleSelect = (selectedOption: ReportsListData | null) => {
+    if(selectedOption)
+        {
+      dispatch(resetReportStateFn());
+      setReportTypeFilters({
       ...reportTypeFilters,
       ['reportType']: selectedOption.value.toString(),
       ['startDate']:
-        selectedOption.value.toString() != '0'
-          ? getTime(subDays(new Date(), 6))
-          : null,
-      ['endDate']:
-        selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
-    });
+       selectedOption.value.toString() != '0'
+        ? getTime(subDays(new Date(), 6))
+        : null,
+       ['endDate']:
+      selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
+     });
+   }
   };
   const handleDateChange = (dates: any) => {
     if (dates) {
@@ -84,13 +88,13 @@ const Reports = () => {
       })();
     }
   };
-
+  
   const exportToExcel = async () => {
     const fileType =
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
     const fileExtension = '.xlsx';
     const jsonArray: any[] = [];
-    reportTypeListData.rowList.map((rowObj) => {
+    reportTypeListData.rowList.map((rowObj:any) => {
       jsonArray.push(getJson(rowObj?.data));
     });
     const ws = XLSX.utils.json_to_sheet(jsonArray);
@@ -212,8 +216,6 @@ const Reports = () => {
                         </th>
                         <th>Product Created On
                         </th>
-                        <th>Formulation Name
-                        </th>
                         <th>Formulation Created By
                         </th>
                         <th>Number of Formulation
@@ -249,13 +251,6 @@ const Reports = () => {
                                 <td>
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
-                                <Tooltip title={data.formulationName && data.formulationName?.label}>
-                                  <td>
-                                    <span className="productGroupOne">
-                                      {data.formulationName?.label || '-'}
-                                    </span>
-                                  </td>
-                                </Tooltip>
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
@@ -265,6 +260,107 @@ const Reports = () => {
                                 <td>
                                   {format(LastUpdatedTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
+                              </tr>
+                            );
+                          }
+                        )
+                      ) : (
+                        <tr>
+                          <td colSpan={8}>
+                            <div
+                              className={
+                                'd-flex mt-2 justify-content-center align-items-center flex-wrap'
+                              }
+                            >
+                              No Record Present
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+                {reportTypeListData && reportTypeListData.reportSlug ===FORMULATION_RESULT  &&
+              (
+                <div className="table-responsive">
+                  <table className="table withoutStrips">
+                    <thead>
+                      <tr>
+                        <th style={{minWidth: "80px"}}>
+                          Product Id
+                        </th>
+                        <th style={{minWidth: "120px"}}>Product Name
+                        </th>
+                        <th style={{minWidth: "150px"}}>Product Created By
+                        </th>
+                        <th style={{minWidth: "150px"}}>Product Created On
+                        </th>
+                        <th style={{minWidth: "150px"}}>Formulation By
+                        </th>
+                        <th style={{minWidth: "150px"}}>Formulation Name
+                        </th>
+                        <th style={{minWidth: "150px"}} >Objective
+                        </th>
+                        <th style={{minWidth: "170px"}}>Formulation Created On
+                        </th>
+                        <th style={{minWidth: "150px"}}>KPIs
+                        </th>
+                        <th style={{minWidth: "150px"}}>Pass/Fail(FormulationResult)
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reportTypeListData &&
+                        reportTypeListData.rowList && reportTypeListData.rowList.length > 0 ? (
+                        _.map(
+                          reportTypeListData.rowList,
+                          (reportTypeData: ReportAllRowData, index: number) => {
+                            const data: ReportSingleRowData | any = reportTypeData && reportTypeData.data;
+                            const formulationCreated =  data.formulationCreatedOn.lable && new Date(data.formulationCreatedOn.lable).getTime();
+                            const ProductCreatedOnTime = data.productCreatedOn?.label && new Date(data.productCreatedOn?.label).getTime();
+                            return (
+                              <tr key={index}>
+                                <td>
+                                  {data.productId?.label || '-'}
+                                </td>
+                                <Tooltip title={data.productName && data.productName?.label}>
+                                  <td>
+                                    <span className="productGroupOne">
+                                      {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
+                                    </span>
+                                  </td>
+                                </Tooltip>
+                                <td>
+                                  {data.productCreatedBy?.label || '-'}
+                                </td>
+                                <td>
+                                  {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
+                                </td>
+                                <td>
+                                  {data.formulationCreatedBy?.label || '-'}
+                                </td>
+                                <Tooltip title={data.formulationName && data.formulationName?.label}>
+                                  <td>
+                                    <span className="productGroupOne">
+                                      {data.formulationName?.label || '-'}
+                                    </span>
+                                  </td>
+                                </Tooltip>
+                                
+                                <td>
+                                <Tooltip title={data.objective?.label&& data.objective?.label}>
+                                <span className="productGroupOne">
+                                 {data.objective?.label || '-'}
+                                 </span>
+                                  </Tooltip>
+                                </td>
+                             
+        
+                              <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
+                              <td>{data?.kpiData?.label}</td>
+                                 <td>{data?.formulationResult?.label}</td>
                               </tr>
                             );
                           }

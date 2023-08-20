@@ -5,6 +5,7 @@ import {
   Camelize,
   encrypt,
   functionalityRangeParams,
+  Loader,
   ReplacementRecordInterface,
   S3PlantImage,
 } from '../../../helper';
@@ -29,9 +30,11 @@ interface SearchedReplacementProps {
   encryptedProductId: any;
   addReplacementToList: Function;
   deleteReplacementToList: Function;
-  searchIngredients:string,
+  searchIngredients?:string,
   ingredientsList?:boolean,
-  linkIngredient?:Function
+  loading?:boolean,
+  linkIngredient?:Function|undefined;
+ 
 }
 export const SearchedReplacements = (props: SearchedReplacementProps) => {
   const {
@@ -44,8 +47,10 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     linkIngredient,
     deleteReplacementToList,
     searchIngredients,
-    ingredientsList
+    ingredientsList,
+    loading
   } = props;
+  
   const [searchValue, setSearch] = useState<string>(searchIngredients);
   const [timeout, setTimeoutEvent] = useState<any>();
    useEffect(()=>{
@@ -84,7 +89,9 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
   };
   return(
     <>
-      <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
+    {loading ? (<Loader loading={loading}/> ) :(
+      <>
+        <div className="d-flex align-items-center justify-content-end  flex-wrap sticky_replacement_header">
         {
           ingredientsList ? '':(
             <div className="searchBoxNEw">
@@ -156,6 +163,8 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
             </div>
           </>
         )}
+         </>
+       )}
     </>
   );
   
@@ -222,7 +231,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
 interface ReplacementSearchedBoxProps extends ReplacementRecordInterface {
   addReplacementToList: Function;
   deleteReplacementToList: Function;
-  linkIngredient:Function;
+  linkIngredient?:Function|undefined;
   encryptedProductId: string;
 }
 const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
@@ -335,7 +344,7 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
 
                   <span
                 className="addList cursor-pointer"
-                onClick={() => linkIngredient(additives_plant_replacement_id, Camelize(plant_name),plant_extraction_id)}
+                onClick={() => linkIngredient && linkIngredient(additives_plant_replacement_id, Camelize(plant_name),plant_extraction_id)}
                 aria-hidden="true"
               >
                 <img

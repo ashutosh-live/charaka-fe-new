@@ -26,6 +26,7 @@ import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import { useNavigate } from 'react-router-dom';
 import {
+  Users,
   createTeamMembers,
   getTeamMemberRoles,
   getUsers,
@@ -107,7 +108,7 @@ export const AddProduct = () => {
   const [senSoryError, setSensoryError] = useState('');
   const [sensoryKPI, setSensoryKPIs] = useState([]);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  // const [kpiError, setKpiError] = useState('');
+  const [companyIds ,setCompanyIds] = useState<Users[]>([])
 
   useEffect(() => {
     async function GetData() {
@@ -130,7 +131,30 @@ export const AddProduct = () => {
   const productTeamMembers = useAppSelector(
     (state) => state.productTeamMembers.data
   );
-  const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
+  const userCompanyId = useAppSelector(
+    (state) => state?.auth?.userDetails);
+
+  useEffect(()=>{
+    if(productTeamMembers && productTeamMembers.length)
+    {
+      if(userCompanyId && userCompanyId.companyId)
+      {
+        const findCompanyIduser:Users[] =[]
+        productTeamMembers.forEach((el:any)=>{
+          if(el.companyId == userCompanyId.companyId)
+          {
+            findCompanyIduser.push(el)
+          }
+          
+        })
+        setCompanyIds(findCompanyIduser)
+      }else{
+        setCompanyIds(productTeamMembers)
+      }
+    }
+  },[productTeamMembers])
+
+  const productTeamMembersOptions = GetCategoryOption(companyIds);
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
@@ -139,9 +163,7 @@ export const AddProduct = () => {
   );
 
   const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
-
   const productKPIOptions = GetCategoryOption(productKPIs);
-  // const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
   useEffect(() => {
     if (state.food_category_id) {
       const fitlerList = sensoryKpiLisitng.filter(
@@ -211,20 +233,6 @@ export const AddProduct = () => {
         ],
       },
     ]);
-  };
-
-  const addSensoryKPI = () => {
-    setSensoryKPIs([
-      ...sensoryKPI,
-      { sensoryEvaluationKPI: '', description: [], error: '' },
-    ]);
-  };
-  const addSensoryKPIChild = (parentIndex: number) => {
-    const cloned = [...sensoryKPI];
-
-    cloned[parentIndex]['description'].push({ key: '', value: '', error: '' });
-
-    setSensoryKPIs(cloned);
   };
 
   const deleteTeamMember = (index: number) => {
@@ -364,31 +372,6 @@ export const AddProduct = () => {
     setKPIs(cloned);
   };
 
-  const handleSensoryEvaluation = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    parentIndex: number,
-    childIndex: number
-  ) => {
-    const { name, value } = e.target;
-    const cloned = [...sensoryKPI];
-    if (name === 'sensoryEvaluationKPI') {
-      cloned[parentIndex] = {
-        ...cloned[parentIndex],
-        sensoryEvaluationKPI: value,
-      };
-    } else {
-      cloned[parentIndex]['description'][childIndex] = {
-        ...cloned[parentIndex]['description'][childIndex],
-        [name]: value,
-      };
-    }
-    setSensoryKPIs(cloned);
-  };
-  const deleteSensoryKPIChild = (parentIndex: number, childIndex: number) => {
-    const cloned = [...sensoryKPI];
-    cloned[parentIndex]['description'].splice(childIndex, 1);
-    setSensoryKPIs(cloned);
-  };
   const deleteChildrenKPI = (parentIndex: number, childIndex: number) => {
     const cloned = [...kpis];
     cloned[parentIndex].kpiListingId.splice(childIndex, 1);
