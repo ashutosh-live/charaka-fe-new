@@ -171,6 +171,7 @@ export const ProductFormulationLogs = () => {
     formulationResultError: '',
     kpis: [],
     kpisError: '',
+    workFlowStatus:''
   });
 
   const handleSelectProp = (e: ReactSelectInterface) => {
@@ -237,7 +238,8 @@ export const ProductFormulationLogs = () => {
         prepration_steps,
         prepared_by_user_id,
         objective,
-        inference
+        inference,
+        workflow_status
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -247,6 +249,7 @@ export const ProductFormulationLogs = () => {
         preparationSteps: prepration_steps,
         objective: objective,
         inference: inference,
+        workFlowStatus:workflow_status,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -457,27 +460,28 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === null) {
+      if (updatedKpi.lookupValue === '') {
         updatedKpi.kpiValueError = true;
         hasError = true;
       }
-      if (updatedKpi.lookupResult === null) {
+      if (updatedKpi.lookupResult === '') {
         updatedKpi.kpiResultError = true;
         hasError = true;
       }
-      if (updatedKpi.observationLog === null && updatedKpi.isQuantify) {
+      if ((updatedKpi.observationLog === '' ) && updatedKpi.isQuantify) {
         updatedKpi.kpiObservationError = true;
         hasError = true;
       }
       return updatedKpi;
     });
+    
     if (hasError && alertShow) {
       window.scrollTo(0, document.body.scrollHeight / 2.5);
       dispatch(
         pushAlertMessage({
           type: 'error',
           message:
-            'Please Fill required field. ',
+            'Please Fill required fields. ',
         }))
     }
     setkpiDataProp((prevState: any) => ({
@@ -1161,14 +1165,12 @@ export const ProductFormulationLogs = () => {
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
                 <div className="form-outline mb-4 formInput col-sm-12">
-                  <EditProductFormulationTable handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} />
+                  <EditProductFormulationTable workFlowStatus ={kpiDataProp.workFlowStatus} handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} />
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}
                     type={'error'}
                   />
                 </div>
-
-
                 <div className="form-outline mb-4 formInput col-sm-6">
                   <label className="form-label" htmlFor="form2Example1">
                     Formulation Result
@@ -1180,7 +1182,7 @@ export const ProductFormulationLogs = () => {
                     name="formulationResult"
                     onChange={handleSelectProp}
                     required={true}
-                    disabled={state.loading}
+                    disabled={state.loading ||kpiDataProp.workFlowStatus ==='trial_complete'}
                     options={[
                       { label: 'Pass', value: 1 },
                       { label: 'Fail', value: 0 },
@@ -1200,14 +1202,14 @@ export const ProductFormulationLogs = () => {
                     Prepared By
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-
+         
                   <Select
                     value={kpiDataProp.preparedByUserId}
                     placeholder={'Select Prepared By'}
                     name="preparedByUserId"
                     onChange={handleSelectProp}
                     required={true}
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     options={prepardListOption}
                     onFocus={() => resetSelectError('preparedByUserId')}
                     onBlur={() => checkValidation('preparedByUserId')}
@@ -1228,7 +1230,7 @@ export const ProductFormulationLogs = () => {
                     value={kpiDataProp.conductedByUserId}
                     placeholder={'Select Conducted By'}
                     name="conductedByUserId"
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     onChange={handleSelectProp}
                     required={true}
                     options={prepardListOption}
@@ -1252,7 +1254,7 @@ export const ProductFormulationLogs = () => {
                     placeholder={'Select Approved By'}
                     name="approvedByUserId"
                     onChange={handleSelectProp}
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     required={true}
                     options={prepardListOption}
                     onFocus={() => resetSelectError('approvedByUserId')}
@@ -1272,7 +1274,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     name={'preparationSteps'}
                     value={kpiDataProp.preparationSteps}
                     onChange={handleSelectProp}
@@ -1292,7 +1294,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     name={'objective'}
                     value={kpiDataProp.objective}
                     onChange={handleSelectProp}
@@ -1313,7 +1315,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading}
+                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     name={'inference'}
                     value={kpiDataProp.inference}
                     onBlur={checkObjectiveValidationError}
@@ -1333,6 +1335,7 @@ export const ProductFormulationLogs = () => {
                   type="button"
                   className="btn btn-primary ms-2"
                   onClick={handleUpdate}
+                  disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                 >
                   Update
                 </button>
