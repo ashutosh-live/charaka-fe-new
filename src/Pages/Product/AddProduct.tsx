@@ -688,53 +688,7 @@ export const AddProduct = () => {
       setTeamMemberError('Please select team members');
       error = true;
     }
-    const primary = kpis.find(
-      (val: kpiStateType) => val.kpiLevel === productPrimaryKPIID
-    );
 
-    const cloned = [...kpis];
-    if (!cloned.length) {
-      setKpiError('Please select kpis');
-      error = true;
-    }
-
-    for (let i = 0; i < kpis.length; i++) {
-      for (let j = 0; j < kpis[i].kpiListingId.length; j++) {
-        const listed = productKPIs.find(
-          (val: any) => val.id === kpis[i].kpiListingId[j].kpiListingId
-        );
-        if (listed && listed.is_quantify && !kpis[i].kpiListingId[j].kpiValue) {
-          kpis[i].kpiListingId[j].error =
-            'Please enter value for all quantified kpis';
-          error = true;
-        }
-        if (!kpis[i].kpiListingId[j].kpiListingId) {
-          kpis[i].kpiListingId[j].error = 'Please enter kpi listing';
-          error = true;
-        }
-      }
-    }
-
-    for (let i = 0; i < kpis.length; i++) {
-      if (kpis[i].kpiLevel === null) {
-        kpis[i] = {
-          ...kpis[i],
-          kpiLevelError: 'Please select kpiListing level',
-        };
-      }
-      const kpiLevelNotAvailable = kpis.every(
-        (kpi) => kpi.kpiLevel !== productPrimaryKPIID
-      );
-      if (kpiLevelNotAvailable && kpis[i].kpiLevel) {
-        setKpiError('Please select atleast one primary kpi');
-      }
-    }
-    kpis.map((kpi) => {
-      if (!kpi.kpiListingId || kpi.kpiListingId.length === 0) {
-        setKpiError('Please select kpiListing');
-        error = true;
-      }
-    });
 
     return !error;
   };
@@ -1107,7 +1061,6 @@ export const AddProduct = () => {
                     <div className="form-outline mb-4 formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Sensory Evaluation KPI
-                        <b className="text-danger m-lg-1">*</b>
                       </label>
                       <div className="col-md-4">
                         <MultipleSelect
@@ -1136,7 +1089,6 @@ export const AddProduct = () => {
                     <div className="form-outline formInput">
                       <label className="form-label" htmlFor="form2Example1">
                         Product KPIs
-                        <b className="text-danger m-lg-1">*</b>
                       </label>
 
                       {kpis.map((val, index) => {
