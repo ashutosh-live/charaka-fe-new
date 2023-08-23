@@ -53,7 +53,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [tagSearch, setTagSearch] = useState<any>([]);
   const [tageSearchOption, setTagSearchOption] = useState<any>([]);
   const [formulationResult, setFormulationResult] = useState<number | null>(null);
-  const [kpiFilterOption, setKpiFitlerOption] = useState<any>([]);
   const [alertShow, setAlertShow] = useState<boolean>(true);
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
@@ -157,8 +156,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
-      console.log("weldoneeee",productFormulationList)
-
       const tagsArray: any = [];
   
         productFormulationList.forEach((item: any) => {
