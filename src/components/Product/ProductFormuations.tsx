@@ -66,7 +66,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-   const [filters,setFilters]=useState<getProductFormulationFilter>({})
+  const [filters,setFilters]=useState<getProductFormulationFilter>({})
+
+  const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
+    const userId = useAppSelector(
+    (state) => state.auth?.userDetails?.id);
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
@@ -76,6 +80,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   );
   const filterBaseFormultion = baseFormulation.filter((el:any)=> el.isBaseformulation ==1
   )
+  const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
 
   useEffect( ()=>{
     async function setFilters(){
@@ -135,11 +140,22 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     }
   }, [productFormulationList])
 
-
+  useEffect(() => {
+    if (productTeamMemberList && productTeamMemberList.length) {
+      const data = [...productTeamMemberList];
+      // check for the lead
+      const leadIndex = data.findIndex(
+        (val: any) => val.team_member_role_id === productTeamMemberLeadRoleId
+      );
+      if (leadIndex !== -1) {
+        const [lead] = data.splice(leadIndex, 1);
+        setProductTeamLeadId(lead.user_id)
+      }
+    }
+  }, [productTeamMemberList])
   useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
-
       const tagsArray: any = [];
   
         productFormulationList.forEach((item: any) => {
@@ -346,27 +362,52 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     dispatch(closeDialog());
   };
 
-  const handleDraft = (product_formulation_id: number) => {
 
+    const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string) => {
+  let disableButton = false;
+     
+  if (!findTeamLeadStatus) {
+    if (
+      (['Draft','trial_complete'].includes(worksFlowStatus)) ||
+      (userId !== createdBy && worksFlowStatus !== 'Approved') ||
+      (userId === createdBy && worksFlowStatus === 'documentation_complete') ||
+      (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+    ) {
+      disableButton = true;
+    }
+  }
+
+  if (disableButton || worksFlowStatus === 'trial_complete') {
+    return;
+  }
+  
     dispatch(
       openDialog({
         config: Formulation_Status,
         options: {
+          findTeamLeadStatus,
+          user_id,
+          worksFlowStatus,
+          formulationCreatedBy: createdBy,
           submit: async (data: any) => {
-            await dispatch(startAnimation());
-            await dispatch(productWorkflowStatus(productId, product_formulation_id, data, (response: any) => {
-              if (!!response) {
-                dispatch(GetProductFormulations(productId));
-                closeDialogBox();
-              }
-            }))
-            await dispatch(stopAnimation());
+            try {
+              dispatch(startAnimation());
+              await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+                if (!!response) {
+                  dispatch(closeDialog());
+                  await dispatch(GetProductFormulations(productId));
+                }
+                dispatch(stopAnimation());
+              }))
+            } catch (error) {
+              dispatch(stopAnimation());
+            }
           }
         },
       })
     );
   }
-
+  
   const handleDateChangeValue =(event: any) => {
 
     const { name, value } = event.target;
@@ -425,10 +466,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const getWorkflowStatus = (grp: any) => {
-    if (grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject') {
+    if (grp.worksFlowStatus === 'Approved' || grp.worksFlowStatus === 'Rejected') {
       return grp.worksFlowStatus;
     } else if (grp.worksFlowStatus == 'documentation_complete') {
-      return 'Document Complete';
+      return 'Documentation Complete';
     } else if (grp.worksFlowStatus == 'trial_complete') {
       return 'Trial Complete';
     } else {
@@ -614,7 +655,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                     <label
                                       className="form-check-label"
                                       htmlFor="productReplacements"
-                                      onClick={() => handleDraft(grp.formulationId)}
+                                      onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}
                                     >
                                       <span className="productGroupOne">
                                         {grp?.formulationName}
@@ -626,41 +667,35 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </Tooltip>
                              {grp?.objective && grp?.objective?.length ?(<>
                               <Tooltip title={grp?.objective}>
-                              <td scope="col"   onClick={() => handleDraft(grp.formulationId)}>
+                              <td scope="col" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}  >
                                 <span className="objective cursor-pointer">
                                   {grp?.objective}
                                 </span>
                               </td>
                             </Tooltip>
                              </>):(<>
-                             <td onClick={() => handleDraft(grp.formulationId)}>
+                             <td >
                              <div>
                               -
                              </div>
                              </td>
                              </>)}
-                            
-                            <td onClick={() => handleDraft(grp.formulationId)}>
+                            <td  onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}>
                               <button
-                                className={`${grp?.worksFlowStatus === 'Approve'
+                                className={`${grp?.worksFlowStatus === 'Approved'
                                   || grp?.worksFlowStatus === 'documentation_complete' ||
                                   grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
-                                  grp?.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
+                                  grp?.worksFlowStatus === 'Rejected' ? 'rejectWorkFlow' : 'workflowStatus'
                                   } 
                            `}
-                                disabled={grp?.worksFlowStatus === 'documentation_complete' ||
-                                  grp?.worksFlowStatus === 'Approve' ||
-                                  grp?.worksFlowStatus === 'Reject' ||
-                                  grp?.worksFlowStatus === 'trial_complete'
-                                  ? true : false}
                                   >
-
+                              
                                 {getWorkflowStatus(grp)}
                               </button>
 
                             </td>
 
-                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId)}>
+                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)} >
                               {new Date(grp.createAt).toISOString().substring(0, 10)}
                             </td>
                             <td className="text-end tableWorkflow">
