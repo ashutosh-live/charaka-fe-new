@@ -1157,7 +1157,7 @@ export const ProductFormulationLogs = () => {
               {sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
                 No Sensory Evaluation found!
               </div>}
-              <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+              <SensoryTrialTable workFlowStatus ={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
 
               <ApexChart productFormulationTrialList={productFormulationTrialList}/>
 

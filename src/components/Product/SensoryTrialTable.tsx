@@ -6,8 +6,8 @@ import { deleteFormulationTrial, getSensoryTrialForEdit, getTrialByFormulationId
 import { CONFIRMATION_BOX } from "../DialogComponents";
 import { ADD_PRODUCT_SENSORY_TRIAL } from "../DialogComponents";
 
-export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any>, formulationId: number}) => {
-    const { productFormulationTrialList, formulationId } = props;
+export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any>, formulationId: number,workFlowStatus:string}) => {
+    const { productFormulationTrialList, formulationId ,workFlowStatus} = props;
     const dispatch = useAppDispatch();
     const handleEdit = (index: number, configSettings: any) => {
         dispatch(getSensoryTrialForEdit(productFormulationTrialList[index]))
@@ -59,7 +59,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
     
     <div className="d-flex flex-wrap mb-4 align-items-center">
           <h4 className="m-0">Sensory Evaluation Trials</h4>
-          <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New</button>
+          <button type="button" disabled={workFlowStatus ==='trial_complete'} style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New</button>
     </div>
 
     <div className="table-responsive">
