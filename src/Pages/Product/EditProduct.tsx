@@ -39,6 +39,7 @@ import {
 import { Tooltip } from '@mui/material';
 import { getFoodCategories } from '../../slices/foodCategory';
 import {
+  Users,
   createTeamMembers,
   deleteTeamMember,
   getProductTeamMembersByProductId,
@@ -106,10 +107,11 @@ interface SensorykpiStateType {
 }
 
 interface KpiListing {
-  kpiListingId: number;
-  id: number;
+  kpiListingId: string | number | null;
+  id?: number;
   kpiValue: string;
-  isQuantify: number;
+  isQuantify: number | null;
+  error?:string
 }
 
 interface kpiStateType {
@@ -161,6 +163,8 @@ export const EditProduct = () => {
   const [teamMemberError, setTeamMemberError] = useState('');
   const [kpis, setKPIs] = useState<kpiStateType[]>([]);
   const [sensoryKPI, setSensoryKPIs] = useState([]);
+  const [companyIds ,setCompanyIds] = useState<Users[]>([])
+
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
   const productCategories = useAppSelector(
@@ -189,8 +193,30 @@ export const EditProduct = () => {
     (state) => state.productKpis.sensoryKPIData
   );
   const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKpiListing);
+  const userCompanyId = useAppSelector(
+    (state) => state?.auth?.userDetails);
 
-  const productTeamMembersOptions = GetCategoryOption(productTeamMembers);
+  useEffect(()=>{
+    if(productTeamMembers && productTeamMembers.length)
+    {
+      if(userCompanyId && userCompanyId.companyId)
+      {
+        const findCompanyIduser:Users[] =[]
+        productTeamMembers.forEach((el:any)=>{
+          if(el.companyId == userCompanyId.companyId)
+          {
+            findCompanyIduser.push(el)
+          }
+          
+        })
+        setCompanyIds(findCompanyIduser)
+      }else{
+        setCompanyIds(productTeamMembers)
+      }
+    }
+  },[productTeamMembers])
+
+  const productTeamMembersOptions = GetCategoryOption(companyIds);
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
   const productKPIListingOptions = GetCategoryOption(kpiListing);
   const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
@@ -364,59 +390,7 @@ export const EditProduct = () => {
   
   };
 
-  const addSensoryKPI = () => {
-    setSensoryKPIs([
-      ...sensoryKPI,
-      { sensoryEvaluationKPI: '', description: [], error: '' },
-    ]);
-  };
-  const addSensoryKPIChild = (parentIndex: number) => {
-    const cloned = [...sensoryKPI];
-    cloned[parentIndex]['description'].push({ key: '', value: '', error: '' });
-    setSensoryKPIs(cloned);
-  };
 
-  const deleteSensoryKPIChild = (parentIndex: number, childIndex: number) => {
-    const cloned = [...sensoryKPI];
-    cloned[parentIndex]['description'].splice(childIndex, 1);
-    setSensoryKPIs(cloned);
-  };
-  const deleteSensoryKPI = (index: number) => {
-    const cloned = [...sensoryKPI];
-    const [deletedOne] = cloned.splice(index, 1);
-    setSensoryKPIs(cloned);
-    if (deletedOne.id) {
-      setToBeDeletedSensoryEvaluation([
-        ...toBeDeletedSensoryEvaluations,
-        deletedOne.id,
-      ]);
-    }
-  };
-
-  const handleSensoryEvaluation = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    parentIndex: number,
-    childIndex: number
-  ) => {
-    const { name, value } = e.target;
-    const cloned = [...sensoryKPI];
-    if (name === 'sensoryEvaluationKPI') {
-      cloned[parentIndex] = {
-        ...cloned[parentIndex],
-        sensoryEvaluationKPI: value,
-      };
-    } else {
-      cloned[parentIndex]['description'][childIndex] = {
-        ...cloned[parentIndex]['description'][childIndex],
-        [name]: value,
-      };
-    }
-    setSensoryKPIs(cloned);
-  };
-
-  // const addKPI = () => {
-  //   setKPIs([...kpis, { kpiLevel: 0, kpiListingId: 0, kpiValue: '', id: 0 }]);
-  // }
   const addKPI = () => {
     setKPIs([
       ...kpis,
@@ -424,9 +398,9 @@ export const EditProduct = () => {
         kpiLevel: null,
         kpiListingId: [
           {
-            kpiListingId: '',
+            kpiListingId: null,
             kpiValue: '',
-            isQuantify: '',
+            isQuantify: null,
             error: '',
           },
         ],
@@ -587,94 +561,6 @@ export const EditProduct = () => {
     setTeamMembers(cloned);
   };
 
-  // const handleSelectKPI = async (e: ReactSelectInterface, index: number, field: string) => {
-  //   const { value } = e.target;
-  //   const cloned = [...kpis];
-  //   setKpiError('')
-  //   const item = cloned[index];
-  //   let requireKPIValue = null;
-  //   if(field === 'kpiListingId') {
-  //     const listed = kpiListing.find((val: any) => val.id === value)
-  //     requireKPIValue = listed.is_quantify
-  //     if(requireKPIValue) {
-  //       cloned[index] = {
-  //         ...cloned[index],
-  //         isQuantify:1,
-  //         [field]: value
-  //       }
-  //       setKPIs(cloned);
-  //       return
-  //     } else {
-  //       cloned[index] = {
-  //         ...cloned[index],
-  //         isQuantify: 0,
-  //         [field]: value
-  //       }
-  //       setKPIs(cloned);
-  //     }
-  //   }
-  //   if(!requireKPIValue) {
-  //     cloned[index]['kpiValue'] = '';
-  //   } else {
-
-  //     cloned[index]['isQuantify'] = 1
-  //   }
-  //   const oneValueAvailable = field === 'kpiListingId' ? (requireKPIValue ? !!cloned[index].kpiValue :  true) : true
-  //   if(field  === 'kpiLevel' && (!cloned[index].kpiListingId || !(requireKPIValue ? !!cloned[index].kpiValue : true))) {
-  //     cloned[index] = {
-  //       ...cloned[index],
-  //       [field]: value
-  //     }
-  //     setKPIs(cloned);
-  //     return
-  //   }
-  //   await dispatch(startAnimation());
-  //   if(cloned[index].id && cloned[index].kpiListingId && (requireKPIValue ? !!cloned[index].kpiValue :  true)) {
-  //     // update
-  //     dispatch(updateKPI({id: cloned[index].id, user_product_id: productId, user_product_kpi_lookup_id: cloned[index].kpiListingId, kpi_level: cloned[index].kpiLevel, kpi_value: cloned[index].kpiValue, [field === 'kpiListingId' ? 'user_product_kpi_lookup_id' : (field === 'kpiLevel' ? 'kpi_level' : 'kpi_value') ]: value}, async() => {
-  //       cloned[index] = {
-  //         ...cloned[index],
-  //         [field]: value
-  //       }
-  //       setKPIs(cloned);
-  //       await dispatch(stopAnimation());
-  //     }))
-  //   } else {
-  //     // if item ready for retain
-  //     if(oneValueAvailable) {
-  //       console.log("console1",oneValueAvailable,cloned)
-  // const teamData = {
-  //   kpi: [
-  //     {
-  //       "user_product_kpi_lookup_id": cloned[index].kpiListingId,
-  //       "kpi_level": cloned[index].kpiLevel,
-  //       "kpi_value": cloned[index].kpiValue
-  //     }
-  //   ],
-  //   user_product_id: productId
-  // }
-  // dispatch(createKPI(teamData, async(status, response) => {
-  //   if(status) {
-  //     cloned[index] = {
-  //       ...cloned[index],
-  //       id: response.data[0].id,
-  //       [field]: value,
-  //     }
-  //   }
-  //   setKPIs(cloned);
-  //   await dispatch(stopAnimation());
-  // }))
-  //     }
-  //     else {
-  //       cloned[index] = {
-  //         ...cloned[index],
-  //         [field]: value
-  //       }
-  //       setKPIs(cloned);
-  //       await dispatch(stopAnimation());
-  //     }
-  //   }
-  // }
 
   const handleLisitng = (
     e: React.ChangeEvent<
@@ -686,7 +572,7 @@ export const EditProduct = () => {
 
     for (let i = 0; i < clonedKpis.length; i++) {
       for (let j = 0; j < clonedKpis[i].kpiListingId.length; j++) {
-        if (kpis[i].kpiListingId[j].kpiListingId !== '') {
+        if (kpis[i].kpiListingId[j].kpiListingId !== null) {
           kpis[i].kpiListingId[j].error = '';
         }
       }

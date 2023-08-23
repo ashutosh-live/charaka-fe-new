@@ -24,6 +24,7 @@ export interface UserDetailsInterface {
 }
 
 export interface UserDetailInterface {
+  companyId: number | null;
   id: number;
   name: string;
   firstName: string;

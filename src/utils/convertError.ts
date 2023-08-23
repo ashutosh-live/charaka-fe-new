@@ -29,6 +29,7 @@ const errors = {
   'imageFiles.required': 'Images are required.',
   'ingredient.deleted': 'Ingredient deleted successfully.',
   'ingredient.updated': 'Ingredient updated successfully.',
+  'linkplantpreparation.updated': 'Linked Plant Preparation successfully.',
   'ingredient.listed': 'Ingredients display successfully.',
   'ingredient.added': 'Ingredients added successfully.',
   'ingredient.alreadyIncluded': 'Ingredient already exist in list.',
@@ -42,6 +43,8 @@ const errors = {
     'Image must not exceed size limit of more than 20MB',
   'documentUpload.exceedSizeLimit10mb':
     'Document must not exceed size limit of more than 10MB',
+    'documentUpload.exceedSizeLimit100mb':
+    'Video must not exceed size limit of more than 100MB',
   'uploadFile.limit.files10.size20mb':
     'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file. Extensions allowed are .png, .jpeg and .webp.',
   'profileImage.requirement':
@@ -86,7 +89,9 @@ const errors = {
   'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.',
   'formulationComment.length':'Comment cannot be greater than 2048 characters',
   'objective.length':'Objective cannot be smaller than 100 characters',
-  'formulationObjective.length':'Objective cannot be smaller than 20 characters'
+  'formulationObjective.length':'Objective cannot be smaller than 100 characters',
+  'inference.length':'Inference is required',
+
 };
 
 export const convertError = (value: string) => {
