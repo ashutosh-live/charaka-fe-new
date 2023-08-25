@@ -38,11 +38,6 @@ interface ReplacementGroupsProps {
 interface IObjectKeys {
   [key: string]: any;
 }
-interface KpiResult {
-  label: string;
-  value: string;
-}
-
 interface ProductFormationInterface extends IObjectKeys {
   productFormuationGroupIds: number[];
 }
@@ -62,8 +57,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [kpiName,setKpiName]= useState<any>([])
   const [kpiResultOpen,setKpiResultOpen]= useState(false)
   const [kpiResult, setKpiResult] = useState<number | null>(null);
-  const [faFaIcon,setFaFaIcon]= useState(true)
-  const [formulationIcon,setFormulationIcon]= useState(true)
+  const [faFaIcon,setFaFaIcon]= useState<boolean>(true)
+  const [formulationIcon,setFormulationIcon]= useState<boolean>(true)
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
