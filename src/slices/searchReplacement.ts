@@ -473,7 +473,11 @@ export interface getProductFormulationFilter{
   tags?:string;
   start_date?:string;
   end_date?:string;
-  formulation_name?:string
+  formulation_name?:string;
+  kpiName?:string;
+  kpiResult?:number;
+  sortOrder?:string;
+  sortKey?:string
 }
 // --------------------- Payload and State Interfaces END ---------------------
 

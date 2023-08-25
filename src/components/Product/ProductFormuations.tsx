@@ -38,7 +38,6 @@ interface ReplacementGroupsProps {
 interface IObjectKeys {
   [key: string]: any;
 }
-
 interface ProductFormationInterface extends IObjectKeys {
   productFormuationGroupIds: number[];
 }
@@ -54,6 +53,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [tageSearchOption, setTagSearchOption] = useState<any>([]);
   const [formulationResult, setFormulationResult] = useState<number | null>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
+  const [kpiNameOptions, setKpiNameOptions] = useState<any>([]);
+  const [kpiName,setKpiName]= useState<any>([])
+  const [kpiResultOpen,setKpiResultOpen]= useState(false)
+  const [kpiResult, setKpiResult] = useState<number | null>(null);
+  const [faFaIcon,setFaFaIcon]= useState<boolean>(true)
+  const [formulationIcon,setFormulationIcon]= useState<boolean>(true)
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -157,15 +162,22 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
       const tagsArray: any = [];
-  
+      const kpiNamesArray :any =[];
         productFormulationList.forEach((item: any) => {
 
           if (item?.tags) {
             const trimTags = item.tags.map((obj: any) => obj?.replace(/^\s+/g, ''))
             tagsArray.push(...trimTags);
           }
+          if (item?.kpi_names) {
+            kpiNamesArray.push(...item?.kpi_names)
+        }
         });
-     
+        const uniqueData =Array.from(new Set(kpiNamesArray));
+        if(uniqueData.length)
+        {
+          setKpiNameOptions(uniqueData)
+        }
       if(tagsArray.length)
        {
         setTagSearchOption(tagsArray)
@@ -358,15 +370,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       })
     );
   };
-  const closeDialogBox = () => {
-    dispatch(closeDialog());
-  };
-
 
     const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string) => {
-  let disableButton = false;
-     
-  if (!findTeamLeadStatus) {
+     let disableButton = false;
+   if (!findTeamLeadStatus) {
     if (
       (['Draft','trial_complete'].includes(worksFlowStatus)) ||
       (userId !== createdBy && worksFlowStatus !== 'Approved') ||
@@ -438,6 +445,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setStartDate('')
     setEndDate('')
     setSearch('')
+    setKpiResultOpen(false)
+    setKpiName([])
+    setKpiResult(null)
+    setFaFaIcon(false)
+    setFormulationResult(null)
     if(filters && Object.keys(filters).length >0)
 {
     await dispatch(startAnimation());
@@ -464,6 +476,52 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
      setFilters({...filters,formulation_result:value})
     }
   };
+  const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setKpiName(value)
+    setKpiResultOpen(true)
+    if([0,1].includes(kpiResult as number) && value.length)
+    {
+      const kpiNames = value.map((obj: any) => obj.value).join(",")
+      setFilters({...filters,kpiResult:Number(kpiResult),kpiName:kpiNames})
+    }
+    if(!value.length && [0,1].includes(kpiResult as number))
+    { 
+      await dispatch(startAnimation());
+      setKpiResult(null)
+      setKpiResultOpen(false)
+      await dispatch(GetProductFormulations(productId))
+      await dispatch(stopAnimation())
+    }
+  };
+  
+  const handleKpiResult = async (e: ProductReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setKpiResult(value)
+    if(kpiName.length)
+    {
+     const kpiNames = kpiName.map((obj:any)=>obj.value).join(",")
+      setFilters({...filters,kpiName:kpiNames,kpiResult:value})
+    }
+  };
+  const handleSort=()=>{
+    setFaFaIcon(!faFaIcon)
+    if(faFaIcon)
+    {
+      setFilters({...filters,sortOrder:'ASC',sortKey:'created_at'})
+    }else{
+      setFilters({...filters,sortOrder:'DESC',sortKey:'created_at'})
+    }
+  }
+  const handleFormulationName =()=>{
+    setFormulationIcon(!formulationIcon)
+    if(formulationIcon)
+    {
+      setFilters({...filters,sortOrder:'ASC',sortKey:'formulation_name'})
+    }else{
+      setFilters({...filters,sortOrder:'DESC',sortKey:'formulation_name'})
+    }
+  }
 
   const getWorkflowStatus = (grp: any) => {
     if (grp.worksFlowStatus === 'Approved' || grp.worksFlowStatus === 'Rejected') {
@@ -538,16 +596,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           </div>
           <div className={`date-picker-tags filterDropdown ${activeFilter ? 'active' : ''}`} >
             <div className='row'>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>From</label>
                 <input type='date' name="startDate" max={disableDatePickerAfterToday} value={startDate}
                   onChange={handleDateChangeValue}></input>
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>To</label>
                 <input type='date' name="endDate" value={endDate} max={disableDatePickerAfterToday} onChange={handleDateChangeValue}></input>
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Search</label>
                 <input
                   type="text"
@@ -557,7 +615,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   placeholder="Keyword Search"
                 />
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Tags</label>
                 <MultiSelectOption
                   selected={tagSearch}
@@ -570,7 +628,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 /> 
 
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Formulation Result</label>
                 <Select
                   value={formulationResult}
@@ -583,7 +641,35 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   className={`single-form-select wkSelect`}
                 />
               </div>
-              <div className='col-sm-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
+              <div className='col-sm-3'>
+                <label>KPI Name</label>
+                  <MultiSelectOption
+                  selected={kpiName}
+                  placeholder={'Search one or more KPI Name'}
+                  name="kpiNameOptions"
+                  onChange={handleKpiFilter}
+                  options={kpiNameOptions || []}
+                  className={`multi-form-select wkSelect`}
+                  classManage={true}
+                /> 
+              </div>
+              {
+                kpiResultOpen ? 
+                <div className='col-sm-3'>
+                <label>KPI Result</label>
+                <Select
+                  value={kpiResult}
+                  placeholder={'Select KPI Result'}
+                  name="kpiResult"
+                  required={true}
+                  // disabled={state.loading}
+                  onChange={handleKpiResult}
+                  options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
+                  className={`single-form-select wkSelect`}
+                />
+              </div>:''
+              }
+              <div className='col-sm-3 mt-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
             </div>
           </div>
 
@@ -610,6 +696,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         >
                           Formulation Name
                         </label>
+                        {' '}
+                        {
+                        formulationIcon ?
+                        <i className="fa fa-angle-up cursor-pointer" onClick={handleFormulationName}></i>
+                        :
+                       <i className="fa fa-angle-down cursor-pointer" onClick={handleFormulationName}></i>
+                      }
                       </div>
                     </th>
                     <th >Objective
@@ -618,12 +711,18 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                       Status
                     </th>
                     <th>
-                      Created At
+                      Created At{' '}
+                      {
+                        faFaIcon ?
+                        <i className="fa fa-angle-up cursor-pointer" onClick={handleSort}></i>
+                        :
+                       <i className="fa fa-angle-down cursor-pointer" onClick={handleSort}></i>
+                      }
+                      
                     </th>
                     <th className='text-end pe-4'>
                       Actions
                     </th>
-
                   </tr>
                 </thead>
                 <tbody>
@@ -689,7 +788,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   } 
                            `}
                                   >
-                              
                                 {getWorkflowStatus(grp)}
                               </button>
 
