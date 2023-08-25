@@ -5,7 +5,7 @@ import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getP
 
 const generateQueryParams = (params:getProductFormulationFilter) => {
   const queryParams = [];
-
+  
   if (params.start_date && params.end_date) {
       queryParams.push(`start_date=${params.start_date}&end_date=${params.end_date}`);
   }
