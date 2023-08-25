@@ -173,13 +173,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             kpiNamesArray.push(...item?.kpi_names)
         }
         });
-      
         const uniqueData =Array.from(new Set(kpiNamesArray));
         if(uniqueData.length)
         {
-          // const mapKpiResult:any= uniqueData.map((el)=>{
-          //   return{label:el,value:el}
-          // })
           setKpiNameOptions(uniqueData)
         }
       if(tagsArray.length)
