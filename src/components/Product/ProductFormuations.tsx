@@ -71,7 +71,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-  const [filters,setFilters]=useState<getProductFormulationFilter>({})
+  const [filters,setFilters]=useState<getProductFormulationFilter>({});
+  const [searchValueFilter,setSearchValueFilter] = useState<any>({ })
 
   const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
     const userId = useAppSelector(
@@ -349,9 +350,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
+    const { name,value } = e.target;
     setSearch(value)
-    setFilters({...filters,formulation_name:value})
+    setSearchValueFilter({ ...searchValueFilter, formulation_name: value });
 
   };
 
@@ -437,7 +438,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         }
       }else{
         setEndDate(value);
-        setFilters({...filters,start_date:startDate,end_date:value})
+        setSearchValueFilter({ ...searchValueFilter,start_date:startDate, end_date: value });
       }
     }
   };
@@ -450,59 +451,50 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setKpiResult(null)
     setFaFaIcon(false)
     setFormulationResult(null)
+    setTagSearch([])
     if(filters && Object.keys(filters).length >0)
 {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId))
     setFilters({})
+    setSearchValueFilter({})
     await dispatch(stopAnimation())
 }
   }
 
   const handleSelect = async (e: ReactMultiSelectInterface) => {
-    const {  value } = e.target;
+    const { name, value } = e.target;
     setTagSearch(value)
     if (value) {
       const tags = value.map((obj: any) => obj.value).join(",")
-      setFilters({...filters,tags})
+      setSearchValueFilter({ ...searchValueFilter, tags });
     }
   };
 
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target; 
       setFormulationResult(value)
-    if (value === 0 ||  value === 1 ) {
-
-     setFilters({...filters,formulation_result:value})
-    }
+      setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
   };
   const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
     const { name, value } = e.target;
     setKpiName(value)
     setKpiResultOpen(true)
-    if([0,1].includes(kpiResult as number) && value.length)
+    if(!value.length)
     {
-      const kpiNames = value.map((obj: any) => obj.value).join(",")
-      setFilters({...filters,kpiResult:Number(kpiResult),kpiName:kpiNames})
-    }
-    if(!value.length && [0,1].includes(kpiResult as number))
-    { 
-      await dispatch(startAnimation());
       setKpiResult(null)
       setKpiResultOpen(false)
-      await dispatch(GetProductFormulations(productId))
-      await dispatch(stopAnimation())
+      setSearchValueFilter({ ...searchValueFilter, kpiName:'',kpiResult:'' });
     }
+    const kpiNames = value.map((obj: any) => obj.value).join(",")
+    setSearchValueFilter({ ...searchValueFilter, kpiName:kpiNames });
+  
   };
   
   const handleKpiResult = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target;
     setKpiResult(value)
-    if(kpiName.length)
-    {
-     const kpiNames = kpiName.map((obj:any)=>obj.value).join(",")
-      setFilters({...filters,kpiName:kpiNames,kpiResult:value})
-    }
+    setSearchValueFilter({ ...searchValueFilter, kpiResult:value});
   };
   const handleSort=()=>{
     setFaFaIcon(!faFaIcon)
@@ -534,6 +526,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       return 'In Draft';
     }
   };
+  const searchHandle=()=>{
+   setFilters({...filters,...searchValueFilter})
+  }
   const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
@@ -669,7 +664,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 />
               </div>:''
               }
-              <div className='col-sm-3 mt-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
+              <div className='col-sm-3 mt-4'>  
+              <button className="btn btn-primary" onClick={searchHandle}>Search</button>{' '}
+              <button className="btn btn-primary" onClick={handleClear}>Clear</button>
+             
+              </div>
+           
             </div>
           </div>
 

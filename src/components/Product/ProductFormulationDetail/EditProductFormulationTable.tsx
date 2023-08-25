@@ -11,7 +11,9 @@ interface EditProductFormulationTableProps {
     handleIsestedByExternalLabCheckbox: (e: React.ChangeEvent<HTMLInputElement>, index: number) => void;
     handledeleteKPI: (e: React.MouseEvent<HTMLIFrameElement>, index: number) => void;
     KPIListOptions: any;
-    workFlowStatus:string
+    workFlowStatus:string;
+    handleFocus:any;
+    handleBlur:any
 }
 export enum IsTestedInExternalLabEnum {
     "y"="y",
@@ -39,8 +41,13 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
         handleErrorKpis,
         loading,
         KPIListOptions,
-        workFlowStatus
+        workFlowStatus,
+        handleFocus,
+        handleBlur
     } = props;
+    const handleOnFocus =(index:number ,field:string)=>{
+        handleFocus(index,field)
+    }
     return <div className="sensory-table my-4">
         <h4> KPI<b className="text-danger">*</b>
         </h4>
@@ -93,7 +100,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         type="text"
                                                         name="lookupValue"
                                                         onChange={(e) => handleSelectKPI(e, index)}
-                                                        onBlur={handleErrorKpis}
+                                                        onBlur={() => handleBlur(index,'lookupValue')}
+                                                        onFocus={()=>handleOnFocus(index,'lookupValue')}
                                                         className={`single-form-select ${el.kpiValueError ? 'error' : ''
                                                     }`}
                                                    />
@@ -113,7 +121,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                             { label: 'Pass', value: 1 },
                                                             { label: 'Fail', value: 0 },
                                                         ]}
-                                                        onBlur={handleErrorKpis}
+                                                        onBlur={() => handleBlur()}
                                                     className={`select-container cursor-pointer single-form-select ${el.kpiResultError ? 'error' : ''
                                                 }`}
                                                     />
@@ -133,7 +141,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                 type="text"
                                                                 name="observationLog"
                                                                 onChange={(e) => handleSelectKPI(e, index)}
-                                                                onBlur={handleErrorKpis}
+                                                                onBlur={() => handleBlur(index,'observationLog')}
+                                                                onFocus={()=>handleOnFocus(index,'observationLog')}
                                                                 className={`single-form-select ${el.kpiObservationError ? 'error' : ''
                                                             }`}
                                                         />
