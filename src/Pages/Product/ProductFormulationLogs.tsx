@@ -720,8 +720,6 @@ export const ProductFormulationLogs = () => {
         preparedByUserId,
         kpis,
       } = kpiDataProp;
-      console.log("kpiDataProp", kpiDataProp)
-      debugger
 
       const { comment } = state
       const update = {
