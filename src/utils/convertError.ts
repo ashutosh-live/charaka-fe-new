@@ -88,8 +88,8 @@ const errors = {
   'trial_kpi_id.required': 'Please select sensory KPI',
   'feedbackComment.length' : 'Feedback Comment cannot be greater than 120 characters.',
   'formulationComment.length':'Comment cannot be greater than 2048 characters',
-  'objective.length':'Objective cannot be smaller than 100 characters',
-  'formulationObjective.length':'Objective cannot be smaller than 100 characters',
+  'objective.length':'Objective cannot be smaller than 20 characters.',
+  'formulationObjective.length':'Objective cannot be smaller than 20 characters',
   'inference.length':'Inference is required',
 
 };

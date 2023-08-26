@@ -493,7 +493,7 @@ export const ProductFormulationLogs = () => {
 
   const checkObjectiveValidationError = () => {
     let error = false;
-    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'objective.length',
