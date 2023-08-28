@@ -5,7 +5,7 @@ import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getP
 
 const generateQueryParams = (params:getProductFormulationFilter) => {
   const queryParams = [];
-  
+
   if (params.start_date && params.end_date) {
       queryParams.push(`start_date=${params.start_date}&end_date=${params.end_date}`);
   }
@@ -18,17 +18,10 @@ const generateQueryParams = (params:getProductFormulationFilter) => {
       queryParams.push(`tags=${params.tags}`);
   }
 
-  if ([0,1].includes(params.formulation_result as number)) {
+  if ([0,1].includes(params.formulation_result)) {
       queryParams.push(`formulation_result=${params.formulation_result}`);
   }
-  if( params.kpiName && [0,1].includes(params.kpiResult as number) )
-  {
-    queryParams.push(`kpi_name=${params.kpiName}&kpi_result=${params.kpiResult}`);
-  }
-  if(params.sortOrder && params.sortKey)
-  {
-    queryParams.push(`sortOrder=${params.sortOrder}&sortKey=${params.sortKey}`);
-  }
+
   return queryParams.join('&');
 };
 
