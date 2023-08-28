@@ -35,7 +35,6 @@ import {
   useLocation
 } from 'react-router-dom';
 import {
-  compare,
   DecodeEntities,
   decryptNumber,
   fetchProjectSettings,
@@ -100,6 +99,7 @@ interface SearchReplacementState extends IObjectKeys {
   product_category: string[];
   food_category: string[];
   foodCategoryOptions: string[];
+  loading:boolean;
 }
 
 export const IngredientReplacementList = () => {
@@ -179,6 +179,7 @@ export const IngredientReplacementList = () => {
     product_category: [],
     food_category: [],
     foodCategoryOptions: [],
+    loading: false,
   });
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
@@ -194,7 +195,14 @@ export const IngredientReplacementList = () => {
   const { projectSettings } = useAppSelector(
     (state) => state.projectSettings
   );
-  
+
+  const startLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: true }));
+  };
+
+  const stopLoading = () => {
+    setState((prevState) => ({ ...prevState, loading: false }));
+  };
 
   useEffect(() => {
     async function GetData() {  
@@ -217,16 +225,21 @@ export const IngredientReplacementList = () => {
             setSearchIngredients(firstWord)
             setIngredientsList(true)
          }
-        await dispatch(startAnimation());
         await GetReplacementFromApi(additiveIdsNotNull);
         if(location.pathname.includes('ingredientReplacementlist')){
-          await dispatch(getPlantPreparationReplacementData(productId, {
-            keyword: firstWord}));
+          startLoading()
+           await dispatch(getPlantPreparationReplacementData(productId, {
+            keyword: firstWord},async(response: any)=>{
+              const { status }= response
+             if(!!status)
+             {
+              stopLoading()
+             }
+            }));
         }else{
           await dispatch(getSearchReplacementTagsData(productId, { additivesId: additiveIdsNotNull,orderBy:'id' }));
           await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additiveIdsNotNull}));
         }
-        await dispatch(stopAnimation());
       }
     }
 
@@ -696,7 +709,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
 
             
             </div>
-          
     
       <div className="col searchRight">
         {
@@ -712,6 +724,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               toggleFilters={() => toggleValue('hideFilters')}
               searchIngredients={searchIngredients}
               ingredientsList={ingredientsList}
+              loading={state.loading}
             />
           
           </>) :(<>
@@ -725,6 +738,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
               toggleFilters={() => toggleValue('hideFilters')}
               searchIngredients={searchIngredients}
               ingredientsList={ingredientsList}
+              loading={state.loading}
             />
           
           </>)

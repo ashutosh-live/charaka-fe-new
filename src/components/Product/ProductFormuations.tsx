@@ -38,7 +38,6 @@ interface ReplacementGroupsProps {
 interface IObjectKeys {
   [key: string]: any;
 }
-
 interface ProductFormationInterface extends IObjectKeys {
   productFormuationGroupIds: number[];
 }
@@ -54,6 +53,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [tageSearchOption, setTagSearchOption] = useState<any>([]);
   const [formulationResult, setFormulationResult] = useState<number | null>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
+  const [kpiNameOptions, setKpiNameOptions] = useState<any>([]);
+  const [kpiName,setKpiName]= useState<any>([])
+  const [kpiResultOpen,setKpiResultOpen]= useState(false)
+  const [kpiResult, setKpiResult] = useState<number | null>(null);
+  const [faFaIcon,setFaFaIcon]= useState<boolean>(true)
+  const [formulationIcon,setFormulationIcon]= useState<boolean>(true)
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -66,7 +71,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-   const [filters,setFilters]=useState<getProductFormulationFilter>({})
+  const [filters,setFilters]=useState<getProductFormulationFilter>({});
+  const [searchValueFilter,setSearchValueFilter] = useState<any>({ })
+
+  const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
+    const userId = useAppSelector(
+    (state) => state.auth?.userDetails?.id);
 
   const data = useAppSelector(
     (state) => state.searchReplacement.searchReplacementList
@@ -76,6 +86,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   );
   const filterBaseFormultion = baseFormulation.filter((el:any)=> el.isBaseformulation ==1
   )
+  const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
 
   useEffect( ()=>{
     async function setFilters(){
@@ -135,21 +146,39 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     }
   }, [productFormulationList])
 
-
+  useEffect(() => {
+    if (productTeamMemberList && productTeamMemberList.length) {
+      const data = [...productTeamMemberList];
+      // check for the lead
+      const leadIndex = data.findIndex(
+        (val: any) => val.team_member_role_id === productTeamMemberLeadRoleId
+      );
+      if (leadIndex !== -1) {
+        const [lead] = data.splice(leadIndex, 1);
+        setProductTeamLeadId(lead.user_id)
+      }
+    }
+  }, [productTeamMemberList])
   useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
-
       const tagsArray: any = [];
-  
+      const kpiNamesArray :any =[];
         productFormulationList.forEach((item: any) => {
 
           if (item?.tags) {
             const trimTags = item.tags.map((obj: any) => obj?.replace(/^\s+/g, ''))
             tagsArray.push(...trimTags);
           }
+          if (item?.kpi_names) {
+            kpiNamesArray.push(...item?.kpi_names)
+        }
         });
-     
+        const uniqueData =Array.from(new Set(kpiNamesArray));
+        if(uniqueData.length)
+        {
+          setKpiNameOptions(uniqueData)
+        }
       if(tagsArray.length)
        {
         setTagSearchOption(tagsArray)
@@ -321,9 +350,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
+    const { name,value } = e.target;
     setSearch(value)
-    setFilters({...filters,formulation_name:value})
+    setSearchValueFilter({ ...searchValueFilter, formulation_name: value });
 
   };
 
@@ -342,31 +371,51 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       })
     );
   };
-  const closeDialogBox = () => {
-    dispatch(closeDialog());
-  };
 
-  const handleDraft = (product_formulation_id: number) => {
+    const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string) => {
+     let disableButton = false;
+   if (!findTeamLeadStatus) {
+    if (
+      (['Draft','trial_complete'].includes(worksFlowStatus)) ||
+      (userId !== createdBy && worksFlowStatus !== 'Approved') ||
+      (userId === createdBy && worksFlowStatus === 'documentation_complete') ||
+      (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+    ) {
+      disableButton = true;
+    }
+  }
 
+  if (disableButton || worksFlowStatus === 'trial_complete') {
+    return;
+  }
+  
     dispatch(
       openDialog({
         config: Formulation_Status,
         options: {
+          findTeamLeadStatus,
+          user_id,
+          worksFlowStatus,
+          formulationCreatedBy: createdBy,
           submit: async (data: any) => {
-            await dispatch(startAnimation());
-            await dispatch(productWorkflowStatus(productId, product_formulation_id, data, (response: any) => {
-              if (!!response) {
-                dispatch(GetProductFormulations(productId));
-                closeDialogBox();
-              }
-            }))
-            await dispatch(stopAnimation());
+            try {
+              dispatch(startAnimation());
+              await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+                if (!!response) {
+                  dispatch(closeDialog());
+                  await dispatch(GetProductFormulations(productId));
+                }
+                dispatch(stopAnimation());
+              }))
+            } catch (error) {
+              dispatch(stopAnimation());
+            }
           }
         },
       })
     );
   }
-
+  
   const handleDateChangeValue =(event: any) => {
 
     const { name, value } = event.target;
@@ -389,7 +438,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         }
       }else{
         setEndDate(value);
-        setFilters({...filters,start_date:startDate,end_date:value})
+        setSearchValueFilter({ ...searchValueFilter,start_date:startDate, end_date: value });
       }
     }
   };
@@ -397,44 +446,90 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setStartDate('')
     setEndDate('')
     setSearch('')
+    setKpiResultOpen(false)
+    setKpiName([])
+    setKpiResult(null)
+    setFaFaIcon(true)
+    setFormulationIcon(true)
+    setFormulationResult(null)
+    setTagSearch([])
     if(filters && Object.keys(filters).length >0)
 {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId))
     setFilters({})
+    setSearchValueFilter({})
     await dispatch(stopAnimation())
 }
   }
 
   const handleSelect = async (e: ReactMultiSelectInterface) => {
-    const {  value } = e.target;
+    const { name, value } = e.target;
     setTagSearch(value)
     if (value) {
       const tags = value.map((obj: any) => obj.value).join(",")
-      setFilters({...filters,tags})
+      setSearchValueFilter({ ...searchValueFilter, tags });
     }
   };
 
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target; 
       setFormulationResult(value)
-    if (value === 0 ||  value === 1 ) {
-
-     setFilters({...filters,formulation_result:value})
-    }
+      setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
   };
+  const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setKpiName(value)
+    setKpiResultOpen(true)
+    if(!value.length)
+    {
+      setKpiResult(null)
+      setKpiResultOpen(false)
+      setSearchValueFilter({ ...searchValueFilter, kpiName:'',kpiResult:'' });
+    }
+    const kpiNames = value.map((obj: any) => obj.value).join(",")
+    setSearchValueFilter({ ...searchValueFilter, kpiName:kpiNames });
+  
+  };
+  
+  const handleKpiResult = async (e: ProductReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    setKpiResult(value)
+    setSearchValueFilter({ ...searchValueFilter, kpiResult:value});
+  };
+  const handleSort=()=>{
+    setFaFaIcon(!faFaIcon)
+    if(faFaIcon)
+    {
+      setFilters({...filters,sortOrder:'ASC',sortKey:'created_at'})
+    }else{
+      setFilters({...filters,sortOrder:'DESC',sortKey:'created_at'})
+    }
+  }
+  const handleFormulationName =()=>{
+    setFormulationIcon(!formulationIcon)
+    if(formulationIcon)
+    {
+      setFilters({...filters,sortOrder:'ASC',sortKey:'formulation_name'})
+    }else{
+      setFilters({...filters,sortOrder:'DESC',sortKey:'formulation_name'})
+    }
+  }
 
   const getWorkflowStatus = (grp: any) => {
-    if (grp.worksFlowStatus === 'Approve' || grp.worksFlowStatus === 'Reject') {
+    if (grp.worksFlowStatus === 'Approved' || grp.worksFlowStatus === 'Rejected') {
       return grp.worksFlowStatus;
     } else if (grp.worksFlowStatus == 'documentation_complete') {
-      return 'Document Complete';
+      return 'Documentation Complete';
     } else if (grp.worksFlowStatus == 'trial_complete') {
       return 'Trial Complete';
     } else {
       return 'In Draft';
     }
   };
+  const searchHandle=()=>{
+   setFilters({...filters,...searchValueFilter})
+  }
   const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
@@ -497,16 +592,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           </div>
           <div className={`date-picker-tags filterDropdown ${activeFilter ? 'active' : ''}`} >
             <div className='row'>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>From</label>
                 <input type='date' name="startDate" max={disableDatePickerAfterToday} value={startDate}
                   onChange={handleDateChangeValue}></input>
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>To</label>
                 <input type='date' name="endDate" value={endDate} max={disableDatePickerAfterToday} onChange={handleDateChangeValue}></input>
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Search</label>
                 <input
                   type="text"
@@ -516,7 +611,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   placeholder="Keyword Search"
                 />
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Tags</label>
                 <MultiSelectOption
                   selected={tagSearch}
@@ -529,7 +624,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 /> 
 
               </div>
-              <div className='col-sm-4'>
+              <div className='col-sm-3'>
                 <label>Formulation Result</label>
                 <Select
                   value={formulationResult}
@@ -542,7 +637,40 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   className={`single-form-select wkSelect`}
                 />
               </div>
-              <div className='col-sm-4'>  <button className="btn btn-primary" onClick={handleClear}>Clear</button></div>
+              <div className='col-sm-3'>
+                <label>KPI Name</label>
+                  <MultiSelectOption
+                  selected={kpiName}
+                  placeholder={'Search one or more KPI Name'}
+                  name="kpiNameOptions"
+                  onChange={handleKpiFilter}
+                  options={kpiNameOptions || []}
+                  className={`multi-form-select wkSelect`}
+                  classManage={true}
+                /> 
+              </div>
+              {
+                kpiResultOpen ? 
+                <div className='col-sm-3'>
+                <label>KPI Result</label>
+                <Select
+                  value={kpiResult}
+                  placeholder={'Select KPI Result'}
+                  name="kpiResult"
+                  required={true}
+                  // disabled={state.loading}
+                  onChange={handleKpiResult}
+                  options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
+                  className={`single-form-select wkSelect`}
+                />
+              </div>:''
+              }
+              <div className='col-sm-3 mt-4'>  
+              <button className="btn btn-primary" onClick={searchHandle}>Search</button>{' '}
+              <button className="btn btn-primary" onClick={handleClear}>Clear</button>
+             
+              </div>
+           
             </div>
           </div>
 
@@ -569,6 +697,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         >
                           Formulation Name
                         </label>
+                        {' '}
+                        {
+                        formulationIcon ?
+                        <i className="fa fa-angle-up cursor-pointer" onClick={handleFormulationName}></i>
+                        :
+                       <i className="fa fa-angle-down cursor-pointer" onClick={handleFormulationName}></i>
+                      }
                       </div>
                     </th>
                     <th >Objective
@@ -577,12 +712,18 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                       Status
                     </th>
                     <th>
-                      Created At
+                      Created At{' '}
+                      {
+                        faFaIcon ?
+                        <i className="fa fa-angle-up cursor-pointer" onClick={handleSort}></i>
+                        :
+                       <i className="fa fa-angle-down cursor-pointer" onClick={handleSort}></i>
+                      }
+                      
                     </th>
                     <th className='text-end pe-4'>
                       Actions
                     </th>
-
                   </tr>
                 </thead>
                 <tbody>
@@ -614,7 +755,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                     <label
                                       className="form-check-label"
                                       htmlFor="productReplacements"
-                                      onClick={() => handleDraft(grp.formulationId)}
+                                      onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}
                                     >
                                       <span className="productGroupOne">
                                         {grp?.formulationName}
@@ -626,41 +767,34 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                             </Tooltip>
                              {grp?.objective && grp?.objective?.length ?(<>
                               <Tooltip title={grp?.objective}>
-                              <td scope="col"   onClick={() => handleDraft(grp.formulationId)}>
+                              <td scope="col" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}  >
                                 <span className="objective cursor-pointer">
                                   {grp?.objective}
                                 </span>
                               </td>
                             </Tooltip>
                              </>):(<>
-                             <td onClick={() => handleDraft(grp.formulationId)}>
+                             <td >
                              <div>
                               -
                              </div>
                              </td>
                              </>)}
-                            
-                            <td onClick={() => handleDraft(grp.formulationId)}>
+                            <td  onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}>
                               <button
-                                className={`${grp?.worksFlowStatus === 'Approve'
+                                className={`${grp?.worksFlowStatus === 'Approved'
                                   || grp?.worksFlowStatus === 'documentation_complete' ||
                                   grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
-                                  grp?.worksFlowStatus === 'Reject' ? 'rejectWorkFlow' : 'workflowStatus'
+                                  grp?.worksFlowStatus === 'Rejected' ? 'rejectWorkFlow' : 'workflowStatus'
                                   } 
                            `}
-                                disabled={grp?.worksFlowStatus === 'documentation_complete' ||
-                                  grp?.worksFlowStatus === 'Approve' ||
-                                  grp?.worksFlowStatus === 'Reject' ||
-                                  grp?.worksFlowStatus === 'trial_complete'
-                                  ? true : false}
                                   >
-
                                 {getWorkflowStatus(grp)}
                               </button>
 
                             </td>
 
-                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId)}>
+                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)} >
                               {new Date(grp.createAt).toISOString().substring(0, 10)}
                             </td>
                             <td className="text-end tableWorkflow">
