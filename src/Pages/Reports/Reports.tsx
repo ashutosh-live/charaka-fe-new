@@ -303,6 +303,10 @@ const Reports = () => {
                         </th>
                         <th style={{minWidth: "150px"}} >Objective
                         </th>
+                        <th style={{minWidth: "150px"}} >Inference
+                        </th>
+                        <th style={{minWidth: "150px"}} >Status
+                        </th>
                         <th style={{minWidth: "170px"}}>Formulation Created On
                         </th>
                         <th style={{minWidth: "150px"}}>KPIs
@@ -356,6 +360,20 @@ const Reports = () => {
                                  </span>
                                   </Tooltip>
                                 </td>
+                                <td>
+                                <Tooltip title={data.inference?.label&& data.inference?.label}>
+                                <span className="productGroupOne">
+                                 {data.inference?.label || '-'}
+                                 </span>
+                                  </Tooltip>
+                                </td>
+                                <td>
+                                <Tooltip title={data.workflowStatus?.label&& data.workflowStatus?.label}>
+                                <span className="productGroupOne">
+                                 {data.workflowStatus?.label || '-'}
+                                 </span>
+                                  </Tooltip>
+                                </td>                                                                
                              
         
                               <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
