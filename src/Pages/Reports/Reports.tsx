@@ -327,13 +327,17 @@ const Reports = () => {
                             return (
                               <tr key={index}>
                                 <td>
+                                <Link to={`/productDetail/${data.productId?.value}`} className="" >
                                   {data.productId?.label || '-'}
+                                  </Link>
                                 </td>
                                 <Tooltip title={data.productName && data.productName?.label}>
                                   <td>
+                                  <Link to={`/productDetail/${data.productId?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
                                     </span>
+                                    </Link>
                                   </td>
                                 </Tooltip>
                                 <td>
@@ -347,9 +351,11 @@ const Reports = () => {
                                 </td>
                                 <Tooltip title={data.formulationName && data.formulationName?.label}>
                                   <td>
+                                  <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.formulationName?.label || '-'}
                                     </span>
+                                   </Link> 
                                   </td>
                                 </Tooltip>
                                 
