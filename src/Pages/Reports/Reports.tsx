@@ -301,6 +301,8 @@ const Reports = () => {
                         </th>
                         <th style={{minWidth: "150px"}}>Formulation Name
                         </th>
+                        <th style={{minWidth: "130px"}}>Status
+                        </th>
                         <th style={{minWidth: "150px"}} >Objective
                         </th>
                         <th style={{minWidth: "170px"}}>Formulation Created On
@@ -328,7 +330,9 @@ const Reports = () => {
                                 <Tooltip title={data.productName && data.productName?.label}>
                                   <td>
                                     <span className="productGroupOne">
+                                      <Link to={`/productDetail/${data?.productId?.label}`} target="_blank">
                                       {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
+                                      </Link>
                                     </span>
                                   </td>
                                 </Tooltip>
@@ -344,10 +348,17 @@ const Reports = () => {
                                 <Tooltip title={data.formulationName && data.formulationName?.label}>
                                   <td>
                                     <span className="productGroupOne">
+                                    <Link to={`/productFormulationLog/${data?.productId?.label}/${data?.formulationName?.value}`} target="_blank">
                                       {data.formulationName?.label || '-'}
+                                      </Link>
                                     </span>
                                   </td>
                                 </Tooltip>
+                                <td>
+                                    <span className="productGroupOne">
+                                      {data.workflowStatus && data.workflowStatus?.label ? data.workflowStatus?.label : '-'}
+                                    </span>
+                                  </td>
                                 
                                 <td>
                                 <Tooltip title={data.objective?.label&& data.objective?.label}>
