@@ -50,6 +50,7 @@ const AddFormulationStatus = (props: Props) => {
         } = event;
         setState({ ...state, [name]: value });
     };
+    
     const handleSubmit = (
         event:
             | React.MouseEvent<HTMLButtonElement>
