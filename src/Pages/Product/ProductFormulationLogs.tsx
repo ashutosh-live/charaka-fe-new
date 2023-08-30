@@ -455,30 +455,74 @@ export const ProductFormulationLogs = () => {
 
   const handleErrorKpis = () => {
     let hasError = false;
+    let errorMessage = false;
+    let kpiError = false
     const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
       let updatedKpi = { ...kpi };
       if (updatedKpi.lookupValue === null) {
         updatedKpi.kpiValueError = true;
         hasError = true;
+        kpiError = true
       }
       if (updatedKpi.lookupResult === null) {
         updatedKpi.kpiResultError = true;
         hasError = true;
+        kpiError = true
       }
       if (updatedKpi.observationLog === null && updatedKpi.isQuantify) {
         updatedKpi.kpiObservationError = true;
         hasError = true;
+        kpiError = true
       }
       return updatedKpi;
     });
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
+      setkpiDataProp((prevState: any) => ({
+        ...prevState,
+        objectiveError: 'objective.length',
+      }));
+      hasError = true;
+      errorMessage = true
+    }
+    if (!kpiDataProp.inference) {
+      setkpiDataProp((prevState: any) => ({
+        ...prevState,
+        inferenceError: 'inference.length',
+      }));
+      hasError = true;
+      errorMessage = true
+    }
     if (hasError && alertShow) {
+    if(errorMessage && !kpiError)
+    {
+         dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message:
+            'Please Fill required fields ',
+        }))
+    }else if (kpiError && !errorMessage){
       window.scrollTo(0, document.body.scrollHeight / 2.5);
       dispatch(
         pushAlertMessage({
           type: 'error',
           message:
+<<<<<<< HEAD
             'Please Fill required field. ',
+=======
+            'Please Fill required fields.',
         }))
+    }else if(kpiError && errorMessage )
+    {
+     window.scrollTo(0, document.body.scrollHeight / 2.5);
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message:
+            'Please Fill required fields.',
+>>>>>>> developement-new-24-Nov-22
+        }))
+    }
     }
     setkpiDataProp((prevState: any) => ({
       ...prevState,
@@ -491,24 +535,7 @@ export const ProductFormulationLogs = () => {
     setState((prevState) => ({ ...prevState, comment: comment }));
   };
 
-  const checkObjectiveValidationError = () => {
-    let error = false;
-    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
-      setkpiDataProp((prevState: any) => ({
-        ...prevState,
-        objectiveError: 'objective.length',
-      }));
-      error = true;
-    }
-    if (!kpiDataProp.inference) {
-      setkpiDataProp((prevState: any) => ({
-        ...prevState,
-        inferenceError: 'inference.length',
-      }));
-      error = true;
-    }
-    return error;
-  };
+ 
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
   };
@@ -661,7 +688,7 @@ export const ProductFormulationLogs = () => {
   });
 
   const handleUpdate = async () => {
-    if (!checkObjectiveValidationError() && handleErrorKpis()) {
+    if (handleErrorKpis()) {
       const {
         approvedByUserId,
         conductedByUserId,
@@ -1291,7 +1318,7 @@ export const ProductFormulationLogs = () => {
                     name={'objective'}
                     value={kpiDataProp.objective}
                     onChange={handleSelectProp}
-                    onBlur={checkObjectiveValidationError}
+                    onBlur={handleErrorKpis}
                     onFocus={() => resetSelectError('objective')}
                     className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
                       }`}
@@ -1311,7 +1338,7 @@ export const ProductFormulationLogs = () => {
                     disabled={state.loading}
                     name={'inference'}
                     value={kpiDataProp.inference}
-                    onBlur={checkObjectiveValidationError}
+                    onBlur={handleErrorKpis}
                     onFocus={() => resetSelectError('inference')}
                     onChange={handleSelectProp}
                     className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
