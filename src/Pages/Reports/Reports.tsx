@@ -301,6 +301,8 @@ const Reports = () => {
                         </th>
                         <th style={{minWidth: "150px"}}>Formulation Name
                         </th>
+                        <th style={{minWidth: "130px"}}>Status
+                        </th>
                         <th style={{minWidth: "150px"}} >Objective
                         </th>
                         <th style={{minWidth: "150px"}} >Inference
@@ -335,7 +337,9 @@ const Reports = () => {
                                   <td>
                                   <Link to={`/productDetail/${data.productId?.value}`} className="" >
                                     <span className="productGroupOne">
+                                      <Link to={`/productDetail/${data?.productId?.label}`} target="_blank">
                                       {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
+                                      </Link>
                                     </span>
                                     </Link>
                                   </td>
@@ -353,11 +357,18 @@ const Reports = () => {
                                   <td>
                                   <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
                                     <span className="productGroupOne">
+                                    <Link to={`/productFormulationLog/${data?.productId?.label}/${data?.formulationName?.value}`} target="_blank">
                                       {data.formulationName?.label || '-'}
+                                      </Link>
                                     </span>
                                    </Link> 
                                   </td>
                                 </Tooltip>
+                                <td>
+                                    <span className="productGroupOne">
+                                      {data.workflowStatus && data.workflowStatus?.label ? data.workflowStatus?.label : '-'}
+                                    </span>
+                                  </td>
                                 
                                 <td>
                                 <Tooltip title={data.objective?.label&& data.objective?.label}>
