@@ -274,7 +274,7 @@ export const IngredientList = (props: IngredientListProps) => {
 
         <div className="addTables">
           <div className="table-responsive">
-            <table className="table table-striped">
+            <table className="table table withoutStrips">
               <thead>
                 {currentUserProduct && (
                   <tr>
@@ -387,8 +387,7 @@ export const IngredientList = (props: IngredientListProps) => {
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
+
       <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
         {totalIngredient > 0 && (
           <>
@@ -435,6 +434,8 @@ export const IngredientList = (props: IngredientListProps) => {
             )}
           </>
         )}
+      </div>
+        </div>
       </div>
     </>
   );

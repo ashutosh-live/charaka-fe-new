@@ -539,6 +539,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
+
+          {/* <div className="compare-formulation">
+            <button className="btn" type='button'>compare formulations</button>
+            <div className="formulation-list">
+              <ul>
+                <li>
+                  <input type="checkbox" name="ingredient amount" />
+                  <span></span>
+                  ingredient amount
+                </li>
+              </ul>
+            </div>
+          </div> */}
+        
           <button
               className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
               onClick={handleBaseProductFormulation}
@@ -697,7 +711,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         >
                           Formulation Name
                         </label>
-                        {' '}
                         {
                         formulationIcon ?
                         <i className="fa fa-angle-up cursor-pointer ms-2" onClick={handleFormulationName}></i>

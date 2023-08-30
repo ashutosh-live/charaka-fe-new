@@ -188,6 +188,48 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
     <>
       <h4 className="mt-0">Replacement Groups</h4>
       <div className="addTables">
+
+      <div className='form-outer'>
+          <div className='wk-button ms-auto'>
+          <Link
+              className="addADDItive cursor-pointer"
+              to={''}
+              onClick={handleAdd}
+            >
+              <img
+                className="me-2"
+                src={Images.PlusGreenSvg}
+                alt={Images.PlusGreenSvg}
+                aria-hidden={true}
+                onClick={handleAdd}
+              />
+              Add Group
+          </Link>
+          <button className="addADDItive p-0 bg-none"
+                            disabled={!state.replacementGroupIds?.length}
+                            onClick={handleAddDuplicateGroup}
+                          >
+                            {state.replacementGroupIds?.length ? (
+                              <img
+                                className="me-2"
+                                src={Images.PlusGreenSvg}
+                                alt={Images.PlusGreenSvg}
+                                aria-hidden={true}
+                              />
+                            ) : (
+                              <img
+                                className="me-2"
+                                width={'13px'}
+                                src={Images.PlusGrayGreen}
+                                alt={Images.PlusGrayGreen}
+                                aria-hidden={true}
+                              />
+                            )}
+                            Add Duplicate Group
+                          </button>
+          </div>
+      </div>
+
         <div className="table-responsive">
           {state.loading ? (
             <Loader loading={state.loading} />
@@ -212,50 +254,8 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-                    <th scope="col">Replacements
-                    <Button
-                            className="custom-group-btn p-0 bg-none float-end"
-                            disabled={!state.replacementGroupIds?.length}
-                            onClick={handleAddDuplicateGroup}
-                          >
-                            {state.replacementGroupIds?.length ? (
-                              <img
-                                className="me-2"
-                                src={Images.PlusGreenSvg}
-                                alt={Images.PlusGreenSvg}
-                                aria-hidden={true}
-                              />
-                            ) : (
-                              <img
-                                className="me-2"
-                                width={'13px'}
-                                src={Images.PlusGrayGreen}
-                                alt={Images.PlusGrayGreen}
-                                aria-hidden={true}
-                              />
-                            )}
-                            Add Duplicate Group
-                          </Button>
-                    </th>
-                    <th scope="col" className="text-end mw-170px">
-                      <div className="d-flex justify-content-between align-items-end">
-                        
-                        <Link
-                          className="addADDItive cursor-pointer"
-                          to={''}
-                          onClick={handleAdd}
-                        >
-                          <img
-                            className="me-2"
-                            src={Images.PlusGreenSvg}
-                            alt={Images.PlusGreenSvg}
-                            aria-hidden={true}
-                            onClick={handleAdd}
-                          />
-                          Add Group
-                        </Link>
-                      </div>
-                    </th>
+                    <th scope="col">Replacements</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -298,7 +298,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                               <Tooltip title={grp.replacement}>
                               <td scope="col"><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
                               </Tooltip>
-                              <td colSpan={2} scope="col" className="text-end">
+                              <td colSpan={2} scope="col" className="">
                                 <Link
                                   to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
                                   className="tableBtn smallIcon cursor-pointer"

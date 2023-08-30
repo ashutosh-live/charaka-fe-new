@@ -188,8 +188,8 @@ export const ProductDetail = () => {
             />
           </div>
           <div className="inner-section">
-            <div className="d-flex">
 
+              <div className="inner-tabs">
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                 <button className="nav-link active" id="v-pills-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-ingredients" type="button" role="tab" aria-controls="v-pills-ingredients" aria-selected="true"><span>ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-replacements-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacements" type="button" role="tab" aria-controls="v-pills-replacements" aria-selected="false"><span>Selected replacements</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
@@ -234,8 +234,10 @@ export const ProductDetail = () => {
                     />
                   </div>
                 </div>
+              </div>
+              </div>
                 
-                <div className="additivesList footer-btn">
+              <div className="additivesList footer-btn">
                   {state.comment === '' && state.commentBoxOpened == false ? (
                     <div className="d-flex mt-0 d-flex justify-content-end align-items-center flex-wrap">
                       <button
@@ -249,7 +251,7 @@ export const ProductDetail = () => {
                     <>
                       {state.commentBoxOpened == false ? (
                         <>
-                          <div className="form-outline mb-4 mt-5 formInput">
+                          <div className="form-outline mb-4 mt-3 formInput">
                             <label
                               className="form-label cursor-pointer"
                               onClick={() => toggleValue('commentBoxOpened')}
@@ -268,7 +270,7 @@ export const ProductDetail = () => {
                         </>
                       ) : (
                         <>
-                          <div className="form-outline mb-4 mt-5 formInput">
+                          <div className="form-outline mb-4 mt-3 formInput">
                             <label className="form-label">
                               {state.commentState === 'new' ? 'Add' : 'Edit'}{' '}
                               Comment
@@ -302,10 +304,8 @@ export const ProductDetail = () => {
                       )}
                     </>
                   )}
-                </div>
-
               </div>
-            </div>
+
           </div>
         </div>
       </section>

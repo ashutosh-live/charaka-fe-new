@@ -1009,8 +1009,8 @@ footer a {
 }
 
 .btn-primary {
-  padding: 9px 35px;
-  border-radius: 30px;
+  padding: 9px 22px;
+  border-radius: 50px;
   background: #5e8e22;
   font-weight: 700;
   font-size: 14px;
@@ -1374,7 +1374,9 @@ hr {
 }
 
 .additivesList.footer-btn {
-  border-radius: 0 0 8px 8px;
+  background: white;
+  padding: 0;
+  margin: 25px 0 0;
 }
 
 .addTables {
@@ -1439,7 +1441,7 @@ hr {
 
 .addTables .form-check-label {
   margin-left: 10px;
-  flex: 1;
+  /* flex: 1; */
   margin-bottom: 0;
 }
 
@@ -1482,9 +1484,12 @@ hr {
   font-weight: 400;
   color: #666666;
 }
-.table tr:nth-child(odd) td {
+.table tr:nth-child(even) td {
   background: #f4f5f7;
 }
+/* .table tr td{
+  background: white !important;
+} */
 .heading-small-New {
   float: left;
   width: 100%;
@@ -1543,6 +1548,8 @@ hr {
   font-size: 16px;
   color: #5e8e22;
   line-height: 22px;
+  display: flex;
+  align-items: center;
 }
 
 .addTables .fa-circle-info {
@@ -7568,11 +7575,13 @@ border: none;
   gap: 10px;
   position: sticky;
   top: 120px;
+  margin-right: 25px;
 }
 
 .inner-section #v-pills-tabContent {
   padding: 0;
-  flex: 1;
+  width: calc(100% - 250px);
+
 }
 
 .inner-section > .d-flex {
@@ -7638,6 +7647,9 @@ label {
   font-weight: 600;
 }
 
+.table tr td:last-child {
+  white-space: nowrap;
+}
 
 
 
@@ -7662,11 +7674,50 @@ label {
 }
 
 
-@media screen and (max-width: 560px) {
+@media screen and (max-width: 767px) {
+  .inner-tabs 
+  {flex-wrap: wrap;
+  }
+  .inner-section #v-pills-tab.nav 
+  {
+    margin-right: 0;
+    margin-bottom: 25px;
+  }
+  .inner-section #v-pills-tabContent 
+  {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 1366px) {
+  .productGroup-new {
+    max-width: 300px;
+  }
+}
+
+  @media screen and (max-width: 560px) {
   .additivesList{
     padding: 15px;
   }
   .container-fluid {
     padding: 0 20px;
   }
+}
+.inner-tabs 
+{
+  display: flex;
+}
+
+.compare-formulation{
+  position: relative;
+}
+
+.compare-formulation button{
+  color: #5e8e22;
+  text-transform: capitalize;
+}
+
+.addADDItive:disabled {
+  color: #6A7587;
+  opacity: 0.5;
 }
