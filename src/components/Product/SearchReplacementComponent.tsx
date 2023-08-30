@@ -54,7 +54,7 @@ export const SearchReplacementComponent = (
         <div className="table-responsive">
           <table className="table withoutStrips">
             <thead>
-           <tr><td>
+           <tr><td colSpan={3}>
            <a
                           className="addADDItive cursor-pointer"
                           onClick={handleChange}

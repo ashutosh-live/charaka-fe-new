@@ -188,7 +188,7 @@ export const ProductDetail = () => {
             />
           </div>
           <div className="inner-section">
-            <div className="d-flex align-items-start">
+            <div className="d-flex">
 
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                 <button className="nav-link active" id="v-pills-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-ingredients" type="button" role="tab" aria-controls="v-pills-ingredients" aria-selected="true"><span>ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>

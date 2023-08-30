@@ -50,8 +50,9 @@ a.view-all {
 
 /* width */
 ::-webkit-scrollbar {
-  width: 10px;
-  border-radius: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50px;
 }
 
 /* Track */
@@ -62,7 +63,7 @@ a.view-all {
 /* Handle */
 ::-webkit-scrollbar-thumb {
   background: #ced5d9;
-  border-radius: 6px;
+  border-radius: 50px;
 }
 
 /* Handle on hover */
@@ -1439,6 +1440,7 @@ hr {
 .addTables .form-check-label {
   margin-left: 10px;
   flex: 1;
+  margin-bottom: 0;
 }
 
 .addTables .form-check-input {
@@ -3168,6 +3170,7 @@ img.document-image {
   width: 100%;
   height: 100%;
   border-radius: 8px;
+  object-fit: cover;
 }
 
 .prdcttext h6 {
@@ -6982,7 +6985,7 @@ label.disabled {
   padding: 0px;
 }
 .addReplacementGroup-container .modal-dialog {
-  max-width: 1000px !important;
+  max-width: 1000px;
 }
 .addReplacementGroup-container .modal-body {
   display: flex;
@@ -7274,6 +7277,7 @@ table.withoutStripsSensory {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  row-gap: 20px;
 }
 button.filter-icon {
   border-radius: 50px;
@@ -7632,4 +7636,37 @@ border: none;
 label {
   margin: 0 0 5px;
   font-weight: 600;
+}
+
+
+
+
+@media screen and (max-width: 768px) {
+  .inner-section #v-pills-tab.nav{
+    width: 100%;
+    position: unset;
+  }
+  .inner-section > .d-flex{
+    flex-direction: column;
+  }
+  .inner-section{
+    padding: 20px;
+  }
+  .additivesList{
+    padding: 25px;
+  }
+  .addReplacementGroup-container .modal-dialog {
+    max-width: 90%;
+    margin: 2rem auto;
+  }
+}
+
+
+@media screen and (max-width: 560px) {
+  .additivesList{
+    padding: 15px;
+  }
+  .container-fluid {
+    padding: 0 20px;
+  }
 }

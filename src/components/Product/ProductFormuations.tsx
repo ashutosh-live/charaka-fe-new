@@ -684,7 +684,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 <thead>
                   <tr>
                     <th>
-                      <div className='className="form-check"'>
+                      <div className='form-check d-flex align-items-center'>
                         <input
                           className="form-check-input cursor-pointer"
                           type="checkbox"
@@ -700,9 +700,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         {' '}
                         {
                         formulationIcon ?
-                        <i className="fa fa-angle-up cursor-pointer" onClick={handleFormulationName}></i>
+                        <i className="fa fa-angle-up cursor-pointer ms-2" onClick={handleFormulationName}></i>
                         :
-                       <i className="fa fa-angle-down cursor-pointer" onClick={handleFormulationName}></i>
+                       <i className="fa fa-angle-down cursor-pointer ms-2" onClick={handleFormulationName}></i>
                       }
                       </div>
                     </th>

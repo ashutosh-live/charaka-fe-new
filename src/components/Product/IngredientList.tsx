@@ -278,7 +278,7 @@ export const IngredientList = (props: IngredientListProps) => {
               <thead>
                 {currentUserProduct && (
                   <tr>
-                    <td>
+                    <td colSpan={3}>
                       <Tooltip title="Add More Ingredients">
                         <a
                           className="addADDItive cursor-pointer"

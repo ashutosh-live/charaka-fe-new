@@ -1075,7 +1075,7 @@ export const ProductFormulationLogs = () => {
 
 
           <div className="inner-section">
-            <div className="d-flex align-items-start">
+            <div className="d-flex">
 
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                 <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true"><span>Formulation Ingredient Details</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>

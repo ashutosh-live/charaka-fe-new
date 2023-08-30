@@ -197,7 +197,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                 <thead>
                   <tr>
                     <th scope="col">
-                      <div className='className="form-check"'>
+                      <div className='form-check d-flex align-items-center'>
                         <input
                           className="form-check-input cursor-pointer"
                           type="checkbox"
