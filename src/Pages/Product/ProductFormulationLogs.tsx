@@ -171,7 +171,6 @@ export const ProductFormulationLogs = () => {
     formulationResultError: '',
     kpis: [],
     kpisError: '',
-    workFlowStatus:''
   });
 
   const handleSelectProp = (e: ReactSelectInterface) => {
@@ -238,8 +237,7 @@ export const ProductFormulationLogs = () => {
         prepration_steps,
         prepared_by_user_id,
         objective,
-        inference,
-        workflow_status
+        inference
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -249,7 +247,6 @@ export const ProductFormulationLogs = () => {
         preparationSteps: prepration_steps,
         objective: objective,
         inference: inference,
-        workFlowStatus:workflow_status,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -259,9 +256,9 @@ export const ProductFormulationLogs = () => {
               id: val.id,
               value: val.user_product_kpi_lookup_id,
               isQuantify: val.is_quantify,
-              lookupValue: val.user_product_kpi_lookup_value === null ? '' : val.user_product_kpi_lookup_value,
-              lookupResult: val.user_product_kpi_lookup_result === null ? '' : val.user_product_kpi_lookup_result,
-              observationLog: val.observation_log === null ? '' : val.observation_log,
+              lookupValue: val.user_product_kpi_lookup_value,
+              lookupResult: val.user_product_kpi_lookup_result,
+              observationLog: val.observation_log,
               is_tested_in_external_lab: val.is_tested_in_external_lab
             };
           }),
@@ -356,6 +353,7 @@ export const ProductFormulationLogs = () => {
   const handleSelectKPI = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     const { name, value } = e.target;
     const cloned = [...kpiDataProp.kpis];
+
     if (name === 'lookupValue') {
       cloned[index] = {
         ...cloned[index],
@@ -388,6 +386,7 @@ export const ProductFormulationLogs = () => {
         cloned[index].lookupValue = null;
       }
     }
+
     setkpiDataProp({
       ...kpiDataProp,
       kpis: cloned,
@@ -460,17 +459,17 @@ export const ProductFormulationLogs = () => {
     let kpiError = false
     const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '') {
+      if (updatedKpi.lookupValue === null) {
         updatedKpi.kpiValueError = true;
         hasError = true;
         kpiError = true
       }
-      if (updatedKpi.lookupResult === '') {
+      if (updatedKpi.lookupResult === null) {
         updatedKpi.kpiResultError = true;
         hasError = true;
         kpiError = true
       }
-      if ((updatedKpi.observationLog === '') && updatedKpi.isQuantify) {
+      if (updatedKpi.observationLog === null && updatedKpi.isQuantify) {
         updatedKpi.kpiObservationError = true;
         hasError = true;
         kpiError = true
@@ -527,54 +526,7 @@ export const ProductFormulationLogs = () => {
     }));
     return !hasError;
   };
-  const handleFocus = (index: number, field: string) => {
-    let hasError = false;
-    const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
-      let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index ) {
-        updatedKpi.kpiValueError = true;
-        hasError = true;
-      }
-      if (updatedKpi.lookupResult === '' && i == index) {
-        updatedKpi.kpiResultError = true;
-        hasError = true;
-      }
-      if ((updatedKpi.observationLog === '' && i == index) && updatedKpi.isQuantify) {
-        updatedKpi.kpiObservationError = true;
-        hasError = true;
-      }
-      return updatedKpi;
-    });
-    setkpiDataProp((prevState: any) => ({
-      ...prevState,
-      kpis: updatedKpis,
-    }));
-    return !hasError;
-  }
-  const handleBlur = (index: number, field: string) => {
-    let hasError = false;
-    const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
-      let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index ) {
-        updatedKpi.kpiValueError = true;
-        hasError = true;
-      }
-      if (updatedKpi.lookupResult === '' && i==index) {
-        updatedKpi.kpiResultError = true;
-        hasError = true;
-      }
-      if ((updatedKpi.observationLog === '' && i == index ) && updatedKpi.isQuantify) {
-        updatedKpi.kpiObservationError = true;
-        hasError = true;
-      }
-      return updatedKpi;
-    });
-    setkpiDataProp((prevState: any) => ({
-      ...prevState,
-      kpis: updatedKpis,
-    }));
-    return !hasError;
-  }
+ 
   const handleCommentChange = (comment: any) => {
     setState((prevState) => ({ ...prevState, comment: comment }));
   };
@@ -743,7 +695,6 @@ export const ProductFormulationLogs = () => {
         preparedByUserId,
         kpis,
       } = kpiDataProp;
-
       const { comment } = state
       const update = {
         formulationId: grp.formulation_id,
@@ -974,10 +925,10 @@ export const ProductFormulationLogs = () => {
             measurement_type: data.measurement_type || null
           };
         });
-    }
-    let baseFormulationData = [];
-    if (productFormulationData && productFormulationData.isBaseFormulationExist) {
-      baseFormulationData = productFormulationData.formulationData
+      }
+      let baseFormulationData = [];
+      if (productFormulationData && productFormulationData.isBaseFormulationExist) {
+        baseFormulationData = productFormulationData.formulationData
         .filter((data: any) => !data.isBaseformulation && data.baseProductFormulationId)
         .map((data: any) => {
           return {
@@ -988,7 +939,7 @@ export const ProductFormulationLogs = () => {
             measurement_type: data.measurement_type || null
           }
         })
-    }
+      }
     const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData,...baseFormulationData];
     const totalWeight = data.reduce((total, item) => {
       if (item.measurement_type === "weight" && item.weight) {
@@ -1005,7 +956,6 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th>S.no</th>
               <th>Ingredients</th>
-              <th>Form</th>
               <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
             </tr>
           </thead>
@@ -1025,9 +975,6 @@ export const ProductFormulationLogs = () => {
                     {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name : ''}` : val?.plantName}
                   </td>
                   <td>
-                    {val?.plantForm ? val?.plantForm : '-'}
-                  </td>
-                  <td>
                     {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
                     {/* {!productFormulationData?.toggle ? val?.percentage : productFormulationData?.toggle ? val?.weight : ""} */}
                   </td>
@@ -1037,7 +984,6 @@ export const ProductFormulationLogs = () => {
             {
               productFormulationData?.toggle ?
                 <tr>
-                  <td></td>
                   <td></td>
                   <td><b>Total Weight</b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
@@ -1225,7 +1171,7 @@ export const ProductFormulationLogs = () => {
               {sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
                 No Sensory Evaluation found!
               </div>}
-              <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+              <SensoryTrialTable productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
 
               <ApexChart productFormulationTrialList={productFormulationTrialList}/>
 
@@ -1233,12 +1179,14 @@ export const ProductFormulationLogs = () => {
               <div className="kpi-form row">
                 <h4>Edit Formulation</h4>
                 <div className="form-outline mb-4 formInput col-sm-12">
-                  <EditProductFormulationTable handleFocus={handleFocus} workFlowStatus={kpiDataProp.workFlowStatus} handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} handleBlur={handleBlur}/>
+                  <EditProductFormulationTable handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} />
                   <MessageAlertDiv
                     message={kpiDataProp.kpisError}
                     type={'error'}
                   />
                 </div>
+
+
                 <div className="form-outline mb-4 formInput col-sm-6">
                   <label className="form-label" htmlFor="form2Example1">
                     Formulation Result
@@ -1250,7 +1198,7 @@ export const ProductFormulationLogs = () => {
                     name="formulationResult"
                     onChange={handleSelectProp}
                     required={true}
-                    disabled={state.loading || kpiDataProp.workFlowStatus ==='trial_complete'}
+                    disabled={state.loading}
                     options={[
                       { label: 'Pass', value: 1 },
                       { label: 'Fail', value: 0 },
@@ -1277,7 +1225,7 @@ export const ProductFormulationLogs = () => {
                     name="preparedByUserId"
                     onChange={handleSelectProp}
                     required={true}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     options={prepardListOption}
                     onFocus={() => resetSelectError('preparedByUserId')}
                     onBlur={() => checkValidation('preparedByUserId')}
@@ -1298,7 +1246,7 @@ export const ProductFormulationLogs = () => {
                     value={kpiDataProp.conductedByUserId}
                     placeholder={'Select Conducted By'}
                     name="conductedByUserId"
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     onChange={handleSelectProp}
                     required={true}
                     options={prepardListOption}
@@ -1322,7 +1270,7 @@ export const ProductFormulationLogs = () => {
                     placeholder={'Select Approved By'}
                     name="approvedByUserId"
                     onChange={handleSelectProp}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     required={true}
                     options={prepardListOption}
                     onFocus={() => resetSelectError('approvedByUserId')}
@@ -1342,7 +1290,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     name={'preparationSteps'}
                     value={kpiDataProp.preparationSteps}
                     onChange={handleSelectProp}
@@ -1362,7 +1310,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     name={'objective'}
                     value={kpiDataProp.objective}
                     onChange={handleSelectProp}
@@ -1383,7 +1331,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading}
                     name={'inference'}
                     value={kpiDataProp.inference}
                     onBlur={handleErrorKpis}
@@ -1403,7 +1351,6 @@ export const ProductFormulationLogs = () => {
                   type="button"
                   className="btn btn-primary ms-2"
                   onClick={handleUpdate}
-                  disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                 >
                   Update
                 </button>

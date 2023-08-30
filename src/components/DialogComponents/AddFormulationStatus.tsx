@@ -9,46 +9,24 @@ type Props = {
     submit: (data: any) => void;
     close: () => void;
     title: string;
-    checkStatusTeamLead:boolean;
-    user_id:number;
-    formulationCreatedBy:number;
-    worksFlowStatus:string;
 };
 
 const AddFormulationStatus = (props: Props) => {
-    const { submit, title ,formulationCreatedBy,user_id,worksFlowStatus} = props;
-
-    let options
-      if((formulationCreatedBy == user_id) && worksFlowStatus =='Rejected')
-     {
-        options = [{
-        label: 'Draft',
-        value: 'Draft'
-        }
-      ]  
-      }else if(worksFlowStatus == 'Approved'){
-        options = [{
-            label: 'Documentation Complete',
-            value: 'documentation_complete'
-            }
-          ]  
-      }else if(worksFlowStatus =='documentation_complete'){
-        options = [{
-            label: 'Trial Complete',
-            value: 'trial_complete'
-            }
-          ]  
-      }else{
-        options = [{
-          label: 'Approved',
-         value: 'Approved'
-       }, {
-          label: 'Rejected',
-          value: 'Rejected'
-        }
-     ]
-     }
-
+    const { submit, title } = props;
+    const options = [{
+        label: 'Approve',
+        value: 'Approve'
+    }, {
+        label: 'Reject',
+        value: 'Reject'
+    },{
+        label: 'Documentation Complete',
+        value: 'documentation_complete'
+    }, {
+        label: 'Trial Complete',
+        value: 'trial_complete'
+    }
+]
     const [state, setState] = useState({ workflow_status: "", comment: "", commentError: "" });
 
     const checkValidationError = () => {
@@ -127,9 +105,7 @@ const AddFormulationStatus = (props: Props) => {
                 <button
                     type="button"
                     className="btn btn-primary ms-2"
-                    disabled={!state.workflow_status ||
-                         (!state.comment && state.workflow_status=='Rejected' && !state.commentError)
-                        || (!state.comment && (formulationCreatedBy == user_id) && worksFlowStatus =='Rejected' && !state.commentError)}
+                    disabled={!state.workflow_status || !(state.comment && !state.commentError)}
                     onClick={handleSubmit}
                 >
                     Submit
