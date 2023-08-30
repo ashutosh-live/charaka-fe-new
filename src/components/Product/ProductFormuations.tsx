@@ -654,7 +654,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   grp?.worksFlowStatus === 'trial_complete'
                                   ? true : false}
                                   >
-
                                 {getWorkflowStatus(grp)}
                               </button>
 
