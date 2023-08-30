@@ -193,7 +193,7 @@ h6 {
 }
 
 .form-section {
-  background: #f9fafc;
+  background: #eff1f5;
   box-shadow: 10px 4px 50px rgb(0 0 0 / 15%);
   border-radius: 8px;
   max-width: 360px;
@@ -301,12 +301,12 @@ input.disabled {
   font-weight: 400;
   font-size: 14px;
   line-height: 22px;
-  color: #f9fafc;
+  color: #eff1f5;
   padding: 10px 25px;
 }
 
 .footer-bottom a {
-  color: #f9fafc;
+  color: #eff1f5;
 }
 
 .eye-icon {
@@ -521,7 +521,7 @@ input.disabled {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(6, 6, 6, 0.55);
+  background: rgb(6 6 6 / 62%);
   pointer-events: none;
   flex-direction: column;
   transition: all ease 0.3s;
@@ -531,8 +531,9 @@ input.disabled {
   top: inherit;
   align-items: flex-start;
   text-align: left;
-  justify-content: flex-start;
-  padding: 5px 10px;
+  justify-content: center;
+  padding: 15px 10px;
+  min-height: 50px;
 }
 
 .overlay-text * {
@@ -587,7 +588,7 @@ input.disabled {
 
 .overlay-text p {
   font-style: normal;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 18px;
   line-height: 22px;
   color: #ffffff;
@@ -597,10 +598,11 @@ input.disabled {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0;
 }
 
 .overlay-text span {
-  font-weight: 700;
+  font-weight: 500;
   font-size: 14px;
   line-height: 22px;
   text-align: center;
@@ -610,6 +612,7 @@ input.disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   color: #ffffff;
+  margin: 5px 0 0;
 }
 
 .shared-overlay-text p {
@@ -780,7 +783,12 @@ footer a {
   background: #ffffff;
   box-shadow: 0px 8px 40px rgba(9, 44, 76, 0.16);
   border-radius: 8px;
-  padding: 40px 25px;
+  padding: 40px;
+  margin: 0 0 30px;
+}
+
+.inner-section:last-child{
+  margin: 0;
 }
 
 .inner-section h2 {
@@ -1077,8 +1085,8 @@ a {
 /* find replacement */
 .upImg {
   border-radius: 8px;
-  /* overflow: hidden;
-     */
+  overflow: hidden;
+  background: #d4d8d7;
 }
 
 .productImg ul.slick-dots {
@@ -1246,7 +1254,7 @@ hr {
 }
 
 .uiTabs .nav-tabs .nav-link {
-  background: #f9fafc;
+  background: #eff1f5;
   border: 2px dashed #b6bec8;
   border-radius: 8px;
   padding: 15px 15px 5px;
@@ -1359,10 +1367,13 @@ hr {
 }
 
 .additivesList {
-  background: #f9fafc;
-  border-radius: 8px;
+  background: #eff1f5;
+  border-radius: 8px 8px 0 0;
   padding: 25px 35px;
-  margin-top: 40px;
+}
+
+.additivesList.footer-btn {
+  border-radius: 0 0 8px 8px;
 }
 
 .addTables {
@@ -1410,7 +1421,7 @@ hr {
   color: #4f4f4f;
 }
 .addTables thead th {
-  background: #f9fafc !important;
+  background: #eff1f5 !important;
   font-weight: 700;
   font-size: 14px;
   line-height: 22px;
@@ -1542,25 +1553,25 @@ hr {
 }
 
 .tableBtnIcon {
-  width: 25px;
-  height: 25px;
+  width: 35px;
+  height: 35px;
   background-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: 50px;
 }
 .tableBtn.smallIcon img {
   width: 15px;
 }
 .tableBtn {
-  width: 25px;
-  height: 25px;
+  width: 35px;
+  height: 35px;
   background-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: 50px;
 }
 
 .tableBtn:hover {
@@ -2702,6 +2713,7 @@ span.addList:hover {
   line-height: 22px;
   color: #585c62;
   padding: 14px 16px;
+  text-align: center;
 }
 
 .profilePage label.uploadBtn:hover {
@@ -2800,6 +2812,7 @@ span.addList:hover {
 
 .upload-label-images {
   position: relative;
+  display: flex !important;
 }
 
 .upload-label-images label.markDefaultBtn {
@@ -2818,8 +2831,10 @@ span.addList:hover {
 }
 
 .upload-label-images label.markDefaultBtn img {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  object-fit: contain;
 }
 
 .cursor-pointer {
@@ -2979,7 +2994,7 @@ span.addList:hover {
 }
 
 .analysisPage {
-  background: #f9fafc;
+  background: #eff1f5;
 }
 
 .analysisPage h6 {
@@ -3076,8 +3091,7 @@ img.document-image {
 }
 
 .upImg img {
-  /*width: 100%;
-    */
+  width: 100%;   
   object-fit: cover;
   height: 100%;
   border-radius: 8px;
@@ -3582,11 +3596,11 @@ th.mw-170px {
 }
 
 .form-control.phone-input {
-  border: 2px solid #bdbdbd;
+  border: 1px solid #bdbdbd;
   box-sizing: border-box;
-  border-radius: 250px;
+  border-radius: 50px;
   background: transparent;
-  height: 50px;
+  height: 40px;
   box-shadow: none !important;
   padding: 0 20px;
 }
@@ -3916,10 +3930,6 @@ label.disabled {
 
   .SeePreview {
     min-height: 200px;
-  }
-
-  .inner-section {
-    padding: 25px 10px;
   }
 
   .addTables td {
@@ -7129,7 +7139,7 @@ table.withoutStripsSensory {
 }
 
 .primary-box {
-  background: #ebebeb;
+  background: #ffffff;
   padding: 20px;
   border-radius: 7px;
 }
@@ -7543,4 +7553,83 @@ border: none;
 .disabled-popover {
   pointer-events: none; 
   opacity: 0.5; 
+}
+
+.container-fluid {
+  padding: 0 40px;
+}
+
+.inner-section #v-pills-tab.nav {
+  width: 300px;
+  gap: 10px;
+  position: sticky;
+  top: 120px;
+}
+
+.inner-section #v-pills-tabContent {
+  padding: 0;
+  flex: 1;
+}
+
+.inner-section > .d-flex {
+  gap: 25px;
+}
+
+.inner-section #v-pills-tab.nav button.nav-link {
+  height: 45px;
+  text-transform: capitalize;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  background: #eff1f5;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  overflow: hidden;
+  column-gap: 15px;
+}
+
+.inner-section #v-pills-tab.nav button.nav-link span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inner-section #v-pills-tab.nav button.nav-link.active img {
+  right: 0;
+  width: 24px;
+}
+
+.inner-section #v-pills-tab.nav button.nav-link img {
+  margin-left: auto;
+  position: relative;
+  right: -40px;
+  transition: all 0.5s ease;
+}
+
+.inner-section #v-pills-tab.nav button.nav-link.active {
+  background: #5e8e22;
+  color: #fff;
+}
+
+.btn-primary:disabled {
+  background-color: #5e8e22;
+  border-color: #5e8e22;
+  opacity: 0.5;
+  color: white;
+}
+
+
+.css-13cymwt-control,.css-t3ipsp-control {
+  min-height: 40px !important;
+  border-radius: 50px !important;
+  border: 1px solid #bdbdbd !important;
+  box-shadow: none !important;
+}
+
+label {
+  margin: 0 0 5px;
+  font-weight: 600;
 }

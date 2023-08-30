@@ -103,7 +103,9 @@ import TickIcon from './tick-icon.png';
 import CameraIcon from './camera_icon.png';
 import FeedbackIcon from './feedback.png'
 import ChevronUp from './chevronUp.png'
-import ChevronDown from './chevronDown.png'
+import ChevronDown from './chevronDown.png';
+import ArrowWhiteSvg from './arrow-white.svg';
+
 
 
 export {
@@ -212,5 +214,6 @@ export {
   FeedbackIcon,
   ChevronUp,
   ChevronDown,
-  VideoFileSvg
+  VideoFileSvg,
+  ArrowWhiteSvg
 };

@@ -186,7 +186,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
   };
   return (
     <>
-      <h4 className="mt-4">Replacement Groups</h4>
+      <h4 className="mt-0">Replacement Groups</h4>
       <div className="addTables">
         <div className="table-responsive">
           {state.loading ? (

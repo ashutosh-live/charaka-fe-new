@@ -655,7 +655,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
   return (
     <>
       <section className="search-banner searchBg">
-        <div className="container">
+        <div className="container-fluid">
           <div className="d-flex mb-4">
             <Link
               to={`/productDetail/${params.product_id}`}
@@ -699,7 +699,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
         </div>
       </section>
       <section className="searchResults">
-        <div className="container">
+        <div className="container-fluid">
           <div className="row">
             <div
               className={`col-sm-3 searchLeft ${

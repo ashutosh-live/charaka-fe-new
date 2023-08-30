@@ -107,7 +107,7 @@ const Reports = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="inner-section">
             <h2>Reports</h2>
             <div className='row'>

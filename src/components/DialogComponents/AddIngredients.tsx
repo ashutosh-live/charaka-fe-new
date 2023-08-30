@@ -44,7 +44,7 @@ const AddIngredients = (props: Props) => {
         <img src={Images.PlusCircleSvg} className="me-3 " alt="" /> {title}
       </h4>
 
-      <form className="mt-4">
+      <form className="mt-0">
         <div className="form-outline mb-4 formInput">
           <label className="form-label" htmlFor="form2Example1">
             Ingredient Name

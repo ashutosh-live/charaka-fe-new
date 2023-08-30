@@ -533,7 +533,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
-      <h4 className="mt-4">Product Formulations
+      <h4 className="mt-0">Product Formulations
       </h4>
       <div className="addTables">
         <div className='form-outer'>

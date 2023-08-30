@@ -49,7 +49,7 @@ export const SearchReplacementComponent = (
 
   return (
     <>
-      <h4 className="mt-4">Selected Replacements</h4>    
+      <h4 className="mt-0">Selected Replacements</h4>    
       <div className="addTables">
         <div className="table-responsive">
           <table className="table withoutStrips">

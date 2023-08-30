@@ -998,8 +998,9 @@ export const ProductFormulationLogs = () => {
     }, 0);
 
     return data.length === 0 ? null : <>
-      <div className="primary-box">
-        <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
+    <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
+      <div className="addTables">
+      {/* <div className="primary-box"> */}
         <table className="table withoutStrips">
           <thead>
             <tr>
@@ -1051,7 +1052,7 @@ export const ProductFormulationLogs = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="d-flex mb-4">
             <Link
               to="#"
@@ -1062,400 +1063,233 @@ export const ProductFormulationLogs = () => {
               Back
             </Link>
           </div>
-          <div className="inner-section">
+          <div className="inner-section color-red">
             <ProductDetailComponent
               disabled={state.loading}
               encryptedProductId={params.productId ?? ''}
               showButtons={false}
               productId={productId}
             />
-
-            <div className="additivesList addLOgs">
-              {calculateTable()}
-              {/* {productFormulationData &&
-                productFormulationData.formulationName && (
-                  <h3>{productFormulationData.formulationName}</h3>
-                )}
-              {productFormulationData &&
-                productFormulationData.isReplacementGroupExist &&
-                productFormulationData.formulationData.map(
-                  (formulationDt: any) => {
-                    const groupIndex = replacementGroupList.findIndex(
-                      (item) => item.groupId === formulationDt.groupId
-                    );
-
-                    const gData = replacementGroupList[groupIndex];
-                    return (
-                      groupIndex > -1 && (
-                        <>
-                          <div className="heading-small-New">
-                            <div className="firstHead">
-                              <strong>Group Name :</strong>
-                              <span>{formulationDt.replacementGroupName}</span>
-                            </div>
-                            <div className="secHead">
-                              <strong>Percentage: </strong>
-                              <span>{formulationDt.percentage}%</span>
-                            </div>
-                          </div>
-                          <div
-                            className="smallBOx smallBOx-inner"
-                            key={formulationDt.groupId}
-                          >
-                            <div className="prdcttext custom-3Col">
-                              {replacementData
-                                .reduce((acc, rData) => {
-                                  const rgData = (gData?.groupData || []).find(
-                                    ({ additivesPlantReplacementId }) =>
-                                      additivesPlantReplacementId ===
-                                      rData.additives_plant_replacement_id
-                                  );
-
-                                  return rgData
-                                    ? [...acc, { ...rData, ...rgData }]
-                                    : acc;
-                                }, [])
-                                .map((data, key) => (
-                                  <div
-                                    className="smallBOx smallBOx-inner"
-                                    key={key}
-                                  >
-                                    <div className="prdctImg">
-                                      <S3PlantImage
-                                        image={data.plantImage}
-                                        src={Images.DefaultProduct}
-                                        alt=""
-                                      />
-                                    </div>
-                                    <div className="prdcttext">
-                                      <h6>{data.plantName}</h6>
-                                      <span>
-                                        <strong>Part of Plant: </strong>
-                                        {data.plantParts ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Form: </strong>
-                                        {data.plantForm ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Functionalities: </strong>
-                                        {data.functionalities ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Percentage: </strong>
-                                        {`${data.percentage}%`}
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                        </>
-                      )
-                    );
-                  }
-                )}
-
-              {productFormulationData &&
-                productFormulationData.isReplacementExist && (
-                  <>
-                    <div className="heading-small-New">
-                      <div className="firstHead">
-                        <strong>Replacements :</strong>
-                      </div>
-                    </div>
-
-                    <div className="smallBOx">
-                      <div className="prdcttext custom-3Col">
-                        {replacementData
-                          .reduce((acc, rData) => {
-                            const rgData = (
-                              productFormulationData?.formulationData || []
-                            ).find(
-                              ({ additivePlantReplacementId }) =>
-                                additivePlantReplacementId ===
-                                rData.additives_plant_replacement_id
-                            );
-
-                            return rgData
-                              ? [...acc, { ...rData, ...rgData }]
-                              : acc;
-                          }, [])
-                          .map((data: any) => {
-                            return (
-                              <div
-                                className="smallBOx smallBOx-inner"
-                                key={data.additives_plant_replacement_id}
-                              >
-                                <div className="prdctImg">
-                                  <S3PlantImage
-                                    image={data.plantImage}
-                                    src={Images.DefaultProduct}
-                                    alt=""
-                                  />
-                                </div>
-                                <div className="prdcttext">
-                                  <h6>{data.plantName}</h6>
-                                  <span>
-                                    <strong>Part of Plant: </strong>
-                                    {data.plantParts ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Form: </strong>
-                                    {data.plantForm ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Functionalities: </strong>
-                                    {data.functionalities ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Percentage: </strong>
-                                    {`${data.percentage}%`}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </>
-                )} */}
+          </div>
 
 
-              {sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
-                No Sensory Evaluation found!
-              </div>}
-              <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
 
-              <ApexChart productFormulationTrialList={productFormulationTrialList}/>
+          <div className="inner-section">
+            <div className="d-flex align-items-start">
 
-
-              <div className="kpi-form row">
-                <h4>Edit Formulation</h4>
-                <div className="form-outline mb-4 formInput col-sm-12">
-                  <EditProductFormulationTable handleFocus={handleFocus} workFlowStatus={kpiDataProp.workFlowStatus} handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} handleBlur={handleBlur}/>
-                  <MessageAlertDiv
-                    message={kpiDataProp.kpisError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Formulation Result
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.formulationResult}
-                    placeholder={'Select Formulation Result'}
-                    name="formulationResult"
-                    onChange={handleSelectProp}
-                    required={true}
-                    disabled={state.loading || kpiDataProp.workFlowStatus ==='trial_complete'}
-                    options={[
-                      { label: 'Pass', value: 1 },
-                      { label: 'Fail', value: 0 },
-                    ]}
-                    onFocus={() => resetSelectError('formulationResult')}
-                    className={`single-form-select ${kpiDataProp.formulationResultError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.formulationResultError}
-                    type={'error'}
-                  />
-                </div>
-
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Prepared By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-
-                  <Select
-                    value={kpiDataProp.preparedByUserId}
-                    placeholder={'Select Prepared By'}
-                    name="preparedByUserId"
-                    onChange={handleSelectProp}
-                    required={true}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('preparedByUserId')}
-                    onBlur={() => checkValidation('preparedByUserId')}
-                    className={`single-form-select ${kpiDataProp.preparedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.preparedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Conducted By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.conductedByUserId}
-                    placeholder={'Select Conducted By'}
-                    name="conductedByUserId"
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    onChange={handleSelectProp}
-                    required={true}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('conductedByUserId')}
-                    onBlur={() => checkValidation('conductedByUserId')}
-                    className={`single-form-select ${kpiDataProp.conductedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.conductedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Approved By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.approvedByUserId}
-                    placeholder={'Select Approved By'}
-                    name="approvedByUserId"
-                    onChange={handleSelectProp}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    required={true}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('approvedByUserId')}
-                    onBlur={() => checkValidation('approvedByUserId')}
-                    className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.approvedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Preparation Steps
-                    {/* <b className="text-danger m-lg-1">*</b> */}
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'preparationSteps'}
-                    value={kpiDataProp.preparationSteps}
-                    onChange={handleSelectProp}
-                    onFocus={() => resetSelectError('preparationSteps')}
-                    className={`single-form-select d-block w-100 ${kpiDataProp.preparationStepsError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.preparationStepsError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Objective
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'objective'}
-                    value={kpiDataProp.objective}
-                    onChange={handleSelectProp}
-                    onBlur={handleErrorKpis}
-                    onFocus={() => resetSelectError('objective')}
-                    className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.objectiveError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Inference
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'inference'}
-                    value={kpiDataProp.inference}
-                    onBlur={handleErrorKpis}
-                    onFocus={() => resetSelectError('inference')}
-                    onChange={handleSelectProp}
-                    className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.inferenceError}
-                    type={'error'}
-                  />
-                </div>
+              <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true"><span>Formulation Ingredient Details</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-sensory-evaluation-table-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-table" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-table" aria-selected="false"><span>Sensory Evaluation Table</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-sensory-evaluation-trails-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-trails" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-trails" aria-selected="false"><span>Sensory Evaluation Trails</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false"><span>Edit Formulation</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false"><span>Add Logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
               </div>
-              <div className="d-flex flex-wrap justify-content-end">
-                <button
-                  type="button"
-                  className="btn btn-primary ms-2"
-                  onClick={handleUpdate}
-                  disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                >
-                  Update
-                </button>
-              </div>
-
-
-              {productFormulationData &&
-                productFormulationData.isNonReplacedAdditiveExist && (
-                  <>
-
-                    {/*<div className="heading-small-New">
-                      <div className="firstHead">
-                        <strong>Non-Replaced Indregients :</strong>
+              
+              <div className="tab-content" id="v-pills-tabContent">
+                <div className="tab-pane fade show active" id="v-pills-formulation-ingredients" role="tabpanel" aria-labelledby="v-pills-formulation-ingredients-tab" tabIndex={0}>
+                <div className="additivesList">
+                  {calculateTable()}
+                </div>
+                </div>
+                <div className="tab-pane fade" id="v-pills-sensory-evaluation-table" role="tabpanel" aria-labelledby="v-pills-sensory-evaluation-table-tab" tabIndex={0}>
+                  <div className="additivesList">
+                    {sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
+                      No Sensory Evaluation found!
+                    </div>}
+                    
+                  </div>
+                </div>
+                <div className="tab-pane fade" id="v-pills-sensory-evaluation-trails" role="tabpanel" aria-labelledby="v-pills-sensory-evaluation-trails-tab" tabIndex={0}>
+                  <div className="additivesList">
+                   <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />                   
+                  <ApexChart productFormulationTrialList={productFormulationTrialList}/>
+                  </div>
+                </div>
+                <div className="tab-pane fade" id="v-pills-edit-formulations" role="tabpanel" aria-labelledby="v-pills-edit-formulations-tab" tabIndex={0}>
+                  <div className="additivesList">
+                    <div className="kpi-form row">
+                      <h4>Edit Formulation</h4>
+                      <div className="form-outline mb-4 formInput col-sm-12">
+                        <EditProductFormulationTable handleFocus={handleFocus} workFlowStatus={kpiDataProp.workFlowStatus} handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} handleBlur={handleBlur}/>
+                        <MessageAlertDiv
+                          message={kpiDataProp.kpisError}
+                          type={'error'}
+                        />
                       </div>
+                      <div className="form-outline mb-4 formInput col-sm-6">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Formulation Result
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={kpiDataProp.formulationResult}
+                          placeholder={'Select Formulation Result'}
+                          name="formulationResult"
+                          onChange={handleSelectProp}
+                          required={true}
+                          disabled={state.loading || kpiDataProp.workFlowStatus ==='trial_complete'}
+                          options={[
+                            { label: 'Pass', value: 1 },
+                            { label: 'Fail', value: 0 },
+                          ]}
+                          onFocus={() => resetSelectError('formulationResult')}
+                          className={`single-form-select ${kpiDataProp.formulationResultError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.formulationResultError}
+                          type={'error'}
+                        />
+                      </div>
+
+                      <div className="form-outline mb-4 formInput col-sm-6">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Prepared By
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+
+                        <Select
+                          value={kpiDataProp.preparedByUserId}
+                          placeholder={'Select Prepared By'}
+                          name="preparedByUserId"
+                          onChange={handleSelectProp}
+                          required={true}
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          options={prepardListOption}
+                          onFocus={() => resetSelectError('preparedByUserId')}
+                          onBlur={() => checkValidation('preparedByUserId')}
+                          className={`single-form-select ${kpiDataProp.preparedByUserIdError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.preparedByUserIdError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="form-outline mb-4 formInput col-sm-6">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Conducted By
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={kpiDataProp.conductedByUserId}
+                          placeholder={'Select Conducted By'}
+                          name="conductedByUserId"
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          onChange={handleSelectProp}
+                          required={true}
+                          options={prepardListOption}
+                          onFocus={() => resetSelectError('conductedByUserId')}
+                          onBlur={() => checkValidation('conductedByUserId')}
+                          className={`single-form-select ${kpiDataProp.conductedByUserIdError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.conductedByUserIdError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="form-outline mb-4 formInput col-sm-6">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Approved By
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={kpiDataProp.approvedByUserId}
+                          placeholder={'Select Approved By'}
+                          name="approvedByUserId"
+                          onChange={handleSelectProp}
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          required={true}
+                          options={prepardListOption}
+                          onFocus={() => resetSelectError('approvedByUserId')}
+                          onBlur={() => checkValidation('approvedByUserId')}
+                          className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.approvedByUserIdError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="form-outline mb-4 formInput col-sm-12 ">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Preparation Steps
+                          {/* <b className="text-danger m-lg-1">*</b> */}
+                        </label>
+                        <textarea
+                          rows={7}
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          name={'preparationSteps'}
+                          value={kpiDataProp.preparationSteps}
+                          onChange={handleSelectProp}
+                          onFocus={() => resetSelectError('preparationSteps')}
+                          className={`single-form-select d-block w-100 ${kpiDataProp.preparationStepsError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.preparationStepsError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="form-outline mb-4 formInput col-sm-12 ">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Objective
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <textarea
+                          rows={7}
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          name={'objective'}
+                          value={kpiDataProp.objective}
+                          onChange={handleSelectProp}
+                          onBlur={handleErrorKpis}
+                          onFocus={() => resetSelectError('objective')}
+                          className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.objectiveError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="form-outline mb-4 formInput col-sm-12 ">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Inference
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <textarea
+                          rows={7}
+                          disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                          name={'inference'}
+                          value={kpiDataProp.inference}
+                          onBlur={handleErrorKpis}
+                          onFocus={() => resetSelectError('inference')}
+                          onChange={handleSelectProp}
+                          className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={kpiDataProp.inferenceError}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>                    
+                    <div className="d-flex flex-wrap justify-content-end">
+                      <button
+                        type="button"
+                        className="btn btn-primary ms-2"
+                        onClick={handleUpdate}
+                        disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                      >
+                        Update
+                      </button>
                     </div>
-                    <div className="smallBOx">
-                      <div className="prdcttext custom-3Col">
-                        {productFormulationData && productFormulationData.formulationData.length ? productFormulationData.formulationData.map(
-                          (data: any, ind: any) => {
-                            return (
-                              data?.productAdditives?.id && (
-                                <div
-                                  className="smallBOx smallBOx-inner"
-                                  key={ind}
-                                >
-                                  <div className="prdcttext">
-                                    <h6>{data.additiveName}</h6>
-
-                                    <span>
-                                      <strong>Food Category: </strong>
-                                      {data.additiveFoodCategoryName ?? 'N/A'}
-                                    </span>
-                                    <span>
-                                      <strong>Functionality: </strong>
-                                      {data.additiveFunctionalityName ?? 'N/A'}
-                                    </span>
-                                    <span>
-                                      <strong>Percentage: </strong>
-                                      {`${data.percentage}%`}
-                                    </span>
-                                  </div>
-                                </div>
-                              )
-                            );
-                          }
-                        ):null}
-                      </div>
-                        </div>*/}
-                  </>
-                )}
-
-              <h4>
+                  </div>
+                </div>
+                <div className="tab-pane fade" id="v-pills-add-logs" role="tabpanel" aria-labelledby="v-pills-add-logs-tab" tabIndex={0}>
+                  <div className="additivesList">
+                  <h4>
                 {state.productFormulationLogId && state.productFormulationData
                   ? 'Edit Logs'
                   : 'Add Logs'}
@@ -1663,9 +1497,22 @@ export const ProductFormulationLogs = () => {
                     )}
                   </div>
                 </>
-              )}
+              )} 
+                  </div>
+                </div>
+
+              </div>
             </div>
           </div>
+
+
+          {/* {productFormulationData &&
+            productFormulationData.isNonReplacedAdditiveExist && (
+            <>
+            </>
+          )} */}
+
+
         </div>
       </section>
     </>
