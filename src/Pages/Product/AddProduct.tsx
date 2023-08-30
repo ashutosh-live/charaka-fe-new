@@ -249,6 +249,7 @@ export const AddProduct = () => {
     //   setKpiError('')
     // }
     setKpiError('');
+    
   };
   const addKpiChild = (parentIndex: number) => {
     const cloned = [...kpis];
