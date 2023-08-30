@@ -507,9 +507,6 @@ export const ProductFormulationLogs = () => {
         pushAlertMessage({
           type: 'error',
           message:
-<<<<<<< HEAD
-            'Please Fill required field. ',
-=======
             'Please Fill required fields.',
         }))
     }else if(kpiError && errorMessage )
@@ -520,7 +517,6 @@ export const ProductFormulationLogs = () => {
           type: 'error',
           message:
             'Please Fill required fields.',
->>>>>>> developement-new-24-Nov-22
         }))
     }
     }
