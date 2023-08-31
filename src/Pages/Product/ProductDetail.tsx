@@ -84,22 +84,33 @@ export const ProductDetail = () => {
     async function GetData() {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
-      await dispatch(
-        getProduct(productId, () => navigate('/', { replace: true }))
-      );
-      await dispatch(GetProductFormulations(productId,{}, () => navigate('/', { replace: true }))
-      );
-      await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true }))
-      );
-      await dispatch(getProductTeamMembersByProductId(productId)
-      );
-      await dispatch(getKPIByProductId(productId)
-      );
+      await handleProductDetailsAction("initial");
       await dispatch(stopAnimation());
     }
-
     GetData();
   }, []);
+
+  async function handleProductDetailsAction(type: string) {
+    await dispatch(startAnimation());
+    await dispatch(getProduct(productId, () => navigate('/', { replace: true })));
+    if(["initial", "ingredients"].includes(type))
+      await dispatch(getProductTeamMembersByProductId(productId));
+    await dispatch(stopAnimation());
+  }
+
+
+  const handleReplacementGroupsAction = async () => {
+    await dispatch(startAnimation());
+    await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true })));
+    await dispatch(stopAnimation());
+  }
+
+  const handleProductFormulationsAction =async () => {
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId,{}, () => navigate('/', { replace: true })));
+    await dispatch(getKPIByProductId(productId));
+    await dispatch(stopAnimation());
+  }
 
   useEffect(() => {
     if (productComment && productComment.comment) {
@@ -191,14 +202,14 @@ export const ProductDetail = () => {
 
               <div className="inner-tabs">
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <button className="nav-link active" id="v-pills-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-ingredients" type="button" role="tab" aria-controls="v-pills-ingredients" aria-selected="true"><span>ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-replacements-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacements" type="button" role="tab" aria-controls="v-pills-replacements" aria-selected="false"><span>Selected replacements</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-replacement_groups-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacement_groups" type="button" role="tab" aria-controls="v-pills-replacement_groups" aria-selected="false"><span>Replacement Groups</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulations" type="button" role="tab" aria-controls="v-pills-formulations" aria-selected="false"><span>formulations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link active" id="v-pills-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-ingredients" type="button" role="tab" aria-controls="v-pills-ingredients" aria-selected="true" onClick={() => handleProductDetailsAction("ingredients")}><span>ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-replacements-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacements" type="button" role="tab" aria-controls="v-pills-replacements" aria-selected="false" onClick={() => handleProductDetailsAction("selectedReplacements")}><span>Selected replacements</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-replacement_groups-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacement_groups" type="button" role="tab" aria-controls="v-pills-replacement_groups" aria-selected="false" onClick={handleReplacementGroupsAction}><span>Replacement Groups</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulations" type="button" role="tab" aria-controls="v-pills-formulations" aria-selected="false" onClick={handleProductFormulationsAction}><span>Product Formulations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
               </div>
               
               <div className="tab-content" id="v-pills-tabContent">
-                <div className="tab-pane fade show active" id="v-pills-ingredients" role="tabpanel" aria-labelledby="v-pills-ingredients-tab" tabindex="0">
+                <div className="tab-pane fade show active" id="v-pills-ingredients" role="tabpanel" aria-labelledby="v-pills-ingredients-tab" tabIndex={0}>
                 <div className="additivesList">
                   <IngredientList
                     title="Ingredients"
@@ -210,7 +221,7 @@ export const ProductDetail = () => {
                   />
                 </div>
                 </div>
-                <div className="tab-pane fade" id="v-pills-replacements" role="tabpanel" aria-labelledby="v-pills-replacements-tab" tabindex="0">
+                <div className="tab-pane fade" id="v-pills-replacements" role="tabpanel" aria-labelledby="v-pills-replacements-tab" tabIndex={0}>
                   <div className="additivesList">
                     <SearchReplacementComponent
                       productId={productId}
@@ -218,7 +229,7 @@ export const ProductDetail = () => {
                     />
                   </div>
                 </div>
-                <div className="tab-pane fade" id="v-pills-replacement_groups" role="tabpanel" aria-labelledby="v-pills-replacement_groups-tab" tabindex="0">
+                <div className="tab-pane fade" id="v-pills-replacement_groups" role="tabpanel" aria-labelledby="v-pills-replacement_groups-tab" tabIndex={0}>
                   <div className="additivesList">
                     <ReplacementGroups
                       productId={productId}
@@ -226,7 +237,7 @@ export const ProductDetail = () => {
                     />
                   </div>
                 </div>
-                <div className="tab-pane fade" id="v-pills-formulations" role="tabpanel" aria-labelledby="v-pills-formulations-tab" tabindex="0">
+                <div className="tab-pane fade" id="v-pills-formulations" role="tabpanel" aria-labelledby="v-pills-formulations-tab" tabIndex={0}>
                   <div className="additivesList">
                     <ProductFormuations
                       productId={productId}

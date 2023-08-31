@@ -469,7 +469,7 @@ interface productWrokflowStatus {
 }
 
 export interface getProductFormulationFilter{
-  formulation_result?:number ;
+  formulation_result?:number;
   tags?:string;
   start_date?:string;
   end_date?:string;

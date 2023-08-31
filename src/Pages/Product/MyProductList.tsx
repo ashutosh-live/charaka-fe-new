@@ -158,8 +158,8 @@ const ProductItems = (props: ProductItemsProps) => {
                                     <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
                                         <img src={Images.DeleteSvg} alt="" />
                                     </button>
-                                    <p className="text-capitalize">{DecodeEntities(product.product_name).toLowerCase()}</p>
-                                    <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
+                                    {product.product_name ? <p>{DecodeEntities(product.product_name).toLowerCase()}</p> : ""}
+                                    {product.product_category_id ? <span>{GetCategoryName(product.product_category_id, productCategories)}</span> : ''}
                                 </div>
                             </div>
                         </div>

@@ -238,7 +238,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
               <table className="table withoutStrips">
                 <thead>
                   <tr>
-                    <th scope="col">
+                    <th>
                       <div className='form-check d-flex align-items-center'>
                         <input
                           className="form-check-input cursor-pointer"
@@ -254,8 +254,8 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                         </label>
                       </div>
                     </th>
-                    <th scope="col">Replacements</th>
-                    <th scope="col">Actions</th>
+                    <th>Replacements</th>
+                    <th className='text-end'>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -270,7 +270,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                           return (
                             <tr key={index}>
                                        <Tooltip title={grp.groupName}>
-                              <td scope="col">
+                              <td>
                                 <div className="form-check">
                                   <div className="d-flex align-items-center">
                                     <input
@@ -296,9 +296,9 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                               </Tooltip>
 
                               <Tooltip title={grp.replacement}>
-                              <td scope="col"><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
+                              <td><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
                               </Tooltip>
-                              <td colSpan={2} scope="col" className="">
+                              <td className="text-end">
                                 <Link
                                   to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
                                   className="tableBtn smallIcon cursor-pointer"
