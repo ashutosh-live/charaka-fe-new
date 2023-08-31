@@ -303,6 +303,10 @@ const Reports = () => {
                         </th>
                         <th style={{minWidth: "150px"}} >Objective
                         </th>
+                        <th style={{minWidth: "150px"}} >Inference
+                        </th>
+                        <th style={{minWidth: "150px"}} >Status
+                        </th>                        
                         <th style={{minWidth: "170px"}}>Formulation Created On
                         </th>
                         <th style={{minWidth: "150px"}}>KPIs
@@ -323,13 +327,17 @@ const Reports = () => {
                             return (
                               <tr key={index}>
                                 <td>
+                                <Link to={`/productDetail/${data.productId?.value}`} className="" >
                                   {data.productId?.label || '-'}
+                                  </Link> 
                                 </td>
                                 <Tooltip title={data.productName && data.productName?.label}>
                                   <td>
+                                  <Link to={`/productDetail/${data.productId?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
                                     </span>
+                                    </Link> 
                                   </td>
                                 </Tooltip>
                                 <td>
@@ -343,9 +351,11 @@ const Reports = () => {
                                 </td>
                                 <Tooltip title={data.formulationName && data.formulationName?.label}>
                                   <td>
+                                  <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.formulationName?.label || '-'}
                                     </span>
+                                    </Link> 
                                   </td>
                                 </Tooltip>
                                 
@@ -356,7 +366,20 @@ const Reports = () => {
                                  </span>
                                   </Tooltip>
                                 </td>
-                             
+                                <td>
+                                <Tooltip title={data.inference?.label&& data.inference?.label}>
+                                <span className="productGroupOne">
+                                 {data.inference?.label || '-'}
+                                 </span>
+                                  </Tooltip>
+                                </td>
+                                <td>
+                                <Tooltip title={data.workflowStatus?.label&& data.workflowStatus?.label}>
+                                <span className="productGroupOne">
+                                 {data.workflowStatus?.label || '-'}
+                                 </span>
+                                  </Tooltip>
+                                </td>                              
         
                               <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
                               <td>{data?.kpiData?.label}</td>
