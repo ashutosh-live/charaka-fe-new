@@ -105,6 +105,8 @@ import FeedbackIcon from './feedback.png'
 import ChevronUp from './chevronUp.png'
 import ChevronDown from './chevronDown.png';
 import ArrowWhiteSvg from './arrow-white.svg';
+import PlusPng from './plus.png';
+import MinusPng from './minus.png';
 
 
 
@@ -215,5 +217,7 @@ export {
   ChevronUp,
   ChevronDown,
   VideoFileSvg,
-  ArrowWhiteSvg
+  ArrowWhiteSvg,
+  MinusPng,
+  PlusPng
 };
