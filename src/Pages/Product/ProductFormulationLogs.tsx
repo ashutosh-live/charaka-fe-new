@@ -1062,7 +1062,6 @@ export const ProductFormulationLogs = () => {
               productFormulationData?.toggle ?
                 <tr>
                   <td></td>
-                  <td></td>
                   <td><b>Total Weight</b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
                 </tr> : ''

@@ -331,7 +331,7 @@ export const IngredientList = (props: IngredientListProps) => {
                     Animal Based
                   </th>
                   <th scope="col" className="mw-120px">
-                    Action
+                    Actions
                   </th>
                 </tr>
               </thead>
