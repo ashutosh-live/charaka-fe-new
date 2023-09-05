@@ -1033,7 +1033,6 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th>S.no</th>
               <th>Ingredients</th>
-              <th>Form</th>
               <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
             </tr>
           </thead>
@@ -1051,9 +1050,6 @@ export const ProductFormulationLogs = () => {
                   <td>{index + 1}</td>
                   <td>
                     {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name : ''}` : val?.plantName}
-                  </td>
-                  <td>
-                    {val?.plantForm ? val?.plantForm : '-'}
                   </td>
                   <td>
                     {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
