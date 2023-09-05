@@ -72,7 +72,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
   const [filters,setFilters]=useState<getProductFormulationFilter>({});
-  const [searchValueFilter,setSearchValueFilter] = useState<any>({ })
+  const [searchValueFilter,setSearchValueFilter] = useState<any>({})
 
   const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
     const userId = useAppSelector(
@@ -90,7 +90,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
   useEffect( ()=>{
     async function setFilters(){
-    if(filters && Object.keys(filters).length >0)
+    if(filters && Object.keys(filters).length > 0)
        {
         await dispatch(startAnimation());
         await dispatch(GetProductFormulations(productId,filters))
@@ -99,8 +99,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   }
   setFilters()
   
-},[filters,productId])
-  useEffect(() => {
+},[filters, productId])
+useEffect(() => {
     const filteredData = FilterReplacementListData(data);
     setFilteredData(filteredData);
   }, [data])
@@ -453,7 +453,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setFormulationIcon(true)
     setFormulationResult(null)
     setTagSearch([])
-    if(filters && Object.keys(filters).length >0)
+    if(filters && Object.keys(filters).length > 0)
 {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId))
@@ -478,24 +478,24 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
   };
   const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
-    const { name, value } = e.target;
-    setKpiName(value)
-    setKpiResultOpen(true)
-    if(!value.length)
-    {
-      setKpiResult(null)
+    const { value } = e.target;
+    if((value && value.length > 0)){
+      const kpiNames = value.map((obj: any) => obj.value).join(",");
+      setKpiName(value)
+      setKpiResultOpen(true)
+      setSearchValueFilter({ ...searchValueFilter, kpiName: kpiNames });
+    } else {
+      setKpiName([]);
+      setKpiResult(null);
       setKpiResultOpen(false)
-      setSearchValueFilter({ ...searchValueFilter, kpiName:'',kpiResult:'' });
+      setSearchValueFilter({ ...searchValueFilter, kpiName: '', kpiResult: '' });
     }
-    const kpiNames = value.map((obj: any) => obj.value).join(",")
-    setSearchValueFilter({ ...searchValueFilter, kpiName:kpiNames });
-  
   };
   
   const handleKpiResult = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target;
     setKpiResult(value)
-    setSearchValueFilter({ ...searchValueFilter, kpiResult:value});
+    setSearchValueFilter({ ...searchValueFilter, kpiResult:value });
   };
   const handleSort=()=>{
     setFaFaIcon(!faFaIcon)
@@ -533,12 +533,26 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
   return (
     <>
-      <h4 className="mt-4">Product Formulations
+      <h4 className="mt-0">Product Formulations
       </h4>
       <div className="addTables">
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
+
+          {/* <div className="compare-formulation">
+            <button className="btn" type='button'>compare formulations</button>
+            <div className="formulation-list">
+              <ul>
+                <li>
+                  <input type="checkbox" name="ingredient amount" />
+                  <span></span>
+                  ingredient amount
+                </li>
+              </ul>
+            </div>
+          </div> */}
+        
           <button
               className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
               onClick={handleBaseProductFormulation}
@@ -666,7 +680,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               </div>:''
               }
               <div className='col-sm-3 mt-4'>  
-              <button className="btn btn-primary" onClick={searchHandle}>Search</button>{' '}
+              <button className="btn btn-primary" disabled={!startDate && !endDate && !searchValue && !kpiResultOpen && !kpiName.length && !kpiResult && faFaIcon && formulationIcon && !formulationResult && !tagSearch.length} onClick={searchHandle}>Search</button>{' '}
               <button className="btn btn-primary" onClick={handleClear}>Clear</button>
              
               </div>
@@ -684,7 +698,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 <thead>
                   <tr>
                     <th>
-                      <div className='className="form-check"'>
+                      <div className='form-check d-flex align-items-center'>
                         <input
                           className="form-check-input cursor-pointer"
                           type="checkbox"
@@ -697,12 +711,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                         >
                           Formulation Name
                         </label>
-                        {' '}
                         {
                         formulationIcon ?
-                        <i className="fa fa-angle-up cursor-pointer" onClick={handleFormulationName}></i>
+                        <i className="fa fa-angle-up cursor-pointer ms-2" onClick={handleFormulationName}></i>
                         :
-                       <i className="fa fa-angle-down cursor-pointer" onClick={handleFormulationName}></i>
+                       <i className="fa fa-angle-down cursor-pointer ms-2" onClick={handleFormulationName}></i>
                       }
                       </div>
                     </th>

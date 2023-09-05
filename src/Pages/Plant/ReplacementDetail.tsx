@@ -92,7 +92,7 @@ export const ReplacementDetail = () => {
     return (
         <>
             <section className="search-banner single-page searchBg">
-                <div className="container">
+                <div className="container-fluid">
                     <div className="searchHeading d-flex flex-wrap mb-2">
                         <div className="searchText black"><strong>Plant Details:</strong>
                             {` ${replacement?.plant?.plant_name ?? "N/A"}`}
@@ -102,7 +102,7 @@ export const ReplacementDetail = () => {
             </section>
 
             <section className="singlePage">
-                <div className="container">
+                <div className="container-fluid">
                     <div className="SearchBox">
                         <div className="searchIMg">
                             <Slider {...sliderSetting} className="slider single-for">
