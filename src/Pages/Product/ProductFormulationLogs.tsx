@@ -1379,7 +1379,7 @@ export const ProductFormulationLogs = () => {
                   </label>
                   <textarea
                     rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                     name={'inference'}
                     value={kpiDataProp.inference}
                     onBlur={handleErrorKpis}
