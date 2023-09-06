@@ -1156,6 +1156,7 @@ export const ProductFormulationLogs = () => {
                     handleBlur={handleBlur}
                   />
                 </div>
+<<<<<<< HEAD
                 <div className="tab-pane fade" id="v-pills-add-logs" role="tabpanel" aria-labelledby="v-pills-add-logs-tab" tabIndex={0}>
                   <ProductFormulationLogTab
                     state={state}
@@ -1167,6 +1168,27 @@ export const ProductFormulationLogs = () => {
                     replacementTags={replacementTags}
                     handleSubmit={handleSubmit}
                     toggleValue={toggleValue}
+=======
+                <div className="form-outline mb-4 formInput col-sm-12 ">
+                  <label className="form-label" htmlFor="form2Example1">
+                    Inference
+                    <b className="text-danger m-lg-1">*</b>
+                  </label>
+                  <textarea
+                    rows={7}
+                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
+                    name={'inference'}
+                    value={kpiDataProp.inference}
+                    onBlur={handleErrorKpis}
+                    onFocus={() => resetSelectError('inference')}
+                    onChange={handleSelectProp}
+                    className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
+                      }`}
+                  />
+                  <MessageAlertDiv
+                    message={kpiDataProp.inferenceError}
+                    type={'error'}
+>>>>>>> smallFix2
                   />
                 </div>
               </div>
