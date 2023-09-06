@@ -1536,7 +1536,7 @@ const AddProductFormulation = (props: Props) => {
                   onBlur={() => checkValidation('preparedByUserId')}
                   className={`single-form-select ${kpiDataProp.preparedByUserIdError ? 'error' : ''
                     }`}
-                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                />
                 <MessageAlertDiv
                   message={kpiDataProp.preparedByUserIdError}
@@ -1563,7 +1563,7 @@ const AddProductFormulation = (props: Props) => {
                   }
                   onBlur={() => checkValidation('conductedByUserId')}
                   className={`single-form-select ${kpiDataProp.conductedByUserIdError ? 'error' : ''}`}
-                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                />
                 <MessageAlertDiv
                   message={kpiDataProp.conductedByUserIdError}
@@ -1590,7 +1590,7 @@ const AddProductFormulation = (props: Props) => {
                   }
                   onBlur={() => checkValidation('approvedByUserId')}
                   className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''}`}
-                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                />
                 <MessageAlertDiv
                   message={kpiDataProp.approvedByUserIdError}
@@ -1607,7 +1607,7 @@ const AddProductFormulation = (props: Props) => {
                   value={kpiDataProp.preparationSteps}
                   onChange={handleSelectProp}
                   className={`single-form-select d-block w-100`}
-                disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                 />
               </div>
             </div>
@@ -1625,7 +1625,7 @@ const AddProductFormulation = (props: Props) => {
                 onChange={handleSelectProp}
                 onBlur={checkObjectiveValidationError}
                 onFocus={() => resetSelectError('objective')}
-                disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
               />
               <MessageAlertDiv
                 message={kpiDataProp.objectiveError}
@@ -1703,7 +1703,7 @@ const AddProductFormulation = (props: Props) => {
                           <input className="form-check-input" type="radio" name="percentage" id="percentage" value="percentage"
                             checked={selectedOption === 'percentage'}
                             onChange={handleOptionChange} 
-                            disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                            disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                             />
                           <label className="form-check-label" htmlFor="percentage">
                             Percentage
@@ -1713,7 +1713,7 @@ const AddProductFormulation = (props: Props) => {
                           <input className="form-check-input" type="radio" name="percentage" id="weight" value="weight"
                             checked={selectedOption === 'weight'}
                             onChange={handleOptionChange}
-                            disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                            disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                             />
                           <label className="form-check-label" htmlFor="weight">
                           Weight (g)
@@ -1748,7 +1748,7 @@ const AddProductFormulation = (props: Props) => {
                                   value={baseFormulation.formulationId}
                                   checked={!!baseProductFormulationIds[baseFormulation.formulationId]}
                                   onChange={onChangeCheckBox}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                 />
                               </td>
                               <td>
@@ -1774,7 +1774,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onPercentChange(event, baseFormulation.formulationId)}
                                     onFocus={(event) => handleFocus(event, baseFormulation.formulationId)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                  />
 
                                   <input
@@ -1790,7 +1790,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onWeightChange(event, baseFormulation.formulationId)}
                                     onFocus={(event) => handleFocus(event, baseFormulation.formulationId)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                 </div>
                               </td>
@@ -1823,7 +1823,7 @@ const AddProductFormulation = (props: Props) => {
                                   value={replacement.groupId}
                                   checked={!!groupIdsData[replacement.groupId]}
                                   onChange={onChangeCheckBox}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                 />
                               </td>
                               <td>
@@ -1850,7 +1850,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onPercentChange(event, replacement.groupId)}
                                     onFocus={(event) => handleFocus(event, replacement.groupId)}
-                              disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}              
+                              disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}              
                                   />
 
                                   <input
@@ -1863,7 +1863,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onWeightChange(event, replacement.groupId)}
                                     onFocus={(event) => handleFocus(event, replacement.groupId)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                 </div>
                               </td>
@@ -1897,7 +1897,7 @@ const AddProductFormulation = (props: Props) => {
                                   ]
                                 }
                                 onChange={onChangeCheckBox}
-                                disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                               />
                             </td>
                             <td>
@@ -1947,7 +1947,7 @@ const AddProductFormulation = (props: Props) => {
                                   }
                                   onChange={(event) => onPercentChange(event, replacement.additives_plant_replacement_id)}
                                   onFocus={(event) => handleFocus(event, replacement.additives_plant_replacement_id)}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                />
                                 <input
                                   type="text"
@@ -1965,7 +1965,7 @@ const AddProductFormulation = (props: Props) => {
                                   }
                                   onFocus={(event) => handleFocus(event, replacement.additives_plant_replacement_id)}
                                   onChange={(event) => onWeightChange(event, replacement.additives_plant_replacement_id)}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                              />
 
                               </div>
@@ -2001,7 +2001,7 @@ const AddProductFormulation = (props: Props) => {
                                     !!userProductadditiveIds[replacement.value]
                                   }
                                   onChange={onChangeCheckBox}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                 />
                               </td>
                               <td>
@@ -2025,7 +2025,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onPercentChange(event, replacement.value)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                   <input
                                     type="text"
@@ -2040,7 +2040,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onWeightChange(event, replacement.value)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                 </div>
                               </td>
@@ -2074,7 +2074,7 @@ const AddProductFormulation = (props: Props) => {
                                   value={productAdditve?.id}
                                   checked={!!additiveProductIds[productAdditve?.id]}
                                   onChange={(event) => onChangeCheckBox(event, productAdditve?.additive_id)}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                 />
                               </td>
 
@@ -2101,7 +2101,7 @@ const AddProductFormulation = (props: Props) => {
                                     )}
                                     onFocus={(event) => handleFocus(event, productAdditve?.id, productAdditve.additive_id
                                     )}
-                                   disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}               
+                                   disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}               
                                  />
 
                                   <input
@@ -2116,7 +2116,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onWeightChange(event, productAdditve?.id, productAdditve?.additive_id)}
                                     onFocus={(event) => handleFocus(event, productAdditve?.id, productAdditve?.additive_id)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                />
                                 </div>
                               </td>
@@ -2153,7 +2153,7 @@ const AddProductFormulation = (props: Props) => {
                                     !!userProductadditiveIds[replacement.value]
                                   }
                                   onChange={onChangeCheckBox}
-                                  disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                  disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                 />
                               </td>
                               <td>
@@ -2177,7 +2177,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onPercentChange(event, replacement.value)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                   <input
                                     type="text"
@@ -2192,7 +2192,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onFocus={(event) => handleFocus(event, replacement.value)}
                                     onChange={(event) => onWeightChange(event, replacement.value)}
-                                    disabled={['Approved','trial_complete'].includes(currentEditGroup.worksFlowStatus)}
+                                    disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                   />
                                 </div>
                               </td>
