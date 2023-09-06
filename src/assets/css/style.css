@@ -1443,6 +1443,7 @@ hr {
   margin-left: 10px;
   /* flex: 1; */
   margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .addTables .form-check-input {
@@ -3042,7 +3043,11 @@ img.document-image {
   width: 90%;
   max-height: 115px;
 }
-
+img.document-video {
+  /*border-radius: 8px !important;
+    */
+  max-height: 20px;
+}
 .removeBox img {
   width: 12px;
 }
@@ -7260,6 +7265,7 @@ table.withoutStripsSensory {
   text-align: center;
   padding: 0 10px !important;
   max-width: 100%;
+  white-space: nowrap;
 }
 .wk-button {
   display: flex;
@@ -7660,7 +7666,7 @@ label {
   position: relative;
 }
 
-.compare-formulation button{
+.compare-formulation > button{
   color: #5e8e22;
   text-transform: capitalize;
 }
@@ -7677,6 +7683,7 @@ label {
   box-shadow: 0 3px 6px rgb(0 0 0 / 16%);
   border: none;
   border-left: 4px solid #5e8e22;
+  margin-bottom: 20px;
 }
 
 .comparision-sec .accordion-header button {
@@ -7743,7 +7750,7 @@ label {
 }
 
 .comparision-sec .accordion-body table.table tbody tr:nth-child(even) td {
-  background: #fff !important;
+  background: #fff ;
 }
 
 .comparision-sec .accordion-header button::after {display: none;}
@@ -7782,9 +7789,171 @@ label {
   background: #ebebeb !important;
 }
 
+.inner-tabs 
+{
+  display: flex;
+}
 
+.compare-formulation{
+  position: relative;
+}
 
+.compare-formulation > button{
+  color: #5e8e22;
+  text-transform: capitalize;
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0;
+}
 
+.compare-formulation > button img {
+  width: 19px;
+}
+
+.compare-formulation > button:focus,.compare-formulation > button:hover{
+  box-shadow: none;
+  color: #5e8e22;
+}
+
+.addADDItive:disabled {
+  color: #6A7587;
+  opacity: 0.5;
+}
+
+.compare-formulation .formulation-list {
+  position: absolute;
+  right: 0;
+  padding: 20px 15px;
+  background: #fff;
+  box-shadow: 0px 3px 6px #00000029;
+  border-radius: 14px;
+  z-index: 9;
+}
+
+.compare-formulation .formulation-list ul li .inner-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 27px;
+}
+
+.compare-formulation .formulation-list ul li {
+  padding: 10px 0;
+  border-bottom: 1px solid #DFDFDF;
+}
+
+.compare-formulation .formulation-list ul li ul li {
+  padding: 5px 0;
+  border: none;
+}
+
+.compare-formulation .formulation-list ul li .inner-box label {
+  margin: 0;
+  font-weight: normal;
+  text-transform: capitalize;
+}
+
+.compare-formulation .formulation-list ul li ul {
+  margin: 10px 0 0;
+  padding-left: 28px;
+}
+
+.compare-formulation .formulation-list ul li:first-child {
+  padding-top: 0;
+}
+
+.compare-formulation .formulation-list ul li:last-child {
+  padding-bottom: 0;
+  border: none;
+}
+
+.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"] {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 0;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  opacity: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.compare-formulation .formulation-list ul li .inner-box span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-shadow: inset 0 0 0 1px #B8B8B8;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"]:checked + span {
+  box-shadow: inset 0 0 0 1px #5f9022;
+  background: #5f9022;
+}
+
+.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"] + span img{
+  opacity: 0;
+}
+
+.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"]:checked + span img{
+  opacity: 1;
+  width: 12px;
+  margin: auto;
+}
+
+.compare-formulation button.active + .formulation-list {
+  display: block;
+}
+
+.compare-formulation button.inactive + .formulation-list {
+  display: none;
+}
+
+.compare-formulation button img {
+  width: 19px;
+  transition: all 0.3s ease;  
+  transform: rotate(0deg);
+}
+
+.compare-formulation button.active img {
+  transform: rotate(-180deg);
+}
+
+.compare-formulation .formulation-list button.btn {
+  width: 100%;
+  margin: 15px 0 0;
+  background: #5f9022;
+  font-size: 14px;
+  border-radius: 50px;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+  text-align: center;
+  justify-content: center;
+}
+
+button.btn.inactive.comparebutton {
+  color: rgba(16, 16, 16, 0.3);
+}
+.compareButton{
+  width: 100%;
+  margin: 15px 0 0;
+  background: #5f9022;
+  font-size: 14px;
+  border-radius: 50px;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+}
 
 
 

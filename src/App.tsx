@@ -84,7 +84,7 @@ const App = () => (
       <Route path="/editProfile" element={<EditProfile />} />
       {/* User Route End*/}
       <Route
-        path="/comaprison"
+        path="/comparedFormulation"
         element={<ComparisonFormulation />}
       />
       {/* Plant Route End*/}

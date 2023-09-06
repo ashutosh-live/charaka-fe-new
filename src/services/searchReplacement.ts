@@ -319,3 +319,16 @@ export const deleteProductFormulationKPI = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const ComparedFormulation = async (
+  productId: number,
+  formulationIds: number[],
+  parameters:string[]
+) => {
+  return API.post(
+    `products/${productId}/compare-formulation`,
+    {formulationIds,parameters}
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

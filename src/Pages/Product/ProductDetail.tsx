@@ -90,6 +90,7 @@ export const ProductDetail = () => {
     GetData();
   }, []);
 
+
   async function handleProductDetailsAction(type: string) {
     await dispatch(startAnimation());
     await dispatch(getProduct(productId, () => navigate('/', { replace: true })));
@@ -111,6 +112,7 @@ export const ProductDetail = () => {
     await dispatch(getKPIByProductId(productId));
     await dispatch(stopAnimation());
   }
+
 
   useEffect(() => {
     if (productComment && productComment.comment) {

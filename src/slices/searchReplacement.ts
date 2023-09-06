@@ -462,6 +462,7 @@ interface searchReplacementStateInterface {
     formulationDataForProduct: any,
     kpis: []
   }
+  comparedFormulationList:any
 }
 interface productWrokflowStatus {
   workflowStatus: string;
@@ -502,7 +503,8 @@ const initialState: searchReplacementStateInterface = {
   productFormulationDatas: {
     formulationDataForProduct: null,
     kpis: []
-  }
+  },
+  comparedFormulationList:[]
 };
 
 export const searchReplacementSlice = createSlice({
@@ -609,6 +611,9 @@ export const searchReplacementSlice = createSlice({
         action.payload
       );
     },
+    setComparedFormulationList: (state, action: PayloadAction<any>) => {
+      state.comparedFormulationList = action.payload || [];
+    }
   },
 });
 
@@ -693,7 +698,8 @@ export const {
   setReplacementGroupList,
   setProductFormulationList,
   setProductAdditivePicklist,
-  setProductAdditive
+  setProductAdditive,
+  setComparedFormulationList
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1133,6 +1139,30 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     callBack && callBack(response.status);
+  }
+};
+
+export const ComparedFormulations =
+(
+  productId: number,
+  formulationIds: number[],
+  parameters:string[],
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.ComparedFormulation(
+    productId,
+    formulationIds,
+    parameters
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(
+      pushAlertMessage({ type: 'success', message: response.message })
+    );
+    dispatch(setComparedFormulationList(response))
+    callback && callback(response);
   }
 };
 export default searchReplacementSlice.reducer;
