@@ -186,7 +186,7 @@ export const UploadLabel = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="inner-section">
             <div className="d-flex w-100 mb-5 flex-wrap heading">
               <h2>

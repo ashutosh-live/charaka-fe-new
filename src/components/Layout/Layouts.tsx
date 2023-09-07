@@ -50,7 +50,7 @@ export const BaseLayout = () => {
           </div>
         </div>
         <div className="login-page-inner  min-vh-100 d-flex align-items-center ">
-          <div className="container">
+          <div className="container-fluid">
             <div className="row">
               <div className="col-md-6">
                 <Link

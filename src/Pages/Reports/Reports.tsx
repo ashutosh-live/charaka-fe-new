@@ -107,69 +107,65 @@ const Reports = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="inner-section">
             <h2>Reports</h2>
-            <div className='row'>
-              <div className='col-sm-12'>
-                <form id={'login-form'} role="form">
-                  <div className="row">
-                    <div className="col-sm-8">
-                      <div className="row">
-                        <div className="col-sm-4">
-                          <div className="form-outline mb-4 formInput">
-                            <label className="form-label" htmlFor="form2Example1">
-                              Report Type
-                            </label>
+              <form id={'login-form'} role="form">
+                <div className="row">
+                  <div className="col-md-12">
+                    <div className="row">
+                      <div className="col-sm-3">
+                        <div className="form-outline mb-4 formInput">
+                          <label className="form-label" htmlFor="form2Example1">
+                            Report Type
+                          </label>
 
-                            <Select
-                              className={`single-form-select`}
-                              name="reportType"
-                              onChange={handleSelect}
-                              options={reportsList}
-                              value={reportsList.find(
-                                (obj) => obj.value === reportTypeFilters.reportType
-                              )}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="col-sm-4">
-                          <div className="form-outline formInput report-datepicker">
-                            <label className="form-label" htmlFor="dateRange">Date Range</label>
-                            <DatePicker
-                              maxDate={new Date()}
-                              startDate={reportTypeFilters.startDate}
-                              endDate={reportTypeFilters.endDate}
-                              onChange={(dates: any) => handleDateChange(dates)}
-                              onCalendarClose={() => handleDateChange(null)}
-                              onChangeRaw={(e: any) => e.preventDefault()}
-                              placeholderText="Select date range"
-                              selectsRange
-                              isClearable={true}
-                              dateFormat={DEFAULT_REPORT_DATE_FORMAT}
-                            />
-                          </div>
-                        </div>
-                        <div className="col-sm-4 mt-1 d-flex justify-content-start align-items-center">
-                          <button
-                            className="btn-primary"
-                            type={'button'}
-                            disabled={!(reportTypeFilters.reportType &&
-                              reportTypeFilters.startDate &&
-                              reportTypeFilters.endDate)}
-                            onClick={handleRunReport}
-                          >
-                            Run Report
-                            {/* <LoaderButtonIcon loading={state.loading} /> */}
-                          </button>
+                          <Select
+                            className={`single-form-select`}
+                            name="reportType"
+                            onChange={handleSelect}
+                            options={reportsList}
+                            value={reportsList.find(
+                              (obj) => obj.value === reportTypeFilters.reportType
+                            )}
+                          />
                         </div>
                       </div>
-                    </div>
-                    {reportTypeListData && reportTypeListData.rowList &&
+
+                      <div className="col-sm-3">
+                        <div className="form-outline formInput report-datepicker">
+                          <label className="form-label" htmlFor="dateRange">Date Range</label>
+                          <DatePicker
+                            maxDate={new Date()}
+                            startDate={reportTypeFilters.startDate}
+                            endDate={reportTypeFilters.endDate}
+                            onChange={(dates: any) => handleDateChange(dates)}
+                            onCalendarClose={() => handleDateChange(null)}
+                            onChangeRaw={(e: any) => e.preventDefault()}
+                            placeholderText="Select date range"
+                            selectsRange
+                            isClearable={true}
+                            dateFormat={DEFAULT_REPORT_DATE_FORMAT}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-3 mt-lg-0 mt-4 d-flex justify-content-start align-items-center">
+                        <button
+                          className="btn-primary"
+                          type={'button'}
+                          disabled={!(reportTypeFilters.reportType &&
+                            reportTypeFilters.startDate &&
+                            reportTypeFilters.endDate)}
+                          onClick={handleRunReport}
+                        >
+                          Run Report
+                          {/* <LoaderButtonIcon loading={state.loading} /> */}
+                        </button>
+                      </div>
+                      {reportTypeListData && reportTypeListData.rowList &&
                       reportTypeListData.rowList.length > 0 &&
                       (
-                        <div className="col-sm-4 text-end">
+                        <div className="col-sm-3 text-end">
                           <Link
                             className="reportDownloadIcon"
                             to="#"
@@ -183,10 +179,10 @@ const Reports = () => {
                           </Link>
                         </div>
                       )}
+                    </div>
                   </div>
-                </form>
-              </div>
-            </div>
+                </div>
+              </form>
             {reportTypeListData && reportTypeListData.reportSlug &&
               (
                 <div className="subHeading">

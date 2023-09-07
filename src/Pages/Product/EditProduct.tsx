@@ -1327,7 +1327,7 @@ export const EditProduct = () => {
 
       <section className="main-section">
      
-        <div className="container">
+        <div className="container-fluid">
           <div className="inner-section">
             <div className="d-flex w-100 mb-3 flex-wrap heading">
               <h2>

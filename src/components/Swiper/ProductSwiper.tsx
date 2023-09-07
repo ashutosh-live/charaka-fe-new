@@ -30,8 +30,8 @@ export const ProductSwiper = (props: Props) => {
                                 <button className="delete-icon" onClick={() => onDelete && onDelete(product.id)}>
                                     <img src={Images.DeleteSvg} alt=""/>
                                 </button>}
-                                <p>{DecodeEntities(product.product_name).toLowerCase()}</p>
-                                <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
+                                {product.product_name ? <p>{DecodeEntities(product.product_name).toLowerCase()}</p> : ""}
+                                {product.product_category_id ? <span>{GetCategoryName(product.product_category_id, productCategories)}</span> : ''}
                             </div>
                         </Link>
                     </SwiperSlide>

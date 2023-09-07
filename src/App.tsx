@@ -27,6 +27,7 @@ import { Additives } from './Pages/Additives';
 import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
 import Reports from './Pages/Reports/Reports';
 import { IngredientReplacementList } from './Pages/Plant/IngrediantReplacementList';
+import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
 
 const App = () => (
   <Routes>
@@ -82,7 +83,10 @@ const App = () => (
       <Route path="/changePassword" element={<ChangePassword />} />
       <Route path="/editProfile" element={<EditProfile />} />
       {/* User Route End*/}
-
+      <Route
+        path="/comaprison"
+        element={<ComparisonFormulation />}
+      />
       {/* Plant Route End*/}
       <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
       {/* Plant Route End*/}
