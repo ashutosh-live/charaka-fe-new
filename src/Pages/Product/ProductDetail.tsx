@@ -108,6 +108,7 @@ export const ProductDetail = () => {
   const handleProductFormulationsAction =async () => {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId,{}, () => navigate('/', { replace: true })));
+    await dispatch(GetPlantReplacementGroups(productId));
     await dispatch(getKPIByProductId(productId));
     await dispatch(stopAnimation());
   }
