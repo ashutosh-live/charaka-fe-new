@@ -193,7 +193,8 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
         const ingredientItems = ingredientMap[ingredientKey];
         if (ingredientItems.length > 1) {
             for (let i = 1; i < ingredientItems.length; i++) {
-                if (ingredientItems[i].weight !== ingredientItems[i - 1].weight) {
+                if (  ingredientItems[i].weight !== 'N/A' &&
+                ingredientItems[i - 1].weight !== 'N/A' && ingredientItems[i].weight !== ingredientItems[i - 1].weight) {
                     isCreatedBiggerMap[ingredientKey] = true;
                     break;
                 }
@@ -245,11 +246,11 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                             <td key={formulation.formulationId} style={rowStyle}>
                                                                 {weights
                                                                     .map((entry) => entry.weight)
-                                                                    .join(', ')}
+                                                                  }
                                                             </td>
                                                         );
                                                     }
-                                                    return <td key={formulation.formulationId}>-</td>;
+                                                    return <td key={formulation.formulationId} >N/A</td>;
                                                 })}
                                             </tr>
                                         );

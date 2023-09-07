@@ -82,7 +82,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     weight: null,
     percentage: null,
     kpi: null,
-    images: null,
+    image: null,
     videos: null,
   };
   const [comparisonFormulation, setComparison] = useState(false);
@@ -566,7 +566,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       weight: null,
       percentage: null,
       kpi: null,
-      images: null,
+      image: null,
       videos: null,
     };
     setCheckboxes(initialCheckboxes)
@@ -631,8 +631,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   </li>
                   <li>
                     <div className="inner-box">
-                      <input type="checkbox" name="images" checked={checkboxes['images'] !== null}
-                        onChange={() => handleChange('images')} />
+                      <input type="checkbox" name="image" checked={checkboxes['image'] !== null}
+                        onChange={() => handleChange('image')} />
                       <span><img src={Images.WhiteTickArrow} alt="" /></span>
                       <label>images</label>
                     </div>
