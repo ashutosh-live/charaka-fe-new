@@ -777,14 +777,14 @@ footer a {
 }
 
 .main-section {
-  padding: 50px 0px;
+  padding: 25px 0px;
 }
 
 .inner-section {
   background: #ffffff;
-  box-shadow: 0px 8px 40px rgba(9, 44, 76, 0.16);
-  border-radius: 8px;
-  padding: 40px;
+  box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  border-radius: 5px;
+  padding: 25px;
   margin: 0 0 30px;
 }
 
@@ -1085,9 +1085,8 @@ a {
 
 /* find replacement */
 .upImg {
-  border-radius: 8px;
+  border-radius: 5px;
   overflow: hidden;
-  background: #d4d8d7;
 }
 
 .productImg ul.slick-dots {
@@ -1370,7 +1369,7 @@ hr {
 .additivesList {
   background: #eff1f5;
   border-radius: 8px 8px 0 0;
-  padding: 25px 35px;
+  padding: 25px;
 }
 
 .additivesList.footer-btn {
@@ -3101,7 +3100,7 @@ img.document-image {
 
 .upImg img {
   width: 100%;   
-  object-fit: cover;
+  object-fit: contain;
   height: 100%;
   border-radius: 8px;
 }
@@ -7299,7 +7298,7 @@ button.filter-icon {
 .approvedWorkFlow {
   height: 28px;
   border-radius: 8px;
-  background-color: #f5f8ff;
+  background-color: #ebf1ff;
   color: #004eff;
   font-size: 12px;
   font-weight: bold;
@@ -7567,20 +7566,21 @@ border: none;
 }
 
 .container-fluid {
-  padding: 0 40px;
+  padding: 0 25px;
 }
 
 .inner-section #v-pills-tab.nav {
-  width: 300px;
-  gap: 10px;
+  gap: 5px;
   position: sticky;
   top: 120px;
   margin-right: 25px;
+  flex: 0 0 170px;
 }
 
 .inner-section #v-pills-tabContent {
   padding: 0;
-  width: calc(100% - 250px);
+  /* width: calc(100% - 250px); */
+  width: 100%;
 
 }
 
@@ -7589,14 +7589,13 @@ border: none;
 }
 
 .inner-section #v-pills-tab.nav button.nav-link {
-  height: 45px;
   text-transform: capitalize;
   border-radius: 8px;
   font-size: 17px;
   font-weight: 600;
   text-align: left;
-  background: #eff1f5;
-  color: #000000;
+  background: #ffffff;
+  color: #6C7789;
   display: flex;
   align-items: center;
   width: 100%;
@@ -7604,11 +7603,11 @@ border: none;
   column-gap: 15px;
 }
 
-.inner-section #v-pills-tab.nav button.nav-link span {
+/* .inner-section #v-pills-tab.nav button.nav-link span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
+} */
 
 .inner-section #v-pills-tab.nav button.nav-link.active img {
   right: 0;
@@ -7782,8 +7781,13 @@ label {
   background: #ebebeb !important;
 }
 
+.upImg .slick-slider {
+  padding-bottom: 0;
+}
 
-
+.upImg .slick-slider ul.slick-dots {
+  bottom: 0;
+}
 
 
 
