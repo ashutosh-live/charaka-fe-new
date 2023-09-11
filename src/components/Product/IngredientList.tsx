@@ -465,8 +465,8 @@ const RenderIngredient = (props: IngredientProps) => {
   const params = useParams();
   const productId = +params.product_id;
 
-  const handleSupClick = () => {
-    navigate(`/ingredientReplacementlist/${productId}/${id}`)
+  const handleSupClick = (additive_id: number, additive_name: string ) => {
+    navigate(`/searchPlantPreparation/${productId}`, { state: { additive_id, additive_name }})
   };
 
   const plantPreparationRemove= async(additiveId:number,additive_name:string)=>{
@@ -511,7 +511,7 @@ const RenderIngredient = (props: IngredientProps) => {
               {additive_name.toLowerCase()}
               {!isExistInDB && !plant_extraction_id && !is_plant_linked? (
                 <>
-              <sup onClick={handleSupClick} className="sup-hover"><u>link plant preparation</u> </sup>
+              <sup onClick={() => { handleSupClick(id, additive_name)}} className="sup-hover"><u>link plant preparation</u> </sup>
               <sup><i className="fa fa-close cursor-pointer plantPreparationfafa" onClick={()=>plantPreparationRemove(id,additive_name)}></i></sup>
               </>
               ): ''}

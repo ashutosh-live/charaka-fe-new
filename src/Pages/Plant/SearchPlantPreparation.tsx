@@ -1,0 +1,269 @@
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import React, { useEffect, useState } from "react";
+import { DecodeEntities, GetCategoryName, GetFilteredPlantPreparations, NavigateWithToaster, getFoodCategoryId, getProductCategoryId } from "../../helper";
+import { SearchedPlantPreparation } from "../../components/Plant";
+import { closeDialog, getSearchedPlantPreparationData, linkProductIngredient, openDialog, startAnimation, stopAnimation } from "../../slices";
+import { LINK_INGREDIENT } from "../../components/DialogComponents";
+
+interface IObjectKeys {
+  [key: string]: any;
+}
+
+interface SearchPlantPreparationState extends IObjectKeys {
+  productName: string;
+  productCategory: string;
+  functionalities: string[];
+  functionalityOptions: string[];
+  emulsionCapacity: string[];
+  emulsionCapacityOptions: string[];
+  emulsionStability: string[];
+  emulsionStabilityOptions: string[];
+  hlb: string[];
+  hlbOptions: string[];
+  freezingPoint: string[];
+  freezingPointOptions: string[];
+  zetaPotential: string[];
+  zetaPotentialOptions: string[];
+  whc: string[];
+  whcOptions: string[];
+  ohc: string[];
+  ohcOptions: string[];
+  antioxidantActivity: string[];
+  antioxidantActivityOptions: string[];
+  titrableAcidity: string[];
+  titrableAcidityOptions: string[];
+  relativeSweetness: string[];
+  relativeSweetnessOptions: string[];
+  glycemixIndex: string[];
+  glycemixIndexOptions: string[];
+  smell: string[];
+  smellOptions: string[];
+  flavour: string[];
+  flavourOptions: string[];
+  viscosity: string[];
+  viscosityOptions: string[];
+  ph_value: string[];
+  phOptions: string[];
+  selectedIngredients: number[];
+  hideFilters: boolean;
+  search: string;
+  searchedIds: number[];
+  productCategoryOptions: string[];
+  product_category: string[];
+  food_category: string[];
+  foodCategoryOptions: string[];
+}
+
+export const SearchPlantPreparation = () => {
+  const dispatch = useAppDispatch();
+  const params = useParams();
+  const navigate = useNavigate();
+  const productId = +(params?.product_id || 0);
+  const location = useLocation();
+  const getLocation = location.pathname;
+  const urlState : { additive_id: number, additive_name: string } | {} | null = location.state || null;
+  const productData = useAppSelector((state) => state.product.product);
+  const productCategories = useAppSelector(
+    (state) => state.productCategories.data
+  );
+  const { count, rows } = useAppSelector(
+    (state) => state.searchReplacement.searchedPlantPreparationData
+  );
+  const [initialRender, setInitialRender] = useState(false);
+  const [state, setState] = useState<SearchPlantPreparationState>({
+    productName: '',
+    productCategory: '',
+    functionalities: [],
+    functionalityOptions: [],
+    emulsionCapacity: [],
+    emulsionCapacityOptions: [],
+    emulsionStability: [],
+    emulsionStabilityOptions: [],
+    hlb: [],
+    hlbOptions: [],
+    freezingPoint: [],
+    freezingPointOptions: [],
+    zetaPotential: [],
+    zetaPotentialOptions: [],
+    whc: [],
+    whcOptions: [],
+    ohc: [],
+    ohcOptions: [],
+    antioxidantActivity: [],
+    antioxidantActivityOptions: [],
+    titrableAcidity: [],
+    titrableAcidityOptions: [],
+    relativeSweetness: [],
+    relativeSweetnessOptions: [],
+    glycemixIndex: [],
+    glycemixIndexOptions: [],
+    smell: [],
+    smellOptions: [],
+    flavour: [],
+    flavourOptions: [],
+    viscosity: [],
+    viscosityOptions: [],
+    ph_value: [],
+    phOptions: [],
+    selectedIngredients: [],
+    hideFilters: false,
+    search: '',
+    searchedIds: [],
+    ingredientData: [],
+    productCategoryOptions: [],
+    product_category: [],
+    food_category: [],
+    foodCategoryOptions: [],
+  });
+
+  if (isNaN(productId)) {
+    return (
+      <NavigateWithToaster
+        message={'product.invalidId'}
+        type={'error'}
+        to={'/'}
+        replace={true}
+      />
+    );
+  }
+
+  useEffect(() => {
+    setProductData();
+  }, [productData]);
+
+  const setProductData = () => {
+    if (productData) {
+      const { product_name, product_category_id,
+        food_category_id } = productData;
+      setState((prevState) => ({
+        ...prevState,
+        productName: product_name,
+        productCategory: GetCategoryName(
+          product_category_id,
+          productCategories
+        ),
+      }));
+      getProductCategoryId(product_category_id);
+      getFoodCategoryId(food_category_id);
+    }
+  };
+
+  useEffect(() => {
+    async function GetData() {
+      await dispatch(startAnimation());
+      await dispatch(getSearchedPlantPreparationData(productId, {
+        keyword: state.search
+      }));
+      await dispatch(stopAnimation());
+    }
+    GetData();
+    setInitialRender(true)
+  }, [getLocation, urlState]);
+
+  const searchByName = async (search: string) => {
+    if(location.pathname.includes('searchPlantPreparation')){
+      await dispatch(startAnimation());
+      await dispatch(getSearchedPlantPreparationData(productId, {
+        keyword: search || (urlState && urlState?.additive_name) || ""
+      }, async(response: any) => {
+        if (!!response.status) {
+       await dispatch(stopAnimation());
+        }
+      }));
+    } else {
+      setState({ ...state, search: search});
+    }
+  };
+
+  const handleLinkToIngredient = async (id: number,plantName:string,plant_extraction_id:number) => {
+    dispatch(
+        openDialog({
+          config: LINK_INGREDIENT,
+          options: {
+            confirmationText: `Do you want to link ${urlState && urlState?.additive_name} and ${plantName}?`,
+            submit: async () => {
+              closeDialogBox();
+              await dispatch(startAnimation());
+              await dispatch(
+                linkProductIngredient({
+              additive_name: plantName,
+              additiveId: urlState?.additive_id,
+              productId: productId,
+              plant_extraction_id
+               })
+             );
+              await dispatch(stopAnimation());
+              navigate(`/productDetail/${productId}`)
+            },
+          },
+        })
+      );
+  };
+
+  const closeDialogBox = () => {
+    dispatch(closeDialog());
+  };
+
+  const searchedPlantPreparationRecords = GetFilteredPlantPreparations(rows, {
+    search: state.search,
+    functionalityOptions: state.functionalities,
+    flavourOptions: state.flavour,
+    smellOptions: state.smell,
+    viscosityOptions: state.viscosity,
+    phOptions: state.ph_value,
+    emulsionCapacityOptions: state.emulsionCapacity,
+    emulsionStabilityOptions: state.emulsionStability,
+    hlbOptions: state.hlb,
+    freezingPointOptions: state.freezingPoint,
+    zetaPotentialOptions: state.zetaPotential,
+    whcOptions: state.whc,
+    ohcOptions: state.ohc,
+    antioxidantActivityOptions: state.antioxidantActivity,
+    titrableAcidityOptions: state.titrableAcidity,
+    relativeSweetnessOptions: state.relativeSweetness,
+    glycemixIndexOptions: state.glycemixIndex,
+    productCategoryOptions: state.product_category,
+    foodCategoryOptions: state.food_category,
+  });
+
+  return (
+    <>
+      <section className="search-banner searchBg">
+        <div className="container-fluid">
+          <div className="d-flex mb-4">
+            <Link
+              to={`/productDetail/${params.product_id}`}
+              className="backBtn"
+            >
+              <i className="fa-solid fa-angle-left me-2" /> Back
+            </Link>
+          </div>
+          <div className="searchHeading d-flex flex-wrap">
+            <div className="text-capitalize searchText">
+              {DecodeEntities(state.productName.toLowerCase())}
+            </div>
+            <span className="text-capitalize">
+              {state.productCategory.toLowerCase()}
+            </span>
+          </div>
+        </div>
+      </section>
+      <section className="searchResults">
+        <div className="container-fluid">
+          <div className="row">
+            <div className="col searchRight">
+              <SearchedPlantPreparation
+                records={searchedPlantPreparationRecords && searchedPlantPreparationRecords.length > 0 ? searchedPlantPreparationRecords : []}
+                search={searchByName}
+                encryptedProductId={params.product_id}
+                handleLinkToIngredient={handleLinkToIngredient}
+                searched_additive_name={urlState && Object.keys(urlState).length > 0 ? urlState?.additive_name : ""}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
