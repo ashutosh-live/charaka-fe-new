@@ -332,3 +332,18 @@ export const ComparedFormulation = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+
+export const CreateComparedFormulations = async (
+  productId: number,
+  formulationIds: number[],
+  comparedFormulations:string[]
+) => {
+  return API.post(
+    `products/${productId}/create-compared-formulation`,
+    {formulationIds,comparedFormulations}
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};

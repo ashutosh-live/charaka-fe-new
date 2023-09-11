@@ -2084,6 +2084,10 @@ const AddProductFormulation = (props: Props) => {
                                     {productAdditve.additive_name}
                                   </span>
                                 </div>
+                                <div className="d-flex align-items-center">
+                                  Functionalities: {productAdditve.functionalities.length>0 ?
+                                  productAdditve.functionalities.map((el:any)=>el.name).join(',') :'N/A'}
+                                </div>
                               </td>
                               <td>
                                 <div className='input-box'>

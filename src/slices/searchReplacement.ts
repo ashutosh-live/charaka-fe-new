@@ -1165,4 +1165,29 @@ async (dispatch: AppDispatch) => {
     callback && callback(response);
   }
 };
+
+
+export const CreateComparedformulation =
+(
+  productId: number,
+  formulationIds: number[],
+  comparedFormulations:string[],
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.CreateComparedFormulations(
+    productId,
+    formulationIds,
+    comparedFormulations
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(
+      pushAlertMessage({ type: 'success', message: response.message })
+    );
+    dispatch(setComparedFormulationList(response))
+    callback && callback(response);
+  }
+};
 export default searchReplacementSlice.reducer;

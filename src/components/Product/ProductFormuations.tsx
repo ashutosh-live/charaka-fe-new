@@ -77,17 +77,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
   const [filters, setFilters] = useState<getProductFormulationFilter>({});
   const [searchValueFilter, setSearchValueFilter] = useState<any>({});
-  const initialCheckboxes: CheckboxState = {
-    ingredient_amount: null,
-    weight: null,
-    percentage: null,
-    kpi: null,
-    image: null,
-    videos: null,
-  };
-  const [comparisonFormulation, setComparison] = useState(false);
 
-  const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
+  const [comparisonFormulation, setComparison] = useState(false);
 
   const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
   const userId = useAppSelector(
@@ -541,38 +532,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   }
   const disableDatePickerAfterToday = new Date().toISOString().split('T')[0];
 
-  
-  const handleChange = (key:string) => {
-    setCheckboxes((prevCheckboxes) => {
-      const updatedCheckboxes = { ...prevCheckboxes };
-      updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
-      if (key === 'weight' && updatedCheckboxes['weight'] === key) {
-        updatedCheckboxes['percentage'] = null;
-      } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
-        updatedCheckboxes['weight'] = null;
-      }
-  
-      return updatedCheckboxes;
-    });
-  };
+  const handleCompare =()=>{
+ 
+    navigate(`/comparedFormulation`,{ state: {productId:productId, formulation :state.productFormuationGroupIds} })
+  }
 
-  const handleCompare=()=>{
-    const keysWithValues =  Object.keys(checkboxes).filter((key:any) => checkboxes[key] !== null);
-    navigate(`/comparedFormulation`,{ state: {productId:productId,parameters: keysWithValues, formulation :state.productFormuationGroupIds,checkboxes:checkboxes } })
-  }
-  const handleCheckbox =()=>{
-    const initialCheckboxes: CheckboxState = {
-      ingredient_amount: null,
-      weight: null,
-      percentage: null,
-      kpi: null,
-      image: null,
-      videos: null,
-    };
-    setCheckboxes(initialCheckboxes)
-    setComparison(!comparisonFormulation)
-  }
-  const checkValues =  Object.keys(checkboxes).filter((key:any) => checkboxes[key] !== null);
   return (
     <>
       <h4 className="mt-0">Product Formulations
@@ -582,72 +546,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
             <div className="compare-formulation">
-              {
-                state.productFormuationGroupIds?.length ===2?
-                     <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCheckbox}
+            <button className={`btn inactive`} type='button' onClick={handleCompare}
                    >compare formulations
-                       <img src={Images.DownArrow} /></button>
-                  :
-                  <button className={`btn inactive comparebutton`} type='button' 
-                  disabled={state.productFormuationGroupIds?.length ==1}>compare formulations
-                    <img src={Images.DownArrowGray} /></button>
-              }
-             
-              <div className="formulation-list">
-                <ul>
-                  <li>
-                    <div className="inner-box">
-                      <input type="checkbox" name="ingredient_amount" checked={checkboxes['ingredient_amount'] !== null}
-                        onChange={() => handleChange('ingredient_amount')} />
-                      <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                      <label>ingredient amount</label>
-                    </div>
-                    <ul>
-                      <li>
-                        <div className="inner-box">
-                          <input type="checkbox" name="weight"  checked={checkboxes['weight'] !== null}
-                            onChange={() => handleChange('weight')} />
-                          <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                          <label>weight</label>
-                        </div>
-                      </li>
-                      <li>
-                        <div className="inner-box">
-                          <input type="checkbox" name="percentage"  checked={checkboxes['percentage'] !== null}
-                            onChange={() => handleChange('percentage')} />
-                          <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                          <label>percentage</label>
-                        </div>
-                      </li>
-                    </ul>
-                  </li>
-                  <li>
-                    <div className="inner-box">
-                      <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
-                        onChange={() => handleChange('kpi')} />
-                      <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                      <label>KPI</label>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="inner-box">
-                      <input type="checkbox" name="image" checked={checkboxes['image'] !== null}
-                        onChange={() => handleChange('image')} />
-                      <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                      <label>images</label>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="inner-box">
-                      <input type="checkbox" name="videos" checked={checkboxes['videos'] !== null}
-                        onChange={() => handleChange('videos')} />
-                      <span><img src={Images.WhiteTickArrow} alt="" /></span>
-                      <label>videos</label>
-                    </div>
-                  </li>
-                </ul>
-                <button className='btn' onClick={handleCompare} disabled={!checkValues.length}>Compare</button>
-              </div>
+                       </button>
             </div>
             <button
               className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}

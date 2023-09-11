@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { ComparedFormulations, startAnimation, stopAnimation } from '../../slices';
+import { ComparedFormulations, CreateComparedformulation, startAnimation, stopAnimation } from '../../slices';
 import { Tooltip } from '@mui/material';
 
 
@@ -32,13 +32,15 @@ interface IngredientItem {
     formulationName: string;
     weight?: string;
     percentage?: string;
-    created_at?:string
+    created_at?: string
 }
 interface AppState {
     formulation: number[];
-    parameters: string[];
     productId: number;
     checkboxes: any
+}
+interface CheckboxState {
+    [checkboxName: string]: null | string;
 }
 
 export const ComparisonFormulation = () => {
@@ -46,53 +48,133 @@ export const ComparisonFormulation = () => {
     const location = useLocation();
     const state = location.state as AppState;
     const formulationIds = state && state.formulation;
-    const parameters = state && state.parameters;
     const productId = state && state.productId;
-    const checkbox = state && state.checkboxes;
+    const initialCheckboxes: CheckboxState = {
+        ingredient_amount: null,
+        weight: null,
+        percentage: null,
+        kpi: null,
+        image: null,
+        videos: null,
+    };
+
+    const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
 
     const { data } = useAppSelector(
         (state) => state.searchReplacement.comparedFormulationList
     );
     useEffect(() => {
         async function GetComparedFormulationData() {
-            await dispatch(startAnimation())
-            await dispatch(ComparedFormulations(productId, formulationIds, parameters))
-            await dispatch(stopAnimation())
-
+            const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+            if(keysWithValues.length >0)
+            {
+                await dispatch(startAnimation())
+                await dispatch(ComparedFormulations(productId, formulationIds, keysWithValues))
+                await dispatch(stopAnimation())
+            }
         }
-        if (parameters && parameters.length > 0 && formulationIds && formulationIds.length > 0) {
+        if (formulationIds && formulationIds.length > 0) {
             GetComparedFormulationData()
         }
-    }, [parameters, formulationIds])
+    }, [checkboxes])
 
+    const handleChange = (key: string) => {
+        setCheckboxes((prevCheckboxes) => {
+            const updatedCheckboxes = { ...prevCheckboxes };
+            updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
+            if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+                updatedCheckboxes['percentage'] = null;
+            } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
+                updatedCheckboxes['weight'] = null;
+            }
+
+            return updatedCheckboxes;
+        });
+    };
+    const handleSubmit =async(e:any)=>{
+        e.preventDefault()
+        const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+    dispatch(CreateComparedformulation(productId,formulationIds,comparedFormulations))
+
+    }
 
     return (
         <>
-            {parameters?.length > 0 ?
+            {formulationIds?.length > 0 ?
                 <div className="main-section">
                     <div className="container-fluid">
                         <div className="inner-section comparision-sec">
-                            <h2 className="mt-0">Compared Formulations</h2>
+                            <div className="head">
+                                <h2 className="mt-0">Compared Formulations</h2>
+                                <div className="formulation-list">
+                                    <ul>
+                                        <li>
+                                            <div className="inner-box">
+                                                <input type="checkbox" name="weight"
+                                                    checked={checkboxes['weight'] !== null}
+                                                    onChange={() => handleChange('weight')} />
+                                                <label>weight</label>
+                                            </div>
+
+                                        </li>
+                                        <li>
+                                            <div className="inner-box">
+                                                <input type="checkbox" name="percentage"
+                                                    checked={checkboxes['percentage'] !== null}
+                                                    onChange={() => handleChange('percentage')} />
+                                                <label>percentage</label>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="inner-box">
+                                                <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
+                                                    onChange={() => handleChange('kpi')} />
+                                                <label>KPI</label>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="inner-box">
+                                                <input type="checkbox" name="image"
+                                                    checked={checkboxes['image'] !== null}
+                                                    onChange={() => handleChange('image')}
+                                                />
+                                                <label>images</label>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div className="inner-box">
+                                                <input type="checkbox" name="videos"
+                                                    checked={checkboxes['videos'] !== null}
+                                                    onChange={() => handleChange('videos')}
+                                                />
+                                                <label>videos</label>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                             <div className="">
                                 <div className="row">
                                     <div className="col-sm-12">
                                         <div className="accordion" id="accordionExample">
+
                                             {
-                                                checkbox?.weight == 'weight' || checkbox?.percentage == 'percentage'
+                                                checkboxes?.weight == 'weight' || checkboxes?.percentage == 'percentage'
                                                     ?
                                                     <AccordionItem
-                                                        title={checkbox?.weight === 'weight' ? 'Weight' : 'Percentage'}
+                                                        title={checkboxes?.weight === 'weight' ? 'Weight' : 'Percentage'}
                                                         hide={false}
                                                         defaultOpen={true}
                                                         id={"accordion-item-1"}
                                                         weightData={data}
                                                         setFunctionComponent={() => { }}
                                                         active_function={null}
-                                                        dataKey={checkbox?.weight === 'weight' ? 'weight' : 'percentage'}
+                                                        dataKey={checkboxes?.weight == 'weight' ? 'weight' : 'percentage'}
                                                     /> : ''
                                             }
+
                                             {
-                                                checkbox?.image == 'image' ?
+                                                checkboxes?.image == 'image' ?
                                                     <AccortionItemFormulationFiles title={"Images"}
                                                         hide={false}
                                                         defaultOpen={false}
@@ -100,13 +182,11 @@ export const ComparisonFormulation = () => {
                                                         weightData={data}
                                                         setFunctionComponent={() => { }}
                                                         active_function={null}
-                                                    />
-                                                    : ''
+                                                    /> : ''
                                             }
 
                                             {
-                                                checkbox?.kpi == 'kpi'
-                                                    ?
+                                                checkboxes?.kpi == 'kpi' ?
                                                     <AccordianKpiFormulation title={"KPI"}
                                                         hide={false}
                                                         defaultOpen={false}
@@ -115,22 +195,31 @@ export const ComparisonFormulation = () => {
                                                         setFunctionComponent={() => { }}
                                                         active_function={null}
                                                     /> : ''
+
                                             }
+
                                             {
-                                                checkbox?.video == 'video' ?
-                                                    <AccortionItemFormulationVideo title={"Videos"}
-                                                        hide={false}
-                                                        defaultOpen={false}
-                                                        id={"accordion-item-4"}
-                                                        data={data}
-                                                        setFunctionComponent={() => { }}
-                                                        active_function={null}
-                                                    /> : ''
+                                                checkboxes?.video == 'video' ?
+                                                
+                                                <AccortionItemFormulationVideo title={"Videos"}
+                                                    hide={false}
+                                                    defaultOpen={false}
+                                                    id={"accordion-item-4"}
+                                                    data={data}
+                                                    setFunctionComponent={() => { }}
+                                                    active_function={null}
+                                                />:''
                                             }
+
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
+                            <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                <button className="btn btn-primary save-btn" onClick={handleSubmit}>Save</button>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -175,7 +264,7 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
                 if (!ingredientMap[key]) {
                     ingredientMap[key] = [];
                 }
-                  const filterValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+                const filterValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
 
                 ingredientMap[key].push({
                     formulationName: formulation.formulationName,
@@ -193,8 +282,8 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
         const ingredientItems = ingredientMap[ingredientKey];
         if (ingredientItems.length > 1) {
             for (let i = 1; i < ingredientItems.length; i++) {
-                if (  ingredientItems[i].weight !== 'N/A' &&
-                ingredientItems[i - 1].weight !== 'N/A' && ingredientItems[i].weight !== ingredientItems[i - 1].weight) {
+                if (ingredientItems[i].weight !== 'N/A' &&
+                    ingredientItems[i - 1].weight !== 'N/A' && ingredientItems[i].weight !== ingredientItems[i - 1].weight) {
                     isCreatedBiggerMap[ingredientKey] = true;
                     break;
                 }
@@ -231,11 +320,11 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
 
                                     {Object.keys(ingredientMap).map((ingredientKey) => {
                                         const [ingredientName] = ingredientKey.split('_');
-                                        const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false; 
-                                        const rowStyle = isCreatedBigger ? { backgroundColor:'#dc35454a' } : {};
+                                        const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
+                                        // const rowStyle = isCreatedBigger ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white' } : {};
                                         return (
                                             <tr key={ingredientKey} >
-                                                <td style={rowStyle}>{ingredientName}</td>
+                                                <td >{ingredientName}</td>
                                                 {weightData.map((formulation) => {
                                                     const weights = ingredientMap[ingredientKey].filter(
                                                         (item) =>
@@ -243,10 +332,10 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                     );
                                                     if (weights.length > 0) {
                                                         return (
-                                                            <td key={formulation.formulationId} style={rowStyle}>
+                                                            <td key={formulation.formulationId}>
                                                                 {weights
                                                                     .map((entry) => entry.weight)
-                                                                  }
+                                                                }
                                                             </td>
                                                         );
                                                     }
@@ -259,6 +348,7 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
                             </table>
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -461,7 +551,7 @@ const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                     <td>Objective</td>
                                     {formulationNames?.map((formulationName) => {
                                         const formulation = data?.find((item) => item.formulationName === formulationName);
-                                        const objectives:any= formulation?.formulationResult?.kpi?.map((kpi) => kpi.objective);
+                                        const objectives: any = formulation?.formulationResult?.kpi?.map((kpi) => kpi.objective);
                                         const objectivesContent = <span className="productGroupOne">{objectives || '-'}</span>;
                                         return (
                                             <td key={formulationName}>

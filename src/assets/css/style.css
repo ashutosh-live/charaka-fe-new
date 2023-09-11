@@ -777,14 +777,14 @@ footer a {
 }
 
 .main-section {
-  padding: 50px 0px;
+  padding: 25px 0px;
 }
 
 .inner-section {
   background: #ffffff;
-  box-shadow: 0px 8px 40px rgba(9, 44, 76, 0.16);
-  border-radius: 8px;
-  padding: 40px;
+  box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  border-radius: 5px;
+  padding: 25px;
   margin: 0 0 30px;
 }
 
@@ -1085,9 +1085,8 @@ a {
 
 /* find replacement */
 .upImg {
-  border-radius: 8px;
+  border-radius: 5px;
   overflow: hidden;
-  background: #d4d8d7;
 }
 
 .productImg ul.slick-dots {
@@ -1370,7 +1369,7 @@ hr {
 .additivesList {
   background: #eff1f5;
   border-radius: 8px 8px 0 0;
-  padding: 25px 35px;
+  padding: 25px;
 }
 
 .additivesList.footer-btn {
@@ -3106,7 +3105,7 @@ img.document-video {
 
 .upImg img {
   width: 100%;   
-  object-fit: cover;
+  object-fit: contain;
   height: 100%;
   border-radius: 8px;
 }
@@ -7305,7 +7304,7 @@ button.filter-icon {
 .approvedWorkFlow {
   height: 28px;
   border-radius: 8px;
-  background-color: #f5f8ff;
+  background-color: #ebf1ff;
   color: #004eff;
   font-size: 12px;
   font-weight: bold;
@@ -7573,20 +7572,21 @@ border: none;
 }
 
 .container-fluid {
-  padding: 0 40px;
+  padding: 0 25px;
 }
 
 .inner-section #v-pills-tab.nav {
-  width: 300px;
-  gap: 10px;
+  gap: 5px;
   position: sticky;
   top: 120px;
   margin-right: 25px;
+  flex: 0 0 170px;
 }
 
 .inner-section #v-pills-tabContent {
   padding: 0;
-  width: calc(100% - 250px);
+  /* width: calc(100% - 250px); */
+  width: 100%;
 
 }
 
@@ -7595,14 +7595,13 @@ border: none;
 }
 
 .inner-section #v-pills-tab.nav button.nav-link {
-  height: 45px;
   text-transform: capitalize;
   border-radius: 8px;
   font-size: 17px;
   font-weight: 600;
   text-align: left;
-  background: #eff1f5;
-  color: #000000;
+  background: #ffffff;
+  color: #6C7789;
   display: flex;
   align-items: center;
   width: 100%;
@@ -7610,11 +7609,11 @@ border: none;
   column-gap: 15px;
 }
 
-.inner-section #v-pills-tab.nav button.nav-link span {
+/* .inner-section #v-pills-tab.nav button.nav-link span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
+} */
 
 .inner-section #v-pills-tab.nav button.nav-link.active img {
   right: 0;
@@ -7741,7 +7740,7 @@ label {
   border-right: 0;
 }
 
-.comparision-sec .accordion-body table.table tbody tr:nth-child(odd) {
+.comparision-sec .accordion-body table.table tbody tr:nth-child(odd) td {
   background: #F4F5F7;
 }
 
@@ -7821,57 +7820,69 @@ label {
   opacity: 0.5;
 }
 
-.compare-formulation .formulation-list {
-  position: absolute;
-  right: 0;
-  padding: 20px 15px;
-  background: #fff;
-  box-shadow: 0px 3px 6px #00000029;
-  border-radius: 14px;
-  z-index: 9;
+.inner-section .head {
+  display: flex;
+  align-items: center;
+  margin: 0 0 20px;
 }
 
-.compare-formulation .formulation-list ul li .inner-box {
+.inner-section .head h2 {
+  margin: 0;
+}
+
+.formulation-list ul {
+  display: flex;
+  align-items: center;
+  column-gap: 15px;
+}
+
+.formulation-list {
+  margin-left: auto;
+}
+
+.formulation-list ul li .inner-box {
   position: relative;
   display: flex;
   align-items: center;
-  padding-left: 27px;
 }
 
-.compare-formulation .formulation-list ul li {
-  padding: 10px 0;
-  border-bottom: 1px solid #DFDFDF;
+.formulation-list ul li {
+  display: flex;
+  column-gap: 20px;
 }
 
-.compare-formulation .formulation-list ul li ul li {
-  padding: 5px 0;
+.formulation-list ul li ul li {
   border: none;
 }
 
-.compare-formulation .formulation-list ul li .inner-box label {
+.formulation-list ul li .inner-box label {
   margin: 0;
   font-weight: normal;
   text-transform: capitalize;
+  border: 1px solid #cfcfcf;
+  border-radius: 50px;
+  padding: 5px 15px;
 }
 
-.compare-formulation .formulation-list ul li ul {
-  margin: 10px 0 0;
-  padding-left: 28px;
+.formulation-list ul li ul {
+  border-right: 2px solid #d9d9d9;
+  padding-right: 15px;
+  column-gap: 10px;
 }
 
-.compare-formulation .formulation-list ul li:first-child {
-  padding-top: 0;
+.formulation-list ul li:first-child {
+  margin-left: 0;
 }
 
-.compare-formulation .formulation-list ul li:last-child {
+.formulation-list ul li:last-child {
   padding-bottom: 0;
   border: none;
 }
 
-.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"] {
+.formulation-list ul li .inner-box input[type="checkbox"] {
   position: absolute;
-  width: 20px;
-  height: 20px;
+  width: 100%;
+  height: 100%;
   left: 0;
   z-index: 1;
   top: 0;
@@ -7882,33 +7893,35 @@ label {
   transition: all 0.3s ease;
 }
 
-.compare-formulation .formulation-list ul li .inner-box span {
+.formulation-list ul li .inner-box span {
   position: absolute;
   left: 0;
   top: 0;
   box-shadow: inset 0 0 0 1px #B8B8B8;
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: 50px;
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
 }
 
-.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"]:checked + span {
+.formulation-list ul li .inner-box input[type="checkbox"]:checked + label {
   box-shadow: inset 0 0 0 1px #5f9022;
   background: #5f9022;
+  border-color: #5f9022;
+  color: #fff;
 }
 
-.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"] + span img{
+/* .formulation-list ul li .inner-box input[type="checkbox"] + label{
   opacity: 0;
-}
+} */
 
-.compare-formulation .formulation-list ul li .inner-box input[type="checkbox"]:checked + span img{
+/* .formulation-list ul li .inner-box input[type="checkbox"]:checked + span img{
   opacity: 1;
   width: 12px;
   margin: auto;
-}
+} */
 
 .compare-formulation button.active + .formulation-list {
   display: block;
@@ -7928,7 +7941,7 @@ label {
   transform: rotate(-180deg);
 }
 
-.compare-formulation .formulation-list button.btn {
+.formulation-list button.btn {
   width: 100%;
   margin: 15px 0 0;
   background: #5f9022;
