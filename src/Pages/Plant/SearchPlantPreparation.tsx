@@ -55,6 +55,11 @@ interface SearchPlantPreparationState extends IObjectKeys {
   foodCategoryOptions: string[];
 }
 
+export interface urlStateInterface  {
+  user_product_additive_id: number;
+  additive_name: string;
+  plant_extraction_id:number;
+}
 export const SearchPlantPreparation = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
@@ -62,11 +67,14 @@ export const SearchPlantPreparation = () => {
   const productId = +(params?.product_id || 0);
   const location = useLocation();
   const getLocation = location.pathname;
-  const urlState : { additive_id: number, additive_name: string } | {} | null = location.state || null;
+  const urlState: urlStateInterface | {} | null = location.state || null;
   const productData = useAppSelector((state) => state.product.product);
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
+  const data  = useAppSelector((state)=>state.searchReplacement.productAdditives
+  )
+  console.log("verify",data)
   const { count, rows } = useAppSelector(
     (state) => state.searchReplacement.searchedPlantPreparationData
   );
@@ -153,7 +161,7 @@ export const SearchPlantPreparation = () => {
     async function GetData() {
       await dispatch(startAnimation());
       await dispatch(getSearchedPlantPreparationData(productId, {
-        keyword: state.search
+        keyword: state.search || (urlState && urlState?.additive_name)
       }));
       await dispatch(stopAnimation());
     }
@@ -162,10 +170,11 @@ export const SearchPlantPreparation = () => {
   }, [getLocation, urlState]);
 
   const searchByName = async (search: string) => {
-    if(location.pathname.includes('searchPlantPreparation')){
+
+    if(location.pathname.includes('searchPlantPreparation') || search){
       await dispatch(startAnimation());
       await dispatch(getSearchedPlantPreparationData(productId, {
-        keyword: search || (urlState && urlState?.additive_name) || ""
+        keyword: search  || ""
       }, async(response: any) => {
         if (!!response.status) {
        await dispatch(stopAnimation());
@@ -176,7 +185,7 @@ export const SearchPlantPreparation = () => {
     }
   };
 
-  const handleLinkToIngredient = async (id: number,plantName:string,plant_extraction_id:number) => {
+  const handleLinkToIngredient = async (plantName:string,plant_extraction_id:number) => {
     dispatch(
         openDialog({
           config: LINK_INGREDIENT,
@@ -187,10 +196,11 @@ export const SearchPlantPreparation = () => {
               await dispatch(startAnimation());
               await dispatch(
                 linkProductIngredient({
+                  productAdditiveId:urlState && urlState?.user_product_additive_id,
               additive_name: plantName,
-              additiveId: urlState?.additive_id,
               productId: productId,
-              plant_extraction_id
+              plant_extraction_id,
+              isPlantLinked:1
                })
              );
               await dispatch(stopAnimation());
@@ -259,6 +269,7 @@ export const SearchPlantPreparation = () => {
                 encryptedProductId={params.product_id}
                 handleLinkToIngredient={handleLinkToIngredient}
                 searched_additive_name={urlState && Object.keys(urlState).length > 0 ? urlState?.additive_name : ""}
+                searched_data={urlState && Object.keys(urlState).length > 0 ? urlState : {}}
               />
             </div>
           </div>

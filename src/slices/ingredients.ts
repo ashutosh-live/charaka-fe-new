@@ -46,10 +46,10 @@ export interface EditIngredientInterface {
 }
 export interface LinkIngredientInterface {
   productId: number;
-  additiveId: number;
   additive_name: string;
   plant_extraction_id?:number;
-  isPlantLinked?:number
+  isPlantLinked?:number;
+  productAdditiveId?:number
 }
 
 interface IngredientState {
@@ -204,11 +204,11 @@ export const updateIngredients =
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      const { id } = updateIngredientsData;
+      const { productAdditiveId } = updateIngredientsData;
       const ingredientData = convertToIngredientArray(response.data);
       dispatch(
         editIngredient({
-          id: id,
+          id: productAdditiveId,
           ingredient: ingredientData && ingredientData[0],
         })
       );

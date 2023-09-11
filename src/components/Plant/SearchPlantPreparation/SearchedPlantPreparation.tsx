@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Slider from 'react-slick';
 import { Tooltip } from '@mui/material';
 import { PlantImageInterface } from '../../../slices';
+import { urlStateInterface } from '../../../Pages/Plant';
 
 const sliderSetting = {
     dots: true,
@@ -20,8 +21,9 @@ interface SearchedPlantPreparationProps {
     search: (value: string) => void;
     encryptedProductId: any;
     loading?: boolean,
-    handleLinkToIngredient?: () => void;
+    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number) =>void;
     searched_additive_name: string;
+    searched_data: urlStateInterface;
 }
 
 export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) => {
@@ -31,6 +33,7 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
         records,
         encryptedProductId,
         searched_additive_name,
+        searched_data,
         handleLinkToIngredient
     } = props;
     const [searchValue, setSearch] = useState<string>(searched_additive_name);
@@ -38,17 +41,8 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
 
     const searchData = (e: any) => {
         const { value } = e.target;
-        if (e.keyCode === 13) {
-            if (timeout) {
-                clearTimeout(timeout);
-                setTimeoutEvent(null);
-            }
-            search(value);
-        }
-        if (!value.length) {
-            search(value);
-        }
         setSearch(value);
+        search(value);
     };
 
     const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -85,12 +79,14 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
                             </form>
                         </div>
                     </div>
+                    {console.log("loggggggg",records)}
                     {records && records.length > 0 ? (
                         _.map(records, (record: ReplacementRecordInterface, key: number) => (
                             <>
                                 <PlantPreparationSearchedCard
                                     encryptedProductId={encryptedProductId}
                                     handleLinkToIngredient={handleLinkToIngredient}
+                                    searched_data={searched_data}
                                     {...record}
                                     key={key}
                                 />
@@ -111,8 +107,9 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
 }
 
 interface PlantPreparationSearchedCardProps extends ReplacementRecordInterface {
-    handleLinkToIngredient: () => void;
+    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number) =>void;
     encryptedProductId: string;
+    searched_data: urlStateInterface;
 }
 
 const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) => {
@@ -151,6 +148,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
         product_category_names,
         food_category_names,
         ingredientsList,
+        searched_data,
         handleLinkToIngredient
     } = props;
     
@@ -178,6 +176,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                     )}
                 </Slider>
             </div>
+
             <div className="searchContent">
                 <h6 className="d-flex flex-wrap align-items-start">
                     <div className="col">
@@ -185,34 +184,27 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                             {checkAvailable(plant_name)}
                         </div>
                     </div>
-                    {productAdditiveReplacementData &&
-                        productAdditiveReplacementData.additives_plant_replacement_id ===
-                        additives_plant_replacement_id ? (
-                        <>
-                            {
-                                ingredientsList ? '' : (<>
-                                    <Tooltip title="Remove from List">
-                                        <span
-                                            className="addedInList cursor-pointer"
-                                            onClick={() => {}}
-                                            aria-hidden="true"
-                                        >
-                                            <img
-                                                className="me-2 added-in-list"
-                                                src={Images.AddedOutline}
-                                                alt=""
-                                            />
-                                            Linked to ingredients
-                                        </span>
-                                    </Tooltip>
-                                </>)
-                            }
-
-                        </>
+                    {searched_data &&
+                        searched_data.plant_extraction_id ===
+                        plant_extraction_id ? (
+                            <Tooltip title="Remove from List">
+                            <span
+                                className="addedInList cursor-pointer"
+                                onClick={() => {}}
+                                aria-hidden="true"
+                            >
+                                <img
+                                    className="me-2 added-in-list"
+                                    src={Images.AddedOutline}
+                                    alt=""
+                                />
+                                Linked to ingredients
+                            </span>
+                        </Tooltip>
                     ) : (
                         <span
                             className="addList cursor-pointer"
-                            // onClick={() => handleLinkToIngredient && handleLinkToIngredient(additives_plant_replacement_id, Camelize(plant_name), plant_extraction_id)}
+                             onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id)}
                             aria-hidden="true"
                         >
                             <img
