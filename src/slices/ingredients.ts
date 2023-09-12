@@ -204,9 +204,18 @@ export const updateIngredients =
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      dispatch(
-        pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
-      );
+       const { isPlantLinked }=updateIngredientsData;
+       if(isPlantLinked === 0)
+       {
+        dispatch(
+          pushAlertMessage({ message: 'ingredient.update', type: 'success' })
+        );
+       }else{
+        dispatch(
+          pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
+        );
+       }
+   
       return true;
     }
   };
