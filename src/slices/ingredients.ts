@@ -204,14 +204,6 @@ export const updateIngredients =
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      const { productAdditiveId } = updateIngredientsData;
-      const ingredientData = convertToIngredientArray(response.data);
-      dispatch(
-        editIngredient({
-          id: productAdditiveId,
-          ingredient: ingredientData && ingredientData[0],
-        })
-      );
       dispatch(
         pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
       );

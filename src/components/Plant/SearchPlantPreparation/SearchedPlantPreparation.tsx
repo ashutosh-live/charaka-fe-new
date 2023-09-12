@@ -7,6 +7,7 @@ import Slider from 'react-slick';
 import { Tooltip } from '@mui/material';
 import { PlantImageInterface } from '../../../slices';
 import { urlStateInterface } from '../../../Pages/Plant';
+import { useAppSelector } from '../../../hooks';
 
 const sliderSetting = {
     dots: true,
@@ -21,7 +22,7 @@ interface SearchedPlantPreparationProps {
     search: (value: string) => void;
     encryptedProductId: any;
     loading?: boolean,
-    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number) =>void;
+    handleLinkToIngredient?: (plantName: string, plant_extraction_id: number) => void;
     searched_additive_name: string;
     searched_data: urlStateInterface;
 }
@@ -38,7 +39,8 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
     } = props;
     const [searchValue, setSearch] = useState<string>(searched_additive_name);
     const [timeout, setTimeoutEvent] = useState<any>();
-
+    const additiveList = useAppSelector((state) => state.searchReplacement.productAdditives
+    )
     const searchData = (e: any) => {
         const { value } = e.target;
         setSearch(value);
@@ -53,7 +55,7 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
         }
         search(searchValue);
     };
-    
+
     return (
         <>
             {loading ? (<Loader loading={loading} />) : (
@@ -79,7 +81,6 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
                             </form>
                         </div>
                     </div>
-                    {console.log("loggggggg",records)}
                     {records && records.length > 0 ? (
                         _.map(records, (record: ReplacementRecordInterface, key: number) => (
                             <>
@@ -151,7 +152,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
         searched_data,
         handleLinkToIngredient
     } = props;
-    
+
     return (
         <div className="SearchBox">
             <div className="searchIMg">
@@ -184,27 +185,10 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                             {checkAvailable(plant_name)}
                         </div>
                     </div>
-                    {searched_data &&
-                        searched_data.plant_extraction_id ===
-                        plant_extraction_id ? (
-                            <Tooltip title="Remove from List">
-                            <span
-                                className="addedInList cursor-pointer"
-                                onClick={() => {}}
-                                aria-hidden="true"
-                            >
-                                <img
-                                    className="me-2 added-in-list"
-                                    src={Images.AddedOutline}
-                                    alt=""
-                                />
-                                Linked to ingredients
-                            </span>
-                        </Tooltip>
-                    ) : (
-                        <span
+                   
+                      <span
                             className="addList cursor-pointer"
-                             onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id)}
+                            onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id)}
                             aria-hidden="true"
                         >
                             <img
@@ -214,8 +198,6 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                             />
                             Link to ingredients
                         </span>
-
-                    )}
                 </h6>
 
                 <div className="catagoryText">

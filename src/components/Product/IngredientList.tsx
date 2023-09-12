@@ -460,23 +460,30 @@ const RenderIngredient = (props: IngredientProps) => {
     is_plant_linked,
     plants_extraction
   } = props;
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
   const productId = +params.product_id;
 
   const handleSupClick = (user_product_additive_id: number, additive_name: string) => {
-    navigate(`/searchPlantPreparation/${productId}`, { state: {user_product_additive_id, additive_name, plant_extraction_id } })
+    navigate(`/searchPlantPreparation/${productId}`, { state: { user_product_additive_id, additive_name, plant_extraction_id } })
   };
 
-  const plantPreparationRemove = async (additiveId: number, additive_name: string) => {
-    const plantPreparation = 1
-    linkPlantPrepration(
-      productId,
-      additiveId,
-      additive_name,
-      plantPreparation,
-
-    )
+  const plantPreparationRemove = async (user_product_additive_id: number, additive_name: string) => {
+    await dispatch(startAnimation());
+    await dispatch(
+      linkProductIngredient({
+        productAdditiveId: user_product_additive_id,
+        additive_name,
+        productId: productId,
+        isPlantLinked: 0
+      })
+    );
+    await dispatch(
+      getProduct(productId)
+    );
+    await dispatch(GetProductFormulations(productId))
+    await dispatch(stopAnimation());
   }
   return (
     <tr>
@@ -507,7 +514,7 @@ const RenderIngredient = (props: IngredientProps) => {
                   "ingredient-list-green" : "ingredient-list-green"}
             text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
-              {!isExistInDB && !plant_extraction_id && !is_plant_linked ? (
+              {!isExistInDB && !plant_extraction_id && is_plant_linked === null ? (
                 <>
                   <sup onClick={() => { handleSupClick(id, additive_name) }} className="sup-hover"><u>link plant preparation</u> </sup>
                   <sup><i className="fa fa-close cursor-pointer plantPreparationfafa" onClick={() => plantPreparationRemove(id, additive_name)}></i></sup>
@@ -515,9 +522,10 @@ const RenderIngredient = (props: IngredientProps) => {
               ) : ''}
             </span>
             {!isExistInDB && (
-              <Tooltip title={plants_extraction !== null && plants_extraction?.plant?.name !== undefined ? `Linked with plant preparation ${plants_extraction?.plant?.name}` : "Not available in our database"}>
-                <i className="ms-2 fa-solid fa-circle-info align-items-center" />
-              </Tooltip>
+                    is_plant_linked === 0 ?'' :
+                    <Tooltip title={is_plant_linked ===1 && plants_extraction !== null && plants_extraction?.plant?.name !== undefined ? `Linked with plant preparation ${plants_extraction?.plant?.name}` : "Not available in our database"}>
+                    <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+                  </Tooltip>
             )}
           </label>
         </div>

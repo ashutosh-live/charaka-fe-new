@@ -72,9 +72,6 @@ export const SearchPlantPreparation = () => {
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
-  const data  = useAppSelector((state)=>state.searchReplacement.productAdditives
-  )
-  console.log("verify",data)
   const { count, rows } = useAppSelector(
     (state) => state.searchReplacement.searchedPlantPreparationData
   );
