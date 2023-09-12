@@ -4388,14 +4388,14 @@ label.disabled {
 
 .chatBlock-container {
   float: right;
-  width: 700px;
+  width: 850px;
   overflow: hidden !important;
   position: fixed;
   right: 20px;
   top: auto;
   left: auto;
   bottom: 20px;
-  height: 600px;
+  height: 650px;
   transition: all 0.6s ease 0s;
 }
 .chatBlock-container.chatMaximize{
@@ -4428,6 +4428,9 @@ label.disabled {
   top:0px;
   position:absolute;   
   z-index:9999; 
+  background: #f5f7fb;
+  text-align: right;
+  padding:2px 5px 3px;
 }
 .chatBlock-container .modal-dialog .modal-content .top-action-btn li{
   float:left;  
@@ -4496,7 +4499,7 @@ label.disabled {
   position: relative;
   box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
   background: #f5f7fb;
-  width: 260px;
+  width:325px;
 }
 
 .chatBlock-container .chat-Listing-block .modal-header {
@@ -4984,6 +4987,8 @@ label.disabled {
   transition: all 0.6s ease 0s;
   position: relative;
   width: 100%;
+  display: flex;
+  flex-flow: column;
 }
 
 .chatBlock-container .chat-detail-container.showChat-Box {
@@ -4994,7 +4999,7 @@ label.disabled {
 .chatBlock-container .chat-detail-container .chating-header {
   float: left;
   width: 100%;
-  margin-top: 0px;
+  margin-top: 27px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5158,6 +5163,9 @@ label.disabled {
   margin-top: 16px;
   position: relative;
   padding: 0 30px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
 }
 
 .chatBlock-container
@@ -5166,14 +5174,9 @@ label.disabled {
   .converstion-listing {
   margin: 0px;
   padding: 0px;
-  width: 100%;
-  overflow: auto;
-  height: 350px;
+  width: 100%;  
   display: flex;
-  flex-flow: column;
-  position: absolute;
-  right: 0;
-  padding: 0 15px;
+  flex-flow: column;  
 }
 
 .chatBlock-container
@@ -5818,12 +5821,11 @@ label.disabled {
 }
 
 .chatBlock-container .chat-detail-container .type_msg {
-  position: absolute;
-  bottom: 0px;
   margin-top: 0;
   float: left;
-  width: 98%;
+  width:100%;
   z-index: 99999;
+  position:relative; 
 }
 
 /*.chatBlock-container .chat-detail-container .type_msg textarea {
