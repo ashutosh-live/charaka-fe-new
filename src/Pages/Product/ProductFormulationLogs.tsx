@@ -49,7 +49,7 @@ import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
-import { CONFIRMATION_BOX } from '../../components/DialogComponents';
+import { CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents';
 import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
 import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
@@ -832,12 +832,39 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
+      if( ['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension))
+      {
+        openCropper(files[0]);
+      }else{
       setState((prevState) => ({
         ...prevState,
         newDocuments: [...prevState.newDocuments, ...fileData],
         documentsError: '',
       }));
+      }
     }
+  };
+  const openCropper = (file: File) => {
+    dispatch(
+      openDialog({
+        config: CROP_IMAGE,
+        options: {
+          image: file,
+          aspectRatio: 1,
+          enableZoom: true,
+          submit: setProductFormualationImage,
+        },
+      })
+    );
+  };
+  
+  const setProductFormualationImage = (file: File) => {
+    const converFile = [file];
+  setState((prevState) => ({
+        ...prevState,
+        newDocuments: [...prevState.newDocuments, ...converFile],
+        documentsError: '',
+      }));
   };
 
   const prepardListOption = Array.from(
