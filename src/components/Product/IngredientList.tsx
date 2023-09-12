@@ -25,7 +25,7 @@ import * as Images from '../../assets/images';
 import { Tooltip } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Camelize, encrypt, matchWords } from '../../helper';
-import { Link, useNavigate,useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ProductTeamMembers } from '../../slices/productTeamMembers';
 
 interface IObjectKeys {
@@ -50,9 +50,9 @@ interface IngredientProps extends IngredientInterface {
   selectedIngredient: number[];
   handleFeedbackModel: (ingredientName: string) => void;
   projectSettingsFlag: boolean;
-  plant_extraction_id:number;
-  is_plant_linked : number,
-  linkPlantPrepration :(productId:number,additiveId: number, additive_name: string ,isPlantLinked:number) => void;
+  plant_extraction_id: number;
+  is_plant_linked: number,
+  linkPlantPrepration: (productId: number, additiveId: number, additive_name: string, isPlantLinked: number) => void;
   plants_extraction: PlantInfo | null
 }
 
@@ -74,7 +74,7 @@ interface IngredientListInterface extends IObjectKeys {
 }
 
 export const IngredientList = (props: IngredientListProps) => {
-  const { title, searchAvailable, productId, limit, className, projectSettingsFlag, productTeamMemberData} = props;
+  const { title, searchAvailable, productId, limit, className, projectSettingsFlag, productTeamMemberData } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const animalBasedKeywords: string[] = ["Milk", "Cream", "Butter", "Cow"];
@@ -174,25 +174,25 @@ export const IngredientList = (props: IngredientListProps) => {
       })
     );
   };
- 
-  const linkPlantPrepration= async(productId:number,additiveId: number, additive_name: string ,isPlantLinked:number)=>{
+
+  const linkPlantPrepration = async (productId: number, additiveId: number, additive_name: string, isPlantLinked: number) => {
     await dispatch(startAnimation());
     await dispatch(
-     linkProductIngredient({
-     additive_name,
-      additiveId,
-   productId: productId,
-   isPlantLinked
-  })
-   );
-   await dispatch(
-    getProduct(productId)
-  );
-  await dispatch(GetProductFormulations(productId))
-   await dispatch(stopAnimation());
+      linkProductIngredient({
+        additive_name,
+        additiveId,
+        productId: productId,
+        isPlantLinked
+      })
+    );
+    await dispatch(
+      getProduct(productId)
+    );
+    await dispatch(GetProductFormulations(productId))
+    await dispatch(stopAnimation());
 
-}
- 
+  }
+
   const toggleSelectedIngredient = (id: number) => {
     let { selectedIngredient } = state;
     const included = selectedIngredient.includes(id);
@@ -236,21 +236,20 @@ export const IngredientList = (props: IngredientListProps) => {
       }));
     } else {
       navigate(
-        `/searchReplacement/${
-          productId}?selected=${state.selectedIngredient.join(',')}`
+        `/searchReplacement/${productId}?selected=${state.selectedIngredient.join(',')}`
       );
     }
   };
 
-  const handleFeedbackModel = (ingredientName: string)=>{
+  const handleFeedbackModel = (ingredientName: string) => {
     dispatch(
       openDialog({
         config: ADD_FEEDBACK,
         options: {
           ingredientName: ingredientName,
           submit: async (data: any) => {
-             await dispatch(saveFeedback(data))
-             closeDialogBox();
+            await dispatch(saveFeedback(data))
+            closeDialogBox();
           }
         },
       })
@@ -266,7 +265,7 @@ export const IngredientList = (props: IngredientListProps) => {
   }
 
   const currentUserProduct = ((currentUser && currentUser.id === state.userProductId) || ((productTeamMemberData && productTeamMemberData.length) ? productTeamMemberData.filter((obj) => obj.user_id === (currentUser && currentUser.id)) : false));
-    
+
   return (
     <>
       <div className={className ?? ''}>
@@ -337,36 +336,36 @@ export const IngredientList = (props: IngredientListProps) => {
               </thead>
               <tbody>
                 {ingredientData && ingredientData.length > 0 ? (
-                    _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
-                      // if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
-                      //   ingredient = {...ingredient,
-                      //     additive:{...ingredient?.additive, is_animal_based: 1}
-                      //   }
-                      //   return <RenderIngredient
-                      //   key={index}
-                      //   currentUserProduct={currentUserProduct}
-                      //   selectedIngredient={state.selectedIngredient}
-                      //   toggleCheckBox={toggleSelectedIngredient}
-                      //   deleteIngredient={openDeleteIngredientModal}
-                      //   editIngredient={openEditIngredientModal}
-                      //   handleFeedbackModel={handleFeedbackModel}
-                      //   {...ingredient}
-                      // />
-                      // } else {
-                        return <RenderIngredient
-                        key={index}
-                        currentUserProduct={currentUserProduct}
-                        selectedIngredient={state.selectedIngredient}
-                        toggleCheckBox={toggleSelectedIngredient}
-                        deleteIngredient={openDeleteIngredientModal}
-                        editIngredient={openEditIngredientModal}
-                        handleFeedbackModel={handleFeedbackModel}
-                        linkPlantPrepration={linkPlantPrepration}
-                        projectSettingsFlag={projectSettingsFlag}
-                        {...ingredient}
-                      />
-                      // }
-                    }
+                  _.map(ingredientData, (ingredient: IngredientInterface, index: number) => {
+                    // if(matchWords(ingredient.additive_name, animalBasedKeywords).length > 0){
+                    //   ingredient = {...ingredient,
+                    //     additive:{...ingredient?.additive, is_animal_based: 1}
+                    //   }
+                    //   return <RenderIngredient
+                    //   key={index}
+                    //   currentUserProduct={currentUserProduct}
+                    //   selectedIngredient={state.selectedIngredient}
+                    //   toggleCheckBox={toggleSelectedIngredient}
+                    //   deleteIngredient={openDeleteIngredientModal}
+                    //   editIngredient={openEditIngredientModal}
+                    //   handleFeedbackModel={handleFeedbackModel}
+                    //   {...ingredient}
+                    // />
+                    // } else {
+                    return <RenderIngredient
+                      key={index}
+                      currentUserProduct={currentUserProduct}
+                      selectedIngredient={state.selectedIngredient}
+                      toggleCheckBox={toggleSelectedIngredient}
+                      deleteIngredient={openDeleteIngredientModal}
+                      editIngredient={openEditIngredientModal}
+                      handleFeedbackModel={handleFeedbackModel}
+                      linkPlantPrepration={linkPlantPrepration}
+                      projectSettingsFlag={projectSettingsFlag}
+                      {...ingredient}
+                    />
+                    // }
+                  }
                   )
                 ) : (
                   <>
@@ -388,53 +387,53 @@ export const IngredientList = (props: IngredientListProps) => {
             </table>
           </div>
 
-      <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
-        {totalIngredient > 0 && (
-          <>
-            {state.showMore && limit && totalIngredient > limit ? (
+          <div className="d-flex mt-2 d-flex justify-content-end align-items-center flex-wrap">
+            {totalIngredient > 0 && (
               <>
-                <button
-                  className="btn-primary ms-3"
-                  onClick={() => toggleValue('showMore')}
-                >
-                  Show More
-                </button>
-              </>
-            ) : (
-              <>
-                {!!limit && totalIngredient && totalIngredient > limit && (
-                  <button
-                    className="btn-outline ms-3 mb-2"
-                    onClick={() => toggleValue('showMore')}
-                  >
-                    Cancel
-                  </button>
-                )}
-                {searchAvailable && currentUserProduct && (
+                {state.showMore && limit && totalIngredient > limit ? (
                   <>
-                    {!(state.selectedIngredient.length > 0) ? (
-                      <Tooltip
-                        title={'Select atleast one ingredient from list'}
-                      >
-                        <span className="btn-primary ms-3 mb-2 gray-disabled">
-                          Search Plant Replacement
-                        </span>
-                      </Tooltip>
-                    ) : (
+                    <button
+                      className="btn-primary ms-3"
+                      onClick={() => toggleValue('showMore')}
+                    >
+                      Show More
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {!!limit && totalIngredient && totalIngredient > limit && (
                       <button
-                        className="btn-primary ms-3 mb-2"
-                        onClick={searchReplacement}
+                        className="btn-outline ms-3 mb-2"
+                        onClick={() => toggleValue('showMore')}
                       >
-                        Search Plant Replacement
+                        Cancel
                       </button>
+                    )}
+                    {searchAvailable && currentUserProduct && (
+                      <>
+                        {!(state.selectedIngredient.length > 0) ? (
+                          <Tooltip
+                            title={'Select atleast one ingredient from list'}
+                          >
+                            <span className="btn-primary ms-3 mb-2 gray-disabled">
+                              Search Plant Replacement
+                            </span>
+                          </Tooltip>
+                        ) : (
+                          <button
+                            className="btn-primary ms-3 mb-2"
+                            onClick={searchReplacement}
+                          >
+                            Search Plant Replacement
+                          </button>
+                        )}
+                      </>
                     )}
                   </>
                 )}
               </>
             )}
-          </>
-        )}
-      </div>
+          </div>
         </div>
       </div>
     </>
@@ -461,26 +460,33 @@ const RenderIngredient = (props: IngredientProps) => {
     is_plant_linked,
     plants_extraction
   } = props;
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
   const productId = +params.product_id;
 
-  const handleSupClick = () => {
-    navigate(`/ingredientReplacementlist/${productId}/${id}`)
+  const handleSupClick = (user_product_additive_id: number, additive_name: string) => {
+    navigate(`/searchPlantPreparation/${productId}`, { state: { user_product_additive_id, additive_name, plant_extraction_id } })
   };
 
-  const plantPreparationRemove= async(additiveId:number,additive_name:string)=>{
-    const plantPreparation =1
-    linkPlantPrepration(   
-      productId,
-      additiveId,
-     additive_name,
-     plantPreparation,
-     
-    )
+  const plantPreparationRemove = async (user_product_additive_id: number, additive_name: string) => {
+    await dispatch(startAnimation());
+    await dispatch(
+      linkProductIngredient({
+        productAdditiveId: user_product_additive_id,
+        additive_name,
+        productId: productId,
+        isPlantLinked: 0
+      })
+    );
+    await dispatch(
+      getProduct(productId)
+    );
+    await dispatch(GetProductFormulations(productId))
+    await dispatch(stopAnimation());
   }
   return (
-  <tr>
+    <tr>
       <td >
         <div className="form-check">
           {currentUserProduct && isExistInDB && !additive?.is_ultraprocessed && (
@@ -494,33 +500,33 @@ const RenderIngredient = (props: IngredientProps) => {
             />
           )}
           <label
-            className={`align-items-center d-flex form-check-label ${
-              className ?? ''
-            } ${!isExistInDB ? 'orange' : ''}`}
+            className={`align-items-center d-flex form-check-label ${className ?? ''
+              } ${!isExistInDB ? 'orange' : ''}`}
           >
             <span className={`
-            ${isExistInDB ? 
-            ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ? 
-            "ingredient-list-pink":
-            (!additive?.is_animal_based && additive?.is_ultraprocessed) ? 
-            "ingredient-list-blue" :
-            "ingredient-list-black" : 
-            !(additive?.is_animal_based && additive?.is_ultraprocessed) ? 
-            "ingredient-list-green": "ingredient-list-green"}
+            ${isExistInDB ?
+                ((additive?.is_animal_based && additive?.is_ultraprocessed) || (additive?.is_animal_based && !additive?.is_ultraprocessed)) ?
+                  "ingredient-list-pink" :
+                  (!additive?.is_animal_based && additive?.is_ultraprocessed) ?
+                    "ingredient-list-blue" :
+                    "ingredient-list-black" :
+                !(additive?.is_animal_based && additive?.is_ultraprocessed) ?
+                  "ingredient-list-green" : "ingredient-list-green"}
             text-capitalize ingredient-name-span`}>
               {additive_name.toLowerCase()}
-              {!isExistInDB && !plant_extraction_id && !is_plant_linked? (
+              {!isExistInDB && !plant_extraction_id && is_plant_linked === null ? (
                 <>
-              <sup onClick={handleSupClick} className="sup-hover"><u>link plant preparation</u> </sup>
-              <sup><i className="fa fa-close cursor-pointer plantPreparationfafa" onClick={()=>plantPreparationRemove(id,additive_name)}></i></sup>
-              </>
-              ): ''}
+                  <sup onClick={() => { handleSupClick(id, additive_name) }} className="sup-hover"><u>link plant preparation</u> </sup>
+                  <sup><i className="fa fa-close cursor-pointer plantPreparationfafa" onClick={() => plantPreparationRemove(id, additive_name)}></i></sup>
+                </>
+              ) : ''}
             </span>
-            {(!isExistInDB && !is_plant_linked && !plants_extraction && !plants_extraction?.plant?.name) || plants_extraction && plants_extraction?.plant?.name ? (
-            <Tooltip title={plants_extraction?.plant?.name ? `Linked with plant preparation ${plants_extraction?.plant?.name}` : "Not available in our database"}>
-            <i className="ms-2 fa-solid fa-circle-info align-items-center" />
-           </Tooltip>
-             ) : null}
+            {!isExistInDB && (
+                    is_plant_linked === 0 ?'' :
+                    <Tooltip title={is_plant_linked ===1 && plants_extraction !== null && plants_extraction?.plant?.name !== undefined ? `Linked with plant preparation ${plants_extraction?.plant?.name}` : "Not available in our database"}>
+                    <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+                  </Tooltip>
+            )}
           </label>
         </div>
       </td>
@@ -531,13 +537,13 @@ const RenderIngredient = (props: IngredientProps) => {
       </td>
       <td>
         <div className='d-flex align-items-center'>{additive?.is_ultraprocessed ? 'Yes' : 'No'}
-      {
-        (additive?.is_ultraprocessed && additive?.utraprocessed_reason) ?
-        <Tooltip title={additive?.utraprocessed_reason||''}>
-        <i className="ms-2 fa-solid fa-circle-info align-items-center" />
-        </Tooltip> :''
-      }
-      </div>
+          {
+            (additive?.is_ultraprocessed && additive?.utraprocessed_reason) ?
+              <Tooltip title={additive?.utraprocessed_reason || ''}>
+                <i className="ms-2 fa-solid fa-circle-info align-items-center" />
+              </Tooltip> : ''
+          }
+        </div>
       </td>
       <td>{additive?.is_animal_based ? 'Yes' : 'No'}</td>
       {currentUserProduct && (
