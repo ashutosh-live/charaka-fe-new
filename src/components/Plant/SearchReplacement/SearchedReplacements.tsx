@@ -51,7 +51,7 @@ export const SearchedReplacements = (props: SearchedReplacementProps) => {
     loading
   } = props;
   
-  const [searchValue, setSearch] = useState<string>(searchIngredients);
+  const [searchValue, setSearch] = useState<string>('');
   const [timeout, setTimeoutEvent] = useState<any>();
    useEffect(()=>{
     if(searchIngredients !==undefined)
