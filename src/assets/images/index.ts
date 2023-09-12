@@ -107,6 +107,9 @@ import ChevronDown from './chevronDown.png';
 import ArrowWhiteSvg from './arrow-white.svg';
 import PlusPng from './plus.png';
 import MinusPng from './minus.png';
+import minimizeIcon from './minimizeIcon.png';
+import maximizeIcon from './maximizeIcon.png';
+import closechat from './closechat.png';
 
 
 
@@ -219,5 +222,8 @@ export {
   VideoFileSvg,
   ArrowWhiteSvg,
   MinusPng,
-  PlusPng
+  PlusPng,
+  maximizeIcon,
+  minimizeIcon,
+  closechat,
 };

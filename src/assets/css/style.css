@@ -17,10 +17,6 @@ body {
 }
 
 .pointer-events-none {
-  pointer-events: none;
-}
-
-a.view-all {
   margin-top: 5px;
 }
 
@@ -45,6 +41,10 @@ a.view-all {
 .loading-overlay img {
   opacity: 1 !important;
   width: 100px;
+  pointer-events: none;
+}
+
+a.view-all {
   height: 100px;
 }
 
@@ -4396,8 +4396,20 @@ label.disabled {
   left: auto;
   bottom: 20px;
   height: 600px;
+  transition: all 0.6s ease 0s;
 }
-
+.chatBlock-container.chatMaximize{
+  float: right;
+  width: 100%;
+  overflow: hidden !important;
+  position: fixed;
+  right: 0;
+  top: auto;
+  left: auto;
+  bottom: 0;
+  height: 100%;
+  transition: all 0.6s ease 0s;
+}
 .chatBlock-container .modal-dialog {
   width: 100%;
   max-width: 100%;
@@ -4411,12 +4423,45 @@ label.disabled {
   border-radius: 0px;
   height: 100%;
 }
-
-.chatBlock-container .modal-dialog .modal-content .btn-close {
-  right: 10px;
-  top: 5px;
+.chatBlock-container .modal-dialog .modal-content .top-action-btn{
+  right:0px;
+  top:0px;
+  position:absolute;   
+  z-index:9999; 
 }
-
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li{
+  float:left;  
+  line-height: 14px;
+  padding:4px 8px; 
+  cursor:pointer; 
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li span{
+  display:inline-block; 
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li span img{
+  width:14px;  
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li span img.imgFirst{
+  display:inline-block;
+  opacity:1; 
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li span img.imgHover{
+  display:none;
+  opacity:0;  
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li.active span img.imgFirst{
+  display:none;
+  opacity:0;  
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li.active span img.imgHover{
+  display:inline-block;
+  opacity:1;   
+}
+.chatBlock-container .modal-dialog .modal-content .top-action-btn li .btn-close{
+  position:static; 
+  width:auto;
+  height:auto;   
+}
 .chatBlock-container .modal-dialog .modal-content .btn-close:focus {
   box-shadow: none;
   -webkit-box-shadow: none;

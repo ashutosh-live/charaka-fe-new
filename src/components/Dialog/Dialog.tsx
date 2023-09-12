@@ -43,14 +43,26 @@ const Dialog = (props: any) => {
       >
         <div className="modal-dialog">
           <div className="modal-content">
-            <button
-              type="button"
-              className="btn-close"
-              onClick={() => close()}
-              aria-label="Close"
-            >
-              <img src={Images.CrossGraySvg} />
-            </button>
+              <ul className="top-action-btn">
+                <li>
+                  <span>
+                    <img src={Images.minimizeIcon} className="imgFirst" alt="" />
+                    <img src={Images.maximizeIcon} className="imgHover" alt="" />
+                  </span>
+                </li>
+                <li>
+                    <span>
+                      <button
+                        type="button"
+                        className="btn-close"
+                        onClick={() => close()}
+                        aria-label="Close"
+                      >
+                        <img src={Images.closechat} />
+                      </button>
+                    </span>  
+                </li>          
+              </ul>  
             <div className="modal-body">
               <DialogComponent close={close} {...otherProps} />
             </div>
