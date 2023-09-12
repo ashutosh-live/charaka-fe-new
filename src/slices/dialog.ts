@@ -28,10 +28,8 @@ export const dialogSlice = createSlice({
         ...action.payload.config,
         ...action.payload.options,
       };
-      console.log(state.properties);
     },
     closeDialog: (state) => {
-      console.log(state.properties);
       state.open = false;
       state.properties = null;
     },

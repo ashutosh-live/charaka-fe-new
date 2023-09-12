@@ -46,10 +46,10 @@ export interface EditIngredientInterface {
 }
 export interface LinkIngredientInterface {
   productId: number;
-  additiveId: number;
   additive_name: string;
   plant_extraction_id?:number;
-  isPlantLinked?:number
+  isPlantLinked?:number;
+  productAdditiveId?:number
 }
 
 interface IngredientState {
@@ -204,17 +204,18 @@ export const updateIngredients =
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-      const { id } = updateIngredientsData;
-      const ingredientData = convertToIngredientArray(response.data);
-      dispatch(
-        editIngredient({
-          id: id,
-          ingredient: ingredientData && ingredientData[0],
-        })
-      );
-      dispatch(
-        pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
-      );
+       const { isPlantLinked }=updateIngredientsData;
+       if(isPlantLinked === 0)
+       {
+        dispatch(
+          pushAlertMessage({ message: 'ingredient.update', type: 'success' })
+        );
+       }else{
+        dispatch(
+          pushAlertMessage({ message: 'linkplantpreparation.updated', type: 'success' })
+        );
+       }
+   
       return true;
     }
   };
