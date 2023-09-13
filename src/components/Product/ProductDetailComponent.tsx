@@ -268,12 +268,6 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
               </button>
             </div>
           )}
-          {/* {
-            !showButtons
-            ?(
-          <button onClick={()=>handleNextFormulation(productFormulationList,Number(currentFormulationId))}>Button <i className='fas fa-angle-right'></i></button>
-            ):''
-          } */}
         </div>
       </div>
     </>
