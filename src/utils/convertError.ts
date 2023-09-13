@@ -91,6 +91,7 @@ const errors = {
   'objective.length':'Objective cannot be smaller than 20 characters',
   'formulationObjective.length':'Objective cannot be smaller than 20 characters',
   'inference.length':'Inference is required',
+  'ingredient.update': 'Plant preparation cancelled successfully.',
 
 };
 
