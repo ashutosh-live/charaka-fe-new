@@ -280,6 +280,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
               </button>
             </div>
           )}
+
         </div>
       </div>
     </>
