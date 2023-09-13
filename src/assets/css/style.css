@@ -7792,8 +7792,13 @@ label {
 
 
 
-
-
+.previousFormulation:hover{
+  background-color: #5e8e22;
+  color:white;
+}
+.previousFormulation{
+  border-radius: 50px
+}
 
 
 
