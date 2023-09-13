@@ -9,34 +9,37 @@ import { ADD_PRODUCT_SENSORY_TRIAL } from "../DialogComponents";
 export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any>, formulationId: number,workFlowStatus:string}) => {
     const { productFormulationTrialList, formulationId ,workFlowStatus} = props;
     const dispatch = useAppDispatch();
-    const handleEdit = (index: number, configSettings: any) => {
-        dispatch(getSensoryTrialForEdit(productFormulationTrialList[index]))
-        dispatch(
-          openDialog({
-            config: configSettings,
-            options: {
-              formulationId,
-              className: 'sensoryForm',
+
+    // const handleEdit = (index: number, configSettings: any) => {
+    //     dispatch(getSensoryTrialForEdit(productFormulationTrialList[index]))
+    //     dispatch(
+    //       openDialog({
+    //         config: configSettings,
+    //         options: {
+    //           formulationId,
+    //           className: 'sensoryForm',
               
-            },
-          })
-        );
-    }
-    const handleDelete = (formulationTrialId: number) => {
-        dispatch(
-          openDialog({
-            config: CONFIRMATION_BOX,
-            options: {
-              confirmationText: `Are you sure you want to delete?`,
-              submit: async () => {
-                dispatch(deleteFormulationTrial([formulationTrialId], async () => {
-                    await dispatch(getTrialByFormulationId(formulationId))
-                }));
-              },
-            },
-          })
-        );
-      };
+    //         },
+    //       })
+    //     );
+    // }
+    // const handleDelete = (formulationTrialId: number) => {
+    //     dispatch(
+    //       openDialog({
+    //         config: CONFIRMATION_BOX,
+    //         options: {
+    //           confirmationText: `Are you sure you want to delete?`,
+    //           submit: async () => {
+    //             dispatch(deleteFormulationTrial([formulationTrialId], async () => {
+    //                 await dispatch(getTrialByFormulationId(formulationId))
+    //             }));
+    //           },
+    //         },
+    //       })
+    //     );
+    //   };
+
+
       // EDIT_PRODUCT_FORMULATION, clickedGroup
       const openAddTrialModal = (
         configSettings: any,
@@ -71,12 +74,12 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
               <th>
                   S.no
               </th>
-              <th>KPI</th>
-              <th>KPI Value</th>
+              {/* <th>KPI</th>
+              <th>KPI Value</th> */}
               <th>Evaluated By</th>
-              <th>Username (external only)</th>
+              {/* <th>Username (external only)</th> */}
               <th>Date</th>
-              <th>Actions</th>
+              {/* <th>Actions</th> */}
             </tr>
           </thead>
 
@@ -90,22 +93,23 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                       <td scope="col">
                         {index + 1}
                       </td>
-                      <td scope="col">
+                      {/* <td scope="col">
                         {val.sensory_evaluation_kpi}
                       </td>
                       <td scope="col">
                         {val.sensory_evaluation_kpi_value}
-                      </td>
+                      </td> */}
                       <td scope="col">
                         {val.first_name ? val.first_name +' '+ (val.last_name || '') : '-'}
                       </td>
-                      <td scope="col">
+
+                      {/* <td scope="col">
                         {val.sensory_evaluation_kpi_user_name || '-'} 
-                      </td>
+                      </td> */}
                       <td scope="col">
                         {val.assessment_date && new Date(val.assessment_date).toISOString().substring(0, 10)} 
                       </td>                
-                      <td colSpan={2} scope="col" >
+                      {/* <td colSpan={2} scope="col" >
                     
                         <Link
                           className="tableBtn cursor-pointer"
@@ -132,7 +136,7 @@ export const SensoryTrialTable = (props: {productFormulationTrialList: Array<any
                             }
                           />
                         </Link>
-                      </td>
+                      </td> */}
                     </tr>
                   })
                 }
