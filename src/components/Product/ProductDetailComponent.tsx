@@ -165,7 +165,6 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const closeDialogBox = () => {
     dispatch(closeDialog());
   };
-  
   const handlePreviousFormulation = (data: any, currentFormulationId: number) => {
     try {
       const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
