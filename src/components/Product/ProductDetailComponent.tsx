@@ -165,16 +165,24 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const closeDialogBox = () => {
     dispatch(closeDialog());
   };
+  
   const handlePreviousFormulation = (data: any, currentFormulationId: number) => {
-    const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
-    const previousIndex = currentIndex - 1;
-    if (previousIndex >= 0) {
-      const previousFormulationId = data[previousIndex].formulationId;
-      navigate(`/productFormulationLog/${currentProductId}/${previousFormulationId}`)
-      window.location.reload();
+    try {
+      const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
+      const previousIndex = currentIndex - 1;
+      if (previousIndex >= 0) {
+        const previousFormulationId = data[previousIndex].formulationId;
+        navigate(`/productFormulationLog/${currentProductId}/${previousFormulationId}`);
+        if(window !== undefined)
+          window.location.reload();
+      }
+      
+    } catch (error) {
+      // console.log(error)
     }
   }
   const handleNextFormulation = (data: any, currentFormulationId: number) => {
+   try {
     const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
 
     const nextIndex = currentIndex + 1;
@@ -182,13 +190,17 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     if (nextIndex >= 0 && nextIndex < data.length) {
       const nextFormulationId = data[nextIndex].formulationId;
       navigate(`/productFormulationLog/${currentProductId}/${nextFormulationId}`)
+      if(window !== undefined)
       window.location.reload();
     }
+   } catch (error) {
+        // console.log(error)
+   }
 
   }
-  const currentIndex = productFormulationList.findIndex((item: any) => item.formulationId == currentFormulationId);
-  const previousIndex = currentIndex - 1;
-  const nextIndex = currentIndex + 1;
+  const currentIndex = productFormulationList && productFormulationList.findIndex((item: any) => item.formulationId == currentFormulationId);
+  const previousIndex =  currentIndex - 1;
+  const nextIndex =  currentIndex + 1;
   return (
     <>
       <div className="row">
