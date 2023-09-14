@@ -3,30 +3,28 @@ import { ReturnData, ReturnError } from './index';
 import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter } from '../slices';
 
 
-const generateQueryParams = (params:getProductFormulationFilter) => {
+const generateQueryParams = (params: getProductFormulationFilter) => {
   const queryParams = [];
-  
+
   if (params.start_date && params.end_date) {
-      queryParams.push(`start_date=${params.start_date}&end_date=${params.end_date}`);
+    queryParams.push(`start_date=${params.start_date}&end_date=${params.end_date}`);
   }
 
   if (params.formulation_name) {
-      queryParams.push(`formulation_name=${params.formulation_name}`);
+    queryParams.push(`formulation_name=${params.formulation_name}`);
   }
 
   if (params.tags) {
-      queryParams.push(`tags=${params.tags}`);
+    queryParams.push(`tags=${params.tags}`);
   }
 
-  if ([0,1].includes(params.formulation_result as number)) {
-      queryParams.push(`formulation_result=${params.formulation_result}`);
+  if ([0, 1].includes(params.formulation_result as number)) {
+    queryParams.push(`formulation_result=${params.formulation_result}`);
   }
-  if( params.kpiName && [0,1].includes(params.kpiResult as number) )
-  {
+  if (params.kpiName && [0, 1].includes(params.kpiResult as number)) {
     queryParams.push(`kpi_name=${params.kpiName}&kpi_result=${params.kpiResult}`);
   }
-  if(params.sortOrder && params.sortKey)
-  {
+  if (params.sortOrder && params.sortKey) {
     queryParams.push(`sortOrder=${params.sortOrder}&sortKey=${params.sortKey}`);
   }
   return queryParams.join('&');
@@ -53,7 +51,7 @@ export const GetSearchReplacementTagsData = async (
     .catch(ReturnError);
 };
 
-export const GetPlantPreparationReplacementData= async (
+export const GetPlantPreparationReplacementData = async (
   productId: number,
   queryParams: PlantPreparationQueryInterface
 ) => {
@@ -186,7 +184,7 @@ export const AddDuplicateProductFormulation = async (
 ) => {
   return API.post(
     `products/${productId}/create-duplicate-product-formulation`,
-    {formulationIds}
+    { formulationIds }
   )
     .then((response) => response.data)
     .then(ReturnData)
@@ -222,10 +220,10 @@ export const GetReplacementGroupLog = async (
 };
 
 
-export const GetProductFormulations = async (productId: number,filters?:getProductFormulationFilter) => {
-const queryParams = filters&& Object.keys(filters) ? generateQueryParams(filters) : '' ;
-const filterData = queryParams ? `?${queryParams}` : '';
-return API.get(`products/${productId}/get-product-formulation${filterData}`)
+export const GetProductFormulations = async (productId: number, filters?: getProductFormulationFilter) => {
+  const queryParams = filters && Object.keys(filters) ? generateQueryParams(filters) : '';
+  const filterData = queryParams ? `?${queryParams}` : '';
+  return API.get(`products/${productId}/get-product-formulation${filterData}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
@@ -294,11 +292,11 @@ export const GetProductFormulationById = async (
     .catch(ReturnError);
 };
 export const productWorkflowstatus = async (
-  productId:number,
-  productFormulationId:number,
-  data:any
+  productId: number,
+  productFormulationId: number,
+  data: any
 ) => {
- 
+
   return API.put(
     `/products/${productId}/product-formulation-workflow-status-add/${productFormulationId}`,
     data
@@ -308,11 +306,11 @@ export const productWorkflowstatus = async (
     .catch(ReturnError);
 };
 export const deleteProductFormulationKPI = async (
-  productId:number,
-  formulationId:number,
-  formulationKpiId:number,
+  productId: number,
+  formulationId: number,
+  formulationKpiId: number,
 ) => {
- 
+
   return API.delete(
     `/products/${productId}/delete-product-formulation/${formulationId}/kpi/${formulationKpiId}`)
     .then((response) => response.data)
@@ -343,6 +341,13 @@ export const CreateComparedFormulations = async (
     `products/${productId}/create-compared-formulation`,
     {formulationIds,comparedFormulations}
   )
+  }
+  
+export const searchPlantPreparationByKeyword = async (
+  productId: number,
+  queryParams: PlantPreparationQueryInterface
+) => {
+  return API.get(`products/${productId}/search-plant-preparation?keyword=${queryParams.keyword}`)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

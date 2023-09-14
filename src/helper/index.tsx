@@ -7,3 +7,4 @@ export * from './SearchReplacementHelper';
 export * from './Encryption';
 export * from './NavigationHelper';
 export * from './Ocr';
+export * from './ProductPreparationsAndReplacementsHelpers';

@@ -21,12 +21,12 @@ import {
   PlantDetail,
   ReplacementDetail,
   Plants,
+  SearchPlantPreparation,
 } from './Pages/Plant';
 import { ChangePassword, EditProfile } from './Pages/User';
 import { Additives } from './Pages/Additives';
 import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
 import Reports from './Pages/Reports/Reports';
-import { IngredientReplacementList } from './Pages/Plant/IngrediantReplacementList';
 import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
 
 const App = () => (
@@ -66,8 +66,8 @@ const App = () => (
         element={<SearchReplacement/>}
       />
        <Route
-        path="/ingredientReplacementlist/:product_id/:additive_id"
-        element={<IngredientReplacementList/>}
+        path="/searchPlantPreparation/:product_id"
+        element={<SearchPlantPreparation/>}
       />
       <Route
         path="/searchReplacement/:product_id/detail/:plant_replacement_id"

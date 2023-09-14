@@ -1929,7 +1929,7 @@ a.backBtn.hover-effect:hover {
 }
 
 .searchResults {
-  padding: 50px 0;
+  padding: 20px 0;
 }
 
 .searchCardBox {
@@ -7026,7 +7026,7 @@ label.disabled {
   z-index: 99;
   margin-bottom: -55px;
   margin-left: auto;
-  max-width: 235px;
+  max-width: 190px;
 }
 .opacity-0 {
   opacity: 0;
@@ -7970,8 +7970,13 @@ button.btn.inactive.comparebutton {
 
 
 
-
-
+.previousFormulation:hover{
+  background-color: #5e8e22;
+  color:white;
+}
+.previousFormulation{
+  border-radius: 50px
+}
 
 
 
