@@ -121,6 +121,21 @@ export const UploadedDocFile = (props: any) => {
   type = type;
   fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
   fileType = fileType[fileType.length - 1];
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  
+  const handleImageClick = (image:any) => {
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
+      setPreviewImage(image);
+      setIsImageModalOpen(true);
+     
+    } 
+  };
+  const closeImageModal = () => {
+    setIsImageModalOpen(false);
+    setPreviewImage(null);
+  
+  };
 
   return (
     <>
@@ -138,7 +153,10 @@ export const UploadedDocFile = (props: any) => {
                   <S3ProductFormulationImage
                     image={image}
                     src={Images.ImageFile}
-                    className="document-image"
+                    className="document-image cursor-pointer"
+                    onClick={() => {
+                      handleImageClick(image);
+                    }}
                   />
                 ) : (
                   <ProductFormulationImage
@@ -157,7 +175,41 @@ export const UploadedDocFile = (props: any) => {
           </div>
           <span className="file-name">{fileName}</span>
         </div>
-      </div>}
+      </div>
+      }
+        {isImageModalOpen && previewImage && (
+            <div
+              className="image-modal"
+              style={{
+                width:'100%',
+                height:'100vh',
+                padding:'30px',
+                position: 'fixed',
+                top: '0',
+                left: '0',
+                right: '0',
+                bottom: '0',
+                background: 'rgba(0, 0, 0, 0.8)',
+                display: isImageModalOpen ? 'flex' : 'none',
+                justifyContent: 'center',
+                alignItems: 'center',
+                zIndex: 999,
+              }}
+            
+            >
+             <div className='document-img-modal position-relative'>  
+             <S3ProductFormulationImage
+                image={image}
+                src={Images.ImageFile}
+                className="document-image-new"
+        
+              />
+              <button
+                onClick={closeImageModal}
+              > <img src= {Images.CloseWhiteIcon} alt="" /></button>
+              </div>
+            </div>
+          )}
     </>
   );
 };
