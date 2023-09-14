@@ -7585,9 +7585,7 @@ border: none;
 
 .inner-section #v-pills-tabContent {
   padding: 0;
-  /* width: calc(100% - 250px); */
-  width: 100%;
-
+  width: calc(100% - 180px);
 }
 
 .inner-section > .d-flex {
@@ -7821,7 +7819,7 @@ label {
 }
 
 .inner-section .head {
-  display: flex;
+  /* display: flex; */
   align-items: center;
   margin: 0 0 20px;
 }
@@ -7977,8 +7975,11 @@ button.btn.inactive.comparebutton {
 .previousFormulation{
   border-radius: 50px
 }
-
-
+.common-tb{
+  max-height: 600px;
+  overflow-x: auto;
+}
+.float-right{float:right;}
 
 
 

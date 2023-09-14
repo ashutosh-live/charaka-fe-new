@@ -546,9 +546,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
             <div className="compare-formulation">
-            <button className={`btn inactive`} type='button' onClick={handleCompare}
+                {
+                state.productFormuationGroupIds?.length ===2?
+                 <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
                    >compare formulations
-                       </button>
+                    </button>
+                  :
+                  <button className={`btn inactive comparebutton`} type='button' 
+                  disabled={state.productFormuationGroupIds?.length ==1}>compare formulations
+                   </button>
+              }
             </div>
             <button
               className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}

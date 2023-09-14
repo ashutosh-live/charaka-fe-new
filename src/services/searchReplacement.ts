@@ -332,15 +332,18 @@ export const ComparedFormulation = async (
 };
 
 
-export const CreateComparedFormulations = async (
+export const SaveComparedFormulations = async (
   productId: number,
   formulationIds: number[],
   comparedFormulations:string[]
 ) => {
   return API.post(
-    `products/${productId}/create-compared-formulation`,
+    `products/${productId}/save-compared-formulation`,
     {formulationIds,comparedFormulations}
-  )
+  ).then((response) => response.data)
+  .then(ReturnData)
+  .catch(ReturnError);
+  
   }
   
 export const searchPlantPreparationByKeyword = async (

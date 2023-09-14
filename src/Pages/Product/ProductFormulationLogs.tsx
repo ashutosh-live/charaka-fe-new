@@ -1128,6 +1128,7 @@ export const ProductFormulationLogs = () => {
                 <button className="nav-link" id="v-pills-sensory-evaluation-trails-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-trails" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-trails" aria-selected="false" onClick={handleGetSensoryEvaluationTrialsByProductId}><span>Sensory Evaluation Trials</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Edit Formulation</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false" onClick={handleGetProductFormulationLogs}><span>{state.productFormulationLogId && state.productFormulationData ? 'Edit Logs' : 'Add Logs'}</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                {/* <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false"><span>Activity logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button> */}
               </div>
 
               <div className="tab-content" id="v-pills-tabContent">
@@ -1196,6 +1197,40 @@ export const ProductFormulationLogs = () => {
                     toggleValue={toggleValue}
                   />
                 </div>
+                {/* <div className="tab-pane fade" id="v-pills-activity-logs" role="tabpanel" aria-labelledby="v-pills-activity-logs-tab" tabIndex={0}>
+                  <div className='w-100 mt-3'>
+                    <div className="additivesList">
+                      <h4>Activity log</h4>
+                      <div className="addTables table-responsive common-tb">
+                        <table className="table withoutStrips">
+                          <thead>
+                            <tr>
+                              <th>Id</th>
+                              <th>Old Status</th>
+                              <th>New Status</th>
+                              <th>Updated By</th>
+                            </tr>
+                          </thead>
+
+                          <tbody>
+                            <tr>
+                              <td>dfsdfasdf</td>
+                              <td>fgsdfg</td>
+                              <td>value3sdfasdfasdfasdfasdfasdfasdfas</td>
+                              <td>value3sdfasdfasdfasdf</td>
+                            </tr>
+                            <tr>
+                              <td>fgdfg</td>
+                              <td>fasdfa</td>
+                              <td>value3sdfasdfasdfasdfasdfasdfasdfas</td>
+                              <td>value3sdfasdfasdfasdf</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div> */}
               </div>
             </div>
           </div>

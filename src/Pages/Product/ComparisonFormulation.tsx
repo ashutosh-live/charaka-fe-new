@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { ComparedFormulations, CreateComparedformulation, startAnimation, stopAnimation } from '../../slices';
+import { ComparedFormulations, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
 import { Tooltip } from '@mui/material';
 
 
@@ -55,7 +55,7 @@ export const ComparisonFormulation = () => {
         percentage: null,
         kpi: null,
         image: null,
-        videos: null,
+        video: null,
     };
 
     const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
@@ -91,12 +91,14 @@ export const ComparisonFormulation = () => {
             return updatedCheckboxes;
         });
     };
-    const handleSubmit =async(e:any)=>{
+    const handleSubmit =async(e:React.MouseEvent<HTMLButtonElement>)=>{
         e.preventDefault()
         const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
-    dispatch(CreateComparedformulation(productId,formulationIds,comparedFormulations))
+    dispatch(SaveComparedformulation(productId,formulationIds,comparedFormulations))
 
     }
+    const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+
 
     return (
         <>
@@ -105,10 +107,20 @@ export const ComparisonFormulation = () => {
                     <div className="container-fluid">
                         <div className="inner-section comparision-sec">
                             <div className="head">
-                                <h2 className="mt-0">Compared Formulations</h2>
-                                <div className="formulation-list">
-                                    <ul>
-                                        <li>
+                                <div className='row'>
+                                    <div className='col-md-6 col-sm-12 col-lg-6'>
+                                        <h2 className="mt-0">Compared Formulations</h2>
+                                    </div>
+                                    <div className='col-md-6 col-sm-12 col-lg-6'>
+                                        <div className=''>
+                                            <div className="formulation-list float-right">
+                                            {/* <ul className="list-inline">
+  <li className="list-inline-item">Lorem ipsum</li>
+  <li className="list-inline-item">Phasellus iaculis</li>
+  <li className="list-inline-item">Nulla volutpat</li>
+</ul> */}
+                                                 <ul className="list-inline">
+                                        <li className="list-inline-item">
                                             <div className="inner-box">
                                                 <input type="checkbox" name="weight"
                                                     checked={checkboxes['weight'] !== null}
@@ -117,7 +129,7 @@ export const ComparisonFormulation = () => {
                                             </div>
 
                                         </li>
-                                        <li>
+                                        <li className="list-inline-item">
                                             <div className="inner-box">
                                                 <input type="checkbox" name="percentage"
                                                     checked={checkboxes['percentage'] !== null}
@@ -125,14 +137,14 @@ export const ComparisonFormulation = () => {
                                                 <label>percentage</label>
                                             </div>
                                         </li>
-                                        <li>
+                                        <li className="list-inline-item">
                                             <div className="inner-box">
                                                 <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
                                                     onChange={() => handleChange('kpi')} />
                                                 <label>KPI</label>
                                             </div>
                                         </li>
-                                        <li>
+                                        <li className="list-inline-item">
                                             <div className="inner-box">
                                                 <input type="checkbox" name="image"
                                                     checked={checkboxes['image'] !== null}
@@ -141,16 +153,19 @@ export const ComparisonFormulation = () => {
                                                 <label>images</label>
                                             </div>
                                         </li>
-                                        <li>
+                                        <li className="list-inline-item">
                                             <div className="inner-box">
-                                                <input type="checkbox" name="videos"
-                                                    checked={checkboxes['videos'] !== null}
-                                                    onChange={() => handleChange('videos')}
+                                                <input type="checkbox" name="video"
+                                                    checked={checkboxes['video'] !== null}
+                                                    onChange={() => handleChange('video')}
                                                 />
                                                 <label>videos</label>
                                             </div>
                                         </li>
-                                    </ul>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div className="">
@@ -217,7 +232,7 @@ export const ComparisonFormulation = () => {
                             </div>
 
                             <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                <button className="btn btn-primary save-btn" onClick={handleSubmit}>Save</button>
+                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length} onClick={handleSubmit}>Save</button>
                             </div>
 
                         </div>

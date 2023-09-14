@@ -1221,7 +1221,7 @@ async (dispatch: AppDispatch) => {
 };
 
 
-export const CreateComparedformulation =
+export const SaveComparedformulation =
 (
   productId: number,
   formulationIds: number[],
@@ -1229,7 +1229,7 @@ export const CreateComparedformulation =
   callback?: Function
 ) =>
 async (dispatch: AppDispatch) => {
-  const response: any = await SearchReplacementService.CreateComparedFormulations(
+  const response: any = await SearchReplacementService.SaveComparedFormulations(
     productId,
     formulationIds,
     comparedFormulations
