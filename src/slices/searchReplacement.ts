@@ -484,6 +484,24 @@ interface SearchedPlantPreparationsPayloadAction {
   rows: SearchedPlantPreparationInterface[];
   count: number;
 }
+export type CommonActiviyLogs = {
+  value: string | number;
+  label: string;
+}
+
+export interface ProductAllRowData{
+  id:number;
+  data: {
+    oldStatus: CommonActiviyLogs;
+    newStatus: CommonActiviyLogs;
+    updatedBy: CommonActiviyLogs;
+  };
+}
+export interface ProductFormulationsActivityLogs{
+  page: number;
+  totalResultCount: number;
+  rowList: ProductAllRowData[];
+}
 
 interface searchReplacementStateInterface {
   searchReplacements: SearchReplacementPayloadAction;
@@ -502,6 +520,7 @@ interface searchReplacementStateInterface {
     kpis: []
   },
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
+  productFormulationActivityLogs:ProductFormulationsActivityLogs
 }
 interface productWrokflowStatus {
   workflowStatus: string;
@@ -547,6 +566,11 @@ const initialState: searchReplacementStateInterface = {
     rows: [],
     count: 0,
   },
+  productFormulationActivityLogs:{
+    page: 0,
+    totalResultCount: 0,
+    rowList: []
+  }
 };
 
 export const searchReplacementSlice = createSlice({
@@ -662,6 +686,9 @@ export const searchReplacementSlice = createSlice({
         rows: action.payload.rows || [],
       };
     },
+    setProductFormulationActivityLogsData:(state,action)=>{
+      state.productFormulationActivityLogs = action.payload
+    }
   },
 });
 
@@ -747,7 +774,8 @@ export const {
   setProductFormulationList,
   setProductAdditivePicklist,
   setProductAdditive,
-  setSearchedPlantPreparationData
+  setSearchedPlantPreparationData,
+  setProductFormulationActivityLogsData
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1202,6 +1230,20 @@ export const getSearchedPlantPreparationData =
         dispatch(setSearchedPlantPreparationData(response.data));
         callback && callback(response);
       }
+    };
+
+    export const GetProductFormulationActivityLogs =
+  (productId:number ,productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      // const response: any =
+      //   await SearchReplacementService.GetProductFormulationById(
+      //     productFormulationId
+      //   );
+      if (response) {
+        dispatch(setProductFormulationActivityLogsData(response));
+        // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      }
+
     };
 
 export default searchReplacementSlice.reducer;
