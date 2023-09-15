@@ -246,6 +246,9 @@ export const PrivateLayout = () => {
               </div>
             </div>
             <div className="d-flex">
+              <button className='notifyg_icon me-3 btn position-relative'>
+                <p className='position-absolute'>9+</p>
+                <img className='' src={Images.GreenNotification}/></button>
               <div className="dropdown text-end ms-auto">
                 <Link
                   className="d-block link-dark text-decoration-none dropdown-toggle"
