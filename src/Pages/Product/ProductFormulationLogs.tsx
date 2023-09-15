@@ -1207,14 +1207,9 @@ export const ProductFormulationLogs = () => {
                     toggleValue={toggleValue}
                   />
                 </div>
-                {
-                  productFormulationActivityLogsData && productFormulationActivityLogsData.length >0 ?
+              
                  <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData}/>
-                  :
-                  <div className='mx-auto text-center'>
-                       No Activity Log Found!
-                      </div>
-                }
+                 
               </div>
             </div>
           </div>
