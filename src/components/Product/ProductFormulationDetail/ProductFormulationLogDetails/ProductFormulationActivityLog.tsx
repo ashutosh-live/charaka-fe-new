@@ -19,6 +19,7 @@ export const ProductFormulationAcitvityLogs = (props: {
                 return status || '-';
         }
     }
+    
     return <>
         <div className="tab-pane fade" id="v-pills-activity-logs" role="tabpanel" aria-labelledby="v-pills-activity-logs-tab" tabIndex={0}>
             <div className='w-100 mt-3'>
