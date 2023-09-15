@@ -47,9 +47,8 @@ export const ProductFormulationAcitvityLogs = (props: {
                                             <td>{statusUpdatedBy}</td>
                                         </tr>
                                     ))
-                                    :  <div className='mx-auto text-center'>
-                                    No Activity Log found!
-                              </div>
+                                    : 
+                                     ''
                                 }
                             </tbody>
                         </table>
