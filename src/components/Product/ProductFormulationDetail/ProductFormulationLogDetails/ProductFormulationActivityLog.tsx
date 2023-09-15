@@ -19,7 +19,7 @@ export const ProductFormulationAcitvityLogs = (props: {
                 return status || '-';
         }
     }
-    
+
     return <>
         <div className="tab-pane fade" id="v-pills-activity-logs" role="tabpanel" aria-labelledby="v-pills-activity-logs-tab" tabIndex={0}>
             <div className='w-100 mt-3'>
@@ -47,7 +47,9 @@ export const ProductFormulationAcitvityLogs = (props: {
                                             <td>{statusUpdatedBy}</td>
                                         </tr>
                                     ))
-                                    :'No Activity Logs Found!'
+                                    :  <div className='mx-auto text-center'>
+                                    No Activity Log found!
+                              </div>
                                 }
                             </tbody>
                         </table>
