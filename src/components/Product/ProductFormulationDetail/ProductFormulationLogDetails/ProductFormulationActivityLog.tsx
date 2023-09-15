@@ -37,7 +37,8 @@ export const ProductFormulationAcitvityLogs = (props: {
 
                             <tbody>
                                 {
-                                    productFormulationActivityLogsData?.length > 0 && productFormulationActivityLogsData.map(({ id, oldStatus, newStatus, statusUpdatedBy }) => (
+                                    productFormulationActivityLogsData?.length > 0 ?
+                                    productFormulationActivityLogsData && productFormulationActivityLogsData.map(({ id, oldStatus, newStatus, statusUpdatedBy }) => (
                                         <tr key={id}>
                                             <td>#{id}</td>
                                             <td>{getStatusLabel(oldStatus)}</td>
@@ -45,6 +46,7 @@ export const ProductFormulationAcitvityLogs = (props: {
                                             <td>{statusUpdatedBy}</td>
                                         </tr>
                                     ))
+                                    :'No Activity Logs Found!'
                                 }
                             </tbody>
                         </table>
