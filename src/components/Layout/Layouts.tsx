@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   AUTH_STATUS,
@@ -18,6 +18,7 @@ import * as Images from '../../assets/images';
 import { S3UserImage } from '../../helper';
 import { CHAT_POP_UP } from '../DialogComponents';
 import { io } from 'socket.io-client';
+import { getNotificationList } from '../../slices/notifications';
 
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -93,10 +94,15 @@ export const PrivateLayout = () => {
   const user = useAppSelector((state) => state.auth.userDetails);
   const location = useLocation();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const { notificationCount, socket, chatRoomList } = useAppSelector(
     (state) => state.chat
+  );
+
+  const { notificationList } = useAppSelector(
+    (state) => state.notifications
   );
 
   useEffect(() => {
@@ -128,6 +134,13 @@ export const PrivateLayout = () => {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
+
+  useEffect(() => {
+    async function getNotificationData() {
+      await dispatch(getNotificationList())
+    }
+    getNotificationData()
+  }, [])
 
   useEffect(() => {
     if (user) {
@@ -178,6 +191,12 @@ export const PrivateLayout = () => {
       })
     );
   };
+
+  const handleNotification=()=>{
+    navigate(
+      `/notification`
+    );
+  }
   return (
     <>
       <header className="header--charaka bg-white">
@@ -246,9 +265,13 @@ export const PrivateLayout = () => {
               </div>
             </div>
             <div className="d-flex">
-              <button className='notifyg_icon me-3 btn position-relative'>
-                <p className='position-absolute'>9+</p>
-                <img className='' src={Images.GreenNotification}/></button>
+              {/* <button className='notifyg_icon me-3 btn position-relative'  onClick={handleNotification}>
+             {
+              notificationList.filter((item:any) => item.status === 1).length>0
+              ?
+              <p className='position-absolute'>{ notificationList.filter((item:any) => item.status === 1).length}+</p>:''
+             }  
+                <img className='' src={Images.GreenNotification}/></button> */}
               <div className="dropdown text-end ms-auto">
                 <Link
                   className="d-block link-dark text-decoration-none dropdown-toggle"
@@ -287,6 +310,11 @@ export const PrivateLayout = () => {
                   <li>
                     <Link className="dropdown-item" to={'/changePassword'}>
                       Change Password
+                    </Link>
+                  </li>
+                  <li>
+                    <Link className="dropdown-item" to={'/notifications'}>
+                      Notifications
                     </Link>
                   </li>
                   <li>

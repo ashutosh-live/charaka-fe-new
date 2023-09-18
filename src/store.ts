@@ -20,6 +20,8 @@ import projectSettingsReducer from './slices/projectSettings';
 import productTeamMemberReducer from './slices/productTeamMembers';
 import productKPIReducer from './slices/productKpis';
 import reportReducer from './slices/reports';
+import notificationReducer from './slices/notifications'
+
 
 const persistConfig = {
   key: 'root',
@@ -45,6 +47,7 @@ const appReducer = combineReducers({
   productTeamMembers: productTeamMemberReducer,
   productKpis: productKPIReducer,
   reports: reportReducer,
+  notifications:notificationReducer
 });
 
 const rootReducer = (state: any, action: AnyAction) => {

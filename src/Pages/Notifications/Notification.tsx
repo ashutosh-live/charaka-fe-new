@@ -1,144 +1,86 @@
+import { useEffect } from 'react';
 import * as Images from '../../assets/images';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { startAnimation, stopAnimation } from '../../slices';
+import { getNotificationList, updateNotification } from '../../slices/notifications';
 
 
 
 const Notifications = () => {
-   
 
-    return (
-      <>
-        <section className="main-section pb-0">
-          <div className="container-fluid">
-            <div className="inner-section notify_sec">
-              <h2>Notifications</h2>
-         <div className="notify_seq">
-          <div className="row">
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
-              </div>
-            </div>
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0 unread_notify">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
-              </div>
-            </div>
+  const dispatch = useAppDispatch();
 
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
-              </div>
-            </div>
+  const { notificationList } = useAppSelector(
+    (state) => state.notifications
+  );
+  // useEffect(() => {
+  //   async function getNotificationData() {
+
+  //     await dispatch(startAnimation());
+  //     await dispatch(getNotificationList())
+  //     await dispatch(stopAnimation())
+
+  //   }
+  //   getNotificationData()
+  // }, [])
+
+  // const handleNotificationUpdate = async (notificationUpdateId: number,status:number) => {
+  //   if(status)
+  //       {
+  //         const updatStatus = 0;
+  //     await dispatch(startAnimation());
+  //     await dispatch(updateNotification(notificationUpdateId,updatStatus))
+  //     await dispatch(getNotificationList())
+  //     await dispatch(stopAnimation())
+  //       }
+  // }
+
+  return (
+    <>
+      <section className="main-section pb-0">
+        <div className="container-fluid">
+          <div className="inner-section notify_sec">
+            <h2>Notifications</h2>
+            <div className="notify_seq">
+              <div className="row">
+                {
+                  notificationList && notificationList.map((el) => {
+                    const { id, created_at, created_by, notification_text, status, updated_at } = el
+                    return (
+                      <div className="col-12">
+                        <div className="media notify_box py-2 border-bottom mb-2">
+                          <div className="media-body">
+                            <div className='d-flex justify-content-between'>
+                              <div className='notification_text'>
+                                <div className="d-flex">
+                                  <div className="notifyg_icon me-3">
+                                    <img className='pt-1' src={Images.GreenNotification} />
+                                  </div>
+                                  <div className="cursor-pointer">
+                                    <p className={`mt-0 ${status ? 'unread_notify' : ''}`}>{notification_text}</p>
+                                    <small className="text-secondary">{new Date(created_at).toISOString().substring(0, 10)}</small>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className='notification_btn'>
+                                <button className='btn btn-primary'>Read</button>
+                              </div>
+                            </div>
 
 
-
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
-              </div>
-            </div>
-
-
-
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
-              </div>
-            </div>
-            <div className="col-12">
-            <div className="media notify_box py-2 border-bottom mb-2">
-              <div className="media-body">
-                <div className="d-flex">
-                    <div className="notifyg_icon me-3">
-                     <img className='pt-1' src={Images.GreenNotification}/>
-                    </div>
-                    <div className="">
-                        <p className="mt-0">Cras sit amet nibh libero, in gravida nulla. Nulla 
-                        vel metus scelerisque ante sollicitudin. Cras purus odio, vestibulum in 
-                        vulputate at, tempus viverra turpis. Fusce condimentum nunc ac nisi vulp
-                        utate fringilla. Donec lacinia congue felis in faucibus.</p> 
-                        <small className="text-secondary">12 Apr, 2023</small>
-                    </div>
-                </div>                
-              </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })
+                }
               </div>
             </div>
           </div>
-         </div>
-        
-  
-              
-            </div>
-          </div>
-        </section>
-      </>
-    );
-  };
-  
-  export default Notifications;
-  
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default Notifications;

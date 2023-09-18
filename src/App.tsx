@@ -70,7 +70,7 @@ const App = () => (
         element={<SearchPlantPreparation/>}
       />
          <Route
-        path="/notification"
+        path="/notifications"
         element={<Notification/>}
       />
       <Route
