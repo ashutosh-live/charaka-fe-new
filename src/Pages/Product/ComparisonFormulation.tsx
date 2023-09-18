@@ -413,12 +413,14 @@ const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
                                             weightData.map((item) => (
                                                 <td key={item.formulationId} className='text-center'>
                                                     {item?.formulationResult?.image?.length > 0 ? item?.formulationResult?.image?.map((file: any, index: number) => (
-                                                        <S3ProductFormulationImage
+                                                       <div className='d-flex justify-content-center mb-4'>
+                                                         <S3ProductFormulationImage
                                                             key={index}
                                                             image={file}
                                                             src={Images.ImageFile}
                                                             className="document-image w-auto me-3"
                                                         />
+                                                       </div>
                                                     )) : 'N/A'}
                                                 </td>
                                             ))}
@@ -474,12 +476,14 @@ const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
                                                     {item?.formulationResult?.video?.length > 0 ? (
                                                         item?.formulationResult?.video?.map((file: any, index: number) => {
                                                             return (
-                                                                <img
+                                                                <div className='d-flex justify-content-center mb-2'>
+                                                                    <img
                                                                     key={index}
                                                                     src={Images.VideoFileSvg}
                                                                     className="document-video me-3"
                                                                     alt=""
                                                                 />
+                                                                </div>
                                                             );
                                                         })
                                                     ) : (
