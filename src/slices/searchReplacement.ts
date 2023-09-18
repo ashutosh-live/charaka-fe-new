@@ -1225,9 +1225,6 @@ async (dispatch: AppDispatch) => {
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
-    dispatch(
-      pushAlertMessage({ type: 'success', message: response.message })
-    );
     dispatch(setComparedFormulationList(response))
     callback && callback(response);
   }

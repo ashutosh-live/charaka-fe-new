@@ -66,8 +66,7 @@ export const ComparisonFormulation = () => {
     useEffect(() => {
         async function GetComparedFormulationData() {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
-            if(keysWithValues.length >0)
-            {
+            if (keysWithValues.length > 0) {
                 await dispatch(startAnimation())
                 await dispatch(ComparedFormulations(productId, formulationIds, keysWithValues))
                 await dispatch(stopAnimation())
@@ -91,10 +90,12 @@ export const ComparisonFormulation = () => {
             return updatedCheckboxes;
         });
     };
-    const handleSubmit =async(e:React.MouseEvent<HTMLButtonElement>)=>{
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault()
         const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
-    dispatch(SaveComparedformulation(productId,formulationIds,comparedFormulations))
+        await dispatch(startAnimation())
+        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations))
+        await dispatch(stopAnimation())
 
     }
     const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
@@ -114,49 +115,49 @@ export const ComparisonFormulation = () => {
                                     <div className='col-md-6 col-sm-12 col-lg-6'>
                                         <div className=''>
                                             <div className="formulation-list float-right">
-                                                 <ul className="list-inline">
-                                        <li className="list-inline-item">
-                                            <div className="inner-box">
-                                                <input type="checkbox" name="weight"
-                                                    checked={checkboxes['weight'] !== null}
-                                                    onChange={() => handleChange('weight')} />
-                                                <label>weight</label>
-                                            </div>
+                                                <ul className="list-inline">
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="weight"
+                                                                checked={checkboxes['weight'] !== null}
+                                                                onChange={() => handleChange('weight')} />
+                                                            <label>weight</label>
+                                                        </div>
 
-                                        </li>
-                                        <li className="list-inline-item">
-                                            <div className="inner-box">
-                                                <input type="checkbox" name="percentage"
-                                                    checked={checkboxes['percentage'] !== null}
-                                                    onChange={() => handleChange('percentage')} />
-                                                <label>percentage</label>
-                                            </div>
-                                        </li>
-                                        <li className="list-inline-item">
-                                            <div className="inner-box">
-                                                <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
-                                                    onChange={() => handleChange('kpi')} />
-                                                <label>KPI</label>
-                                            </div>
-                                        </li>
-                                        <li className="list-inline-item">
-                                            <div className="inner-box">
-                                                <input type="checkbox" name="image"
-                                                    checked={checkboxes['image'] !== null}
-                                                    onChange={() => handleChange('image')}
-                                                />
-                                                <label>images</label>
-                                            </div>
-                                        </li>
-                                        <li className="list-inline-item">
-                                            <div className="inner-box">
-                                                <input type="checkbox" name="video"
-                                                    checked={checkboxes['video'] !== null}
-                                                    onChange={() => handleChange('video')}
-                                                />
-                                                <label>videos</label>
-                                            </div>
-                                        </li>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="percentage"
+                                                                checked={checkboxes['percentage'] !== null}
+                                                                onChange={() => handleChange('percentage')} />
+                                                            <label>percentage</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
+                                                                onChange={() => handleChange('kpi')} />
+                                                            <label>KPI</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="image"
+                                                                checked={checkboxes['image'] !== null}
+                                                                onChange={() => handleChange('image')}
+                                                            />
+                                                            <label>images</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="video"
+                                                                checked={checkboxes['video'] !== null}
+                                                                onChange={() => handleChange('video')}
+                                                            />
+                                                            <label>videos</label>
+                                                        </div>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -210,15 +211,15 @@ export const ComparisonFormulation = () => {
 
                                             {
                                                 checkboxes?.video == 'video' ?
-                                                
-                                                <AccortionItemFormulationVideo title={"Videos"}
-                                                    hide={false}
-                                                    defaultOpen={false}
-                                                    id={"accordion-item-4"}
-                                                    data={data}
-                                                    setFunctionComponent={() => { }}
-                                                    active_function={null}
-                                                />:''
+
+                                                    <AccortionItemFormulationVideo title={"Videos"}
+                                                        hide={false}
+                                                        defaultOpen={false}
+                                                        id={"accordion-item-4"}
+                                                        data={data}
+                                                        setFunctionComponent={() => { }}
+                                                        active_function={null}
+                                                    /> : ''
                                             }
 
                                         </div>
@@ -413,14 +414,14 @@ const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
                                             weightData.map((item) => (
                                                 <td key={item.formulationId} className='text-center'>
                                                     {item?.formulationResult?.image?.length > 0 ? item?.formulationResult?.image?.map((file: any, index: number) => (
-                                                       <div className='d-flex justify-content-center mb-4'>
-                                                         <S3ProductFormulationImage
-                                                            key={index}
-                                                            image={file}
-                                                            src={Images.ImageFile}
-                                                            className="document-image w-auto me-3"
-                                                        />
-                                                       </div>
+                                                        <div className='d-flex justify-content-center mb-4'>
+                                                            <S3ProductFormulationImage
+                                                                key={index}
+                                                                image={file}
+                                                                src={Images.ImageFile}
+                                                                className="document-image w-auto me-3"
+                                                            />
+                                                        </div>
                                                     )) : 'N/A'}
                                                 </td>
                                             ))}
@@ -478,11 +479,11 @@ const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
                                                             return (
                                                                 <div className='d-flex justify-content-center mb-2'>
                                                                     <img
-                                                                    key={index}
-                                                                    src={Images.VideoFileSvg}
-                                                                    className="document-video me-3"
-                                                                    alt=""
-                                                                />
+                                                                        key={index}
+                                                                        src={Images.VideoFileSvg}
+                                                                        className="document-video me-3"
+                                                                        alt=""
+                                                                    />
                                                                 </div>
                                                             );
                                                         })
