@@ -125,18 +125,18 @@ export const UploadedDocFile = (props: any) => {
   fileType = fileType[fileType.length - 1];
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  
-  const handleImageClick = (image:any) => {
+
+  const handleImageClick = (image: any) => {
     if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
       setPreviewImage(image);
       setIsImageModalOpen(true);
-     
-    } 
+
+    }
   };
   const closeImageModal = () => {
     setIsImageModalOpen(false);
     setPreviewImage(null);
-  
+
   };
 
   return (
@@ -179,39 +179,39 @@ export const UploadedDocFile = (props: any) => {
         </div>
       </div>
       }
-        {isImageModalOpen && previewImage && (
-            <div
-              className="image-modal"
-              style={{
-                width:'100%',
-                height:'100vh',
-                padding:'30px',
-                position: 'fixed',
-                top: '0',
-                left: '0',
-                right: '0',
-                bottom: '0',
-                background: 'rgba(0, 0, 0, 0.8)',
-                display: isImageModalOpen ? 'flex' : 'none',
-                justifyContent: 'center',
-                alignItems: 'center',
-                zIndex: 999,
-              }}
-            
-            >
-             <div className='document-img-modal position-relative'>  
-             <S3ProductFormulationImage
-                image={image}
-                src={Images.ImageFile}
-                className="document-image-new"
-        
-              />
-              <button
-                onClick={closeImageModal}
-              > <img src= {Images.CloseWhiteIcon} alt="" /></button>
-              </div>
-            </div>
-          )}
+      {isImageModalOpen && previewImage && (
+        <div
+          className="image-modal"
+          style={{
+            width: '100%',
+            height: '100vh',
+            padding: '30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            right: '0',
+            bottom: '0',
+            background: 'rgba(0, 0, 0, 0.8)',
+            display: isImageModalOpen ? 'flex' : 'none',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+
+        >
+          <div className='document-img-modal position-relative'>
+            <S3ProductFormulationImage
+              image={image}
+              src={Images.ImageFile}
+              className="document-image-new"
+
+            />
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div>
+        </div>
+      )}
     </>
   );
 };
@@ -364,7 +364,7 @@ export const ProductFormulationLogs = () => {
   const productData = useAppSelector((state) => state.product.product);
   const productFormulationActivityLogsData = useAppSelector((state) => state.searchReplacement.productFormulationActivityLogs
   );
-  
+
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
@@ -390,14 +390,9 @@ export const ProductFormulationLogs = () => {
     await dispatch(stopAnimation());
   }
 
-  async function handleGetSensoryEvaluationKPIByProductId() {
+  async function handleGetSensoryEvaluationsProductId() {
     await dispatch(startAnimation());
     await dispatch(getSensoryEvaluationKPIByProductId(productId));
-    await dispatch(stopAnimation());
-  }
-
-  async function handleGetSensoryEvaluationTrialsByProductId() {
-    await dispatch(startAnimation());
     await dispatch(getTrialByFormulationId(productFormulationId));
     await dispatch(getUsers());
     await dispatch(stopAnimation());
@@ -417,7 +412,7 @@ export const ProductFormulationLogs = () => {
     await dispatch(GetProductFormulationLogTags(productId));
     await dispatch(stopAnimation());
   }
-  
+
   async function handleGetProductFormulationActivityLogs() {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulationActivityLogs(productId, productFormulationId));
@@ -894,15 +889,14 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
-      if( ['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension))
-      {
+      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension)) {
         openCropper(files[0]);
-      }else{
-      setState((prevState) => ({
-        ...prevState,
-        newDocuments: [...prevState.newDocuments, ...fileData],
-        documentsError: '',
-      }));
+      } else {
+        setState((prevState) => ({
+          ...prevState,
+          newDocuments: [...prevState.newDocuments, ...fileData],
+          documentsError: '',
+        }));
       }
     }
   };
@@ -919,14 +913,14 @@ export const ProductFormulationLogs = () => {
       })
     );
   };
-  
+
   const setProductFormualationImage = (file: File) => {
     const converFile = [file];
-  setState((prevState) => ({
-        ...prevState,
-        newDocuments: [...prevState.newDocuments, ...converFile],
-        documentsError: '',
-      }));
+    setState((prevState) => ({
+      ...prevState,
+      newDocuments: [...prevState.newDocuments, ...converFile],
+      documentsError: '',
+    }));
   };
 
   const prepardListOption = Array.from(
@@ -1185,12 +1179,11 @@ export const ProductFormulationLogs = () => {
           <div className="inner-section">
             <div className="d-flex">
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true" onClick={handleGetFormulationIngredientDetailsByProductId}><span>Formulation Ingredient Details</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-sensory-evaluation-table-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-table" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-table" aria-selected="false" onClick={handleGetSensoryEvaluationKPIByProductId}><span>Sensory Evaluation Table</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-sensory-evaluation-trails-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-trails" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-trails" aria-selected="false" onClick={handleGetSensoryEvaluationTrialsByProductId}><span>Sensory Evaluation Trials</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Edit Formulation</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true" onClick={handleGetFormulationIngredientDetailsByProductId}><span>Ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-sensory-evaluation-table-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-table" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-table" aria-selected="false" onClick={handleGetSensoryEvaluationsProductId}><span>Sensory Evaluations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Update</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false" onClick={handleGetProductFormulationLogs}><span>{state.productFormulationLogId && state.productFormulationData ? 'Edit Logs' : 'Add Logs'}</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button> 
+                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity Logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
               </div>
 
               <div className="tab-content" id="v-pills-tabContent">
@@ -1208,19 +1201,7 @@ export const ProductFormulationLogs = () => {
                       <div className='mx-auto text-center'>
                         No Sensory Evaluation found!
                       </div>}
-
-                  </div>
-                </div>
-                <div className="tab-pane fade" id="v-pills-sensory-evaluation-trails" role="tabpanel" aria-labelledby="v-pills-sensory-evaluation-trails-tab" tabIndex={0}>
-                  <div className="additivesList">
-                    {productFormulationTrialList && productFormulationTrialList.length > 0
-                      ?
-                      <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
-                      :
-                      <div className='mx-auto text-center'>
-                        No Sensory Trials Data found!
-                      </div>
-                    }
+                    <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
                     {productFormulationTrialList && productFormulationTrialList.length > 0
                       ?
                       <ApexChart productFormulationTrialList={productFormulationTrialList} />
@@ -1259,9 +1240,9 @@ export const ProductFormulationLogs = () => {
                     toggleValue={toggleValue}
                   />
                 </div>
-              
-                 <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData}/>
-                 
+
+                <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />
+
               </div>
             </div>
           </div>
