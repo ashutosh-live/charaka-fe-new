@@ -11,8 +11,8 @@ export const GetNotificationListById = async () => {
   };
 
 
-export const NotificationUpdate = async (notificationUpdateId:number,status:number) => {
-  return API.put(`/notifications/update/${notificationUpdateId}`,{status})
+export const NotificationUpdate = async (notification_ids:number[],status:number) => {
+  return API.put(`/notifications/update`,{notification_ids,status})
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

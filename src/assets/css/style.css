@@ -7857,7 +7857,27 @@ label {
     margin-right: 10px;
 }
 
+.mark_btn{
+  border:1px solid #5f9022; 
+  border-radius:30px;
+  padding: 5px 15px;
+  color:#5f9022;
+  font-weight: 700;
+  margin: 20px 0;}
 
+.mark_btn:hover{
+    background-color:#5f9022;
+    color: #fff;
+  }
+
+.disable_btn,.disable_btn:hover{
+  padding: 5px 15px;
+  border-radius:30px;
+  font-weight: 700;
+  background-color: #dfdfdf;
+  color: #a3a3a3;
+  cursor:  not-allowed;
+}
 
 
 

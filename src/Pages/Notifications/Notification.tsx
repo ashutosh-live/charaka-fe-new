@@ -9,52 +9,74 @@ import { getNotificationList, updateNotification } from '../../slices/notificati
 const Notifications = () => {
 
   const dispatch = useAppDispatch();
-  const [isChecked,setIsChecked] = useState(false)
+  const [isChecked, setIsChecked] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const { notificationList } = useAppSelector(
     (state) => state.notifications
   );
-  const handleCheckbox=async(notificationUpdateId: number,status:number)=>{
-    setIsChecked(!isChecked);
-        if(status)
-        {
-          const updatStatus = 0;
-      await dispatch(startAnimation());
-      await dispatch(updateNotification(notificationUpdateId,updatStatus))
-      await dispatch(getNotificationList())
-      await dispatch(stopAnimation())
-        }
-  }
-  console.log("isChecked",isChecked)
-  // useEffect(() => {
-  //   async function getNotificationData() {
-
-  //     await dispatch(startAnimation());
-  //     await dispatch(getNotificationList())
-  //     await dispatch(stopAnimation())
-
-  //   }
-  //   getNotificationData()
-  // }, [])
-
-  // const handleNotificationUpdate = async (notificationUpdateId: number,status:number) => {
-  //   if(status)
-  //       {
-  //         const updatStatus = 0;
-  //     await dispatch(startAnimation());
-  //     await dispatch(updateNotification(notificationUpdateId,updatStatus))
-  //     await dispatch(getNotificationList())
-  //     await dispatch(stopAnimation())
-  //       }
+  // const handleCheckbox=async(notificationUpdateId: number,status:number)=>{
+  //   setIsChecked(!isChecked);
+  //     //   if(status)
+  //     //   {
+  //     //     const updatStatus = 0;
+  //     // await dispatch(startAnimation());
+  //     // await dispatch(updateNotification(notificationUpdateId,updatStatus))
+  //     // await dispatch(getNotificationList())
+  //     // await dispatch(stopAnimation())
+  //     //   }
   // }
+  const handleCheckbox = (id:number, status:number) => {
+    const updatedSelectedIds = [...selectedIds];
+    if (updatedSelectedIds.includes(id)) {
+      updatedSelectedIds.splice(updatedSelectedIds.indexOf(id), 1);
+    } else {
+      updatedSelectedIds.push(id);
+    }
+    setSelectedIds(updatedSelectedIds);
+  };
+  console.log("isChecked",selectedIds)
 
+  const toggleSelectAll = () => {
+    if (selectedIds.length === notificationList.length) {
+      setSelectedIds([]);
+    } else {
+      const updateAllIds = notificationList.map((el) => el.id)
+      setSelectedIds(updateAllIds);
+    }
+  };
+  const handleMarkAsRead = async() => {
+         const  status = 0
+         await dispatch(startAnimation());
+      await dispatch(updateNotification(selectedIds,status))
+          await dispatch(getNotificationList())
+          setSelectedIds([]);
+      await dispatch(stopAnimation())
+   
+  };
   return (
     <>
       <section className="main-section pb-0">
         <div className="container-fluid">
           <div className="inner-section notify_sec">
-            <h2>Notifications</h2>
-            <div className="notify_seq">
+            <div className='d-flex justify-content-between align-items-center'>
+              <h2>Notifications</h2>
+              {/* <button className='disable_btn btn'><i className="fa-solid fa-check me-2"></i>Mark as Read</button> */}
+              <ul className='list-inline'>
+                <li className='list-inline-item'>
+                  {
+                    selectedIds.length>0 ?
+                <button className='btn mark_btn' onClick={handleMarkAsRead} ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
+                  :
+                  <button className='disable_btn btn' ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
+                  }
+                </li>
+                <li className='list-inline-item'>
+                <button className='btn mark_btn' onClick={toggleSelectAll}>{selectedIds.length === notificationList.length ? 'Unselect All' : 'Select All'}</button>
+                </li>
+              </ul>
+              </div>
+            <div className="notify_seq">              
               <div className="row">
                 { notificationList.length>0 ?
                   notificationList && notificationList.map((el) => {
@@ -63,7 +85,15 @@ const Notifications = () => {
                       <div className="col-12">
                         <div className="media notify_box py-2 border-bottom mb-2">
                           <div className="media-body">
-                            <div className='d-flex justify-content-between align-items-center'>
+                            <div className='d-flex justify-content-start align-items-center'>
+                              <div className='notification_btn me-3'>
+                                <input className="form-check-input customcheck" type="checkbox" 
+                                     id={`checkbox-${id}`}
+                                     onChange={() => handleCheckbox(id, status)}
+                                     checked={selectedIds.includes(id)}
+                                
+                             />
+                              </div>
                               <div className='notification_text'>
                                 <div className="d-flex">
                                   <div className="notifyg_icon me-3">
@@ -75,12 +105,7 @@ const Notifications = () => {
                                   </div>
                                 </div>
                               </div>
-                              <div className='notification_btn'>
-                              <input className="form-check-input customcheck" type="checkbox" onChange={()=>handleCheckbox(id,status)} checked={isChecked} id="flexCheckDefault"/>
-                              </div>
                             </div>
-
-
                           </div>
                         </div>
                       </div>

@@ -46,8 +46,8 @@ export const getNotificationList = () => async (dispatch: AppDispatch) => {
 
 };
 
-export const updateNotification = (notificationUpdateId:number,status:number) => async (dispatch: AppDispatch) => {
-    const response = await NotificationServices.NotificationUpdate(notificationUpdateId,status);
+export const updateNotification = (notification_ids:number[],status:number) => async (dispatch: AppDispatch) => {
+    const response = await NotificationServices.NotificationUpdate(notification_ids,status);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
