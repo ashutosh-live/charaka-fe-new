@@ -114,11 +114,6 @@ export const ComparisonFormulation = () => {
                                     <div className='col-md-6 col-sm-12 col-lg-6'>
                                         <div className=''>
                                             <div className="formulation-list float-right">
-                                            {/* <ul className="list-inline">
-  <li className="list-inline-item">Lorem ipsum</li>
-  <li className="list-inline-item">Phasellus iaculis</li>
-  <li className="list-inline-item">Nulla volutpat</li>
-</ul> */}
                                                  <ul className="list-inline">
                                         <li className="list-inline-item">
                                             <div className="inner-box">
@@ -422,7 +417,7 @@ const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
                                                             key={index}
                                                             image={file}
                                                             src={Images.ImageFile}
-                                                            className="document-image w-auto"
+                                                            className="document-image w-auto me-3"
                                                         />
                                                     )) : 'N/A'}
                                                 </td>
@@ -482,7 +477,7 @@ const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
                                                                 <img
                                                                     key={index}
                                                                     src={Images.VideoFileSvg}
-                                                                    className="document-video"
+                                                                    className="document-video me-3"
                                                                     alt=""
                                                                 />
                                                             );

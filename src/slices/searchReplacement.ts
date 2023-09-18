@@ -484,6 +484,13 @@ interface SearchedPlantPreparationsPayloadAction {
   rows: SearchedPlantPreparationInterface[];
   count: number;
 }
+export interface ProductFormulationAcitvityLog{
+  id:number,
+  formulationId:number,
+  newStatus:string,
+  oldStatus:string,
+  statusUpdatedBy:string
+}
 
 interface searchReplacementStateInterface {
   searchReplacements: SearchReplacementPayloadAction;
@@ -503,6 +510,7 @@ interface searchReplacementStateInterface {
   },
   comparedFormulationList:any,
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
+  productFormulationActivityLogs:ProductFormulationAcitvityLog[]
 }
 interface productWrokflowStatus {
   workflowStatus: string;
@@ -549,6 +557,7 @@ const initialState: searchReplacementStateInterface = {
     rows: [],
     count: 0,
   },
+  productFormulationActivityLogs:[]
 };
 
 export const searchReplacementSlice = createSlice({
@@ -667,6 +676,9 @@ export const searchReplacementSlice = createSlice({
         rows: action.payload.rows || [],
       };
     },
+    setProductFormulationActivityLogsData:(state,action:PayloadAction<ProductFormulationAcitvityLog[]>)=>{
+      state.productFormulationActivityLogs = action.payload
+    }
   },
 });
 
@@ -752,8 +764,9 @@ export const {
   setProductFormulationList,
   setProductAdditivePicklist,
   setProductAdditive,
-  setComparedFormulationList,
-  setSearchedPlantPreparationData
+  setSearchedPlantPreparationData,
+  setProductFormulationActivityLogsData,
+  setComparedFormulationList
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1256,6 +1269,22 @@ export const getSearchedPlantPreparationData =
         dispatch(setSearchedPlantPreparationData(response.data));
         callback && callback(response);
       }
+    };
+
+ export const GetProductFormulationActivityLogs =
+  (productId:number ,productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetProductFormulationActivityLogs(
+          productId,
+          productFormulationId
+        );
+      if (!response.status) {
+       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      }else{
+        dispatch(setProductFormulationActivityLogsData(response.data));
+      }
+
     };
 
 export default searchReplacementSlice.reducer;

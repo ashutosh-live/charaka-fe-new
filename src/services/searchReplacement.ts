@@ -355,3 +355,15 @@ export const searchPlantPreparationByKeyword = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const GetProductFormulationActivityLogs = async (
+  productId: number,
+  formulationId:number
+) => {
+  return API.get(
+    `products/${productId}/product-formulation-activity-log/${formulationId}`
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
