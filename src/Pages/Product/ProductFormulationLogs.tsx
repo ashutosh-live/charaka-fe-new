@@ -1213,14 +1213,9 @@ export const ProductFormulationLogs = () => {
                 </div>
                 <div className="tab-pane fade" id="v-pills-sensory-evaluation-trails" role="tabpanel" aria-labelledby="v-pills-sensory-evaluation-trails-tab" tabIndex={0}>
                   <div className="additivesList">
-                    {productFormulationTrialList && productFormulationTrialList.length > 0
-                      ?
+              
                       <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
-                      :
-                      <div className='mx-auto text-center'>
-                        No Sensory Trials Data found!
-                      </div>
-                    }
+                    
                     {productFormulationTrialList && productFormulationTrialList.length > 0
                       ?
                       <ApexChart productFormulationTrialList={productFormulationTrialList} />
