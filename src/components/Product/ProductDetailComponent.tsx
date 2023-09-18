@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import * as Images from '../../assets/images';
 import Slider from 'react-slick';
 import _ from 'lodash';
@@ -21,7 +21,7 @@ import {
 import { CONFIRMATION_BOX, SHARE_PRODUCT } from '../DialogComponents';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
-import {DecodeEntities} from '../../helper'
+import { DecodeEntities } from '../../helper'
 const sliderSetting = {
   slidesToShow: 1,
   slidesToScroll: 1,
@@ -56,12 +56,17 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-
+  const params = useParams();
+  const currentProductId = params.productId
+  const currentFormulationId = params.productFormulationId
   const [state, setState] =
     useState<ProductDetailStateInterface>(DefaultProductState);
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
+  const productFormulationList = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
@@ -160,11 +165,58 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const closeDialogBox = () => {
     dispatch(closeDialog());
   };
+  const handlePreviousFormulation = (data: any, currentFormulationId: number) => {
+    try {
+      const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
+      const previousIndex = currentIndex - 1;
+      if (previousIndex >= 0) {
+        const previousFormulationId = data[previousIndex].formulationId;
+        navigate(`/productFormulationLog/${currentProductId}/${previousFormulationId}`);
+        if(window !== undefined)
+          window.location.reload();
+      }
+      
+    } catch (error) {
+      // console.log(error)
+    }
+  }
+  const handleNextFormulation = (data: any, currentFormulationId: number) => {
+   try {
+    const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
 
+    const nextIndex = currentIndex + 1;
+
+    if (nextIndex >= 0 && nextIndex < data.length) {
+      const nextFormulationId = data[nextIndex].formulationId;
+      navigate(`/productFormulationLog/${currentProductId}/${nextFormulationId}`)
+      if(window !== undefined)
+      window.location.reload();
+    }
+   } catch (error) {
+        // console.log(error)
+   }
+
+  }
+  const currentIndex = productFormulationList && productFormulationList.findIndex((item: any) => item.formulationId == currentFormulationId);
+  const previousIndex =  currentIndex - 1;
+  const nextIndex =  currentIndex + 1;
   return (
     <>
       <div className="row">
+        {
+          !showButtons && location.pathname.includes('productFormulationLog') ?
+            <div className='d-flex mb-3 justify-content-between align-items-center'>
+              <div>
+                <button className='btn btn-light previousFormulation' disabled={previousIndex < 0} onClick={() => handlePreviousFormulation(productFormulationList, Number(currentFormulationId))}> <i className="fa-solid fa-angle-left me-2" />Previous Formulation </button>
+              </div>
+              <div>
+                <button className='btn btn-light previousFormulation' disabled={nextIndex == productFormulationList.length} onClick={() => handleNextFormulation(productFormulationList, Number(currentFormulationId))}>Next Formulation  <i className="fa-solid fa-angle-right ms-2" /></button>
+              </div>
+            </div> : ''
+        }
+
         <div className="col-sm-3 productImg">
+
           <div className="upImg">
             <Slider {...sliderSetting} className="slider">
               {images && images.length > 0 ? (
@@ -203,9 +255,8 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                     location.pathname.includes('/uploadLabel')
                   ),
                 }}
-                className={`productBtn transparent ${
-                  disabled ? 'disabled' : ''
-                }`}
+                className={`productBtn transparent ${disabled ? 'disabled' : ''
+                  }`}
               >
                 Edit Product
                 <img src={Images.EditSvg} alt="" />
@@ -228,6 +279,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
               </button>
             </div>
           )}
+
         </div>
       </div>
     </>

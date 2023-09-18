@@ -19,7 +19,8 @@ import {
   GetPlantReplacementGroups,
   deleteProductFormulationKPI,
   openDialog,
-  closeDialog
+  closeDialog,
+  GetProductFormulationActivityLogs
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -53,6 +54,7 @@ import { CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents'
 import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
 import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
+import { ProductFormulationAcitvityLogs } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ProductFormulationActivityLog';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -121,6 +123,21 @@ export const UploadedDocFile = (props: any) => {
   type = type;
   fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
   fileType = fileType[fileType.length - 1];
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  
+  const handleImageClick = (image:any) => {
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
+      setPreviewImage(image);
+      setIsImageModalOpen(true);
+     
+    } 
+  };
+  const closeImageModal = () => {
+    setIsImageModalOpen(false);
+    setPreviewImage(null);
+  
+  };
 
   return (
     <>
@@ -138,7 +155,10 @@ export const UploadedDocFile = (props: any) => {
                   <S3ProductFormulationImage
                     image={image}
                     src={Images.ImageFile}
-                    className="document-image"
+                    className="document-image cursor-pointer"
+                    onClick={() => {
+                      handleImageClick(image);
+                    }}
                   />
                 ) : (
                   <ProductFormulationImage
@@ -157,7 +177,41 @@ export const UploadedDocFile = (props: any) => {
           </div>
           <span className="file-name">{fileName}</span>
         </div>
-      </div>}
+      </div>
+      }
+        {isImageModalOpen && previewImage && (
+            <div
+              className="image-modal"
+              style={{
+                width:'100%',
+                height:'100vh',
+                padding:'30px',
+                position: 'fixed',
+                top: '0',
+                left: '0',
+                right: '0',
+                bottom: '0',
+                background: 'rgba(0, 0, 0, 0.8)',
+                display: isImageModalOpen ? 'flex' : 'none',
+                justifyContent: 'center',
+                alignItems: 'center',
+                zIndex: 999,
+              }}
+            
+            >
+             <div className='document-img-modal position-relative'>  
+             <S3ProductFormulationImage
+                image={image}
+                src={Images.ImageFile}
+                className="document-image-new"
+        
+              />
+              <button
+                onClick={closeImageModal}
+              > <img src= {Images.CloseWhiteIcon} alt="" /></button>
+              </div>
+            </div>
+          )}
     </>
   );
 };
@@ -308,7 +362,9 @@ export const ProductFormulationLogs = () => {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
   const productData = useAppSelector((state) => state.product.product);
-
+  const productFormulationActivityLogsData = useAppSelector((state) => state.searchReplacement.productFormulationActivityLogs
+  );
+  
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
@@ -359,6 +415,12 @@ export const ProductFormulationLogs = () => {
     await dispatch(startAnimation());
     await dispatch(GetProductFormulationLog(productId, productFormulationId));
     await dispatch(GetProductFormulationLogTags(productId));
+    await dispatch(stopAnimation());
+  }
+  
+  async function handleGetProductFormulationActivityLogs() {
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulationActivityLogs(productId, productFormulationId));
     await dispatch(stopAnimation());
   }
 
@@ -1053,7 +1115,7 @@ export const ProductFormulationLogs = () => {
 
     return data.length === 0 ? null : <>
       <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
-      <div className="addTables">
+      <div className="addTables table-responsive">
         {/* <div className="primary-box"> */}
         <table className="table withoutStrips">
           <thead>
@@ -1128,6 +1190,7 @@ export const ProductFormulationLogs = () => {
                 <button className="nav-link" id="v-pills-sensory-evaluation-trails-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-trails" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-trails" aria-selected="false" onClick={handleGetSensoryEvaluationTrialsByProductId}><span>Sensory Evaluation Trials</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Edit Formulation</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false" onClick={handleGetProductFormulationLogs}><span>{state.productFormulationLogId && state.productFormulationData ? 'Edit Logs' : 'Add Logs'}</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button> 
               </div>
 
               <div className="tab-content" id="v-pills-tabContent">
@@ -1196,6 +1259,9 @@ export const ProductFormulationLogs = () => {
                     toggleValue={toggleValue}
                   />
                 </div>
+              
+                 <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData}/>
+                 
               </div>
             </div>
           </div>
