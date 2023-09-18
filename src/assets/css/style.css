@@ -7797,7 +7797,7 @@ label {
   border-radius: 50px
 }
 /*notification*/
-.notify_icon, .notifyg_icon{   
+/* .notify_icon, .notifyg_icon{   
   border: 1px solid #e1dede;
   max-width: 33px;
   max-height: 33px;
@@ -7805,16 +7805,19 @@ label {
   background-color: #f1f1f1;
   padding:0 4px 4px;
   text-align: center;
-}
-.notifyg_icon{
+} */
+.notifyg_icon {
   background-color: #5f90221f;
   border: 1px solid #fff;
-  width: 33px;
-  height: 33px;
+  width: 50px!important;
+  height: 50px!important;
   border-radius: 30px;
   min-width: 33px;
+  padding: 10px;
+  text-align: center;
 }
-.notifyg_icon img{width: 16px;}
+.notifyg_icon img{width: 20px;}
+.notify_text p{font-size: 18px;}
 .notify_seq {
   max-height: calc(100vh - 311px);
   overflow: auto;
@@ -7841,7 +7844,18 @@ label {
     font-size: 12px;
     font-weight: 700;
   }
-
+  .customcheck.form-check-input:checked{
+    background-color: #5e8e22 !important;
+    border-color: #5e8e22 !important;
+  }
+  .customcheck.form-check-input {
+    border: 2px solid #828282;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    margin-top: -2px;
+    margin-right: 10px;
+}
 
 
 
