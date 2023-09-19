@@ -335,11 +335,12 @@ export const ComparedFormulation = async (
 export const SaveComparedFormulations = async (
   productId: number,
   formulationIds: number[],
-  comparedFormulations:string[]
+  comparedFormulations:string[],
+  comparisonName:string
 ) => {
   return API.post(
     `products/${productId}/save-compared-formulation`,
-    {formulationIds,comparedFormulations}
+    {formulationIds,comparedFormulations,comparisonName}
   ).then((response) => response.data)
   .then(ReturnData)
   .catch(ReturnError);

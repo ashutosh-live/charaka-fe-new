@@ -1236,13 +1236,15 @@ export const SaveComparedformulation =
   productId: number,
   formulationIds: number[],
   comparedFormulations:string[],
+  comparisonName:string,
   callback?: Function
 ) =>
 async (dispatch: AppDispatch) => {
   const response: any = await SearchReplacementService.SaveComparedFormulations(
     productId,
     formulationIds,
-    comparedFormulations
+    comparedFormulations,
+    comparisonName
   );
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));

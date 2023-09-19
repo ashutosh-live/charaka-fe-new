@@ -57,6 +57,7 @@ export const ComparisonFormulation = () => {
         image: null,
         video: null,
     };
+    const [ comparisonName,setComaprisonName] = useState<string>('')
 
     const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
 
@@ -94,12 +95,11 @@ export const ComparisonFormulation = () => {
         e.preventDefault()
         const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
         await dispatch(startAnimation())
-        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations))
+        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations,comparisonName))
         await dispatch(stopAnimation())
 
     }
     const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
-
 
     return (
         <>
@@ -107,59 +107,64 @@ export const ComparisonFormulation = () => {
                 <div className="main-section">
                     <div className="container-fluid">
                         <div className="inner-section comparision-sec">
-                            <div className="head">
-                                <div className='row'>
-                                    <div className='col-md-6 col-sm-12 col-lg-6'>
-                                        <h2 className="mt-0">Compared Formulations</h2>
-                                    </div>
-                                    <div className='col-md-6 col-sm-12 col-lg-6'>
-                                        <div className=''>
-                                            <div className="formulation-list float-right">
-                                                <ul className="list-inline">
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="weight"
-                                                                checked={checkboxes['weight'] !== null}
-                                                                onChange={() => handleChange('weight')} />
-                                                            <label>weight</label>
-                                                        </div>
+                            <div className="">
+                                <h2 className="mt-0">Compared Formulations</h2>
+                                <div className='d-flex mb-4 align-items-center justify-content-between'>
+                                    <div className='custom-input me-4'>
+                                        <div className="form-outline formInput">
+                                            <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
 
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="percentage"
-                                                                checked={checkboxes['percentage'] !== null}
-                                                                onChange={() => handleChange('percentage')} />
-                                                            <label>percentage</label>
-                                                        </div>
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
-                                                                onChange={() => handleChange('kpi')} />
-                                                            <label>KPI</label>
-                                                        </div>
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="image"
-                                                                checked={checkboxes['image'] !== null}
-                                                                onChange={() => handleChange('image')}
-                                                            />
-                                                            <label>images</label>
-                                                        </div>
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="video"
-                                                                checked={checkboxes['video'] !== null}
-                                                                onChange={() => handleChange('video')}
-                                                            />
-                                                            <label>videos</label>
-                                                        </div>
-                                                    </li>
-                                                </ul>
+                                            <div className="formulationName ">
+                                                <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div className='funtion-tabs pt-4'>
+                                        <div className="formulation-list">
+                                            <ul className="list-inline">
+                                                <li className="list-inline-item">
+                                                    <div className="inner-box">
+                                                        <input type="checkbox" name="weight"
+                                                            checked={checkboxes['weight'] !== null}
+                                                            onChange={() => handleChange('weight')} />
+                                                        <label>weight</label>
+                                                    </div>
+
+                                                </li>
+                                                <li className="list-inline-item">
+                                                    <div className="inner-box">
+                                                        <input type="checkbox" name="percentage"
+                                                            checked={checkboxes['percentage'] !== null}
+                                                            onChange={() => handleChange('percentage')} />
+                                                        <label>percentage</label>
+                                                    </div>
+                                                </li>
+                                                <li className="list-inline-item">
+                                                    <div className="inner-box">
+                                                        <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
+                                                            onChange={() => handleChange('kpi')} />
+                                                        <label>KPI</label>
+                                                    </div>
+                                                </li>
+                                                <li className="list-inline-item">
+                                                    <div className="inner-box">
+                                                        <input type="checkbox" name="image"
+                                                            checked={checkboxes['image'] !== null}
+                                                            onChange={() => handleChange('image')}
+                                                        />
+                                                        <label>images</label>
+                                                    </div>
+                                                </li>
+                                                <li className="list-inline-item">
+                                                    <div className="inner-box">
+                                                        <input type="checkbox" name="video"
+                                                            checked={checkboxes['video'] !== null}
+                                                            onChange={() => handleChange('video')}
+                                                        />
+                                                        <label>videos</label>
+                                                    </div>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
@@ -226,9 +231,8 @@ export const ComparisonFormulation = () => {
                                     </div>
                                 </div>
                             </div>
-
                             <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length} onClick={handleSubmit}>Save</button>
+                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
                             </div>
 
                         </div>
