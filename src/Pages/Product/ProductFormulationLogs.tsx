@@ -825,6 +825,9 @@ export const ProductFormulationLogs = () => {
           formData,
           async ({ id }: any) => {
             scrollTo(0, 0);
+            await dispatch(
+              GetProductFormulationLog(productId, productFormulationId)
+            );
             setState((prevState) => ({
               ...prevState,
               editForm: false,
