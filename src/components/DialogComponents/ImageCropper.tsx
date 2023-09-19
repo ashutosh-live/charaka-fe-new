@@ -92,8 +92,8 @@ const ImageCropper = (props: ImageCropperInterface) => {
             <Cropper
               className={'image-cropper-img'}
               src={state.src}
-              initialAspectRatio={initialAspectRatio}
-              aspectRatio={aspectRatio}
+              // initialAspectRatio={initialAspectRatio}
+              //  aspectRatio={aspectRatio}
               viewMode={2}
               autoCropArea={1}
               dragMode="move"
@@ -104,7 +104,7 @@ const ImageCropper = (props: ImageCropperInterface) => {
               cropBoxMovable={true}
               cropBoxResizable={true}
               minCropBoxHeight={50}
-              minCropBoxWidth={100}
+              minCropBoxWidth={50}
               background={false}
               toggleDragModeOnDblclick={false}
               zoomOnTouch={false}

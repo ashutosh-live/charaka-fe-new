@@ -868,7 +868,7 @@ export const ProductFormulationLogs = () => {
 
   const handleDocument = (files: File[]) => {
     if (files && files.length > 0) {
-      const maxSize = 100 * 1024 * 1024;
+      const maxSize = 400 * 1024 * 1024;
       const fileData = _.map(files, (file) => file);
       const fileName = fileData[0]?.name;
       const fileVideo = fileName && fileName.split('.');
@@ -886,7 +886,7 @@ export const ProductFormulationLogs = () => {
       } else if (['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) && fixSizeExceededVideo) {
         dispatch(
           pushAlertMessage({
-            message: 'documentUpload.exceedSizeLimit100mb',
+            message: 'documentUpload.exceedSizeLimit400mb',
             type: 'error',
           })
         );
