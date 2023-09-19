@@ -317,7 +317,36 @@ export const deleteProductFormulationKPI = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const ComparedFormulation = async (
+  productId: number,
+  formulationIds: number[],
+  parameters:string[]
+) => {
+  return API.post(
+    `products/${productId}/compare-formulation`,
+    {formulationIds,parameters}
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 
+
+export const SaveComparedFormulations = async (
+  productId: number,
+  formulationIds: number[],
+  comparedFormulations:string[],
+  comparisonName:string
+) => {
+  return API.post(
+    `products/${productId}/save-compared-formulation`,
+    {formulationIds,comparedFormulations,comparisonName}
+  ).then((response) => response.data)
+  .then(ReturnData)
+  .catch(ReturnError);
+  
+  }
+  
 export const searchPlantPreparationByKeyword = async (
   productId: number,
   queryParams: PlantPreparationQueryInterface

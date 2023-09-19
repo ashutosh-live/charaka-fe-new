@@ -107,10 +107,6 @@ import ChevronDown from './chevronDown.png';
 import ArrowWhiteSvg from './arrow-white.svg';
 import PlusPng from './plus.png';
 import MinusPng from './minus.png';
-
-// import WhiteTickArrow from './tick.png';
-// import DownArrow from './down.png'
-// import DownArrowGray from './downArrowGray1.png'
 import CloseWhiteIcon from './closewhiteicon.svg'
 
 export {
@@ -223,8 +219,5 @@ export {
   ArrowWhiteSvg,
   MinusPng,
   PlusPng,
-  // WhiteTickArrow,
-  // DownArrow,
-  // DownArrowGray,
   CloseWhiteIcon
 };
