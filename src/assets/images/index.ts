@@ -109,6 +109,7 @@ import PlusPng from './plus.png';
 import MinusPng from './minus.png';
 import Notification from './bell.png'
 import GreenNotification from './green-bell.png'
+import CloseWhiteIcon from './closewhiteicon.svg'
 
 export {
   ArrowDownSvg,
@@ -221,5 +222,6 @@ export {
   MinusPng,
   PlusPng,
   Notification,
-  GreenNotification
+  GreenNotification,
+  CloseWhiteIcon
 };
