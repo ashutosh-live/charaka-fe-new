@@ -784,7 +784,7 @@ footer a {
   background: #ffffff;
   box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
   border-radius: 5px;
-  padding: 25px;
+  padding: 25px 15px;
   margin: 0 0 30px;
 }
 
@@ -7623,8 +7623,8 @@ border: none;
   gap: 5px;
   position: sticky;
   top: 120px;
-  margin-right: 25px;
-  flex: 0 0 170px;
+  margin-right: 5px;
+  flex: 0 0 200px;
 }
 
 .inner-section #v-pills-tabContent {
