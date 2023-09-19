@@ -7876,7 +7876,8 @@ label {
 .formulation-list ul {
   display: flex;
   align-items: center;
-  column-gap: 15px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .formulation-list {
@@ -7893,6 +7894,7 @@ label {
   display: flex;
   column-gap: 20px;
 }
+.funtion-tabs .formulation-list{float: right;}
 
 .formulation-list ul li ul li {
   border: none;

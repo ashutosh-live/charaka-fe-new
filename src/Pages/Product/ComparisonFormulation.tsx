@@ -109,64 +109,72 @@ export const ComparisonFormulation = () => {
                         <div className="inner-section comparision-sec">
                             <div className="">
                                 <h2 className="mt-0">Compared Formulations</h2>
-                                <div className='d-flex mb-4 align-items-center justify-content-between'>
-                                    <div className='custom-input me-4'>
-                                        <div className="form-outline formInput">
-                                            <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
+                                <div className='row'>
+                                    <div className='col-md-6 col-lg-6 col-sm-12'>
+                                        <div className='custom-input me-4'>
+                                            <div className="form-outline formInput">
+                                                <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
 
-                                            <div className="formulationName ">
-                                                <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
+                                                <div className="formulationName ">
+                                                    <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input px-2    rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className='funtion-tabs pt-4'>
-                                        <div className="formulation-list">
-                                            <ul className="list-inline">
-                                                <li className="list-inline-item">
-                                                    <div className="inner-box">
-                                                        <input type="checkbox" name="weight"
-                                                            checked={checkboxes['weight'] !== null}
-                                                            onChange={() => handleChange('weight')} />
-                                                        <label>weight</label>
-                                                    </div>
+                                    <div className='col-md-6 col-lg-6 col-sm-12'>
+                                        <div className='funtion-tabs pt-4'>
+                                            <div className="formulation-list">
+                                                <ul className="list-inline">
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="weight"
+                                                                checked={checkboxes['weight'] !== null}
+                                                                onChange={() => handleChange('weight')} />
+                                                            <label>weight</label>
+                                                        </div>
 
-                                                </li>
-                                                <li className="list-inline-item">
-                                                    <div className="inner-box">
-                                                        <input type="checkbox" name="percentage"
-                                                            checked={checkboxes['percentage'] !== null}
-                                                            onChange={() => handleChange('percentage')} />
-                                                        <label>percentage</label>
-                                                    </div>
-                                                </li>
-                                                <li className="list-inline-item">
-                                                    <div className="inner-box">
-                                                        <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
-                                                            onChange={() => handleChange('kpi')} />
-                                                        <label>KPI</label>
-                                                    </div>
-                                                </li>
-                                                <li className="list-inline-item">
-                                                    <div className="inner-box">
-                                                        <input type="checkbox" name="image"
-                                                            checked={checkboxes['image'] !== null}
-                                                            onChange={() => handleChange('image')}
-                                                        />
-                                                        <label>images</label>
-                                                    </div>
-                                                </li>
-                                                <li className="list-inline-item">
-                                                    <div className="inner-box">
-                                                        <input type="checkbox" name="video"
-                                                            checked={checkboxes['video'] !== null}
-                                                            onChange={() => handleChange('video')}
-                                                        />
-                                                        <label>videos</label>
-                                                    </div>
-                                                </li>
-                                            </ul>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="percentage"
+                                                                checked={checkboxes['percentage'] !== null}
+                                                                onChange={() => handleChange('percentage')} />
+                                                            <label>percentage</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
+                                                                onChange={() => handleChange('kpi')} />
+                                                            <label>KPI</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="image"
+                                                                checked={checkboxes['image'] !== null}
+                                                                onChange={() => handleChange('image')}
+                                                            />
+                                                            <label>images</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="video"
+                                                                checked={checkboxes['video'] !== null}
+                                                                onChange={() => handleChange('video')}
+                                                            />
+                                                            <label>videos</label>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
                                         </div>
                                     </div>
+                                </div>
+                                <div className='d-flex mb-4 align-items-center justify-content-between'>
+                                    
+                                    
                                 </div>
                             </div>
                             <div className="">
