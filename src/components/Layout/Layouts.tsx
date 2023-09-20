@@ -6,6 +6,8 @@ import {
   getProjectSettings,
   logout,
   openDialog,
+  startAnimation,
+  stopAnimation,
 } from '../../slices';
 import {
   clearStateAfterClose,
@@ -137,7 +139,10 @@ export const PrivateLayout = () => {
 
   useEffect(() => {
     async function getNotificationData() {
+      await dispatch(startAnimation())
       await dispatch(getNotificationList())
+      await dispatch(stopAnimation())
+
     }
     getNotificationData()
   }, [])

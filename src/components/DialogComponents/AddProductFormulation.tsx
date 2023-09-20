@@ -1193,6 +1193,9 @@ const AddProductFormulation = (props: Props) => {
               else if (key == 'baseProductFormulationIds' && objKey != null) {
                 totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
               }
+              else if (key == 'additiveProductIds' && objKey != null) {
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
+              }
             });
         }
       );

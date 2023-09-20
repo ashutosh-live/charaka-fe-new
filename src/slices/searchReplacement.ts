@@ -512,7 +512,7 @@ interface searchReplacementStateInterface {
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
   productFormulationActivityLogs:ProductFormulationAcitvityLog[]
 }
-interface productWrokflowStatus {
+export interface productWrokflowStatus {
   workflowStatus: string;
   comment: string;
 }
@@ -1195,8 +1195,9 @@ export const productWorkflowStatus =
         );
       if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback(response);
       } else {
-        callback && callback(response.status);
+        callback && callback(response);
       }
     };
 export const deleteProductFormulationKPI = (productId: number, productFormulationId: number, productFormulationKpiId: number, callBack: Function) => async (dispatch: AppDispatch) => {

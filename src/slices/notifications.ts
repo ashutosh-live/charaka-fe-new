@@ -29,11 +29,15 @@ export const notificationSlice = createSlice({
                 state.notificationList = []
             }
         },
+        setAddNotificationList:(state,action:PayloadAction<any>)=>{
+            state.notificationList = action.payload
+        }
     },
 });
 
 export const {
-    setNotificationList
+    setNotificationList,
+    setAddNotificationList
 } = notificationSlice.actions;
 
 export const getNotificationList = () => async (dispatch: AppDispatch) => {
@@ -42,6 +46,17 @@ export const getNotificationList = () => async (dispatch: AppDispatch) => {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
         dispatch(setNotificationList(response.data))
+    }
+
+};
+
+export const addNotification = (notificationText:any,teamMemebersIds:number[]) => async (dispatch: AppDispatch) => {
+    const response = await NotificationServices.addNotification(notificationText,teamMemebersIds);
+    if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+
+        dispatch(setAddNotificationList(response.data))
     }
 
 };

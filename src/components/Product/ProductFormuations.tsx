@@ -24,11 +24,13 @@ import {
   startAnimation,
   stopAnimation,
   getProductFormulationFilter,
-  pushAlertMessage
+  pushAlertMessage,
+  productWrokflowStatus
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
 import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
+import { addNotification } from '../../slices/notifications';
 
 
 interface ReplacementGroupsProps {
@@ -116,6 +118,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
+ 
   const productKPIList = useAppSelector(
     (state) => state.productKpis.productKpiData
   );
@@ -189,7 +192,6 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       seFilterProductFormulationList(filteredList);
     }
   }, [productFormulationList, tagSearch]);
-
   useEffect(() => {
     const isLength = alerts.filter((obj: any) => obj.type === 'error').length > 0
     if (isLength) {
@@ -218,10 +220,21 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                   formulationData
                 )
               )
-              : await dispatch(
-                CreateProductFormulation(productId, formulationData)
-              );
-            await dispatch(GetProductFormulations(productId));
+              : 
+             dispatch(
+                CreateProductFormulation(productId, formulationData,async(response:any)=>{
+                  const { data,status }= response;
+                if(!!status)
+                {
+                  await dispatch(addNotification(
+                    `New <a href='productFormulationLog/${productId}/${data[0].formulation_id}'>Formulation</a> has been created under <a href='/productDetail/${productId}'>Product</a>`,
+                    [productTeamLeadId]
+                  ));
+                  await dispatch(GetProductFormulations(productId));
+                }
+                })
+              )
+          
             await dispatch(stopAnimation());
             setEditFormulation({
               formulationData: {},
@@ -376,7 +389,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     );
   };
 
-  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string) => {
+  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number) => {
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -388,11 +401,18 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         disableButton = true;
       }
     }
+    if(findTeamLeadStatus)
+     {
+      if(userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+      {
+        disableButton = true;
+      }
+     }
 
     if (disableButton || worksFlowStatus === 'trial_complete') {
       return;
     }
-
+     const findTeamMemberIds=productTeamMemberList.map((el)=>el.user_id)
     dispatch(
       openDialog({
         config: Formulation_Status,
@@ -401,15 +421,34 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
-          submit: async (data: any) => {
+          submit: async (data: productWrokflowStatus) => {
             try {
-              dispatch(startAnimation());
+             await dispatch(startAnimation());
               await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
-                if (!!response) {
-                  dispatch(closeDialog());
+                 const {status, data }= response
+                if (!!status) {
+                    dispatch(closeDialog());
+                  const notificationMessage = `The Status of this <a href='productFormulationLog/${productId}/${product_formulation_id}'> Formulation </a> has been updated under the <a href='/productDetail/${productId}'> Product</a>`;
+  
+                  if (data.workflow_status === 'Rejected') {
+                    await dispatch(addNotification(notificationMessage, [createdBy]));
+                  } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
+                    await dispatch(addNotification(notificationMessage, findTeamMemberIds));
+                  } else if (data.workflow_status === 'documentation_complete' ) {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='Draft')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }
+                
                   await dispatch(GetProductFormulations(productId));
+                  await dispatch(stopAnimation());
                 }
-                dispatch(stopAnimation());
+                if(!status)
+                {
+                   dispatch(closeDialog());
+                  await dispatch(stopAnimation());
+                }
               }))
             } catch (error) {
               dispatch(stopAnimation());
@@ -772,7 +811,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                       <label
                                         className="form-check-label"
                                         htmlFor="productReplacements"
-                                        onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus)}
+                                        onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}
                                       >
                                         <span className="productGroupOne">
                                           {grp?.formulationName}
@@ -784,7 +823,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                               </Tooltip>
                               {grp?.objective && grp?.objective?.length ? (<>
                                 <Tooltip title={grp?.objective}>
-                                  <td scope="col" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus)}  >
+                                  <td scope="col" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}  >
                                     <span className="objective cursor-pointer">
                                       {grp?.objective}
                                     </span>
@@ -797,7 +836,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   </div>
                                 </td>
                               </>)}
-                              <td onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus)}>
+                              <td onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}>
                                 <button
                                   className={`${grp?.worksFlowStatus === 'Approved'
                                     || grp?.worksFlowStatus === 'documentation_complete' ||
@@ -811,7 +850,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
                               </td>
 
-                              <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus)} >
+                              <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)} >
                                 {new Date(grp.createAt).toISOString().substring(0, 10)}
                               </td>
                               <td className="text-end tableWorkflow">
