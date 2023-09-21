@@ -28,16 +28,12 @@ export const notificationSlice = createSlice({
             else {
                 state.notificationList = []
             }
-        },
-        setAddNotificationList:(state,action:PayloadAction<any>)=>{
-            state.notificationList = action.payload
         }
     },
 });
 
 export const {
-    setNotificationList,
-    setAddNotificationList
+    setNotificationList
 } = notificationSlice.actions;
 
 export const getNotificationList = () => async (dispatch: AppDispatch) => {
@@ -56,7 +52,7 @@ export const addNotification = (notificationText:any,teamMemebersIds:number[]) =
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
 
-        dispatch(setAddNotificationList(response.data))
+        dispatch(setNotificationList(response.data))
     }
 
 };
