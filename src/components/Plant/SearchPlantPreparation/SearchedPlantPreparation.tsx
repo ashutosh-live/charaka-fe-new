@@ -22,7 +22,7 @@ interface SearchedPlantPreparationProps {
     search: (value: string) => void;
     encryptedProductId: any;
     loading?: boolean,
-    handleLinkToIngredient?: (plantName: string, plant_extraction_id: number) => void;
+    handleLinkToIngredient?: (plantName: string, plant_extraction_id: number, functionalities: any[]) => void;
     searched_additive_name: string;
     searched_data: urlStateInterface;
 }
@@ -82,7 +82,8 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
                         </div>
                     </div>
                     {records && records.length > 0 ? (
-                        _.map(records, (record: ReplacementRecordInterface, key: number) => (
+                        _.map(records, (record: ReplacementRecordInterface, key: number) => {
+                            return (
                             <>
                                 <PlantPreparationSearchedCard
                                     encryptedProductId={encryptedProductId}
@@ -93,7 +94,7 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
                                 />
                             </>
 
-                        ))
+                        )})
                     ) : (
                         <>
                             <div className="d-flex mt-5 d-flex justify-content-center align-items-center flex-wrap">
@@ -108,7 +109,7 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
 }
 
 interface PlantPreparationSearchedCardProps extends ReplacementRecordInterface {
-    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number) =>void;
+    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number, functionalities: any[]) =>void;
     encryptedProductId: string;
     searched_data: urlStateInterface;
 }
@@ -124,6 +125,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
         ph_value,
         plant_part_names,
         functionalities,
+        plant_functionalities,
         nutritional_score,
         match_score,
         hlb_score,
@@ -188,7 +190,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                    
                       <span
                             className="addList cursor-pointer"
-                            onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id)}
+                            onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id, plant_functionalities)}
                             aria-hidden="true"
                         >
                             <img
@@ -205,6 +207,12 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                 </div>
                 <div className="catagoryText">
                     <span>Form:</span> {checkAvailable(plant_form)}
+                </div>
+                <div className="catagoryText">
+                    <span>Functionalities:</span> {checkAvailable(
+                        plant_functionalities
+                        .map((plant_functionality)=>plant_functionality?.functionality?.functionality_name).join(', ')
+                    )}
                 </div>
             </div>
             <div className="contentRight">

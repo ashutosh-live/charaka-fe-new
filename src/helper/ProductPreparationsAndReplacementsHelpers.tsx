@@ -2,7 +2,7 @@ import _ from 'lodash';
 import * as Images from '../assets/images';
 import { Tooltip } from '@mui/material';
 import { functionalityRangeParams } from './Common';
-import { PlantImage, SearchedPlantPreparationInterface } from '../slices';
+import { PlantFunctionalityInterface, PlantImage, SearchedPlantPreparationInterface } from '../slices';
 
 export interface PlantPreparationRecordInterface {
     plant_extraction_id: number;
@@ -23,6 +23,7 @@ export interface PlantPreparationRecordInterface {
     relativeSweetnessValue: string;
     glycemixIndexValue: string;
     plant_images: PlantImage[];
+    plant_functionalities: PlantFunctionalityInterface[];
 }
 
 interface CommonViewInterface {
@@ -259,6 +260,7 @@ export function GetFilteredPlantPreparations(
                 plant_part_names: string = '',
                 plant_form: string = '',
                 plant_images: PlantImage[] = [],
+                plant_functionalities: PlantFunctionalityInterface[] = [],
                 hlb_score: string = '',
                 emulsionCapacityValue: string = '',
                 emulsionStabilityValue: string = '',
@@ -277,6 +279,7 @@ export function GetFilteredPlantPreparations(
                 plant_id = plant.id;
                 plant_name = (plant && plant.name) ?? '';
                 plant_images = (plant && plant.plantImages) ?? [];
+                plant_functionalities = (plant && plant.plantsFunctionalities1) ?? [];
             }
             if ((plantForms)) {
                 plant_form = plantForms.name;
@@ -320,6 +323,7 @@ export function GetFilteredPlantPreparations(
                 plant_part_names,
                 plant_form,
                 plant_images,
+                plant_functionalities,
                 hlb_score,
                 emulsionCapacityValue,
                 emulsionStabilityValue,
