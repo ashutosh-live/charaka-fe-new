@@ -428,7 +428,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());
-                  const notificationMessage = `The Status of this <a href='productFormulationLog/${productId}/${product_formulation_id}'> Formulation </a> has been updated under the <a href='/productDetail/${productId}'> Product</a>`;
+                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
+                  const notificationMessage = `The Status of this <a href='productFormulationLog/${productId}/${product_formulation_id}'> Formulation </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> Product</a>`;
   
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
