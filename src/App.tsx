@@ -28,7 +28,7 @@ import { Additives } from './Pages/Additives';
 import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
 import Reports from './Pages/Reports/Reports';
 import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
-
+import Notification from './Pages/Notifications/Notification'
 const App = () => (
   <Routes>
     <Route element={<BaseLayout />}>
@@ -69,6 +69,10 @@ const App = () => (
         path="/searchPlantPreparation/:product_id"
         element={<SearchPlantPreparation/>}
       />
+         <Route
+        path="/notifications"
+        element={<Notification/>}
+      />
       <Route
         path="/searchReplacement/:product_id/detail/:plant_replacement_id"
         element={<ReplacementDetail />}
@@ -84,7 +88,7 @@ const App = () => (
       <Route path="/editProfile" element={<EditProfile />} />
       {/* User Route End*/}
       <Route
-        path="/comaprison"
+        path="/comparedFormulation"
         element={<ComparisonFormulation />}
       />
       {/* Plant Route End*/}
