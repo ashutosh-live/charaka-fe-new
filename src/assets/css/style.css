@@ -7938,6 +7938,10 @@ label {
   transition: all 0.3s ease;
 }
 
+.previousFormulation:hover{
+  background-color: #5e8e22;
+  color:white;
+}
 .formulation-list ul li .inner-box span {
   position: absolute;
   left: 0;
@@ -7975,7 +7979,88 @@ label {
 .compare-formulation button.inactive + .formulation-list {
   display: none;
 }
+/*notification*/
+/* .notify_icon, .notifyg_icon{   
+  border: 1px solid #e1dede;
+  max-width: 33px;
+  max-height: 33px;
+  border-radius: 30px;
+  background-color: #f1f1f1;
+  padding:0 4px 4px;
+  text-align: center;
+} */
+.notifyg_icon {
+  background-color: #5f90221f;
+  border: 1px solid #fff;
+  width: 50px!important;
+  height: 50px!important;
+  border-radius: 30px;
+  min-width: 33px;
+  padding: 10px;
+  text-align: center;
+}
+.notifyg_icon img{width: 20px;}
+.notify_text p{font-size: 18px;}
+.notify_seq {
+  max-height: calc(100vh - 311px);
+  overflow: auto;
+  overflow-x: hidden;
+}
+  .notify_box .media-body p{
+    margin-bottom: 2px;
+  
+  }
+  .notify_sec.inner-section{
+    margin: 0px;
+  }
+  .unread_notify{font-weight: 700;}
+  .notifyg_icon p
+  {
+    top: -6px;
+    content: '';
+    right: -6px;
+    background: #5f9022;
+    width: 18px;
+    height: 18px;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .customcheck.form-check-input:checked{
+    background-color: #5e8e22 !important;
+    border-color: #5e8e22 !important;
+  }
+  .customcheck.form-check-input {
+    border: 2px solid #828282;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    margin-top: -2px;
+    margin-right: 10px;
+}
 
+.mark_btn{
+  border:1px solid #5f9022; 
+  border-radius:30px;
+  padding: 5px 15px;
+  color:#5f9022;
+  font-weight: 700;
+  margin: 20px 0;}
+
+.mark_btn:hover{
+    background-color:#5f9022;
+    color: #fff;
+  }
+
+.disable_btn,.disable_btn:hover{
+  padding: 5px 15px;
+  border-radius:30px;
+  font-weight: 700;
+  background-color: #dfdfdf;
+  color: #a3a3a3;
+  cursor:  not-allowed;
+}
 .compare-formulation button img {
   width: 19px;
   transition: all 0.3s ease;  

@@ -107,6 +107,8 @@ import ChevronDown from './chevronDown.png';
 import ArrowWhiteSvg from './arrow-white.svg';
 import PlusPng from './plus.png';
 import MinusPng from './minus.png';
+import Notification from './bell.png'
+import GreenNotification from './green-bell.png'
 import CloseWhiteIcon from './closewhiteicon.svg'
 
 export {
@@ -219,5 +221,7 @@ export {
   ArrowWhiteSvg,
   MinusPng,
   PlusPng,
+  Notification,
+  GreenNotification,
   CloseWhiteIcon
 };
