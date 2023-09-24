@@ -508,10 +508,11 @@ interface searchReplacementStateInterface {
     formulationDataForProduct: any,
     kpis: []
   },
+  comparedFormulationList:any,
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
   productFormulationActivityLogs:ProductFormulationAcitvityLog[]
 }
-interface productWrokflowStatus {
+export interface productWrokflowStatus {
   workflowStatus: string;
   comment: string;
 }
@@ -551,6 +552,7 @@ const initialState: searchReplacementStateInterface = {
     formulationDataForProduct: null,
     kpis: []
   },
+  comparedFormulationList:[],
   searchedPlantPreparationData: {
     rows: [],
     count: 0,
@@ -662,6 +664,9 @@ export const searchReplacementSlice = createSlice({
         action.payload
       );
     },
+    setComparedFormulationList: (state, action: PayloadAction<any>) => {
+      state.comparedFormulationList = action.payload || [];
+    },
     setSearchedPlantPreparationData: (
       state,
       action: PayloadAction<Partial<SearchedPlantPreparationsPayloadAction>>
@@ -760,7 +765,8 @@ export const {
   setProductAdditivePicklist,
   setProductAdditive,
   setSearchedPlantPreparationData,
-  setProductFormulationActivityLogsData
+  setProductFormulationActivityLogsData,
+  setComparedFormulationList
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1189,8 +1195,9 @@ export const productWorkflowStatus =
         );
       if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback(response);
       } else {
-        callback && callback(response.status);
+        callback && callback(response);
       }
     };
 export const deleteProductFormulationKPI = (productId: number, productFormulationId: number, productFormulationKpiId: number, callBack: Function) => async (dispatch: AppDispatch) => {
@@ -1200,6 +1207,53 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
     callBack && callBack(response.status);
+  }
+};
+
+export const ComparedFormulations =
+(
+  productId: number,
+  formulationIds: number[],
+  parameters:string[],
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.ComparedFormulation(
+    productId,
+    formulationIds,
+    parameters
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(setComparedFormulationList(response))
+    callback && callback(response);
+  }
+};
+
+
+export const SaveComparedformulation =
+(
+  productId: number,
+  formulationIds: number[],
+  comparedFormulations:string[],
+  comparisonName:string,
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.SaveComparedFormulations(
+    productId,
+    formulationIds,
+    comparedFormulations,
+    comparisonName
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(
+      pushAlertMessage({ type: 'success', message: response.message })
+    );
+    callback && callback(response);
   }
 };
 export const getSearchedPlantPreparationData =

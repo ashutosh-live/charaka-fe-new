@@ -2,7 +2,7 @@ import * as Images from '../../assets/images';
 import _ from 'lodash';
 import { FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   ADD_BASE_PRODUCT_FORMULATION,
@@ -24,11 +24,13 @@ import {
   startAnimation,
   stopAnimation,
   getProductFormulationFilter,
-  pushAlertMessage
+  pushAlertMessage,
+  productWrokflowStatus
 } from '../../slices';
 import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
 import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
+import { addNotification } from '../../slices/notifications';
 
 
 interface ReplacementGroupsProps {
@@ -41,9 +43,13 @@ interface IObjectKeys {
 interface ProductFormationInterface extends IObjectKeys {
   productFormuationGroupIds: number[];
 }
+interface CheckboxState {
+  [checkboxName: string]: null | string;
+}
 
 export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const dispatch = useAppDispatch();
+   const navigate= useNavigate()
   const { productId, encryptedProductId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [filterProductFormulationList, seFilterProductFormulationList] = useState<any>([])
@@ -54,11 +60,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [formulationResult, setFormulationResult] = useState<number | null>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
   const [kpiNameOptions, setKpiNameOptions] = useState<any>([]);
-  const [kpiName,setKpiName]= useState<any>([])
-  const [kpiResultOpen,setKpiResultOpen]= useState(false)
+  const [kpiName, setKpiName] = useState<any>([])
+  const [kpiResultOpen, setKpiResultOpen] = useState(false)
   const [kpiResult, setKpiResult] = useState<number | null>(null);
-  const [faFaIcon,setFaFaIcon]= useState<boolean>(true)
-  const [formulationIcon,setFormulationIcon]= useState<boolean>(true)
+  const [faFaIcon, setFaFaIcon] = useState<boolean>(true)
+  const [formulationIcon, setFormulationIcon] = useState<boolean>(true)
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -71,11 +77,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
-  const [filters,setFilters]=useState<getProductFormulationFilter>({});
-  const [searchValueFilter,setSearchValueFilter] = useState<any>({})
+  const [filters, setFilters] = useState<getProductFormulationFilter>({});
+  const [searchValueFilter, setSearchValueFilter] = useState<any>({});
+
+  const [comparisonFormulation, setComparison] = useState(false);
 
   const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
-    const userId = useAppSelector(
+  const userId = useAppSelector(
     (state) => state.auth?.userDetails?.id);
 
   const data = useAppSelector(
@@ -84,23 +92,22 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const baseFormulation = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const filterBaseFormultion = baseFormulation.filter((el:any)=> el.isBaseformulation ==1
+  const filterBaseFormultion = baseFormulation.filter((el: any) => el.isBaseformulation == 1
   )
   const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
 
-  useEffect( ()=>{
-    async function setFilters(){
-    if(filters && Object.keys(filters).length > 0)
-       {
+  useEffect(() => {
+    async function setFilters() {
+      if (filters && Object.keys(filters).length > 0) {
         await dispatch(startAnimation());
-        await dispatch(GetProductFormulations(productId,filters))
+        await dispatch(GetProductFormulations(productId, filters))
         await dispatch(stopAnimation())
+      }
     }
-  }
-  setFilters()
-  
-},[filters, productId])
-useEffect(() => {
+    setFilters()
+
+  }, [filters, productId])
+  useEffect(() => {
     const filteredData = FilterReplacementListData(data);
     setFilteredData(filteredData);
   }, [data])
@@ -111,6 +118,7 @@ useEffect(() => {
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
+ 
   const productKPIList = useAppSelector(
     (state) => state.productKpis.productKpiData
   );
@@ -163,30 +171,27 @@ useEffect(() => {
     if (productFormulationList.length > 0) {
       let filteredList = [...productFormulationList];
       const tagsArray: any = [];
-      const kpiNamesArray :any =[];
-        productFormulationList.forEach((item: any) => {
+      const kpiNamesArray: any = [];
+      productFormulationList.forEach((item: any) => {
 
-          if (item?.tags) {
-            const trimTags = item.tags.map((obj: any) => obj?.replace(/^\s+/g, ''))
-            tagsArray.push(...trimTags);
-          }
-          if (item?.kpi_names) {
-            kpiNamesArray.push(...item?.kpi_names)
+        if (item?.tags) {
+          const trimTags = item.tags.map((obj: any) => obj?.replace(/^\s+/g, ''))
+          tagsArray.push(...trimTags);
         }
-        });
-        const uniqueData =Array.from(new Set(kpiNamesArray));
-        if(uniqueData.length)
-        {
-          setKpiNameOptions(uniqueData)
+        if (item?.kpi_names) {
+          kpiNamesArray.push(...item?.kpi_names)
         }
-      if(tagsArray.length)
-       {
+      });
+      const uniqueData = Array.from(new Set(kpiNamesArray));
+      if (uniqueData.length) {
+        setKpiNameOptions(uniqueData)
+      }
+      if (tagsArray.length) {
         setTagSearchOption(tagsArray)
-       }
+      }
       seFilterProductFormulationList(filteredList);
     }
-  }, [productFormulationList,tagSearch]);
-
+  }, [productFormulationList, tagSearch]);
   useEffect(() => {
     const isLength = alerts.filter((obj: any) => obj.type === 'error').length > 0
     if (isLength) {
@@ -215,10 +220,21 @@ useEffect(() => {
                   formulationData
                 )
               )
-              : await dispatch(
-                CreateProductFormulation(productId, formulationData)
-              );
-            await dispatch(GetProductFormulations(productId));
+              : 
+             dispatch(
+                CreateProductFormulation(productId, formulationData,async(response:any)=>{
+                  const { data,status }= response;
+                if(!!status)
+                {
+                  await dispatch(addNotification(
+                    `New <a href='productFormulationLog/${productId}/${data[0].formulation_id}'>Formulation</a> has been created under <a href='/productDetail/${productId}'>Product</a>`,
+                    [productTeamLeadId]
+                  ));
+                  await dispatch(GetProductFormulations(productId));
+                }
+                })
+              )
+          
             await dispatch(stopAnimation());
             setEditFormulation({
               formulationData: {},
@@ -234,7 +250,7 @@ useEffect(() => {
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
           productAdditve: filterAdditives,
-          filterBaseFormultion:filterBaseFormultion,
+          filterBaseFormultion: filterBaseFormultion,
           productTeamMemberList,
           productKPIList,
           formulationDataForKPI: Array.isArray(editGroup.formulationData) ? editGroup.formulationData[0] : {
@@ -290,6 +306,7 @@ useEffect(() => {
         ? productFormuationGroupIds.filter((obj) => obj != formulationId)
         : [...productFormuationGroupIds, formulationId],
     }));
+    setComparison(false)
   };
   const handleAllProduct = () => {
     const allIds = productFormulationList.map((el: any) => el.formulationId);
@@ -326,7 +343,7 @@ useEffect(() => {
       formulationName: '',
       formulationId: '',
     };
-    setEditFormulation(clickedGroup); 
+    setEditFormulation(clickedGroup);
     openBaseAddProductFormulationModal(ADD_BASE_PRODUCT_FORMULATION, clickedGroup);
   };
   const handleDuplicateGroup = async () => {
@@ -350,7 +367,7 @@ useEffect(() => {
   };
 
   const searchData = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name,value } = e.target;
+    const { name, value } = e.target;
     setSearch(value)
     setSearchValueFilter({ ...searchValueFilter, formulation_name: value });
 
@@ -372,23 +389,30 @@ useEffect(() => {
     );
   };
 
-    const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string) => {
-     let disableButton = false;
-   if (!findTeamLeadStatus) {
-    if (
-      (['Draft','trial_complete'].includes(worksFlowStatus)) ||
-      (userId !== createdBy && worksFlowStatus !== 'Approved') ||
-      (userId === createdBy && worksFlowStatus === 'documentation_complete') ||
-      (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
-    ) {
-      disableButton = true;
+  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number) => {
+    let disableButton = false;
+    if (!findTeamLeadStatus) {
+      if (
+        (['Draft', 'trial_complete'].includes(worksFlowStatus)) ||
+        (userId !== createdBy && worksFlowStatus !== 'Approved') ||
+        (userId === createdBy && worksFlowStatus === 'documentation_complete') ||
+        (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+      ) {
+        disableButton = true;
+      }
     }
-  }
+    if(findTeamLeadStatus)
+     {
+      if(userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+      {
+        disableButton = true;
+      }
+     }
 
-  if (disableButton || worksFlowStatus === 'trial_complete') {
-    return;
-  }
-  
+    if (disableButton || worksFlowStatus === 'trial_complete') {
+      return;
+    }
+     const findTeamMemberIds=productTeamMemberList.map((el)=>el.user_id)
     dispatch(
       openDialog({
         config: Formulation_Status,
@@ -397,15 +421,35 @@ useEffect(() => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
-          submit: async (data: any) => {
+          submit: async (data: productWrokflowStatus) => {
             try {
-              dispatch(startAnimation());
+             await dispatch(startAnimation());
               await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
-                if (!!response) {
-                  dispatch(closeDialog());
+                 const {status, data }= response
+                if (!!status) {
+                    dispatch(closeDialog());
+                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
+                  const notificationMessage = `The Status of this <a href='productFormulationLog/${productId}/${product_formulation_id}'> Formulation </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> Product</a>`;
+  
+                  if (data.workflow_status === 'Rejected') {
+                    await dispatch(addNotification(notificationMessage, [createdBy]));
+                  } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
+                    await dispatch(addNotification(notificationMessage, findTeamMemberIds));
+                  } else if (data.workflow_status === 'documentation_complete' ) {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='Draft')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }
+                
                   await dispatch(GetProductFormulations(productId));
+                  await dispatch(stopAnimation());
                 }
-                dispatch(stopAnimation());
+                if(!status)
+                {
+                   dispatch(closeDialog());
+                  await dispatch(stopAnimation());
+                }
               }))
             } catch (error) {
               dispatch(stopAnimation());
@@ -415,8 +459,8 @@ useEffect(() => {
       })
     );
   }
-  
-  const handleDateChangeValue =(event: any) => {
+
+  const handleDateChangeValue = (event: any) => {
 
     const { name, value } = event.target;
 
@@ -428,17 +472,16 @@ useEffect(() => {
       setStartDate(value);
     } else if (name === 'endDate') {
       if (value < startDate || value == startDate) {
-        if(alertShow)
-        {
+        if (alertShow) {
           dispatch(pushAlertMessage({
             type: 'error',
             message: 'Start Date and End Date can not be same or less',
-          }));  
+          }));
           setEndDate('')
         }
-      }else{
+      } else {
         setEndDate(value);
-        setSearchValueFilter({ ...searchValueFilter,start_date:startDate, end_date: value });
+        setSearchValueFilter({ ...searchValueFilter, start_date: startDate, end_date: value });
       }
     }
   };
@@ -453,14 +496,13 @@ useEffect(() => {
     setFormulationIcon(true)
     setFormulationResult(null)
     setTagSearch([])
-    if(filters && Object.keys(filters).length > 0)
-{
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId))
-    setFilters({})
-    setSearchValueFilter({})
-    await dispatch(stopAnimation())
-}
+    if (filters && Object.keys(filters).length > 0) {
+      await dispatch(startAnimation());
+      await dispatch(GetProductFormulations(productId))
+      setFilters({})
+      setSearchValueFilter({})
+      await dispatch(stopAnimation())
+    }
   }
 
   const handleSelect = async (e: ReactMultiSelectInterface) => {
@@ -473,13 +515,13 @@ useEffect(() => {
   };
 
   const handleFormulation = async (e: ProductReactMultiSelectInterface) => {
-    const { name, value } = e.target; 
-      setFormulationResult(value)
-      setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
+    const { name, value } = e.target;
+    setFormulationResult(value)
+    setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
   };
   const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
     const { value } = e.target;
-    if((value && value.length > 0)){
+    if ((value && value.length > 0)) {
       const kpiNames = value.map((obj: any) => obj.value).join(",");
       setKpiName(value)
       setKpiResultOpen(true)
@@ -491,28 +533,26 @@ useEffect(() => {
       setSearchValueFilter({ ...searchValueFilter, kpiName: '', kpiResult: '' });
     }
   };
-  
+
   const handleKpiResult = async (e: ProductReactMultiSelectInterface) => {
     const { name, value } = e.target;
     setKpiResult(value)
-    setSearchValueFilter({ ...searchValueFilter, kpiResult:value });
+    setSearchValueFilter({ ...searchValueFilter, kpiResult: value });
   };
-  const handleSort=()=>{
+  const handleSort = () => {
     setFaFaIcon(!faFaIcon)
-    if(faFaIcon)
-    {
-      setFilters({...filters,sortOrder:'ASC',sortKey:'created_at'})
-    }else{
-      setFilters({...filters,sortOrder:'DESC',sortKey:'created_at'})
+    if (faFaIcon) {
+      setFilters({ ...filters, sortOrder: 'ASC', sortKey: 'created_at' })
+    } else {
+      setFilters({ ...filters, sortOrder: 'DESC', sortKey: 'created_at' })
     }
   }
-  const handleFormulationName =()=>{
+  const handleFormulationName = () => {
     setFormulationIcon(!formulationIcon)
-    if(formulationIcon)
-    {
-      setFilters({...filters,sortOrder:'ASC',sortKey:'formulation_name'})
-    }else{
-      setFilters({...filters,sortOrder:'DESC',sortKey:'formulation_name'})
+    if (formulationIcon) {
+      setFilters({ ...filters, sortOrder: 'ASC', sortKey: 'formulation_name' })
+    } else {
+      setFilters({ ...filters, sortOrder: 'DESC', sortKey: 'formulation_name' })
     }
   }
 
@@ -527,10 +567,16 @@ useEffect(() => {
       return 'In Draft';
     }
   };
-  const searchHandle=()=>{
-   setFilters({...filters,...searchValueFilter})
+  const searchHandle = () => {
+    setFilters({ ...filters, ...searchValueFilter })
   }
-  const disableDatePickerAfterToday =new Date().toISOString().split('T')[0];
+  const disableDatePickerAfterToday = new Date().toISOString().split('T')[0];
+
+  const handleCompare =()=>{
+ 
+    navigate(`/comparedFormulation`,{ state: {productId:productId, formulation :state.productFormuationGroupIds} })
+  }
+
   return (
     <>
       <h4 className="mt-0">Product Formulations
@@ -539,25 +585,23 @@ useEffect(() => {
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
-
-          {/* <div className="compare-formulation">
-            <button className="btn" type='button'>compare formulations</button>
-            <div className="formulation-list">
-              <ul>
-                <li>
-                  <input type="checkbox" name="ingredient amount" />
-                  <span></span>
-                  ingredient amount
-                </li>
-              </ul>
+            <div className="compare-formulation">
+                {
+                state.productFormuationGroupIds?.length ===2?
+                 <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
+                   >compare formulations
+                    </button>
+                  :
+                  <button className={`btn inactive comparebutton`} type='button' 
+                  disabled={state.productFormuationGroupIds?.length ==1}>compare formulations
+                   </button>
+              }
             </div>
-          </div> */}
-        
-          <button
+            <button
               className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
               onClick={handleBaseProductFormulation}
             >
-             <img
+              <img
                 className="me-2"
                 src={Images.PlusGreenSvg}
                 alt={Images.PlusGreenSvg}
@@ -622,7 +666,7 @@ useEffect(() => {
                   name="search"
                   value={searchValue}
                   onChange={searchData}
-                  placeholder="Keyword Search"
+                  placeholder="Formulation name"
                 />
               </div>
               <div className='col-sm-3'>
@@ -635,7 +679,7 @@ useEffect(() => {
                   options={tageSearchOption || []}
                   className={`multi-form-select wkSelect`}
                   classManage={true}
-                /> 
+                />
 
               </div>
               <div className='col-sm-3'>
@@ -653,7 +697,7 @@ useEffect(() => {
               </div>
               <div className='col-sm-3'>
                 <label>KPI Name</label>
-                  <MultiSelectOption
+                <MultiSelectOption
                   selected={kpiName}
                   placeholder={'Search one or more KPI Name'}
                   name="kpiNameOptions"
@@ -661,30 +705,30 @@ useEffect(() => {
                   options={kpiNameOptions || []}
                   className={`multi-form-select wkSelect`}
                   classManage={true}
-                /> 
+                />
               </div>
               {
-                kpiResultOpen ? 
-                <div className='col-sm-3'>
-                <label>KPI Result</label>
-                <Select
-                  value={kpiResult}
-                  placeholder={'Select KPI Result'}
-                  name="kpiResult"
-                  required={true}
-                  // disabled={state.loading}
-                  onChange={handleKpiResult}
-                  options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
-                  className={`single-form-select wkSelect`}
-                />
-              </div>:''
+                kpiResultOpen ?
+                  <div className='col-sm-3'>
+                    <label>KPI Result</label>
+                    <Select
+                      value={kpiResult}
+                      placeholder={'Select KPI Result'}
+                      name="kpiResult"
+                      required={true}
+                      // disabled={state.loading}
+                      onChange={handleKpiResult}
+                      options={[{ label: 'Pass', value: 1 }, { label: 'Fail', value: 0 }]}
+                      className={`single-form-select wkSelect`}
+                    />
+                  </div> : ''
               }
-              <div className='col-sm-3 mt-4'>  
-              <button className="btn btn-primary" disabled={!startDate && !endDate && !searchValue && !kpiResultOpen && !kpiName.length && !kpiResult && faFaIcon && formulationIcon && !formulationResult && !tagSearch.length} onClick={searchHandle}>Search</button>{' '}
-              <button className="btn btn-primary" onClick={handleClear}>Clear</button>
-             
+              <div className='col-sm-3 mt-4'>
+                <button className="btn btn-primary" disabled={!startDate && !endDate && !searchValue && !kpiResultOpen && !kpiName.length && !kpiResult && faFaIcon && formulationIcon && !formulationResult && !tagSearch.length} onClick={searchHandle}>Search</button>{' '}
+                <button className="btn btn-primary" onClick={handleClear}>Clear</button>
+
               </div>
-           
+
             </div>
           </div>
 
@@ -712,11 +756,11 @@ useEffect(() => {
                           Formulation Name
                         </label>
                         {
-                        formulationIcon ?
-                        <i className="fa fa-angle-up cursor-pointer ms-2" onClick={handleFormulationName}></i>
-                        :
-                       <i className="fa fa-angle-down cursor-pointer ms-2" onClick={handleFormulationName}></i>
-                      }
+                          formulationIcon ?
+                            <i className="fa fa-angle-up cursor-pointer ms-2" onClick={handleFormulationName}></i>
+                            :
+                            <i className="fa fa-angle-down cursor-pointer ms-2" onClick={handleFormulationName}></i>
+                        }
                       </div>
                     </th>
                     <th >Objective
@@ -728,11 +772,11 @@ useEffect(() => {
                       Created At{' '}
                       {
                         faFaIcon ?
-                        <i className="fa fa-angle-up cursor-pointer" onClick={handleSort}></i>
-                        :
-                       <i className="fa fa-angle-down cursor-pointer" onClick={handleSort}></i>
+                          <i className="fa fa-angle-up cursor-pointer" onClick={handleSort}></i>
+                          :
+                          <i className="fa fa-angle-down cursor-pointer" onClick={handleSort}></i>
                       }
-                      
+
                     </th>
                     <th className='text-end pe-4'>
                       Actions
@@ -742,113 +786,113 @@ useEffect(() => {
                 <tbody>
                   {filterProductFormulationList &&
                     filterProductFormulationList.length > 0 ? (
-                    _.filter( filterProductFormulationList,
+                    _.filter(filterProductFormulationList,
                       (grp: any) => !grp.isBaseformulation).map(
-                      (grp: any, index: number) => {
-                        if (!showAll && index > 9) {
-                          return null;
-                        }
-                        return (
-                          <tr key={index}>
-                            <Tooltip title={grp?.formulationName}>
-                              <td>
-                                <div className="form-check">
-                                  <div className="d-flex align-items-center">
-                                    <input
-                                      className="form-check-input cursor-pointer"
-                                      type="checkbox"
-                                      id="productReplacement"
-                                      onChange={() =>
-                                        handleProduct(grp?.formulationId)
-                                      }
-                                      checked={state.productFormuationGroupIds.includes(
-                                        grp.formulationId
-                                      )}
-                                    />
-                                    <label
-                                      className="form-check-label"
-                                      htmlFor="productReplacements"
-                                      onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}
-                                    >
-                                      <span className="productGroupOne">
-                                        {grp?.formulationName}
-                                      </span>
-                                    </label>
+                        (grp: any, index: number) => {
+                          if (!showAll && index > 9) {
+                            return null;
+                          }
+                          return (
+                            <tr key={index}>
+                              <Tooltip title={grp?.formulationName}>
+                                <td>
+                                  <div className="form-check">
+                                    <div className="d-flex align-items-center">
+                                      <input
+                                        className="form-check-input cursor-pointer"
+                                        type="checkbox"
+                                        id="productReplacement"
+                                        onChange={() =>
+                                          handleProduct(grp?.formulationId)
+                                        }
+                                        checked={state.productFormuationGroupIds.includes(
+                                          grp.formulationId
+                                        )}
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="productReplacements"
+                                        onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}
+                                      >
+                                        <span className="productGroupOne">
+                                          {grp?.formulationName}
+                                        </span>
+                                      </label>
+                                    </div>
                                   </div>
-                                </div>
-                              </td>
-                            </Tooltip>
-                             {grp?.objective && grp?.objective?.length ?(<>
-                              <Tooltip title={grp?.objective}>
-                              <td scope="col" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}  >
-                                <span className="objective cursor-pointer">
-                                  {grp?.objective}
-                                </span>
-                              </td>
-                            </Tooltip>
-                             </>):(<>
-                             <td >
-                             <div>
-                              -
-                             </div>
-                             </td>
-                             </>)}
-                            <td  onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)}>
-                              <button
-                                className={`${grp?.worksFlowStatus === 'Approved'
-                                  || grp?.worksFlowStatus === 'documentation_complete' ||
-                                  grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
-                                  grp?.worksFlowStatus === 'Rejected' ? 'rejectWorkFlow' : 'workflowStatus'
-                                  } 
+                                </td>
+                              </Tooltip>
+                              {grp?.objective && grp?.objective?.length ? (<>
+                                <Tooltip title={grp?.objective}>
+                                  <td scope="col" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}  >
+                                    <span className="objective cursor-pointer">
+                                      {grp?.objective}
+                                    </span>
+                                  </td>
+                                </Tooltip>
+                              </>) : (<>
+                                <td >
+                                  <div>
+                                    -
+                                  </div>
+                                </td>
+                              </>)}
+                              <td onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)}>
+                                <button
+                                  className={`${grp?.worksFlowStatus === 'Approved'
+                                    || grp?.worksFlowStatus === 'documentation_complete' ||
+                                    grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
+                                    grp?.worksFlowStatus === 'Rejected' ? 'rejectWorkFlow' : 'workflowStatus'
+                                    } 
                            `}
-                                  >
-                                {getWorkflowStatus(grp)}
-                              </button>
+                                >
+                                  {getWorkflowStatus(grp)}
+                                </button>
 
-                            </td>
+                              </td>
 
-                            <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId,userId,grp.createdBy,grp?.worksFlowStatus)} >
-                              {new Date(grp.createAt).toISOString().substring(0, 10)}
-                            </td>
-                            <td className="text-end tableWorkflow">
-                              <Link
-                                to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
-                                className="tableBtn smallIcon cursor-pointer"
-                              >
-                                <img src={Images.PlusGraySvg} alt="" />
-                              </Link>
-                              <Link
-                                className="tableBtn cursor-pointer"
-                                to={''}
-                              >
-                                <img
-                                  src={Images.EditSvg}
-                                  alt={Images.EditSvg}
-                                  aria-hidden={true}
-                                  onClick={() => handleEdit(grp)}
-                                />
-                              </Link>
-                              <Link
-                                className="tableBtn cursor-pointer"
-                                to={''}
-                              >
-                                <img
-                                  src={Images.DeleteBlackSvg}
-                                  alt={Images.DeleteBlackSvg}
-                                  aria-hidden={true}
-                                  onClick={() =>
-                                    handleDelete(
-                                      grp.formulationId,
-                                      grp.formulationName
-                                    )
-                                  }
-                                />
-                              </Link>
-                            </td>
-                          </tr>
-                        );
-                      }
-                    )
+                              <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId)} >
+                                {new Date(grp.createAt).toISOString().substring(0, 10)}
+                              </td>
+                              <td className="text-end tableWorkflow">
+                                <Link
+                                  to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
+                                  className="tableBtn smallIcon cursor-pointer"
+                                >
+                                  <img src={Images.PlusGraySvg} alt="" />
+                                </Link>
+                                <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.EditSvg}
+                                    alt={Images.EditSvg}
+                                    aria-hidden={true}
+                                    onClick={() => handleEdit(grp)}
+                                  />
+                                </Link>
+                                <Link
+                                  className="tableBtn cursor-pointer"
+                                  to={''}
+                                >
+                                  <img
+                                    src={Images.DeleteBlackSvg}
+                                    alt={Images.DeleteBlackSvg}
+                                    aria-hidden={true}
+                                    onClick={() =>
+                                      handleDelete(
+                                        grp.formulationId,
+                                        grp.formulationName
+                                      )
+                                    }
+                                  />
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )
                   ) : (
                     <tr>
                       <td colSpan={6}>
@@ -884,12 +928,12 @@ useEffect(() => {
 
 interface MultiOptionProps {
   // value: number[] | string[] | null;
-  options: number[] | string[] ;
+  options: number[] | string[];
   className?: string;
   selected: any;
   placeholder?: string;
   name: string;
-  classManage?:boolean;
+  classManage?: boolean;
   onChange: (event: ReactMultiSelectInterface) => void;
 }
 
