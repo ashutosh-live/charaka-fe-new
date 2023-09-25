@@ -587,7 +587,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <div className='wk-button'>
             <div className="compare-formulation">
                 {
-                state.productFormuationGroupIds?.length ===2?
+                state.productFormuationGroupIds?.length >1?
                  <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
                    >compare formulations
                     </button>

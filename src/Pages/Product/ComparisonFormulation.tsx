@@ -111,13 +111,16 @@ export const ComparisonFormulation = () => {
                                 <h2 className="mt-0">Compared Formulations</h2>
                                 <div className='row'>
                                     <div className='col-md-6 col-lg-6 col-sm-12'>
-                                        <div className='custom-input me-4'>
-                                            <div className="form-outline formInput">
+                                        <div className='custom-input me-4 d-flex align-items-center'>
+                                            <div className="form-outline formInput me-3">
                                                 <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
 
                                                 <div className="formulationName ">
-                                                    <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input px-2    rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
-                                                </div>
+                                                    <input type="text" id="comparisonName" name="comparisonName" className="form-control mb-2" onChange={(e)=>setComaprisonName(e.target.value)} />
+                                                </div>                                                
+                                            </div>
+                                            <div className='mt-4'>
+                                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
                                             </div>
                                         </div>
                                     </div>
@@ -239,9 +242,9 @@ export const ComparisonFormulation = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
-                            </div>
+                            {/* <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                
+                            </div> */}
 
                         </div>
                     </div>
