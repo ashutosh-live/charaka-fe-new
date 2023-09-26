@@ -242,9 +242,9 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         </div>
 
         <div className="col-sm-9 productDetail">
-          <h4>{DecodeEntities(productName)}</h4>
+          {!showButtons ? <Link to={`/productDetail/${productId}`} className=''><h4><u>{DecodeEntities(productName)}</u></h4></Link> : <h4>{DecodeEntities(productName)}</h4>}
           <span>{productCategory}</span>
-          <p>{productDescription}</p>
+          <p>{DecodeEntities(productDescription)}</p>
           {showButtons && currentUser && (
             <div className="productBtnOuter">
               <Link

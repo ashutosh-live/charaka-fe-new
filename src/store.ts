@@ -21,12 +21,13 @@ import productTeamMemberReducer from './slices/productTeamMembers';
 import productKPIReducer from './slices/productKpis';
 import reportReducer from './slices/reports';
 import notificationReducer from './slices/notifications'
+import tabMenu from './slices/tabMenu';
 
 
 const persistConfig = {
   key: 'root',
   storage: localStorage,
-  whitelist: ['auth', 'projectSettings'],
+  whitelist: ['auth', 'projectSettings', 'tabMenu'],
 };
 
 const appReducer = combineReducers({
@@ -47,7 +48,8 @@ const appReducer = combineReducers({
   productTeamMembers: productTeamMemberReducer,
   productKpis: productKPIReducer,
   reports: reportReducer,
-  notifications:notificationReducer
+  notifications:notificationReducer,
+  tabMenu: tabMenu
 });
 
 const rootReducer = (state: any, action: AnyAction) => {

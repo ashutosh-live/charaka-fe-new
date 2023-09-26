@@ -6,3 +6,4 @@ export * from './SearchReplacementComponent';
 export * from './UploadImage';
 export * from './ReplacementGroups';
 export * from './ProductFormuations';
+export * from './ComparedFormulations/index';
