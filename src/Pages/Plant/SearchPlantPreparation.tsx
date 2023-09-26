@@ -5,6 +5,7 @@ import { DecodeEntities, GetCategoryName, GetFilteredPlantPreparations, Navigate
 import { SearchedPlantPreparation } from "../../components/Plant";
 import { closeDialog, getSearchedPlantPreparationData, linkProductIngredient, openDialog, startAnimation, stopAnimation } from "../../slices";
 import { LINK_INGREDIENT } from "../../components/DialogComponents";
+import Select, { MultipleSelect } from "../../components/Select";
 
 interface IObjectKeys {
   [key: string]: any;
@@ -182,12 +183,35 @@ export const SearchPlantPreparation = () => {
     }
   };
 
-  const handleLinkToIngredient = async (plantName:string,plant_extraction_id:number) => {
+  const handleLinkToIngredient = async (plantName:string, plant_extraction_id:number, functionalities: any[]) => {
+    let selectedFunctionality: any = null;
+    if (functionalities.length) {
+      selectedFunctionality = functionalities[0].functionality_id;
+    }
     dispatch(
         openDialog({
           config: LINK_INGREDIENT,
           options: {
-            confirmationText: `Do you want to link ${urlState && urlState?.additive_name} and ${plantName}?`,
+            confirmationText: (<>
+              {functionalities.length>0 ? `Please select functionality to link with ${urlState && urlState?.additive_name}`:`Do you want to link ${urlState && urlState?.additive_name} and ${plantName}?`}
+                {functionalities.length > 0 && (<div style={{marginTop: '15px'}}>
+                  <Select
+                    value={selectedFunctionality}
+                    placeholder={'Select Functionality'}
+                    name="functionality"
+                    onChange={(e)=>{
+                      console.log(e.target.value)
+                      selectedFunctionality = e.target.value;
+                    }}
+                    options={functionalities.map((functionality)=>({
+                      value: functionality.functionality_id,
+                      label: functionality.functionality.functionality_name,
+                    }))}
+                    className="single-form-select"
+                  />
+                </div>)}
+              </>)
+            ,
             submit: async () => {
               closeDialogBox();
               await dispatch(startAnimation());
@@ -197,7 +221,11 @@ export const SearchPlantPreparation = () => {
               additive_name: plantName,
               productId: productId,
               plant_extraction_id,
-              isPlantLinked:1
+              isPlantLinked:1,
+              ...(functionalities.length ? {
+                functionality_id: +selectedFunctionality,
+                //(document.getElementById('popup-functionality-select') as HTMLSelectElement).value
+                } : {}) 
                })
              );
               await dispatch(stopAnimation());
