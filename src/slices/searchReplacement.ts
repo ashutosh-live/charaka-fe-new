@@ -123,6 +123,7 @@ export interface Plant {
   name:        string;
   status:      number;
   plantImages: PlantImage[];
+  plantsFunctionalities1 : PlantFunctionalityInterface[];
 }
 
 export interface PlantImage {

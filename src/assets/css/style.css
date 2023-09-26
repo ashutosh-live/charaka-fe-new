@@ -1777,12 +1777,14 @@ img.shape31 {
   margin-left: -5px;
 }
 
-a.backBtn.hover-effect {
+a.backBtn.hover-effect, .backBtn.hover-effect{
   color: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
 }
 
-a.backBtn.hover-effect:hover {
+a.backBtn.hover-effect:hover, .backBtn.hover-effect:hover{
   color: #000;
+  cursor: pointer;
 }
 
 .searchBox {
@@ -8167,7 +8169,13 @@ button.btn.inactive.comparebutton {
   margin: 0 0 20px;
 }
 
-
+.tb-link{
+  color: #336699;
+  cursor: pointer;
+}
+.tb-link:hover{
+  color: #5e8e22;
+}
 
 
 

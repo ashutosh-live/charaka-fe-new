@@ -197,11 +197,7 @@ export const PrivateLayout = () => {
     );
   };
 
-  const handleNotification=()=>{
-    navigate(
-      `/notification`
-    );
-  }
+
   return (
     <>
       <header className="header--charaka bg-white">
@@ -270,13 +266,6 @@ export const PrivateLayout = () => {
               </div>
             </div>
             <div className="d-flex">
-              {/* <button className='notifyg_icon me-3 btn position-relative'  onClick={handleNotification}>
-             {
-              notificationList.filter((item:any) => item.status === 1).length>0
-              ?
-              <p className='position-absolute'>{ notificationList.filter((item:any) => item.status === 1).length}+</p>:''
-             }  
-                <img className='' src={Images.GreenNotification}/></button> */}
               <div className="dropdown text-end ms-auto">
                 <Link
                   className="d-block link-dark text-decoration-none dropdown-toggle"
@@ -319,7 +308,7 @@ export const PrivateLayout = () => {
                   </li>
                   <li>
                     <Link className="dropdown-item" to={'/notifications'}>
-                      Notifications
+                      Notifications {notificationList.filter((item:any) => item.status === 1).length>0?<b className="text-danger m-lg-1">*</b> :''}
                     </Link>
                   </li>
                   <li>

@@ -61,6 +61,14 @@ import { PRODUCT_FORMULATION_TAB_MENU } from '../../helper/Constants';
 interface IObjectKeys {
   [key: string]: any;
 }
+export interface LocationState {
+  redirect: string;
+  reportTypeFilters: {
+    reportType: string;
+    startDate: number;
+    endDate: number;
+  };
+}
 
 export interface ProductFormulationStateInterface extends IObjectKeys {
   loading: boolean;
@@ -140,7 +148,6 @@ export const UploadedDocFile = (props: any) => {
     setPreviewImage(null);
 
   };
-
   return (
     <>
       {<div className="doc_wrap">
@@ -170,11 +177,31 @@ export const UploadedDocFile = (props: any) => {
                 )}
               </>
             ) : (
+               <>
+               {
+                type === 'existing' ?
+                <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
+                target="_blank">
               <img
-                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
                 className="document-image"
                 alt=""
               />
+                </a>
+                :
+                <a  href={image ? URL.createObjectURL(image) : ''} download={fileName}
+                target="_blank">
+              <img
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                className="document-image"
+                alt=""
+              />
+                </a>
+               }
+               
+               </>
             )}
           </div>
           <span className="file-name">{fileName}</span>
@@ -285,6 +312,7 @@ export const ProductFormulationLogs = () => {
     DefaultProductFormulationState
   );
   const location = useLocation();
+  const findLocation = location.state as LocationState ;
 
   const [grp, setGrp] = useState<any>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
@@ -1014,8 +1042,10 @@ export const ProductFormulationLogs = () => {
 
   const navigateBack = () => {
     dispatch(setDefaultProductFormulationLog());
-    if (windowHistory.state && windowHistory.state.idx > 0) {
-      navigate(-1, { replace: true });
+    if (windowHistory.state && windowHistory.state.idx > 0 && (findLocation && findLocation?.redirect !== null && ['report'].includes(findLocation.redirect))) {
+      navigate('/reports',{state:{reportTypeFilters:findLocation.reportTypeFilters,redirect:'productFormulationLog'} })
+    }else if(windowHistory.state && windowHistory.state.idx > 0){
+      navigate(-1, { replace: true }); 
     } else {
       navigate(`/productDetail/${params.productId}`, { replace: true });
     }
@@ -1238,14 +1268,10 @@ export const ProductFormulationLogs = () => {
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <Link
-              to="#"
-              className="backBtn hover-effect"
-              onClick={() => navigateBack()}
-            >
-              <i className="fa-solid fa-angle-left me-2" />
+            <div  className="backBtn hover-effect" onClick={() => navigateBack()}>
+            <i className="fa-solid fa-angle-left me-2" />
               Back
-            </Link>
+            </div>
           </div>
           <div className="inner-section color-red">
             <ProductDetailComponent
