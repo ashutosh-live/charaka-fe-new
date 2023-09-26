@@ -193,8 +193,7 @@ export const SearchPlantPreparation = () => {
           config: LINK_INGREDIENT,
           options: {
             confirmationText: (<>
-              {`Do you want to link ${urlState && urlState?.additive_name} and ${plantName}?
-                ${ functionalities.length ? 'Please choose a functionality first.' : ''}`}
+              {functionalities.length>0 ? `Please select functionality to link with ${urlState && urlState?.additive_name}`:`Do you want to link ${urlState && urlState?.additive_name} and ${plantName}?`}
                 {functionalities.length > 0 && (<div style={{marginTop: '15px'}}>
                   <Select
                     value={selectedFunctionality}

@@ -39,20 +39,29 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
     } = props;
     const [searchValue, setSearch] = useState<string>(searched_additive_name);
     const [timeout, setTimeoutEvent] = useState<any>();
+    const [isTyping, setIsTyping] = useState(0);
     const additiveList = useAppSelector((state) => state.searchReplacement.productAdditives
     )
     const searchData = (e: any) => {
         const { value } = e.target;
+        if (isTyping) {
+            clearTimeout(isTyping);
+        }
         setSearch(value);
-        search(value);
+        setIsTyping(():any =>
+            setTimeout(():any => {
+                search(value);
+            }, 1000)
+        );
+
     };
 
     const handleSubmit = (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        if (timeout) {
-            clearTimeout(timeout);
-            setTimeoutEvent(null);
-        }
+        // if (timeout) {
+        //     clearTimeout(timeout);
+        //     setTimeoutEvent(null);
+        // }
         search(searchValue);
     };
 
@@ -84,17 +93,18 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
                     {records && records.length > 0 ? (
                         _.map(records, (record: ReplacementRecordInterface, key: number) => {
                             return (
-                            <>
-                                <PlantPreparationSearchedCard
-                                    encryptedProductId={encryptedProductId}
-                                    handleLinkToIngredient={handleLinkToIngredient}
-                                    searched_data={searched_data}
-                                    {...record}
-                                    key={key}
-                                />
-                            </>
+                                <>
+                                    <PlantPreparationSearchedCard
+                                        encryptedProductId={encryptedProductId}
+                                        handleLinkToIngredient={handleLinkToIngredient}
+                                        searched_data={searched_data}
+                                        {...record}
+                                        key={key}
+                                    />
+                                </>
 
-                        )})
+                            )
+                        })
                     ) : (
                         <>
                             <div className="d-flex mt-5 d-flex justify-content-center align-items-center flex-wrap">
@@ -109,7 +119,7 @@ export const SearchedPlantPreparation = (props: SearchedPlantPreparationProps) =
 }
 
 interface PlantPreparationSearchedCardProps extends ReplacementRecordInterface {
-    handleLinkToIngredient?: (plantName:string,plant_extraction_id:number, functionalities: any[]) =>void;
+    handleLinkToIngredient?: (plantName: string, plant_extraction_id: number, functionalities: any[]) => void;
     encryptedProductId: string;
     searched_data: urlStateInterface;
 }
@@ -187,19 +197,19 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                             {checkAvailable(plant_name)}
                         </div>
                     </div>
-                   
-                      <span
-                            className="addList cursor-pointer"
-                            onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id, plant_functionalities)}
-                            aria-hidden="true"
-                        >
-                            <img
-                                className="me-2"
-                                src={Images.PlusCircleOutlineSvg}
-                                alt=""
-                            />
-                            Link to ingredients
-                        </span>
+
+                    <span
+                        className="addList cursor-pointer"
+                        onClick={() => handleLinkToIngredient && handleLinkToIngredient(Camelize(plant_name), plant_extraction_id, plant_functionalities)}
+                        aria-hidden="true"
+                    >
+                        <img
+                            className="me-2"
+                            src={Images.PlusCircleOutlineSvg}
+                            alt=""
+                        />
+                        Link to ingredients
+                    </span>
                 </h6>
 
                 <div className="catagoryText">
@@ -211,7 +221,7 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                 <div className="catagoryText">
                     <span>Functionalities:</span> {checkAvailable(
                         plant_functionalities
-                        .map((plant_functionality)=>plant_functionality?.functionality?.functionality_name).join(', ')
+                            .map((plant_functionality) => plant_functionality?.functionality?.functionality_name).join(', ')
                     )}
                 </div>
             </div>
