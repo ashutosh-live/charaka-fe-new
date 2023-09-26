@@ -49,7 +49,8 @@ export interface LinkIngredientInterface {
   additive_name: string;
   plant_extraction_id?:number;
   isPlantLinked?:number;
-  productAdditiveId?:number
+  productAdditiveId?:number;
+  functionality_id?: number;
 }
 
 interface IngredientState {
