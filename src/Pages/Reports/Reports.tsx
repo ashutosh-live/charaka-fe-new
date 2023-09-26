@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
@@ -10,9 +10,10 @@ import * as Images from '../../assets/images';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
 import { DEFAULT_DATE_TIME_FORMAT, DEFAULT_REPORT_DATE_FORMAT } from '../../utils/constant';
-import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation } from '../../slices';
+import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportList, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation } from '../../slices';
 import { DecodeEntities } from '../../helper';
 import { Tooltip } from '@mui/material';
+import { LocationState } from '../Product';
 
 const getJson = (reportFuncRow: Record<string, CommonReportSingleRowDataType> | undefined = {}) =>
   Object.keys(reportFuncRow).reduce(
@@ -33,9 +34,14 @@ const Reports = () => {
     startDate: null,
     endDate: null,
   });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const getFormulationURL = location.state as LocationState ;
+
   const { reportsList, reportTypeListData } = useAppSelector(
     (state) => state.reports
-  );
+  ); 
+
 
   useEffect(() => {
     async function GetData() {
@@ -47,6 +53,21 @@ const Reports = () => {
     GetData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  
+  useEffect(()=>{
+    async function GetRunReportData() {
+      await dispatch(startAnimation());
+      if (getFormulationURL) {
+        const reportTypeFilters = getFormulationURL.reportTypeFilters as ReportTypeFilter;
+        setReportTypeFilters(reportTypeFilters)
+        await dispatch(runReport(reportTypeFilters));
+      }
+      await dispatch(stopAnimation());
+    }
+    if (getFormulationURL && getFormulationURL.redirect.includes('productFormulationLog')) {
+      GetRunReportData();
+    }
+  },[getFormulationURL])
 
   const handleSelect = (selectedOption: ReportsListData | null) => {
     if(selectedOption)
@@ -103,6 +124,10 @@ const Reports = () => {
     const data = new Blob([excelBuffer], { type: fileType });
     FileSaver.saveAs(data, reportTypeListData.reportSlug + fileExtension);
   };
+
+  const handleNavigation =(productId:number,formulationId:number)=>{
+    navigate(`/productFormulationLog/${productId}/${formulationId}`,{state:{redirect:'report',reportTypeFilters}})
+  }
 
   return (
     <>
@@ -347,11 +372,16 @@ const Reports = () => {
                                 </td>
                                 <Tooltip title={data.formulationName && data.formulationName?.label}>
                                   <td>
-                                  <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
+                                  {/* <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.formulationName?.label || '-'}
                                     </span>
-                                    </Link> 
+                                    </Link>  */}
+                                    <div className='tb-link' onClick={()=>handleNavigation(data.productId?.value,data.formulationName?.value)}>
+                                    <span className="productGroupOne">
+                                      {data.formulationName?.label || '-'}
+                                    </span>
+                                    </div>
                                   </td>
                                 </Tooltip>
                                 
