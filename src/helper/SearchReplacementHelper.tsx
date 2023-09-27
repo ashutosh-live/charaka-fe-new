@@ -43,6 +43,7 @@ export interface ReplacementRecordInterface {
   flavour: string;
   additive_names: string[];
   plant_images: PlantImageInterface[];
+  plant_functionalities: PlantFunctionalityInterface[];
   plant_extraction_id: number;
   productAdditiveReplacementData: ProductAdditiveReplacementInterface | null;
   productCategoryValue: string;
