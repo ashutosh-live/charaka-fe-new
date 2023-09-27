@@ -108,15 +108,14 @@ export const ChangePassword = () => {
     return (
         <>
             <section className="main-section profilePage">
-                <div className="container">
+                <div className="container-fluid">
                     <div className="inner-section">
-                        <div className="pe-lg-5 ps-lg-5">
 
                             <div className="d-flex w-100 product-search-header flex-wrap heading">
                                 <h2>Change Password</h2>
                             </div>
 
-                            <form className="row">
+                            <form className="">
                                 <div className="row">
                                     <div className="col-sm-6">
                                         <div className="form-outline mb-4 formInput">
@@ -174,8 +173,9 @@ export const ChangePassword = () => {
                                     </div>
                                 </div>
 
+                                <div className="row">
                                 <div
-                                    className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                    className="col-sm-12 mt-3 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                     <button className="btn-primary "
                                             onClick={handleSubmit}
                                             disabled={state.loading}>
@@ -183,8 +183,8 @@ export const ChangePassword = () => {
                                         <LoaderButtonIcon loading={state.loading}/>
                                     </button>
                                 </div>
+                                </div>
                             </form>
-                        </div>
                     </div>
                 </div>
             </section>

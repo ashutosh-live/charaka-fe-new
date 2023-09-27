@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, Navigate, Outlet, Link } from 'react-router-dom';
+import { useLocation, Navigate, Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
   AUTH_STATUS,
   getProjectSettings,
   logout,
   openDialog,
+  startAnimation,
+  stopAnimation,
 } from '../../slices';
 import {
   clearStateAfterClose,
@@ -18,6 +20,7 @@ import * as Images from '../../assets/images';
 import { S3UserImage } from '../../helper';
 import { CHAT_POP_UP } from '../DialogComponents';
 import { io } from 'socket.io-client';
+import { getNotificationList } from '../../slices/notifications';
 
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -50,7 +53,7 @@ export const BaseLayout = () => {
           </div>
         </div>
         <div className="login-page-inner  min-vh-100 d-flex align-items-center ">
-          <div className="container">
+          <div className="container-fluid">
             <div className="row">
               <div className="col-md-6">
                 <Link
@@ -93,10 +96,15 @@ export const PrivateLayout = () => {
   const user = useAppSelector((state) => state.auth.userDetails);
   const location = useLocation();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const socketUrl = process.env.SOCKET_URL;
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const { notificationCount, socket, chatRoomList } = useAppSelector(
     (state) => state.chat
+  );
+
+  const { notificationList } = useAppSelector(
+    (state) => state.notifications
   );
 
   useEffect(() => {
@@ -126,9 +134,18 @@ export const PrivateLayout = () => {
           dispatch(setLatestMessage(response.data));
         }
       });
-    console.log('I am useEffect , notificationCount', notificationCount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
+
+  useEffect(() => {
+    async function getNotificationData() {
+      await dispatch(startAnimation())
+      await dispatch(getNotificationList())
+      await dispatch(stopAnimation())
+
+    }
+    getNotificationData()
+  }, [])
 
   useEffect(() => {
     if (user) {
@@ -179,6 +196,8 @@ export const PrivateLayout = () => {
       })
     );
   };
+
+
   return (
     <>
       <header className="header--charaka bg-white">
@@ -285,6 +304,11 @@ export const PrivateLayout = () => {
                   <li>
                     <Link className="dropdown-item" to={'/changePassword'}>
                       Change Password
+                    </Link>
+                  </li>
+                  <li>
+                    <Link className="dropdown-item" to={'/notifications'}>
+                      Notifications {notificationList.filter((item:any) => item.status === 1).length>0?<b className="text-danger m-lg-1">*</b> :''}
                     </Link>
                   </li>
                   <li>

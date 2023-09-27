@@ -499,7 +499,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="d-flex mb-4">
             <Link
               to="#"

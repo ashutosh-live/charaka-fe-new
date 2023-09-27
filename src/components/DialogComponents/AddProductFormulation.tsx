@@ -287,7 +287,6 @@ const AddProductFormulation = (props: Props) => {
     filterBaseFormultion,
     isEdit
   } = props;
- 
   const [groupIdsData, setGroupIdsData] = useState<any>(
     setGroupIdsFunc(currentEditGroup)
   );
@@ -1194,6 +1193,9 @@ const AddProductFormulation = (props: Props) => {
               else if (key == 'baseProductFormulationIds' && objKey != null) {
                 totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
               }
+              else if (key == 'additiveProductIds' && objKey != null) {
+                totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
+              }
             });
         }
       );
@@ -1616,7 +1618,7 @@ const AddProductFormulation = (props: Props) => {
                 Objective
                 <b className="text-danger m-lg-1">*</b>
               </label>
-              <textarea 
+              <textarea
                 rows={7}
                 // disabled={state.loading}
                 className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''}`}
@@ -1702,7 +1704,7 @@ const AddProductFormulation = (props: Props) => {
                         <div className="form-check">
                           <input className="form-check-input" type="radio" name="percentage" id="percentage" value="percentage"
                             checked={selectedOption === 'percentage'}
-                            onChange={handleOptionChange} 
+                            onChange={handleOptionChange}
                             disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                             />
                           <label className="form-check-label" htmlFor="percentage">
@@ -1850,7 +1852,7 @@ const AddProductFormulation = (props: Props) => {
                                     }
                                     onChange={(event) => onPercentChange(event, replacement.groupId)}
                                     onFocus={(event) => handleFocus(event, replacement.groupId)}
-                              disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}              
+                              disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)} 
                                   />
 
                                   <input
@@ -2081,8 +2083,15 @@ const AddProductFormulation = (props: Props) => {
                               <td>
                                 <div className="d-flex align-items-center">
                                   <span>
-                                    {productAdditve.additive_name}
+                                    {productAdditve.additive_name}{' '}{productAdditve.functionalities.length > 0 ? (
+                                      <span>[{productAdditve.functionalities.map((el:any) => el.name).join(', ')}]</span>
+                                    ) : (
+                                      ''
+                                    )}
+
                                   </span>
+                                </div>
+                                <div className="d-flex align-items-center">
                                 </div>
                               </td>
                               <td>
@@ -2101,7 +2110,7 @@ const AddProductFormulation = (props: Props) => {
                                     )}
                                     onFocus={(event) => handleFocus(event, productAdditve?.id, productAdditve.additive_id
                                     )}
-                                   disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}               
+                                   disabled={['trial_complete'].includes(currentEditGroup.worksFlowStatus)}
                                  />
 
                                   <input

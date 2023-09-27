@@ -186,35 +186,26 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
   };
   return (
     <>
-      <h4 className="mt-4">Replacement Groups</h4>
+      <h4 className="mt-0">Replacement Groups</h4>
       <div className="addTables">
-        <div className="table-responsive">
-          {state.loading ? (
-            <Loader loading={state.loading} />
-          ) : (
-            <>
-              <table className="table withoutStrips">
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      <div className='className="form-check"'>
-                        <input
-                          className="form-check-input cursor-pointer"
-                          type="checkbox"
-                          id="allReplacement"
-                          onChange={() => handleAddReplacement()}
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="allReplacement"
-                        >
-                          Group Name
-                        </label>
-                      </div>
-                    </th>
-                    <th scope="col">Replacements
-                    <Button
-                            className="custom-group-btn p-0 bg-none float-end"
+
+      <div className='form-outer'>
+          <div className='wk-button ms-auto'>
+          <Link
+              className="addADDItive cursor-pointer"
+              to={''}
+              onClick={handleAdd}
+            >
+              <img
+                className="me-2"
+                src={Images.PlusGreenSvg}
+                alt={Images.PlusGreenSvg}
+                aria-hidden={true}
+                onClick={handleAdd}
+              />
+              Add Group
+          </Link>
+          <button className="addADDItive p-0 bg-none"
                             disabled={!state.replacementGroupIds?.length}
                             onClick={handleAddDuplicateGroup}
                           >
@@ -235,27 +226,36 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                               />
                             )}
                             Add Duplicate Group
-                          </Button>
-                    </th>
-                    <th scope="col" className="text-end mw-170px">
-                      <div className="d-flex justify-content-between align-items-end">
-                        
-                        <Link
-                          className="addADDItive cursor-pointer"
-                          to={''}
-                          onClick={handleAdd}
+                          </button>
+          </div>
+      </div>
+
+        <div className="table-responsive">
+          {state.loading ? (
+            <Loader loading={state.loading} />
+          ) : (
+            <>
+              <table className="table withoutStrips">
+                <thead>
+                  <tr>
+                    <th>
+                      <div className='form-check d-flex align-items-center'>
+                        <input
+                          className="form-check-input cursor-pointer"
+                          type="checkbox"
+                          id="allReplacement"
+                          onChange={() => handleAddReplacement()}
+                        />
+                        <label
+                          className="form-check-label"
+                          htmlFor="allReplacement"
                         >
-                          <img
-                            className="me-2"
-                            src={Images.PlusGreenSvg}
-                            alt={Images.PlusGreenSvg}
-                            aria-hidden={true}
-                            onClick={handleAdd}
-                          />
-                          Add Group
-                        </Link>
+                          Group Name
+                        </label>
                       </div>
                     </th>
+                    <th>Replacements</th>
+                    <th className='text-end'>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -270,7 +270,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                           return (
                             <tr key={index}>
                                        <Tooltip title={grp.groupName}>
-                              <td scope="col">
+                              <td>
                                 <div className="form-check">
                                   <div className="d-flex align-items-center">
                                     <input
@@ -296,9 +296,9 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                               </Tooltip>
 
                               <Tooltip title={grp.replacement}>
-                              <td scope="col"><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
+                              <td><span className="productGroup-new cursor-pointer">{grp.replacement}</span></td>
                               </Tooltip>
-                              <td colSpan={2} scope="col" className="text-end">
+                              <td className="text-end">
                                 <Link
                                   to={`/productReplacementGroupLog/${encryptedProductId}/${grp.groupId}`}
                                   className="tableBtn smallIcon cursor-pointer"

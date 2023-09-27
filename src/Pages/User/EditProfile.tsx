@@ -269,7 +269,7 @@ export const EditProfile = () => {
   return (
     <>
       <section className="main-section profilePage">
-        <div className="container">
+        <div className="container-fluid">
           <div className="inner-section">
             <div className="d-flex w-100 product-search-header flex-wrap heading">
               <h2>My Profile</h2>
@@ -442,7 +442,7 @@ export const EditProfile = () => {
                     </div>
                   </div>
 
-                  <div className="col-sm-12 mt-5 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                  <div className="col-sm-12 d-flex justify-content-end w-100 align-items-center flex-wrap">
                     <button
                       className="btn-primary "
                       onClick={handleSubmit}

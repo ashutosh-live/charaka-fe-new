@@ -1,0 +1,611 @@
+import * as Images from '../../assets/images';
+import _ from 'lodash';
+
+import { useAppSelector, useAppDispatch } from '../../hooks';
+
+import React, { useEffect, useState, useRef } from 'react';
+import { S3ProductFormulationImage } from '../../helper';
+import { useLocation } from "react-router-dom";
+import { ComparedFormulations, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
+import { Tooltip } from '@mui/material';
+
+
+interface WeightDataItem {
+    formulationId: number;
+    formulationName: string;
+    formulationResult: {
+        weight?: {
+            weight?: string;
+            ingredient_name: string;
+        }[];
+        kpi?: {
+            objective?: string;
+            kpi_name?: string;
+            kpi_value?: number | string
+
+        }[];
+        image?: any,
+        video: any
+    };
+}
+interface IngredientItem {
+    formulationName: string;
+    weight?: string;
+    percentage?: string;
+    created_at?: string
+}
+interface AppState {
+    formulation: number[];
+    productId: number;
+    checkboxes: any
+}
+interface CheckboxState {
+    [checkboxName: string]: null | string;
+}
+
+export const ComparisonFormulation = () => {
+    const dispatch = useAppDispatch();
+    const location = useLocation();
+    const state = location.state as AppState;
+    const formulationIds = state && state.formulation;
+    const productId = state && state.productId;
+    const initialCheckboxes: CheckboxState = {
+        ingredient_amount: null,
+        weight: null,
+        percentage: null,
+        kpi: null,
+        image: null,
+        video: null,
+    };
+    const [ comparisonName,setComaprisonName] = useState<string>('')
+
+    const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
+
+    const { data } = useAppSelector(
+        (state) => state.searchReplacement.comparedFormulationList
+    );
+    useEffect(() => {
+        async function GetComparedFormulationData() {
+            const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+            if (keysWithValues.length > 0) {
+                await dispatch(startAnimation())
+                await dispatch(ComparedFormulations(productId, formulationIds, keysWithValues))
+                await dispatch(stopAnimation())
+            }
+        }
+        if (formulationIds && formulationIds.length > 0) {
+            GetComparedFormulationData()
+        }
+    }, [checkboxes])
+
+    const handleChange = (key: string) => {
+        setCheckboxes((prevCheckboxes) => {
+            const updatedCheckboxes = { ...prevCheckboxes };
+            updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
+            if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+                updatedCheckboxes['percentage'] = null;
+            } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
+                updatedCheckboxes['weight'] = null;
+            }
+
+            return updatedCheckboxes;
+        });
+    };
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault()
+        const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+        await dispatch(startAnimation())
+        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations,comparisonName))
+        await dispatch(stopAnimation())
+
+    }
+    const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
+
+    return (
+        <>
+            {formulationIds?.length > 0 ?
+                <div className="main-section">
+                    <div className="container-fluid">
+                        <div className="inner-section comparision-sec">
+                            <div className="">
+                                <h2 className="mt-0">Compared Formulations</h2>
+                                <div className='row'>
+                                    <div className='col-md-6 col-lg-6 col-sm-12'>
+                                        <div className='custom-input me-4'>
+                                            <div className="form-outline formInput">
+                                                <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
+
+                                                <div className="formulationName ">
+                                                    <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input px-2    rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className='col-md-6 col-lg-6 col-sm-12'>
+                                        <div className='funtion-tabs pt-4'>
+                                            <div className="formulation-list">
+                                                <ul className="list-inline">
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="weight"
+                                                                checked={checkboxes['weight'] !== null}
+                                                                onChange={() => handleChange('weight')} />
+                                                            <label>weight</label>
+                                                        </div>
+
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="percentage"
+                                                                checked={checkboxes['percentage'] !== null}
+                                                                onChange={() => handleChange('percentage')} />
+                                                            <label>percentage</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
+                                                                onChange={() => handleChange('kpi')} />
+                                                            <label>KPI</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="image"
+                                                                checked={checkboxes['image'] !== null}
+                                                                onChange={() => handleChange('image')}
+                                                            />
+                                                            <label>images</label>
+                                                        </div>
+                                                    </li>
+                                                    <li className="list-inline-item">
+                                                        <div className="inner-box">
+                                                            <input type="checkbox" name="video"
+                                                                checked={checkboxes['video'] !== null}
+                                                                onChange={() => handleChange('video')}
+                                                            />
+                                                            <label>videos</label>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className='d-flex mb-4 align-items-center justify-content-between'>
+                                    
+                                    
+                                </div>
+                            </div>
+                            <div className="">
+                                <div className="row">
+                                    <div className="col-sm-12">
+                                        <div className="accordion" id="accordionExample">
+
+                                            {
+                                                checkboxes?.weight == 'weight' || checkboxes?.percentage == 'percentage'
+                                                    ?
+                                                    <AccordionItem
+                                                        title={checkboxes?.weight === 'weight' ? 'Weight' : 'Percentage'}
+                                                        hide={false}
+                                                        defaultOpen={true}
+                                                        id={"accordion-item-1"}
+                                                        weightData={data}
+                                                        setFunctionComponent={() => { }}
+                                                        active_function={null}
+                                                        dataKey={checkboxes?.weight == 'weight' ? 'weight' : 'percentage'}
+                                                    /> : ''
+                                            }
+
+                                            {
+                                                checkboxes?.image == 'image' ?
+                                                    <AccortionItemFormulationFiles title={"Images"}
+                                                        hide={false}
+                                                        defaultOpen={false}
+                                                        id={"accordion-item-2"}
+                                                        weightData={data}
+                                                        setFunctionComponent={() => { }}
+                                                        active_function={null}
+                                                    /> : ''
+                                            }
+
+                                            {
+                                                checkboxes?.kpi == 'kpi' ?
+                                                    <AccordianKpiFormulation title={"KPI"}
+                                                        hide={false}
+                                                        defaultOpen={false}
+                                                        id={"accordion-item-3"}
+                                                        data={data}
+                                                        setFunctionComponent={() => { }}
+                                                        active_function={null}
+                                                    /> : ''
+
+                                            }
+
+                                            {
+                                                checkboxes?.video == 'video' ?
+
+                                                    <AccortionItemFormulationVideo title={"Videos"}
+                                                        hide={false}
+                                                        defaultOpen={false}
+                                                        id={"accordion-item-4"}
+                                                        data={data}
+                                                        setFunctionComponent={() => { }}
+                                                        active_function={null}
+                                                    /> : ''
+                                            }
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                :
+                <div className="main-section">
+                    <div className="container-fluid">
+                        <div className="inner-section comparision-sec">
+                            <h2 className="mt-0">Compared Formulations</h2>
+                            <div className="col-12 text-center">
+                                <h3>No Data Found</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>}
+        </>
+    );
+};
+
+
+interface AccordionItemPropsInterface {
+    setFunctionComponent: Function;
+    title: string;
+    active_function: string | null;
+    id: string;
+    hide?: boolean;
+    defaultOpen?: boolean;
+    data?: WeightDataItem[],
+    dataKey?: any
+}
+
+const AccordionItem = (props: AccordionItemPropsInterface) => {
+    const { hide, title, id, defaultOpen, weightData, dataKey } = props;
+    if ((hide) || (!weightData || weightData.length === 0)) return null;
+
+
+    const preprocessData = () => {
+        const ingredientMap: { [key: string]: IngredientItem[] } = {};
+        weightData.forEach((formulation: any) => {
+            formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
+                const { ingredient_name, ingredient_id, [dataKey]: value, created_at } = ingredient;
+                const key = `${ingredient_name}_${ingredient_id}`;
+                if (!ingredientMap[key]) {
+                    ingredientMap[key] = [];
+                }
+                const filterValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+
+                ingredientMap[key].push({
+                    formulationName: formulation.formulationName,
+                    weight: filterValue,
+                    created_at,
+                });
+            });
+        });
+        return ingredientMap;
+    };
+
+    const ingredientMap = preprocessData();
+    const isCreatedBiggerMap: { [key: string]: boolean } = {};
+    Object.keys(ingredientMap).forEach((ingredientKey) => {
+        const ingredientItems = ingredientMap[ingredientKey];
+        if (ingredientItems.length > 1) {
+            for (let i = 1; i < ingredientItems.length; i++) {
+                if (ingredientItems[i].weight !== 'N/A' &&
+                    ingredientItems[i - 1].weight !== 'N/A' && ingredientItems[i].weight !== ingredientItems[i - 1].weight) {
+                    isCreatedBiggerMap[ingredientKey] = true;
+                    break;
+                }
+            }
+        }
+    });
+
+    return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}>
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
+            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div className="accordion-body">
+                    <div className="table-responsive">
+                        <div className="table-responsive">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>Ingredients</th>
+                                        {weightData.map((formulation) => (
+                                            <th key={formulation.formulationId}>{formulation.formulationName}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    {Object.keys(ingredientMap).map((ingredientKey) => {
+                                        const [ingredientName] = ingredientKey.split('_');
+                                        const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
+                                        // const rowStyle = isCreatedBigger ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white' } : {};
+                                        return (
+                                            <tr key={ingredientKey} >
+                                                <td >{ingredientName}</td>
+                                                {weightData.map((formulation) => {
+                                                    const weights = ingredientMap[ingredientKey].filter(
+                                                        (item) =>
+                                                            item.formulationName === formulation.formulationName
+                                                    );
+                                                    if (weights.length > 0) {
+                                                        return (
+                                                            <td key={formulation.formulationId}>
+                                                                {weights
+                                                                    .map((entry) => entry.weight)
+                                                                }
+                                                            </td>
+                                                        );
+                                                    }
+                                                    return <td key={formulation.formulationId} >N/A</td>;
+                                                })}
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    )
+}
+
+interface AccordionItemPropsInterface {
+    setFunctionComponent: Function;
+    title: string;
+    active_function: string | null;
+    id: string;
+    hide?: boolean;
+    defaultOpen?: boolean;
+    weightData?: WeightDataItem[]
+}
+
+const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
+    const { hide, title, id, defaultOpen, weightData } = props;
+    if ((hide)) return null;
+
+
+    return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}>
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
+            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div className="accordion-body">
+                    <div className="table-responsive">
+                        <div className="table-responsive">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        {weightData &&
+                                            weightData.length > 0 &&
+                                            weightData.map((item) => (
+                                                <th key={item.formulationId} className='text-center'>{item.formulationName}</th>
+                                            ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        {weightData &&
+                                            weightData.length > 0 &&
+                                            weightData.map((item) => (
+                                                <td key={item.formulationId} className='text-center'>
+                                                    {item?.formulationResult?.image?.length > 0 ? item?.formulationResult?.image?.map((file: any, index: number) => (
+                                                        <div className='d-flex justify-content-center mb-4'>
+                                                            <S3ProductFormulationImage
+                                                                key={index}
+                                                                image={file}
+                                                                src={Images.ImageFile}
+                                                                className="document-image w-auto me-3"
+                                                            />
+                                                        </div>
+                                                    )) : 'N/A'}
+                                                </td>
+                                            ))}
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
+    const { hide, title, id, defaultOpen, data } = props;
+    if ((hide)) return null;
+
+
+    return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}>
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
+            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div className="accordion-body">
+                    <div className="table-responsive">
+                        <div className="table-responsive">
+
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        {data &&
+                                            data.length > 0 &&
+                                            data.map((item) => (
+                                                <th className='text-center' key={item.formulationId}>{item.formulationName}</th>
+                                            ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        {data &&
+                                            data?.length > 0 &&
+                                            data?.map((item) => (
+                                                <td key={item.formulationId} className='text-center'>
+                                                    {item?.formulationResult?.video?.length > 0 ? (
+                                                        item?.formulationResult?.video?.map((file: any, index: number) => {
+                                                            return (
+                                                                <div className='d-flex justify-content-center mb-2'>
+                                                                    <img
+                                                                        key={index}
+                                                                        src={Images.VideoFileSvg}
+                                                                        className="document-video me-3"
+                                                                        alt=""
+                                                                    />
+                                                                </div>
+                                                            );
+                                                        })
+                                                    ) : (
+                                                        '-'
+                                                    )}
+                                                </td>
+                                            ))}
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+interface AccordianKpiFormulationInterface {
+    setFunctionComponent: Function;
+    title: string;
+    active_function: string | null;
+    id: string;
+    hide?: boolean;
+    defaultOpen?: boolean;
+    data?: WeightDataItem[]
+}
+
+
+const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
+    const { hide, title, id, defaultOpen, data } = props;
+    if (hide) return null;
+
+    const formulationNames = data?.map((item) => item?.formulationName);
+    const kpiNames = Array.from(
+        new Set(
+            data
+                ?.flatMap((item) => item?.formulationResult?.kpi?.map((kpi) => kpi?.kpi_name))
+                .filter((kpiName) => kpiName !== undefined)
+        )
+    );
+
+    const allObjectives = [];
+
+    data?.forEach(formulation => {
+        if (formulation && formulation.formulationResult && Array.isArray(formulation.formulationResult.kpi)) {
+            formulation?.formulationResult?.kpi?.forEach((kpi: any) => {
+                if (kpi && kpi.objective) {
+                    allObjectives.push(kpi.objective);
+                }
+            });
+        }
+    });
+    return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}>
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
+            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div className="accordion-body">
+                    <div className="table-responsive">
+                        <table className="table">
+                            <thead>
+                                <tr>
+                                    <th>Trail number</th>
+                                    {formulationNames?.map((formulationName) => (
+                                        <th key={formulationName}>{formulationName}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Objective</td>
+                                    {formulationNames?.map((formulationName) => {
+                                        const formulation = data?.find((item) => item.formulationName === formulationName);
+                                        const objectives: any = formulation?.formulationResult?.kpi?.map((kpi) => kpi.objective);
+                                        const objectivesContent = <span className="productGroupOne">{objectives || '-'}</span>;
+                                        return (
+                                            <td key={formulationName}>
+                                                <Tooltip title={objectives}>
+                                                    {objectivesContent}
+                                                </Tooltip>
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                                {kpiNames.map((kpiName) => (
+                                    <tr key={kpiName}>
+                                        <td>{kpiName}</td>
+                                        {formulationNames?.map((formulationName) => {
+                                            const formulation = data?.find((item) => item.formulationName === formulationName);
+                                            const kpi = formulation?.formulationResult?.kpi?.find((kpi) => kpi.kpi_name === kpiName);
+                                            return <td key={formulationName}>{kpi?.kpi_value ? kpi?.kpi_value : '-'}</td>;
+                                        })}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AccordianKpiFormulation;

@@ -21,13 +21,14 @@ import {
   PlantDetail,
   ReplacementDetail,
   Plants,
+  SearchPlantPreparation,
 } from './Pages/Plant';
 import { ChangePassword, EditProfile } from './Pages/User';
 import { Additives } from './Pages/Additives';
 import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAdditiveReplacementGroupLogs';
 import Reports from './Pages/Reports/Reports';
-import { IngredientReplacementList } from './Pages/Plant/IngrediantReplacementList';
-
+import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
+import Notification from './Pages/Notifications/Notification'
 const App = () => (
   <Routes>
     <Route element={<BaseLayout />}>
@@ -65,8 +66,12 @@ const App = () => (
         element={<SearchReplacement/>}
       />
        <Route
-        path="/ingredientReplacementlist/:product_id/:additive_id"
-        element={<IngredientReplacementList/>}
+        path="/searchPlantPreparation/:product_id"
+        element={<SearchPlantPreparation/>}
+      />
+         <Route
+        path="/notifications"
+        element={<Notification/>}
       />
       <Route
         path="/searchReplacement/:product_id/detail/:plant_replacement_id"
@@ -82,7 +87,10 @@ const App = () => (
       <Route path="/changePassword" element={<ChangePassword />} />
       <Route path="/editProfile" element={<EditProfile />} />
       {/* User Route End*/}
-
+      <Route
+        path="/comparedFormulation"
+        element={<ComparisonFormulation />}
+      />
       {/* Plant Route End*/}
       <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
       {/* Plant Route End*/}

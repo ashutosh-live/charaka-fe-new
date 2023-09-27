@@ -80,31 +80,66 @@ export interface PlantImagesNewInterface {
 export interface PlantNewInterface {
   plant_id: number;
   plant_name: string;
-  geo_area : string;
+  geo_area: string;
   plantImages: PlantImagesNewInterface[];
 }
 
 export interface PlantExtractionsNewInterface {
-    id: number;
-    plant_id: number;
-    plant_part_id: number;
-    form_id: number;
-    status: number;
+  id: number;
+  plant_id: number;
+  plant_part_id: number;
+  form_id: number;
+  status: number;
 }
 
 export interface PlantReplacementInterface {
-    id: number;
-    additive_id: number;
-    plant_functionality_id: number;
-    plantExtractions: PlantExtractionsNewInterface;
-    functionality_name: string;
-    plants_form_name: string;
-    plant_part_name: string;
-    plant: PlantNewInterface;
-    productAdditive: ProductAdditiveInterface;
-    plantPhysicochemicalProperties: PlantNewPhysicochemicalPropertyInterface;
-    plantOrganolepticSensoryProperties: PlantNewOrganolepticSensoryPropertyInterface;
-    additiveReplacementTags: AdditivePlantReplacementTagDataInterface[];
+  id: number;
+  additive_id: number;
+  plant_functionality_id: number;
+  plantExtractions: PlantExtractionsNewInterface;
+  functionality_name: string;
+  plants_form_name: string;
+  plant_part_name: string;
+  plant: PlantNewInterface;
+  productAdditive: ProductAdditiveInterface;
+  plantPhysicochemicalProperties: PlantNewPhysicochemicalPropertyInterface;
+  plantOrganolepticSensoryProperties: PlantNewOrganolepticSensoryPropertyInterface;
+  additiveReplacementTags: AdditivePlantReplacementTagDataInterface[];
+}
+
+export interface SearchedPlantPreparationInterface {
+  id:                             number;
+  plant_id:                       number;
+  plant_part_id:                  number;
+  form_id:                        number;
+  plant:                          Plant;
+  plantParts:                     PlantFormsClass;
+  plantForms:                     PlantFormsClass;
+  plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
+}
+
+export interface Plant {
+  id:          number;
+  name:        string;
+  status:      number;
+  plantImages: PlantImage[];
+  plantsFunctionalities1 : PlantFunctionalityInterface[];
+}
+
+export interface PlantImage {
+  id:         number;
+  plant_id:   number;
+  file_name:  string;
+  file_path:  string;
+  default:    number;
+  status:     number;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface PlantFormsClass {
+  id:   number;
+  name: string;
 }
 
 export interface AdditivePlantReplacementTagDataInterface {
@@ -434,16 +469,28 @@ export interface FormulationLogInterface
 // --------------------- Payload and State Interfaces START ---------------------
 export interface SearchReplacementPayloadInterface {
   additivesId: number[];
-  orderBy? : string
+  orderBy?: string
 }
 
 export interface PlantPreparationQueryInterface {
-  keyword? : string,
+  keyword?: string,
 }
 
 interface SearchReplacementPayloadAction {
   rows: PlantReplacementInterface[];
   count: number;
+}
+
+interface SearchedPlantPreparationsPayloadAction {
+  rows: SearchedPlantPreparationInterface[];
+  count: number;
+}
+export interface ProductFormulationAcitvityLog{
+  id:number,
+  formulationId:number,
+  newStatus:string,
+  oldStatus:string,
+  statusUpdatedBy:string
 }
 
 interface searchReplacementStateInterface {
@@ -456,28 +503,31 @@ interface searchReplacementStateInterface {
   replacementDetail: PlantReplacementDetailInterface | null;
   replacementGroupList: [];
   productAdditivePicklist: [];
-  productAdditives:[],
+  productAdditives: [],
   productFormulationList: [];
   productFormulationDatas: {
     formulationDataForProduct: any,
     kpis: []
-  }
+  },
+  comparedFormulationList:any,
+  searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
+  productFormulationActivityLogs:ProductFormulationAcitvityLog[]
 }
-interface productWrokflowStatus {
+export interface productWrokflowStatus {
   workflowStatus: string;
-  comment : string;
+  comment: string;
 }
 
-export interface getProductFormulationFilter{
-  formulation_result?:number ;
-  tags?:string;
-  start_date?:string;
-  end_date?:string;
-  formulation_name?:string;
-  kpiName?:string;
-  kpiResult?:number;
-  sortOrder?:string;
-  sortKey?:string
+export interface getProductFormulationFilter {
+  formulation_result?: number;
+  tags?: string;
+  start_date?: string;
+  end_date?: string;
+  formulation_name?: string;
+  kpiName?: string;
+  kpiResult?: number;
+  sortOrder?: string;
+  sortKey?: string
 }
 // --------------------- Payload and State Interfaces END ---------------------
 
@@ -498,11 +548,17 @@ const initialState: searchReplacementStateInterface = {
   replacementGroupList: [],
   productFormulationList: [],
   productAdditivePicklist: [],
-  productAdditives:[],
+  productAdditives: [],
   productFormulationDatas: {
     formulationDataForProduct: null,
     kpis: []
-  }
+  },
+  comparedFormulationList:[],
+  searchedPlantPreparationData: {
+    rows: [],
+    count: 0,
+  },
+  productFormulationActivityLogs:[]
 };
 
 export const searchReplacementSlice = createSlice({
@@ -609,6 +665,21 @@ export const searchReplacementSlice = createSlice({
         action.payload
       );
     },
+    setComparedFormulationList: (state, action: PayloadAction<any>) => {
+      state.comparedFormulationList = action.payload || [];
+    },
+    setSearchedPlantPreparationData: (
+      state,
+      action: PayloadAction<Partial<SearchedPlantPreparationsPayloadAction>>
+    ) => {
+      state.searchedPlantPreparationData = {
+        count: action.payload.count || 0,
+        rows: action.payload.rows || [],
+      };
+    },
+    setProductFormulationActivityLogsData:(state,action:PayloadAction<ProductFormulationAcitvityLog[]>)=>{
+      state.productFormulationActivityLogs = action.payload
+    }
   },
 });
 
@@ -693,86 +764,89 @@ export const {
   setReplacementGroupList,
   setProductFormulationList,
   setProductAdditivePicklist,
-  setProductAdditive
+  setProductAdditive,
+  setSearchedPlantPreparationData,
+  setProductFormulationActivityLogsData,
+  setComparedFormulationList
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
   (productId: number, params: SearchReplacementPayloadInterface) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetSearchReplacementData(
-        productId,
-        params
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setReplacementData(response.data));
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetSearchReplacementData(
+          productId,
+          params
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setReplacementData(response.data));
+      }
+    };
 
 export const getSearchReplacementTagsData =
   (productId: number, params: SearchReplacementPayloadInterface) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetSearchReplacementTagsData(
-        productId,
-        params
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setReplacementData(response.data));
-    }
-  };
- 
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetSearchReplacementTagsData(
+          productId,
+          params
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setReplacementData(response.data));
+      }
+    };
+
 export const getSuggestedSearchReplacementData =
   (productId: number, params: SearchReplacementPayloadInterface) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetSuggestedSearchReplacementData(
-        productId,
-        params
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setSuggestedReplacementData(response.data));
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetSuggestedSearchReplacementData(
+          productId,
+          params
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setSuggestedReplacementData(response.data));
+      }
+    };
 
-  export const getPlantPreparationReplacementData =
+export const getPlantPreparationReplacementData =
   (productId: number, queryParams: PlantPreparationQueryInterface, callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetPlantPreparationReplacementData(
-        productId, 
-        queryParams);
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setReplacementData(response.data));
-      callback && callback(response);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetPlantPreparationReplacementData(
+          productId,
+          queryParams);
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setReplacementData(response.data));
+        callback && callback(response);
+      }
+    };
 
 export const AddReplacementToList =
   (productId: number, extractionId: number, callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.AddReplacementToList(
-      productId,
-      extractionId
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(addProductReplacementData(response.data));
-      dispatch(
-        pushAlertMessage({ type: 'success', message: response.message })
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.AddReplacementToList(
+        productId,
+        extractionId
       );
-      callback && callback();
-    }
-  };
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(addProductReplacementData(response.data));
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        callback && callback();
+      }
+    };
 
 export const DeleteReplacementToList =
   (
@@ -780,22 +854,22 @@ export const DeleteReplacementToList =
     plantReplacementAdditiveId: number,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.DeleteReplacementToList(
-        productId,
-        plantReplacementAdditiveId
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(removeProductReplacementData(plantReplacementAdditiveId));
-      dispatch(
-        pushAlertMessage({ type: 'success', message: response.message })
-      );
-      callback && callback();
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.DeleteReplacementToList(
+          productId,
+          plantReplacementAdditiveId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(removeProductReplacementData(plantReplacementAdditiveId));
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        callback && callback();
+      }
+    };
 
 export const AddReplacementLog =
   (
@@ -804,18 +878,18 @@ export const AddReplacementLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.AddReplacementLog(
-      productId,
-      replacementId,
-      formData
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.AddReplacementLog(
+        productId,
+        replacementId,
+        formData
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.data);
+      }
+    };
 
 export const UpdateReplacementLog =
   (
@@ -825,34 +899,34 @@ export const UpdateReplacementLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.UpdateReplacementLog(
-      productId,
-      replacementId,
-      logId,
-      formData
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.UpdateReplacementLog(
+        productId,
+        replacementId,
+        logId,
+        formData
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.data);
+      }
+    };
 
 export const GetReplacementLog =
   (productId: number, replacementId: number, logId: number) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetReplacementLog(
-      productId,
-      replacementId,
-      logId
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setReplacementLogData(response.data));
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.GetReplacementLog(
+        productId,
+        replacementId,
+        logId
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setReplacementLogData(response.data));
+      }
+    };
 
 export const setDefaultSearchReplacementData =
   () => async (dispatch: AppDispatch) => {
@@ -862,18 +936,18 @@ export const setDefaultSearchReplacementData =
 
 export const GetPlantReplacementDetail =
   (productId: number, replacementId: number, callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetReplacementDetail(
-      productId,
-      replacementId
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-      callback && callback();
-    } else {
-      dispatch(setReplacementDetail(response.data));
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.GetReplacementDetail(
+        productId,
+        replacementId
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback();
+      } else {
+        dispatch(setReplacementDetail(response.data));
+      }
+    };
 
 export const setDefaultReplacementLog = () => async (dispatch: AppDispatch) => {
   dispatch(setReplacementLogData(null));
@@ -903,23 +977,23 @@ export const GetPlantReplacementGroups =
 
 export const DeletePlantReplacementGroup =
   (productId: number, groupId: number, callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.DeleteReplacementGroup(
-      productId,
-      groupId
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-      callback && callback();
-    } else {
-      dispatch(GetPlantReplacementGroups(productId));
-      dispatch(
-        pushAlertMessage({ type: 'success', message: response.message })
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.DeleteReplacementGroup(
+        productId,
+        groupId
       );
-      dispatch(closeDialog());
-      callback && callback();
-    }
-  };
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback();
+      } else {
+        dispatch(GetPlantReplacementGroups(productId));
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        dispatch(closeDialog());
+        callback && callback();
+      }
+    };
 
 export const AddReplacementGroupLog =
   (
@@ -928,42 +1002,42 @@ export const AddReplacementGroupLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.AddReplacementGroupLog(
-      productId,
-      replacementGroupId,
-      formData
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.AddReplacementGroupLog(
+        productId,
+        replacementGroupId,
+        formData
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.data);
+      }
+    };
 
 
-  export const AddDuplicateProductFormulation =
+export const AddDuplicateProductFormulation =
   (
     productId: number,
     formulationIds: number[],
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.AddDuplicateProductFormulation(
-      productId,
-      formulationIds,
-    );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(
-        pushAlertMessage({ type: 'success', message: response.message })
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.AddDuplicateProductFormulation(
+        productId,
+        formulationIds,
       );
-      callback && callback(response);
-    }
-  };
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        callback && callback(response);
+      }
+    };
 
-  
+
 export const UpdateReplacementGroupLog =
   (
     productId: number,
@@ -972,38 +1046,38 @@ export const UpdateReplacementGroupLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.UpdateReplacementGroupLog(
-        productId,
-        replacementGroupId,
-        logId,
-        formData
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.UpdateReplacementGroupLog(
+          productId,
+          replacementGroupId,
+          logId,
+          formData
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.data);
+      }
+    };
 
 export const GetReplacementGroupLog =
   (productId: number, replacementGroupId: number) =>
-  async (dispatch: AppDispatch) => {
-    const response: any = await SearchReplacementService.GetReplacementGroupLog(
-      productId,
-      replacementGroupId
-    );
-    if (!response.status) {
-      dispatch(setDefaultReplacementGroupLog());
-      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setReplacementGroupLogData(response.data));
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.GetReplacementGroupLog(
+        productId,
+        replacementGroupId
+      );
+      if (!response.status) {
+        dispatch(setDefaultReplacementGroupLog());
+        // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setReplacementGroupLogData(response.data));
+      }
+    };
 ///
 export const GetProductFormulations =
-  (productId: number,filters?:getProductFormulationFilter, callback?: Function) => async (dispatch: AppDispatch) => {
+  (productId: number, filters?: getProductFormulationFilter, callback?: Function) => async (dispatch: AppDispatch) => {
     const response: any = await SearchReplacementService.GetProductFormulations(
       productId,
       filters
@@ -1018,24 +1092,24 @@ export const GetProductFormulations =
 
 export const DeleteProductFormulation =
   (productId: number, groupId: number, callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.DeleteProductFormulations(
-        productId,
-        groupId
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-      callback && callback();
-    } else {
-      dispatch(GetProductFormulations(productId));
-      dispatch(
-        pushAlertMessage({ type: 'success', message: response.message })
-      );
-      dispatch(closeDialog());
-      callback && callback();
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.DeleteProductFormulations(
+          productId,
+          groupId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback();
+      } else {
+        dispatch(GetProductFormulations(productId));
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        dispatch(closeDialog());
+        callback && callback();
+      }
+    };
 
 export const AddProductFormulationLog =
   (
@@ -1044,19 +1118,19 @@ export const AddProductFormulationLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.AddProductFormulationLog(
-        productId,
-        productFormulationId,
-        formData
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.AddProductFormulationLog(
+          productId,
+          productFormulationId,
+          formData
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        callback && callback(response.data);
+      }
+    };
 
 export const UpdateProductFormulationLog =
   (
@@ -1066,66 +1140,67 @@ export const UpdateProductFormulationLog =
     formData: FormData,
     callback?: Function
   ) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.UpdateProductFormulationLog(
-        productId,
-        productFormulationId,
-        logId,
-        formData
-      );
-    if (!response.status) {
-      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      callback && callback(response.data);
-    }
-  };
-
-export const GetProductFormulationLog =
-  (productId: number, productFormulationId: number) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetProductFormulationLog(
-        productId,
-        productFormulationId
-      );
-    if (!response.status) {
-      dispatch(setDefaultProductFormulationLog());
-      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } else {
-      dispatch(setProductFormulationLogData(response.data));
-    }
-  };
-  export const GetProductFormulationById =
-  (productFormulationId: number) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.GetProductFormulationById(
-        productFormulationId
-      );
-    if (response.status) {
-      dispatch(setProductFormulationData(response.data));
-      // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-    } 
-    // else {
-    //   dispatch(setProductFormulationLogData(response.data));
-    // }
-  };
-  export const productWorkflowStatus =
-  (productId:number,productFormulationId: number,data:productWrokflowStatus,  callback?: Function) =>
-  async (dispatch: AppDispatch) => {
-    const response: any =
-      await SearchReplacementService.productWorkflowstatus(
-        productId,
-        productFormulationId,
-        data
-      );
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.UpdateProductFormulationLog(
+          productId,
+          productFormulationId,
+          logId,
+          formData
+        );
       if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       } else {
-        callback && callback(response.status);
+        callback && callback(response.data);
       }
-  };
+    };
+
+export const GetProductFormulationLog =
+  (productId: number, productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetProductFormulationLog(
+          productId,
+          productFormulationId
+        );
+      if (!response.status) {
+        dispatch(setDefaultProductFormulationLog());
+        // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setProductFormulationLogData(response.data));
+      }
+    };
+export const GetProductFormulationById =
+  (productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetProductFormulationById(
+          productFormulationId
+        );
+      if (response.status) {
+        dispatch(setProductFormulationData(response.data));
+        // dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      }
+      // else {
+      //   dispatch(setProductFormulationLogData(response.data));
+      // }
+    };
+export const productWorkflowStatus =
+  (productId: number, productFormulationId: number, data: productWrokflowStatus, callback?: Function) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.productWorkflowstatus(
+          productId,
+          productFormulationId,
+          data
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        callback && callback(response);
+      } else {
+        callback && callback(response);
+      }
+    };
 export const deleteProductFormulationKPI = (productId: number, productFormulationId: number, productFormulationKpiId: number, callBack: Function) => async (dispatch: AppDispatch) => {
   const response = await SearchReplacementService.deleteProductFormulationKPI(productId,
     productFormulationId, productFormulationKpiId);
@@ -1135,4 +1210,82 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
     callBack && callBack(response.status);
   }
 };
+
+export const ComparedFormulations =
+(
+  productId: number,
+  formulationIds: number[],
+  parameters:string[],
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.ComparedFormulation(
+    productId,
+    formulationIds,
+    parameters
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(setComparedFormulationList(response))
+    callback && callback(response);
+  }
+};
+
+
+export const SaveComparedformulation =
+(
+  productId: number,
+  formulationIds: number[],
+  comparedFormulations:string[],
+  comparisonName:string,
+  callback?: Function
+) =>
+async (dispatch: AppDispatch) => {
+  const response: any = await SearchReplacementService.SaveComparedFormulations(
+    productId,
+    formulationIds,
+    comparedFormulations,
+    comparisonName
+  );
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(
+      pushAlertMessage({ type: 'success', message: response.message })
+    );
+    callback && callback(response);
+  }
+};
+export const getSearchedPlantPreparationData =
+  (productId: number, queryParams: PlantPreparationQueryInterface, callback?: Function) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.searchPlantPreparationByKeyword(
+          productId,
+          queryParams);
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setSearchedPlantPreparationData(response.data));
+        callback && callback(response);
+      }
+    };
+
+ export const GetProductFormulationActivityLogs =
+  (productId:number ,productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetProductFormulationActivityLogs(
+          productId,
+          productFormulationId
+        );
+      if (!response.status) {
+       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      }else{
+        dispatch(setProductFormulationActivityLogsData(response.data));
+      }
+
+    };
+
 export default searchReplacementSlice.reducer;

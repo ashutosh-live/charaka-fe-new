@@ -218,7 +218,7 @@ export const CreateProductFormulation = async (
     formulationData
   )
     .then((response) => response.data)
-    .then(ReturnSuccess)
+    .then(ReturnData)
     .catch(ReturnError);
 };
 export const CreateBaseProductFormulation = async (

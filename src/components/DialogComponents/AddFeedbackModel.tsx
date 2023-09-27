@@ -73,7 +73,7 @@ const AddFeedbackModel = (props: Props) => {
       </h4>
 
       <form className="mt-4">
-        <div className="form-outline mb-4 formInput col-sm-6">
+        <div className="form-outline mb-4 formInput col-12">
           <label className="form-label" htmlFor="form2Example1">
             Reason
             {/* <b className="text-danger m-lg-1">*</b> */}

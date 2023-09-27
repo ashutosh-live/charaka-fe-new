@@ -9,7 +9,7 @@ export const PlantDetail = () =>{
     return(
         <>
             <section className="search-banner single-page searchBg">
-                <div className="container">
+                <div className="container-fluid">
                     <div className="d-flex mb-2 mt-1">
                         <a href="#" className="backBtn">
                             <i className="fa-solid fa-angle-left me-2"/> Back

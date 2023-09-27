@@ -19,7 +19,8 @@ import {
   GetPlantReplacementGroups,
   deleteProductFormulationKPI,
   openDialog,
-  closeDialog
+  closeDialog,
+  GetProductFormulationActivityLogs
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -48,14 +49,26 @@ import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
 import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
-import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulationTable';
-import { CONFIRMATION_BOX } from '../../components/DialogComponents';
+import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
+import { CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents';
+import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
+import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
+import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
+import { ProductFormulationAcitvityLogs } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ProductFormulationActivityLog';
 
 interface IObjectKeys {
   [key: string]: any;
 }
+export interface LocationState {
+  redirect: string;
+  reportTypeFilters: {
+    reportType: string;
+    startDate: number;
+    endDate: number;
+  };
+}
 
-interface ProductFormulationStateInterface extends IObjectKeys {
+export interface ProductFormulationStateInterface extends IObjectKeys {
   loading: boolean;
   comment: string;
   commentError: string;
@@ -109,6 +122,182 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
   return userProductadditiveIds;
 };
 
+export const UploadedDocFile = (props: any) => {
+  let { onDelete, fileName, fileType, disabled, image, type } = props;
+  fileName = fileName;
+  disabled = disabled;
+  onDelete = onDelete;
+  image = image;
+  type = type;
+  fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
+  fileType = fileType[fileType.length - 1];
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  const handleImageClick = (image: any) => {
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
+      setPreviewImage(image);
+      setIsImageModalOpen(true);
+
+    }
+  };
+  const closeImageModal = () => {
+    setIsImageModalOpen(false);
+    setPreviewImage(null);
+
+  };
+  return (
+    <>
+      {<div className="doc_wrap">
+        <div className="docUploadInner">
+          <div className="docImg">
+            {!disabled && (
+              <button className="removeBox" onClick={onDelete}>
+                <img src={Images.CrossGraySvg} alt="" />
+              </button>
+            )}
+            {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+              <>
+                {type === 'existing' ? (
+                  <S3ProductFormulationImage
+                    image={image}
+                    src={Images.ImageFile}
+                    className="document-image cursor-pointer"
+                    onClick={() => {
+                      handleImageClick(image);
+                    }}
+                  />
+                ) : (
+                  <ProductFormulationImage
+                    src={image ? URL.createObjectURL(image) : ''}
+                    className="document-image"
+                  />
+                )}
+              </>
+            ) : (
+               <>
+               {
+                type === 'existing' ?
+                <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
+                target="_blank">
+              <img
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                className="document-image"
+                alt=""
+              />
+                </a>
+                :
+                <a  href={image ? URL.createObjectURL(image) : ''} download={fileName}
+                target="_blank">
+              <img
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                className="document-image"
+                alt=""
+              />
+                </a>
+               }
+               
+               </>
+            )}
+          </div>
+          <span className="file-name">{fileName}</span>
+        </div>
+      </div>
+      }
+      {isImageModalOpen && previewImage && (
+        <div
+          className="image-modal"
+          style={{
+            width: '100%',
+            height: '100vh',
+            padding: '30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            right: '0',
+            bottom: '0',
+            background: 'rgba(0, 0, 0, 0.8)',
+            display: isImageModalOpen ? 'flex' : 'none',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+
+        >
+          <div className='document-img-modal position-relative'>
+            <S3ProductFormulationImage
+              image={image}
+              src={Images.ImageFile}
+              className="document-image-new"
+
+            />
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export interface UploadedDocumentViewPropInterface {
+  existingDocuments: ProductFormulationLogsFileInterface[] | null;
+  newDocuments?: any[];
+  removeDocument: Function;
+  disabled: boolean;
+  deletedIds?: number[];
+}
+
+export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
+  const {
+    existingDocuments,
+    newDocuments,
+    removeDocument,
+    disabled,
+    deletedIds,
+  } = props;
+  return (
+    <>
+      <div className="docUpload">
+        {existingDocuments &&
+          existingDocuments.length > 0 &&
+          existingDocuments.map((file: any, key: number) => {
+            if (deletedIds && deletedIds.includes(file.id)) {
+              return null;
+            }
+            return (
+              <UploadedDocFile
+                onDelete={() => removeDocument(file.id)}
+                fileName={file.file}
+                image={file}
+                type={'existing'}
+                key={key}
+                disabled={disabled}
+                fileType={file.file}
+              />
+            );
+          })}
+        {newDocuments &&
+          newDocuments.length > 0 &&
+          newDocuments.map((file: File, key: number) => (
+            <UploadedDocFile
+              onDelete={() => removeDocument(key, true)}
+              fileName={file.name}
+              type={'new'}
+              image={file}
+              key={key}
+              disabled={disabled}
+              fileType={file.type}
+            />
+          ))}
+      </div>
+    </>
+  );
+};
+
 
 export const ProductFormulationLogs = () => {
   const dispatch = useAppDispatch();
@@ -121,6 +310,7 @@ export const ProductFormulationLogs = () => {
     DefaultProductFormulationState
   );
   const location = useLocation();
+  const findLocation = location.state as LocationState ;
 
   const [grp, setGrp] = useState<any>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
@@ -158,20 +348,20 @@ export const ProductFormulationLogs = () => {
     preparedByUserId: 0,
     conductedByUserId: 0,
     preparationSteps: '',
-    objective:'',
-    inference:'',
+    objective: '',
+    inference: '',
     approvedByUserId: 0,
     formulationResult: 0,
     preparedByUserIdError: '',
     conductedByUserIdError: '',
     preparationStepsError: '',
-    objectiveError:'',
-    inferenceError:'',
+    objectiveError: '',
+    inferenceError: '',
     approvedByUserIdError: '',
     formulationResultError: '',
     kpis: [],
     kpisError: '',
-    workFlowStatus:''
+    workFlowStatus: ''
   });
 
   const handleSelectProp = (e: ReactSelectInterface) => {
@@ -200,6 +390,8 @@ export const ProductFormulationLogs = () => {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
   const productData = useAppSelector((state) => state.product.product);
+  const productFormulationActivityLogsData = useAppSelector((state) => state.searchReplacement.productFormulationActivityLogs
+  );
 
 
   const replacementTags = useAppSelector(
@@ -212,21 +404,48 @@ export const ProductFormulationLogs = () => {
     async function GetData() {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
-      await dispatch(GetProductFormulationLog(productId, productFormulationId));
-      await dispatch(GetProductFormulationLogTags(productId));
-      await dispatch(getProductTeamMembersByProductId(productId));
-      await dispatch(getSensoryEvaluationKPIByProductId(productId))
-      await dispatch(GetProductFormulationById(productFormulationId))
-      await dispatch(getKPIByProductId(productId))
-      await dispatch(getUsers());
-      await dispatch(GetPlantReplacementGroups(productId))
-      await dispatch(GetProductFormulations(productId));
-      await dispatch(getRefreshProduct(productId))
-      await dispatch(getTrialByFormulationId(productFormulationId))
+      await handleGetFormulationIngredientDetailsByProductId();
       await dispatch(stopAnimation());
     }
     GetData();
   }, []);
+
+  async function handleGetFormulationIngredientDetailsByProductId() {
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulations(productId));
+    await dispatch(getRefreshProduct(productId));
+    await dispatch(GetPlantReplacementGroups(productId));
+    await dispatch(stopAnimation());
+  }
+
+  async function handleGetSensoryEvaluationsProductId() {
+    await dispatch(startAnimation());
+    await dispatch(getSensoryEvaluationKPIByProductId(productId));
+    await dispatch(getTrialByFormulationId(productFormulationId));
+    await dispatch(getUsers());
+    await dispatch(stopAnimation());
+  }
+
+  async function handleEditFormulation() {
+    await dispatch(startAnimation());
+    await dispatch(getProductTeamMembersByProductId(productId));
+    await dispatch(GetProductFormulationById(productFormulationId));
+    await dispatch(getKPIByProductId(productId));
+    await dispatch(stopAnimation());
+  }
+
+  async function handleGetProductFormulationLogs() {
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulationLog(productId, productFormulationId));
+    await dispatch(GetProductFormulationLogTags(productId));
+    await dispatch(stopAnimation());
+  }
+
+  async function handleGetProductFormulationActivityLogs() {
+    await dispatch(startAnimation());
+    await dispatch(GetProductFormulationActivityLogs(productId, productFormulationId));
+    await dispatch(stopAnimation());
+  }
 
   useEffect(() => {
     if (formulationDataForProduct) {
@@ -249,7 +468,7 @@ export const ProductFormulationLogs = () => {
         preparationSteps: prepration_steps,
         objective: objective,
         inference: inference,
-        workFlowStatus:workflow_status,
+        workFlowStatus: workflow_status,
         preparedByUserId: prepared_by_user_id,
         kpis:
           kpis &&
@@ -494,32 +713,30 @@ export const ProductFormulationLogs = () => {
       errorMessage = true
     }
     if (hasError && alertShow) {
-    if(errorMessage && !kpiError)
-    {
-         dispatch(
-        pushAlertMessage({
-          type: 'error',
-          message:
-            'Please Fill required fields ',
-        }))
-    }else if (kpiError && !errorMessage){
-      window.scrollTo(0, document.body.scrollHeight / 2.5);
-      dispatch(
-        pushAlertMessage({
-          type: 'error',
-          message:
-            'Please Fill required fields.',
-        }))
-    }else if(kpiError && errorMessage )
-    {
-     window.scrollTo(0, document.body.scrollHeight / 2.5);
-      dispatch(
-        pushAlertMessage({
-          type: 'error',
-          message:
-            'Please Fill required fields.',
-        }))
-    }
+      if (errorMessage && !kpiError) {
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Please Fill required fields ',
+          }))
+      } else if (kpiError && !errorMessage) {
+        window.scrollTo(0, document.body.scrollHeight / 2.5);
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Please Fill required fields.',
+          }))
+      } else if (kpiError && errorMessage) {
+        window.scrollTo(0, document.body.scrollHeight / 2.5);
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Please Fill required fields.',
+          }))
+      }
     }
     setkpiDataProp((prevState: any) => ({
       ...prevState,
@@ -531,7 +748,7 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index ) {
+      if (updatedKpi.lookupValue === '' && i == index) {
         updatedKpi.kpiValueError = true;
         hasError = true;
       }
@@ -555,15 +772,15 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index ) {
+      if (updatedKpi.lookupValue === '' && i == index) {
         updatedKpi.kpiValueError = true;
         hasError = true;
       }
-      if (updatedKpi.lookupResult === '' && i==index) {
+      if (updatedKpi.lookupResult === '' && i == index) {
         updatedKpi.kpiResultError = true;
         hasError = true;
       }
-      if ((updatedKpi.observationLog === '' && i == index ) && updatedKpi.isQuantify) {
+      if ((updatedKpi.observationLog === '' && i == index) && updatedKpi.isQuantify) {
         updatedKpi.kpiObservationError = true;
         hasError = true;
       }
@@ -579,7 +796,7 @@ export const ProductFormulationLogs = () => {
     setState((prevState) => ({ ...prevState, comment: comment }));
   };
 
- 
+
   const toggleValue = (name: string) => {
     setState((prevState) => ({ ...prevState, [name]: !state[name] }));
   };
@@ -636,6 +853,9 @@ export const ProductFormulationLogs = () => {
           formData,
           async ({ id }: any) => {
             scrollTo(0, 0);
+            await dispatch(
+              GetProductFormulationLog(productId, productFormulationId)
+            );
             setState((prevState) => ({
               ...prevState,
               editForm: false,
@@ -676,7 +896,7 @@ export const ProductFormulationLogs = () => {
 
   const handleDocument = (files: File[]) => {
     if (files && files.length > 0) {
-      const maxSize = 100 * 1024 * 1024;
+      const maxSize = 400 * 1024 * 1024;
       const fileData = _.map(files, (file) => file);
       const fileName = fileData[0]?.name;
       const fileVideo = fileName && fileName.split('.');
@@ -694,18 +914,44 @@ export const ProductFormulationLogs = () => {
       } else if (['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) && fixSizeExceededVideo) {
         dispatch(
           pushAlertMessage({
-            message: 'documentUpload.exceedSizeLimit100mb',
+            message: 'documentUpload.exceedSizeLimit400mb',
             type: 'error',
           })
         );
         return;
       }
-      setState((prevState) => ({
-        ...prevState,
-        newDocuments: [...prevState.newDocuments, ...fileData],
-        documentsError: '',
-      }));
+      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension)) {
+        openCropper(files[0]);
+      } else {
+        setState((prevState) => ({
+          ...prevState,
+          newDocuments: [...prevState.newDocuments, ...fileData],
+          documentsError: '',
+        }));
+      }
     }
+  };
+  const openCropper = (file: File) => {
+    dispatch(
+      openDialog({
+        config: CROP_IMAGE,
+        options: {
+          image: file,
+          aspectRatio: 1,
+          enableZoom: true,
+          submit: setProductFormualationImage,
+        },
+      })
+    );
+  };
+
+  const setProductFormualationImage = (file: File) => {
+    const converFile = [file];
+    setState((prevState) => ({
+      ...prevState,
+      newDocuments: [...prevState.newDocuments, ...converFile],
+      documentsError: '',
+    }));
   };
 
   const prepardListOption = Array.from(
@@ -783,8 +1029,10 @@ export const ProductFormulationLogs = () => {
 
   const navigateBack = () => {
     dispatch(setDefaultProductFormulationLog());
-    if (windowHistory.state && windowHistory.state.idx > 0) {
-      navigate(-1, { replace: true });
+    if (windowHistory.state && windowHistory.state.idx > 0 && (findLocation && findLocation?.redirect !== null && ['report'].includes(findLocation.redirect))) {
+      navigate('/reports',{state:{reportTypeFilters:findLocation.reportTypeFilters,redirect:'productFormulationLog'} })
+    }else if(windowHistory.state && windowHistory.state.idx > 0){
+      navigate(-1, { replace: true }); 
     } else {
       navigate(`/productDetail/${params.productId}`, { replace: true });
     }
@@ -794,111 +1042,6 @@ export const ProductFormulationLogs = () => {
     state.existingDocuments.length + state.newDocuments.length > 0;
   const { productFormulationData } = state;
 
-  interface UploadedDocumentViewPropInterface {
-    existingDocuments: ProductFormulationLogsFileInterface[] | null;
-    newDocuments?: any[];
-    removeDocument: Function;
-    disabled: boolean;
-    deletedIds?: number[];
-  }
-
-  const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
-    const {
-      existingDocuments,
-      newDocuments,
-      removeDocument,
-      disabled,
-      deletedIds,
-    } = props;
-    return (
-      <>
-        <div className="docUpload">
-          {existingDocuments &&
-            existingDocuments.length > 0 &&
-            existingDocuments.map((file: any, key: number) => {
-              if (deletedIds && deletedIds.includes(file.id)) {
-                return null;
-              }
-              return (
-                <UploadedDocFile
-                  onDelete={() => removeDocument(file.id)}
-                  fileName={file.file}
-                  image={file}
-                  type={'existing'}
-                  key={key}
-                  disabled={disabled}
-                  fileType={file.file}
-                />
-              );
-            })}
-          {newDocuments &&
-            newDocuments.length > 0 &&
-            newDocuments.map((file: File, key: number) => (
-              <UploadedDocFile
-                onDelete={() => removeDocument(key, true)}
-                fileName={file.name}
-                type={'new'}
-                image={file}
-                key={key}
-                disabled={disabled}
-                fileType={file.type}
-              />
-            ))}
-        </div>
-      </>
-    );
-  };
-
-  const UploadedDocFile = (props: any) => {
-    let { onDelete, fileName, fileType, disabled, image, type } = props;
-    fileName = fileName;
-    disabled = disabled;
-    onDelete = onDelete;
-    image = image;
-    type = type;
-    fileType =  fileType == null ?'':fileType.split('/').join('.').split('.');
-    fileType = fileType[fileType.length - 1];
-
-    return (
-      <>
-        {<div className="doc_wrap">
-          <div className="docUploadInner">
-            <div className="docImg">
-              {!disabled && (
-                <button className="removeBox" onClick={onDelete}>
-                  <img src={Images.CrossGraySvg} alt="" />
-                </button>
-              )}
-              {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
-                <>
-                  {type === 'existing' ? (
-                    <S3ProductFormulationImage
-                      image={image}
-                      src={Images.ImageFile}
-                      className="document-image"
-                    />
-                  ) : (
-                    <ProductFormulationImage
-                      src={image ? URL.createObjectURL(image) : ''}
-                      className="document-image"
-                    />
-                  )}
-                </>
-              ) : (
-                <img
-                  src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
-                  className="document-image"
-                  alt=""
-                />
-              )}
-            </div>
-            <span className="file-name">{fileName}</span>
-          </div>
-        </div>}
-      </>
-    );
-  };
-
   const calculateTable = () => {
     let data1 = [], data2 = [];
     if (productFormulationData && productFormulationData.isReplacementGroupExist) {
@@ -907,13 +1050,13 @@ export const ProductFormulationLogs = () => {
           const groupIndex = replacementGroupList.findIndex(
             (item: any) => item.groupId === formulationDt.groupId
           );
-          const gData:any = replacementGroupList[groupIndex];
+          const gData: any = replacementGroupList[groupIndex];
           return groupIndex > -1
             ? {
               groupName: formulationDt.replacementGroupName,
               groupPercentage: !!formulationDt.weight ? formulationDt.weight : formulationDt.percentage,
               measurement_type: formulationDt.measurement_type,
-              groupId:gData.groupId,
+              groupId: gData.groupId,
               data: replacementData.reduce((acc, rData) => {
                 const rgData: any = (gData?.groupData || []).find(
                   ({ additivesPlantReplacementId }) =>
@@ -926,16 +1069,16 @@ export const ProductFormulationLogs = () => {
             }
             : null;
         })
-        .filter((val:any) => val)
-        .map((val:any) => {
+        .filter((val: any) => val)
+        .map((val: any) => {
           const groupData = {
             groupName: val.groupName,
             groupId: val.groupId,
           };
           return val.data.length === 0
             ? val.measurement_type === 'weight'
-              ? [{ measurement_type: val.measurement_type || null,weight: val.groupPercentage, ...groupData }, ...val.data]
-              : [{ measurement_type: val.measurement_type || null,percentage: val.groupPercentage, ...groupData }, ...val.data]
+              ? [{ measurement_type: val.measurement_type || null, weight: val.groupPercentage, ...groupData }, ...val.data]
+              : [{ measurement_type: val.measurement_type || null, percentage: val.groupPercentage, ...groupData }, ...val.data]
             : val.data;
         });
 
@@ -948,7 +1091,7 @@ export const ProductFormulationLogs = () => {
           const rgData: any = (
             productFormulationData?.formulationData || []
           ).find(
-            ({ additivePlantReplacementId}) =>
+            ({ additivePlantReplacementId }) =>
               additivePlantReplacementId ===
               rData.additives_plant_replacement_id
           );
@@ -989,7 +1132,7 @@ export const ProductFormulationLogs = () => {
           }
         })
     }
-    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData,...baseFormulationData];
+    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData, ...baseFormulationData];
     const totalWeight = data.reduce((total, item) => {
       if (item.measurement_type === "weight" && item.weight) {
         return total + parseFloat(item.weight);
@@ -998,8 +1141,9 @@ export const ProductFormulationLogs = () => {
     }, 0);
 
     return data.length === 0 ? null : <>
-      <div className="primary-box">
-        <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
+      <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
+      <div className="addTables table-responsive">
+        {/* <div className="primary-box"> */}
         <table className="table withoutStrips">
           <thead>
             <tr>
@@ -1014,7 +1158,7 @@ export const ProductFormulationLogs = () => {
               data.map((val, index) => {
                 const lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length
 
-                if(lengthOfNumberAfterFixedSplit === 1 && val?.percentage) {
+                if (lengthOfNumberAfterFixedSplit === 1 && val?.percentage) {
                   val.percentage = parseInt(val.percentage).toFixed(1)
                 }
 
@@ -1034,7 +1178,6 @@ export const ProductFormulationLogs = () => {
               productFormulationData?.toggle ?
                 <tr>
                   <td></td>
-                  <td></td>
                   <td><b>Total Weight</b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
                 </tr> : ''
@@ -1047,621 +1190,100 @@ export const ProductFormulationLogs = () => {
   return (
     <>
       <section className="main-section">
-        <div className="container">
+        <div className="container-fluid">
           <div className="d-flex mb-4">
-            <Link
-              to="#"
-              className="backBtn hover-effect"
-              onClick={() => navigateBack()}
-            >
-              <i className="fa-solid fa-angle-left me-2" />
+            <div  className="backBtn hover-effect" onClick={() => navigateBack()}>
+            <i className="fa-solid fa-angle-left me-2" />
               Back
-            </Link>
+            </div>
           </div>
-          <div className="inner-section">
+          <div className="inner-section color-red">
             <ProductDetailComponent
               disabled={state.loading}
               encryptedProductId={params.productId ?? ''}
               showButtons={false}
               productId={productId}
             />
-
-            <div className="additivesList addLOgs">
-              {calculateTable()}
-              {/* {productFormulationData &&
-                productFormulationData.formulationName && (
-                  <h3>{productFormulationData.formulationName}</h3>
-                )}
-              {productFormulationData &&
-                productFormulationData.isReplacementGroupExist &&
-                productFormulationData.formulationData.map(
-                  (formulationDt: any) => {
-                    const groupIndex = replacementGroupList.findIndex(
-                      (item) => item.groupId === formulationDt.groupId
-                    );
-
-                    const gData = replacementGroupList[groupIndex];
-                    return (
-                      groupIndex > -1 && (
-                        <>
-                          <div className="heading-small-New">
-                            <div className="firstHead">
-                              <strong>Group Name :</strong>
-                              <span>{formulationDt.replacementGroupName}</span>
-                            </div>
-                            <div className="secHead">
-                              <strong>Percentage: </strong>
-                              <span>{formulationDt.percentage}%</span>
-                            </div>
-                          </div>
-                          <div
-                            className="smallBOx smallBOx-inner"
-                            key={formulationDt.groupId}
-                          >
-                            <div className="prdcttext custom-3Col">
-                              {replacementData
-                                .reduce((acc, rData) => {
-                                  const rgData = (gData?.groupData || []).find(
-                                    ({ additivesPlantReplacementId }) =>
-                                      additivesPlantReplacementId ===
-                                      rData.additives_plant_replacement_id
-                                  );
-
-                                  return rgData
-                                    ? [...acc, { ...rData, ...rgData }]
-                                    : acc;
-                                }, [])
-                                .map((data, key) => (
-                                  <div
-                                    className="smallBOx smallBOx-inner"
-                                    key={key}
-                                  >
-                                    <div className="prdctImg">
-                                      <S3PlantImage
-                                        image={data.plantImage}
-                                        src={Images.DefaultProduct}
-                                        alt=""
-                                      />
-                                    </div>
-                                    <div className="prdcttext">
-                                      <h6>{data.plantName}</h6>
-                                      <span>
-                                        <strong>Part of Plant: </strong>
-                                        {data.plantParts ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Form: </strong>
-                                        {data.plantForm ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Functionalities: </strong>
-                                        {data.functionalities ?? 'N/A'}
-                                      </span>
-                                      <span>
-                                        <strong>Percentage: </strong>
-                                        {`${data.percentage}%`}
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                        </>
-                      )
-                    );
-                  }
-                )}
-
-              {productFormulationData &&
-                productFormulationData.isReplacementExist && (
-                  <>
-                    <div className="heading-small-New">
-                      <div className="firstHead">
-                        <strong>Replacements :</strong>
-                      </div>
-                    </div>
-
-                    <div className="smallBOx">
-                      <div className="prdcttext custom-3Col">
-                        {replacementData
-                          .reduce((acc, rData) => {
-                            const rgData = (
-                              productFormulationData?.formulationData || []
-                            ).find(
-                              ({ additivePlantReplacementId }) =>
-                                additivePlantReplacementId ===
-                                rData.additives_plant_replacement_id
-                            );
-
-                            return rgData
-                              ? [...acc, { ...rData, ...rgData }]
-                              : acc;
-                          }, [])
-                          .map((data: any) => {
-                            return (
-                              <div
-                                className="smallBOx smallBOx-inner"
-                                key={data.additives_plant_replacement_id}
-                              >
-                                <div className="prdctImg">
-                                  <S3PlantImage
-                                    image={data.plantImage}
-                                    src={Images.DefaultProduct}
-                                    alt=""
-                                  />
-                                </div>
-                                <div className="prdcttext">
-                                  <h6>{data.plantName}</h6>
-                                  <span>
-                                    <strong>Part of Plant: </strong>
-                                    {data.plantParts ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Form: </strong>
-                                    {data.plantForm ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Functionalities: </strong>
-                                    {data.functionalities ?? 'N/A'}
-                                  </span>
-                                  <span>
-                                    <strong>Percentage: </strong>
-                                    {`${data.percentage}%`}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </>
-                )} */}
-
-
-              {sensoryEvaluationData.length ? <SensoryTable data={sensoryEvaluationData as any}></SensoryTable> : <div className='my-5'>
-                No Sensory Evaluation found!
-              </div>}
-              <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
-
-              <ApexChart productFormulationTrialList={productFormulationTrialList}/>
-
-
-              <div className="kpi-form row">
-                <h4>Edit Formulation</h4>
-                <div className="form-outline mb-4 formInput col-sm-12">
-                  <EditProductFormulationTable handleFocus={handleFocus} workFlowStatus={kpiDataProp.workFlowStatus} handleErrorKpis={handleErrorKpis} kpisData={((kpiDataProp && kpiDataProp.kpis) || [])} handleSelectKPI={handleSelectKPI} handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox} loading={state.loading} KPIListOptions={KPIListOptions} handledeleteKPI={handledeleteProductFormulationKPI} handleBlur={handleBlur}/>
-                  <MessageAlertDiv
-                    message={kpiDataProp.kpisError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Formulation Result
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.formulationResult}
-                    placeholder={'Select Formulation Result'}
-                    name="formulationResult"
-                    onChange={handleSelectProp}
-                    required={true}
-                    disabled={state.loading || kpiDataProp.workFlowStatus ==='trial_complete'}
-                    options={[
-                      { label: 'Pass', value: 1 },
-                      { label: 'Fail', value: 0 },
-                    ]}
-                    onFocus={() => resetSelectError('formulationResult')}
-                    className={`single-form-select ${kpiDataProp.formulationResultError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.formulationResultError}
-                    type={'error'}
-                  />
-                </div>
-
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Prepared By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-
-                  <Select
-                    value={kpiDataProp.preparedByUserId}
-                    placeholder={'Select Prepared By'}
-                    name="preparedByUserId"
-                    onChange={handleSelectProp}
-                    required={true}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('preparedByUserId')}
-                    onBlur={() => checkValidation('preparedByUserId')}
-                    className={`single-form-select ${kpiDataProp.preparedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.preparedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Conducted By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.conductedByUserId}
-                    placeholder={'Select Conducted By'}
-                    name="conductedByUserId"
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    onChange={handleSelectProp}
-                    required={true}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('conductedByUserId')}
-                    onBlur={() => checkValidation('conductedByUserId')}
-                    className={`single-form-select ${kpiDataProp.conductedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.conductedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-6">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Approved By
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <Select
-                    value={kpiDataProp.approvedByUserId}
-                    placeholder={'Select Approved By'}
-                    name="approvedByUserId"
-                    onChange={handleSelectProp}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    required={true}
-                    options={prepardListOption}
-                    onFocus={() => resetSelectError('approvedByUserId')}
-                    onBlur={() => checkValidation('approvedByUserId')}
-                    className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.approvedByUserIdError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Preparation Steps
-                    {/* <b className="text-danger m-lg-1">*</b> */}
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'preparationSteps'}
-                    value={kpiDataProp.preparationSteps}
-                    onChange={handleSelectProp}
-                    onFocus={() => resetSelectError('preparationSteps')}
-                    className={`single-form-select d-block w-100 ${kpiDataProp.preparationStepsError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.preparationStepsError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Objective
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['Approved','trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'objective'}
-                    value={kpiDataProp.objective}
-                    onChange={handleSelectProp}
-                    onBlur={handleErrorKpis}
-                    onFocus={() => resetSelectError('objective')}
-                    className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.objectiveError}
-                    type={'error'}
-                  />
-                </div>
-                <div className="form-outline mb-4 formInput col-sm-12 ">
-                  <label className="form-label" htmlFor="form2Example1">
-                    Inference
-                    <b className="text-danger m-lg-1">*</b>
-                  </label>
-                  <textarea
-                    rows={7}
-                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                    name={'inference'}
-                    value={kpiDataProp.inference}
-                    onBlur={handleErrorKpis}
-                    onFocus={() => resetSelectError('inference')}
-                    onChange={handleSelectProp}
-                    className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
-                      }`}
-                  />
-                  <MessageAlertDiv
-                    message={kpiDataProp.inferenceError}
-                    type={'error'}
-                  />
-                </div>
-              </div>
-              <div className="d-flex flex-wrap justify-content-end">
-                <button
-                  type="button"
-                  className="btn btn-primary ms-2"
-                  onClick={handleUpdate}
-                  disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
-                >
-                  Update
-                </button>
+          </div>
+          <div className="inner-section">
+            <div className="d-flex">
+              <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true" onClick={handleGetFormulationIngredientDetailsByProductId}><span>Ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-sensory-evaluation-table-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-table" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-table" aria-selected="false" onClick={handleGetSensoryEvaluationsProductId}><span>Sensory Evaluations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Update</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false" onClick={handleGetProductFormulationLogs}><span>{state.productFormulationLogId && state.productFormulationData ? 'Edit Logs' : 'Add Logs'}</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity Logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
               </div>
 
-
-              {productFormulationData &&
-                productFormulationData.isNonReplacedAdditiveExist && (
-                  <>
-
-                    {/*<div className="heading-small-New">
-                      <div className="firstHead">
-                        <strong>Non-Replaced Indregients :</strong>
-                      </div>
-                    </div>
-                    <div className="smallBOx">
-                      <div className="prdcttext custom-3Col">
-                        {productFormulationData && productFormulationData.formulationData.length ? productFormulationData.formulationData.map(
-                          (data: any, ind: any) => {
-                            return (
-                              data?.productAdditives?.id && (
-                                <div
-                                  className="smallBOx smallBOx-inner"
-                                  key={ind}
-                                >
-                                  <div className="prdcttext">
-                                    <h6>{data.additiveName}</h6>
-
-                                    <span>
-                                      <strong>Food Category: </strong>
-                                      {data.additiveFoodCategoryName ?? 'N/A'}
-                                    </span>
-                                    <span>
-                                      <strong>Functionality: </strong>
-                                      {data.additiveFunctionalityName ?? 'N/A'}
-                                    </span>
-                                    <span>
-                                      <strong>Percentage: </strong>
-                                      {`${data.percentage}%`}
-                                    </span>
-                                  </div>
-                                </div>
-                              )
-                            );
-                          }
-                        ):null}
-                      </div>
-                        </div>*/}
-                  </>
-                )}
-
-              <h4>
-                {state.productFormulationLogId && state.productFormulationData
-                  ? 'Edit Logs'
-                  : 'Add Logs'}
-              </h4>
-
-              {state.editForm ? (
-                <>
-                  <div className="addTables">
-                    <div className="form-outline mb-4 position-relative">
-                      <label htmlFor="comments">Comments</label>
-
-                      {!state.loading ? (
-                        <TinyMCEEditor
-                          value={state.comment}
-                          init={{
-                            height: 250,
-                            menubar: false,
-                            branding: false,
-                            setup: (editor: any) => {
-                              editor.on('focus', function (e: any) {
-                                const element = editor.getContainer();
-                                if (element) {
-                                  element.style.borderColor = '#eee';
-                                }
-                              });
-                              // editor.on('blur', function (e: any) {
-                              //   const element = editor.getContainer();
-                              //   if (element) {
-                              //     element.style.borderColor = 'red';
-                              //   }
-                              // });
-                            },
-                          }}
-                          className={`error`}
-                          onEditorChange={handleCommentChange}
-                        />
-                      ) : (
-                        <>
-                          <ReadOnlyEditor value={state.comment} />
-                        </>
-                      )}
-
-                      <MessageAlertDiv
-                        message={state.commentError}
-                        type={'error'}
-                      />
-                    </div>
-
-                    <div className="row docS">
-                      {documentUploaded && (
-                        <div className="col-sm-7">
-                          <label htmlFor="Documents">Documents/Images</label>
-
-                          <UploadedDocumentView
-                            existingDocuments={state.existingDocuments}
-                            newDocuments={state.newDocuments}
-                            disabled={state.loading}
-                            deletedIds={state.existingDocumentDeletedIds}
-                            removeDocument={RemoveDocument}
-                          />
-
-                        </div>
-                      )}
-
-                      {!state.loading && (
-                        <div className={'col-sm-5'}>
-                          <div className="form-outline mb-4 position-relative">
-                            {!documentUploaded && (
-                              <label htmlFor="Documents">
-                                Documents/Images
-                              </label>
-                            )}
-                            <div className="dragAndDrop w-100">
-                              <FileUploader
-                                handleChange={handleDocument}
-                                name="file"
-                                multiple={true}
-                                className="form-control"
-                                id="formFile"
-                                types={[
-                                  'doc',
-                                  'docx',
-                                  'odt',
-                                  'pdf',
-                                  'rtf',
-                                  'txt',
-                                  'xls',
-                                  'xlsx',
-                                  'jpg',
-                                  'jpeg',
-                                  'png',
-                                  'webp',
-                                  'mp4',
-                                  'mov',
-                                  'wmv',
-                                  'webm',
-                                  'mpg',
-                                  'mp2',
-                                  'mpge',
-                                  'mpe',
-                                  'mpv',
-                                  'video/quicktime'
-                                ]}
-                              >
-                                <label
-                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
-                                  htmlFor="formFile"
-                                >
-                                  <img
-                                    className="dummy"
-                                    src={Images.DocumentCombo}
-                                    alt=""
-                                  />
-                                  <div>
-                                    <div className="mt-2">
-                                      Drag and drop documents or images or videos
-                                    </div>
-                                    <div>
-                                      <span className="">
-                                        Extensions allowed are doc, docx, odt,
-                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png,
-                                        webp, mp4, mov, wmv, webm, mpg, mp2, mpge, mpe, and mpv.
-                                      </span>
-                                    </div>
-                                  </div>
-                                </label>
-                              </FileUploader>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                    </div>
-                    <div className="form-outline mb-4 formInput">
-                      <label className="form-label" htmlFor="form2Example1">
-                        Tags
-                      </label>
-                      <div className="form-group Tag">
-                        <MultipleSelectTag
-                          disabled={state.loading}
-                          placeholder={'Add Tags'}
-                          name={'tag'}
-                          className={'multi-select-tag'}
-                          onChange={changeEvent}
-                          value={state.tags}
-                          options={replacementTags ?? []}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="d-flex d-flex justify-content-end align-items-center flex-wrap">
-                      <button
-                        className="btn-primary ms-3"
-                        disabled={state.loading}
-                        onClick={handleSubmit}
-                      >
-                        {state.productFormulationLogId ? 'Update' : 'Submit'}
-                        <LoaderButtonIcon loading={state.loading} />
-                      </button>
-                    </div>
+              <div className="tab-content" id="v-pills-tabContent">
+                <div className="tab-pane fade show active" id="v-pills-formulation-ingredients" role="tabpanel" aria-labelledby="v-pills-formulation-ingredients-tab" tabIndex={0}>
+                  <div className="additivesList">
+                    {calculateTable()}
                   </div>
-                </>
-              ) : (
-                <>
-                  <div className="addTables addLogs">
-                    <div className="commentSec">
-                      Comments
-                      <span
-                        className="EditICOn cursor-pointer"
-                        onClick={() => toggleValue('editForm')}
-                        aria-hidden="true"
-                      >
-                        Edit
-                        <img
-                          src={Images.EditGreenSvg}
-                          className="edit-comment"
-                          alt=""
-                        />
-                      </span>
-                    </div>
-
-                    <ReadOnlyEditor value={state.comment} />
-                    <label htmlFor="Documents">Documents/Images</label>
-                    {state.existingDocuments &&
-                      state.existingDocuments.length ? (
-                      <UploadedDocumentView
-                        existingDocuments={state.existingDocuments}
-                        disabled={true}
-                        removeDocument={RemoveDocument}
-                      />
-                    ) : (
-                      <div className={'mt-2 mb-4'}>No Document Available.</div>
-                    )}
-
-                    <label htmlFor="tags">Tags</label>
-
-                    {state.tags && state.tags.length ? (
-                      <ul className="ulTags">
-                        {state.tags.map((ingredient: string, key: number) => (
-                          <li key={key}>{ingredient}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className={'mt-2'}>No Tags Available.</div>
-                    )}
+                </div>
+                <div className="tab-pane fade" id="v-pills-sensory-evaluation-table" role="tabpanel" aria-labelledby="v-pills-sensory-evaluation-table-tab" tabIndex={0}>
+                  <div className="additivesList">
+                    {sensoryEvaluationData && sensoryEvaluationData.length
+                      ?
+                      <SensoryTable data={sensoryEvaluationData as any}></SensoryTable>
+                      :
+                      <div className='mx-auto text-center'>
+                        No Sensory Evaluation found!
+                      </div>}
+                    <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+                    {productFormulationTrialList && productFormulationTrialList.length > 0
+                      ?
+                      <ApexChart productFormulationTrialList={productFormulationTrialList} />
+                      :
+                      ''}
                   </div>
-                </>
-              )}
+                </div>
+                <div className="tab-pane fade" id="v-pills-edit-formulations" role="tabpanel" aria-labelledby="v-pills-edit-formulations-tab" tabIndex={0}>
+                  <EditProductFormulation
+                    state={state}
+                    kpiDataProp={kpiDataProp}
+                    prepardListOption={prepardListOption}
+                    checkValidation={checkValidation}
+                    handleFocus={handleFocus}
+                    resetSelectError={resetSelectError}
+                    handleErrorKpis={handleErrorKpis}
+                    handleSelectProp={handleSelectProp}
+                    handleUpdate={handleUpdate}
+                    handleSelectKPI={handleSelectKPI}
+                    handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox}
+                    KPIListOptions={KPIListOptions}
+                    handledeleteProductFormulationKPI={handledeleteProductFormulationKPI}
+                    handleBlur={handleBlur}
+                  />
+                </div>
+                <div className="tab-pane fade" id="v-pills-add-logs" role="tabpanel" aria-labelledby="v-pills-add-logs-tab" tabIndex={0}>
+                  <ProductFormulationLogTab
+                    state={state}
+                    handleCommentChange={handleCommentChange}
+                    documentUploaded={documentUploaded}
+                    RemoveDocument={RemoveDocument}
+                    handleDocument={handleDocument}
+                    changeEvent={changeEvent}
+                    replacementTags={replacementTags}
+                    handleSubmit={handleSubmit}
+                    toggleValue={toggleValue}
+                  />
+                </div>
+
+                <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />
+
+              </div>
             </div>
           </div>
+
+
+          {/* {productFormulationData &&
+            productFormulationData.isNonReplacedAdditiveExist && (
+            <>
+            </>
+          )} */}
+
+
         </div>
       </section>
     </>
