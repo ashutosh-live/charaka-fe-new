@@ -14,6 +14,8 @@ import {
   stopAnimation,
   SaveProductComment,
   setProductTabMenu,
+  getComparedFormulationsList,
+  deleteComparedFormulation,
 } from '../../slices';
 import {
   ComparedFormulations,
@@ -84,6 +86,7 @@ export const ProductDetail = () => {
   );
 
   const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
+  const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
 
   useEffect(() => {
     async function GetData() {
@@ -113,19 +116,19 @@ export const ProductDetail = () => {
   }
 
 
-  async function handleReplacementGroupsAction () {
+  async function handleReplacementGroupsAction() {
     await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true })));
   }
 
-  async function handleProductFormulationsAction () {
+  async function handleProductFormulationsAction() {
     await handleProductDetailsAction("");
     await dispatch(GetProductFormulations(productId, {}, () => navigate('/', { replace: true })));
     await dispatch(GetPlantReplacementGroups(productId));
     await dispatch(getKPIByProductId(productId));
   }
 
-  async function handleComparedFormulationsAction () {
-
+  async function handleComparedFormulationsAction() {
+    await dispatch(getComparedFormulationsList(productId));
   }
 
 
@@ -203,6 +206,26 @@ export const ProductDetail = () => {
     );
   };
 
+  const openDeleteComparedFormulationModal = (ids: number[], name: string) => {
+    dispatch(
+      openDialog({
+        config: CONFIRMATION_BOX,
+        options: {
+          confirmationText: `Are you sure you want to delete Compared Formulation (${name})?`,
+          submit: async () => {
+            if (activeProductTabMenu === 'compared-formulations') {
+              dispatch(closeDialog());
+              await dispatch(startAnimation());
+              await dispatch(deleteComparedFormulation(productId, ids));
+              await handleComparedFormulationsAction();
+              await dispatch(stopAnimation());
+            }
+          },
+        },
+      })
+    );
+  };
+
   const renderTab = () => {
     if (activeProductTabMenu === 'product-ingredients') {
       return (
@@ -232,8 +255,9 @@ export const ProductDetail = () => {
       />;
     } else if (activeProductTabMenu === 'compared-formulations') {
       return <ComparedFormulations
-        productId={productId}
-        encryptedProductId={params.product_id ?? ''} />;
+        data={comparedFormulationsListData || []}
+        handleDeleteModal={openDeleteComparedFormulationModal}
+      />;
     }
   };
 

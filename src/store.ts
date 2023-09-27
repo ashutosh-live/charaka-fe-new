@@ -22,6 +22,7 @@ import productKPIReducer from './slices/productKpis';
 import reportReducer from './slices/reports';
 import notificationReducer from './slices/notifications'
 import tabMenu from './slices/tabMenu';
+import comparedFormulations from './slices/comparedFormulations';
 
 
 const persistConfig = {
@@ -49,7 +50,8 @@ const appReducer = combineReducers({
   productKpis: productKPIReducer,
   reports: reportReducer,
   notifications:notificationReducer,
-  tabMenu: tabMenu
+  tabMenu: tabMenu,
+  comparedFormulations: comparedFormulations,
 });
 
 const rootReducer = (state: any, action: AnyAction) => {
