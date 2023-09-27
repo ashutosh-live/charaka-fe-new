@@ -226,6 +226,13 @@ export const ProductDetail = () => {
     );
   };
 
+  const viewComparedFormulations=async(comparedId:number,ids:any,parameters:any)=>{
+   const formualtionIds = ids.split(',').map(Number);
+   const formulationParameter = parameters.split(',')
+   navigate(`/viewComparedFormulation/${comparedId}`,{ state: {productId:productId, formulation :formualtionIds,formulationParameter} })
+
+  }
+
   const renderTab = () => {
     if (activeProductTabMenu === 'product-ingredients') {
       return (
@@ -257,6 +264,7 @@ export const ProductDetail = () => {
       return <ComparedFormulations
         data={comparedFormulationsListData || []}
         handleDeleteModal={openDeleteComparedFormulationModal}
+        handleViewComparison={viewComparedFormulations}
       />;
     }
   };

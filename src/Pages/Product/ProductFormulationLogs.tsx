@@ -1155,12 +1155,12 @@ export const ProductFormulationLogs = () => {
 
     return data.length === 0 ? null : <>
       <div className='d-flex justify-content-between'>
-        <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
-        <h5 className={`${productFormulationData?.worksFlowStatus === 'Approved'
+        <h4>Formulation Ingredient Details</h4>
+        {/* <h5 className={`${productFormulationData?.worksFlowStatus === 'Approved'
           || productFormulationData?.worksFlowStatus === 'documentation_complete' ||
           productFormulationData?.worksFlowStatus === 'trial_complete' ? 'detail-approved-workflow' :
           productFormulationData?.worksFlowStatus === 'Rejected' ? 'detail-reject-workflow' : 'detail-workflow'
-          }`}>{productFormulationData.worksFlowStatus}</h5>
+          }`}>{productFormulationData.worksFlowStatus}</h5> */}
       </div>
       <div className="addTables table-responsive">
         {/* <div className="primary-box"> */}

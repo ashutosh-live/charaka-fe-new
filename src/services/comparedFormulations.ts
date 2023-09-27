@@ -11,7 +11,7 @@ export const getComparedFormulations = async (productId: number) => {
   };
 
   export const deleteComparedFormulation = async (productId: number, comparedFormulationIds: number[]) => {
-    return API.get(`/products/${productId}/compared-formulation-delete`, { comparedFormulationIds })
+    return API.delete(`/products/${productId}/compared-formulation-delete`, { comparedFormulationIds })
       .then((response) => response.data)
       .then(ReturnData)
       .catch(ReturnError);

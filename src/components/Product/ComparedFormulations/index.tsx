@@ -7,11 +7,13 @@ import { Camelize } from "../../../helper";
 interface ComparedFormulationsProps {
     data: comparedFormulationsListDataInterface[];
     handleDeleteModal: (id: number[], name: string) => void;
+    handleViewComparison:(id:number,ids:any,parameters:any) => void;
 }
 
 export const ComparedFormulations = ({
     data,
     handleDeleteModal,
+    handleViewComparison
 }: ComparedFormulationsProps) => {
     return (
         <>
@@ -38,14 +40,14 @@ export const ComparedFormulations = ({
                                                 <td className="text-start">{el.formulation_names}</td>
                                                 <td className="text-center">
                                                     <Tooltip title="View Compared Formulation">
-                                                        <Link className="tableBtn cursor-pointer" to="">
+                                                        <div className="tableBtn cursor-pointer" >
                                                             <img
                                                                 src={Images.EyeSvg}
-                                                                // onClick={() => editIngredient(id, additive_name)}
+                                                                onClick={() => handleViewComparison(el.id,el.formulation_ids, el.comparison_factors)}
                                                                 alt=""
                                                                 aria-hidden="true"
                                                             />
-                                                        </Link>
+                                                        </div>
                                                     </Tooltip>
                                                     <Tooltip title="Delete Compared Formulation">
                                                         <Link className="tableBtn cursor-pointer" to="">

@@ -7314,11 +7314,10 @@ table.withoutStripsSensory {
   white-space: nowrap;
 }
 .detail-workflow {
-  height: 35px;
   border-radius: 8px;
   background-color: #f5fef9;
   color: #5e8e22;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   letter-spacing: 0;
   line-height: 35px;
@@ -7380,11 +7379,10 @@ button.filter-icon {
 }
 
 .detail-reject-workflow{
-  height: 35px;
   border-radius: 8px;
   background-color: #fff3f6;
   color: #eb557b;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   letter-spacing: 0;
   line-height: 35px;

@@ -1,12 +1,148 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../../hooks";
+import { useEffect } from "react";
+import { getComparedFormulationsData, startAnimation, stopAnimation } from "../../../slices";
+import { AccordianKpiFormulation, AccordionItem, AccortionItemFormulationFiles, AccortionItemFormulationVideo } from "../../../Pages/Product/ComparisonFormulation";
+
+interface AppState {
+    formulation: number[];
+    productId: number;
+    formulationParameter:string[]
+}
 
 export const ViewComparedFormulation = () => {
     const params = useParams();
-    // const location = useLocation();
-    const comparedFormulationId: number | null = params && params.compared_formulation_id ? +params.compared_formulation_id : null;
-    return (
-        <div>
+    const dispatch = useAppDispatch();
+    const location = useLocation();
+    const state = location.state as AppState;
+    const formulationIds = state && state.formulation;
+    const formulationParameters = state && state.formulationParameter
+    const productId = state && state.productId;
 
-        </div>
+   
+    const { data } = useAppSelector(
+        (state) => state.searchReplacement.comparedFormulationList
+    );
+    useEffect(() => {
+        async function GetComparedFormulationData() {
+      
+                await dispatch(startAnimation())
+                await dispatch(getComparedFormulationsData(productId, formulationIds, formulationParameters))
+                await dispatch(stopAnimation())
+        
+        }
+        if (formulationIds && formulationIds.length > 0) {
+            GetComparedFormulationData()
+        }
+    }, [])
+    return (
+        <>
+        {formulationIds?.length > 0 ?
+            <div className="main-section">
+                <div className="container-fluid">
+                    <div className="inner-section comparision-sec">
+                        <div className="">
+                            <h2 className="mt-0">Compared Formulations</h2>
+                            <div className='row'>
+                                <div className='col-md-6 col-lg-6 col-sm-12'>
+                                    <div className='custom-input me-4'>
+                                        <div className="form-outline formInput">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className='d-flex mb-4 align-items-center justify-content-between'>
+                            </div>
+                        </div>
+                        <div className="">
+                            <div className="row">
+                                <div className="col-sm-12">
+                                    <div className="accordion" id="accordionExample">
+                                    {
+                                                formulationParameters.map((el) => {
+                                                    if (el === 'percentage') {
+                                                        return (
+                                                            <AccordionItem
+                                                                title={'Percentage'}
+                                                                hide={false}
+                                                                defaultOpen={true}
+                                                                id={"accordion-item-1"}
+                                                                weightData={data}
+                                                                setFunctionComponent={() => { }}
+                                                                active_function={null}
+                                                                dataKey={el}
+                                                            />
+                                                        );
+                                                    } else if (el === 'weight') {
+                                                        return (
+                                                            <AccordionItem
+                                                                title={'Weight'}
+                                                                hide={false}
+                                                                defaultOpen={true}
+                                                                id={"accordion-item-1"}
+                                                                weightData={data}
+                                                                setFunctionComponent={() => { }}
+                                                                active_function={null}
+                                                                dataKey={el}
+                                                            />
+                                                        );
+                                                    } else if (el === 'image') {
+                                                        return (
+                                                            <AccortionItemFormulationFiles title={"Images"}
+                                                                hide={false}
+                                                                defaultOpen={false}
+                                                                id={"accordion-item-2"}
+                                                                weightData={data}
+                                                                setFunctionComponent={() => { }}
+                                                                active_function={null}
+                                                            />
+                                                        );
+                                                    } else if (el === 'kpi') {
+                                                        return (
+                                                            <AccordianKpiFormulation
+                                                                title={"KPI"}
+                                                                hide={false}
+                                                                defaultOpen={false}
+                                                                id={"accordion-item-3"}
+                                                                data={data}
+                                                                setFunctionComponent={() => { }}
+                                                                active_function={null}
+                                                            />
+                                                        );
+                                                    } else if (el === 'video') {
+                                                        return (
+                                                            <AccortionItemFormulationVideo
+                                                                title={"Videos"}
+                                                                hide={false}
+                                                                defaultOpen={false}
+                                                                id={"accordion-item-4"}
+                                                                data={data}
+                                                                setFunctionComponent={() => { }}
+                                                                active_function={null}
+                                                            />
+                                                        );
+                                                    }
+                                                })
+                                            }
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            :
+            <div className="main-section">
+                <div className="container-fluid">
+                    <div className="inner-section comparision-sec">
+                        <h2 className="mt-0">Compared Formulations</h2>
+                        <div className="col-12 text-center">
+                            <h3>No Data Found</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>}
+    </>
     )
 }
