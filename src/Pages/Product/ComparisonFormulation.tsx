@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { ComparedFormulations, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
+import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
 import { Tooltip } from '@mui/material';
 
 
@@ -69,7 +69,7 @@ export const ComparisonFormulation = () => {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
             if (keysWithValues.length > 0) {
                 await dispatch(startAnimation())
-                await dispatch(ComparedFormulations(productId, formulationIds, keysWithValues))
+                await dispatch(getComparedFormulationsData(productId, formulationIds, keysWithValues))
                 await dispatch(stopAnimation())
             }
         }
@@ -273,7 +273,7 @@ interface AccordionItemPropsInterface {
     dataKey?: any
 }
 
-const AccordionItem = (props: AccordionItemPropsInterface) => {
+export const AccordionItem = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, weightData, dataKey } = props;
     if ((hide) || (!weightData || weightData.length === 0)) return null;
 
@@ -388,7 +388,7 @@ interface AccordionItemPropsInterface {
     weightData?: WeightDataItem[]
 }
 
-const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
+export const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, weightData } = props;
     if ((hide)) return null;
 
@@ -448,7 +448,7 @@ const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
         </div>
     )
 }
-const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
+export const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
     if ((hide)) return null;
 
@@ -525,7 +525,7 @@ interface AccordianKpiFormulationInterface {
 }
 
 
-const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
+export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
     if (hide) return null;
 
@@ -608,4 +608,4 @@ const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     );
 };
 
-export default AccordianKpiFormulation;
+// export default AccordianKpiFormulation;

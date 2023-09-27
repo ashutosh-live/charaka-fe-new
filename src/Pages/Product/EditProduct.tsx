@@ -453,7 +453,7 @@ export const EditProduct = () => {
       product_name: DecodeEntities(product_name),
       product_category_id: product_category_id,
       food_category_id: food_category_id,
-      product_description: description,
+      product_description: DecodeEntities(description),
       existing_images: existing_images,
       defaultImage: { type: 'existing', id: defaultId },
       defaultImageId: defaultId,
