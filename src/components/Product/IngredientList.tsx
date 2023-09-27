@@ -53,7 +53,9 @@ interface IngredientProps extends IngredientInterface {
   plant_extraction_id: number;
   is_plant_linked: number,
   linkPlantPrepration: (productId: number, additiveId: number, additive_name: string, isPlantLinked: number) => void;
-  plants_extraction: PlantInfo | null
+  plants_extraction: PlantInfo | null,
+  plant_functionality_id: number,
+  linked_plant_functionality:string
 }
 
 interface IngredientListProps {
@@ -161,6 +163,7 @@ export const IngredientList = (props: IngredientListProps) => {
             obj.additive_name.toLowerCase()
           ),
           submit: async (name: string) => {
+            await dispatch(startAnimation());
             await dispatch(
               updateIngredients({
                 additive_name: name,
@@ -168,6 +171,7 @@ export const IngredientList = (props: IngredientListProps) => {
                 productId: productId,
               })
             );
+            await dispatch(stopAnimation());
             closeDialogBox();
           },
         },
@@ -458,7 +462,9 @@ const RenderIngredient = (props: IngredientProps) => {
     projectSettingsFlag,
     plant_extraction_id,
     is_plant_linked,
-    plants_extraction
+    plants_extraction,
+    plant_functionality_id,
+    linked_plant_functionality
   } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -523,7 +529,8 @@ const RenderIngredient = (props: IngredientProps) => {
             </span>
             {!isExistInDB && (
                     is_plant_linked === 0 ?'' :
-                    <Tooltip title={is_plant_linked ===1 && plants_extraction !== null && plants_extraction?.plant?.name !== undefined ? `Linked with plant preparation ${plants_extraction?.plant?.name}` : "Not available in our database"}>
+                    <Tooltip title={is_plant_linked ===1 && plants_extraction !== null && plants_extraction?.plant?.name !== undefined && plant_functionality_id !== null ? `Linked with Functionality ${linked_plant_functionality}` :is_plant_linked ===1 && plants_extraction !== null && plants_extraction?.plant?.name !== undefined ? `Linked with plant preparation ${plants_extraction?.plant?.name}` 
+                    : "Not available in our database"}>
                     <i className="ms-2 fa-solid fa-circle-info align-items-center" />
                   </Tooltip>
             )}

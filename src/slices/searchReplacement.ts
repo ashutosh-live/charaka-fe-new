@@ -123,6 +123,7 @@ export interface Plant {
   name:        string;
   status:      number;
   plantImages: PlantImage[];
+  plantsFunctionalities1 : PlantFunctionalityInterface[];
 }
 
 export interface PlantImage {
@@ -1210,7 +1211,7 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
   }
 };
 
-export const ComparedFormulations =
+export const getComparedFormulationsData =
 (
   productId: number,
   formulationIds: number[],

@@ -20,7 +20,8 @@ import {
   deleteProductFormulationKPI,
   openDialog,
   closeDialog,
-  GetProductFormulationActivityLogs
+  GetProductFormulationActivityLogs,
+  setProductFormulationsTabMenu
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -55,9 +56,18 @@ import { EditProductFormulation } from '../../components/Product/ProductFormulat
 import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
 import { ProductFormulationAcitvityLogs } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ProductFormulationActivityLog';
+import { PRODUCT_FORMULATION_TAB_MENU } from '../../helper/Constants';
 
 interface IObjectKeys {
   [key: string]: any;
+}
+export interface LocationState {
+  redirect: string;
+  reportTypeFilters: {
+    reportType: string;
+    startDate: number;
+    endDate: number;
+  };
 }
 
 export interface ProductFormulationStateInterface extends IObjectKeys {
@@ -138,7 +148,6 @@ export const UploadedDocFile = (props: any) => {
     setPreviewImage(null);
 
   };
-
   return (
     <>
       {<div className="doc_wrap">
@@ -168,11 +177,31 @@ export const UploadedDocFile = (props: any) => {
                 )}
               </>
             ) : (
+               <>
+               {
+                type === 'existing' ?
+                <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
+                target="_blank">
               <img
-                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
                 className="document-image"
                 alt=""
               />
+                </a>
+                :
+                <a  href={image ? URL.createObjectURL(image) : ''} download={fileName}
+                target="_blank">
+              <img
+                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
+                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                className="document-image"
+                alt=""
+              />
+                </a>
+               }
+               
+               </>
             )}
           </div>
           <span className="file-name">{fileName}</span>
@@ -283,6 +312,7 @@ export const ProductFormulationLogs = () => {
     DefaultProductFormulationState
   );
   const location = useLocation();
+  const findLocation = location.state as LocationState ;
 
   const [grp, setGrp] = useState<any>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
@@ -365,6 +395,7 @@ export const ProductFormulationLogs = () => {
   const productFormulationActivityLogsData = useAppSelector((state) => state.searchReplacement.productFormulationActivityLogs
   );
 
+  const { activeProductFormulationsTabMenu } = useAppSelector((state) => state.tabMenu);
 
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
@@ -377,46 +408,45 @@ export const ProductFormulationLogs = () => {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
       await handleGetFormulationIngredientDetailsByProductId();
+       if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
+        await handleGetSensoryEvaluationsProductId();
+      } else if (activeProductFormulationsTabMenu === 'update-formulation') {
+        await handleEditFormulation();
+      } else if (activeProductFormulationsTabMenu === 'add-logs') {
+        await handleGetProductFormulationLogs();
+      } else if (activeProductFormulationsTabMenu === 'activity-logs') {
+        await handleGetProductFormulationActivityLogs();
+      }
       await dispatch(stopAnimation());
     }
     GetData();
-  }, []);
+  }, [activeProductFormulationsTabMenu]);
 
   async function handleGetFormulationIngredientDetailsByProductId() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId));
     await dispatch(getRefreshProduct(productId));
     await dispatch(GetPlantReplacementGroups(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetSensoryEvaluationsProductId() {
-    await dispatch(startAnimation());
     await dispatch(getSensoryEvaluationKPIByProductId(productId));
     await dispatch(getTrialByFormulationId(productFormulationId));
     await dispatch(getUsers());
-    await dispatch(stopAnimation());
   }
 
   async function handleEditFormulation() {
-    await dispatch(startAnimation());
     await dispatch(getProductTeamMembersByProductId(productId));
     await dispatch(GetProductFormulationById(productFormulationId));
     await dispatch(getKPIByProductId(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetProductFormulationLogs() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulationLog(productId, productFormulationId));
     await dispatch(GetProductFormulationLogTags(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetProductFormulationActivityLogs() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulationActivityLogs(productId, productFormulationId));
-    await dispatch(stopAnimation());
   }
 
   useEffect(() => {
@@ -1001,8 +1031,10 @@ export const ProductFormulationLogs = () => {
 
   const navigateBack = () => {
     dispatch(setDefaultProductFormulationLog());
-    if (windowHistory.state && windowHistory.state.idx > 0) {
-      navigate(-1, { replace: true });
+    if (windowHistory.state && windowHistory.state.idx > 0 && (findLocation && findLocation?.redirect !== null && ['report'].includes(findLocation.redirect))) {
+      navigate('/reports',{state:{reportTypeFilters:findLocation.reportTypeFilters,redirect:'productFormulationLog'} })
+    }else if(windowHistory.state && windowHistory.state.idx > 0){
+      navigate(-1, { replace: true }); 
     } else {
       navigate(`/productDetail/${params.productId}`, { replace: true });
     }
@@ -1111,7 +1143,14 @@ export const ProductFormulationLogs = () => {
     }, 0);
 
     return data.length === 0 ? null : <>
-      <h4>Formulation Ingredient Details{'  '}-{' '}{productFormulationData.formulationName}</h4>
+      <div className='d-flex justify-content-between'>
+        <h4>Formulation Ingredient Details</h4>
+        {/* <h5 className={`${productFormulationData?.worksFlowStatus === 'Approved'
+          || productFormulationData?.worksFlowStatus === 'documentation_complete' ||
+          productFormulationData?.worksFlowStatus === 'trial_complete' ? 'detail-approved-workflow' :
+          productFormulationData?.worksFlowStatus === 'Rejected' ? 'detail-reject-workflow' : 'detail-workflow'
+          }`}>{productFormulationData.worksFlowStatus}</h5> */}
+      </div>
       <div className="addTables table-responsive">
         {/* <div className="primary-box"> */}
         <table className="table withoutStrips">
@@ -1157,19 +1196,71 @@ export const ProductFormulationLogs = () => {
       </div>
     </>
   }
+
+  const renderTab = () => {
+    if (activeProductFormulationsTabMenu === 'formulation-ingredients') {
+      return calculateTable();
+    } else if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
+      return (
+      <>
+      {sensoryEvaluationData && sensoryEvaluationData.length
+        ?
+        <SensoryTable data={sensoryEvaluationData as any}></SensoryTable>
+        :
+        <div className='mx-auto text-center'>
+          No Sensory Evaluation found!
+        </div>}
+      <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
+      {productFormulationTrialList && productFormulationTrialList.length > 0
+        ?
+        <ApexChart productFormulationTrialList={productFormulationTrialList} />
+        :
+        ''}
+      </>
+      );
+    } else if (activeProductFormulationsTabMenu === 'update-formulation') {
+      return <EditProductFormulation
+      state={state}
+      kpiDataProp={kpiDataProp}
+      prepardListOption={prepardListOption}
+      checkValidation={checkValidation}
+      handleFocus={handleFocus}
+      resetSelectError={resetSelectError}
+      handleErrorKpis={handleErrorKpis}
+      handleSelectProp={handleSelectProp}
+      handleUpdate={handleUpdate}
+      handleSelectKPI={handleSelectKPI}
+      handleIsestedByExternalLabCheckbox={handleIsestedByExternalLabCheckbox}
+      KPIListOptions={KPIListOptions}
+      handledeleteProductFormulationKPI={handledeleteProductFormulationKPI}
+      handleBlur={handleBlur}
+    />;
+    } else if (activeProductFormulationsTabMenu === 'add-logs') {
+      return <ProductFormulationLogTab
+      state={state}
+      handleCommentChange={handleCommentChange}
+      documentUploaded={documentUploaded}
+      RemoveDocument={RemoveDocument}
+      handleDocument={handleDocument}
+      changeEvent={changeEvent}
+      replacementTags={replacementTags}
+      handleSubmit={handleSubmit}
+      toggleValue={toggleValue}
+    />;
+    } else if (activeProductFormulationsTabMenu === 'activity-logs') {
+      return <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />;
+    }
+  };
+
   return (
     <>
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <Link
-              to="#"
-              className="backBtn hover-effect"
-              onClick={() => navigateBack()}
-            >
-              <i className="fa-solid fa-angle-left me-2" />
+            <div  className="backBtn hover-effect" onClick={() => navigateBack()}>
+            <i className="fa-solid fa-angle-left me-2" />
               Back
-            </Link>
+            </div>
           </div>
           <div className="inner-section color-red">
             <ProductDetailComponent
@@ -1182,15 +1273,36 @@ export const ProductFormulationLogs = () => {
           <div className="inner-section">
             <div className="d-flex">
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true" onClick={handleGetFormulationIngredientDetailsByProductId}><span>Ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+              {PRODUCT_FORMULATION_TAB_MENU.length > 0 && PRODUCT_FORMULATION_TAB_MENU.map(({ ID, LABEL }) => {
+                  return (
+                    <button
+                      key={ID}
+                      className={`nav-link ${activeProductFormulationsTabMenu === ID ? 'active' : ''}`}
+                      id={`v-pills-${ID}-tab`}
+                      data-bs-toggle="pill"
+                      data-bs-target={`#v-pills-${ID}`}
+                      type="button" role="tab"
+                      aria-controls="v-pills-ingredients" aria-selected="true"
+                      onClick={() => dispatch(setProductFormulationsTabMenu(ID))}>
+                      <span>{LABEL}</span>
+                      <img src={Images.ArrowWhiteSvg} alt="" />
+                    </button>
+                  )
+                })}
+                {/* <button className="nav-link active" id="v-pills-formulation-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulation-ingredients" type="button" role="tab" aria-controls="v-pills-formulation-ingredients" aria-selected="true" onClick={handleGetFormulationIngredientDetailsByProductId}><span>Ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-sensory-evaluation-table-tab" data-bs-toggle="pill" data-bs-target="#v-pills-sensory-evaluation-table" type="button" role="tab" aria-controls="v-pills-sensory-evaluation-table" aria-selected="false" onClick={handleGetSensoryEvaluationsProductId}><span>Sensory Evaluations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-edit-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-edit-formulations" type="button" role="tab" aria-controls="v-pills-edit-formulations" aria-selected="false" onClick={handleEditFormulation}><span>Update</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-add-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-add-logs" type="button" role="tab" aria-controls="v-pills-add-logs" aria-selected="false" onClick={handleGetProductFormulationLogs}><span>{state.productFormulationLogId && state.productFormulationData ? 'Edit Logs' : 'Add Logs'}</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity Logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-activity-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-activity-logs" type="button" role="tab" aria-controls="v-pills-activity-logs" aria-selected="false" onClick={handleGetProductFormulationActivityLogs}><span>Activity Logs</span> <img src={Images.ArrowWhiteSvg} alt="" /></button> */}
               </div>
 
               <div className="tab-content" id="v-pills-tabContent">
-                <div className="tab-pane fade show active" id="v-pills-formulation-ingredients" role="tabpanel" aria-labelledby="v-pills-formulation-ingredients-tab" tabIndex={0}>
+                <div className={'tab-pane fade show active'} id={`v-pills-${activeProductFormulationsTabMenu}`} role="tabpanel" aria-labelledby={`v-pills-${activeProductFormulationsTabMenu}-tab`} tabIndex={0}>
+                <div className="additivesList">
+                  {renderTab()}
+                </div>
+                </div>
+                {/* <div className="tab-pane fade show active" id="v-pills-formulation-ingredients" role="tabpanel" aria-labelledby="v-pills-formulation-ingredients-tab" tabIndex={0}>
                   <div className="additivesList">
                     {calculateTable()}
                   </div>
@@ -1244,7 +1356,7 @@ export const ProductFormulationLogs = () => {
                   />
                 </div>
 
-                <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />
+                <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} /> */}
 
               </div>
             </div>

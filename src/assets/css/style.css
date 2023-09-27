@@ -1777,12 +1777,14 @@ img.shape31 {
   margin-left: -5px;
 }
 
-a.backBtn.hover-effect {
+a.backBtn.hover-effect, .backBtn.hover-effect{
   color: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
 }
 
-a.backBtn.hover-effect:hover {
+a.backBtn.hover-effect:hover, .backBtn.hover-effect:hover{
   color: #000;
+  cursor: pointer;
 }
 
 .searchBox {
@@ -7311,6 +7313,20 @@ table.withoutStripsSensory {
   max-width: 100%;
   white-space: nowrap;
 }
+.detail-workflow {
+  border-radius: 8px;
+  background-color: #f5fef9;
+  color: #5e8e22;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
+  white-space: nowrap;
+}
 .wk-button {
   display: flex;
   flex-wrap: wrap;
@@ -7344,6 +7360,36 @@ button.filter-icon {
 }
 .date-picker-tags.active {
   display: flex;
+}
+
+.detail-approved-workflow{
+  height: 35px;
+  border-radius: 8px;
+  background-color: #ebf1ff;
+  color: #004eff;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  white-space: nowrap;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
+}
+
+.detail-reject-workflow{
+  border-radius: 8px;
+  background-color: #fff3f6;
+  color: #eb557b;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
 }
 
 .approvedWorkFlow {
@@ -8131,6 +8177,13 @@ button.btn.inactive.comparebutton {
 
 
 
+.tb-link{
+  color: #336699;
+  cursor: pointer;
+}
+.tb-link:hover{
+  color: #5e8e22;
+}
 
 
 

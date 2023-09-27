@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { ComparedFormulations, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
+import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
 import { Tooltip } from '@mui/material';
 
 
@@ -69,7 +69,7 @@ export const ComparisonFormulation = () => {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
             if (keysWithValues.length > 0) {
                 await dispatch(startAnimation())
-                await dispatch(ComparedFormulations(productId, formulationIds, keysWithValues))
+                await dispatch(getComparedFormulationsData(productId, formulationIds, keysWithValues))
                 await dispatch(stopAnimation())
             }
         }
@@ -107,17 +107,20 @@ export const ComparisonFormulation = () => {
                 <div className="main-section">
                     <div className="container-fluid">
                         <div className="inner-section comparision-sec">
-                            <div className="">
+                        <div className="">
                                 <h2 className="mt-0">Compared Formulations</h2>
                                 <div className='row'>
                                     <div className='col-md-6 col-lg-6 col-sm-12'>
-                                        <div className='custom-input me-4'>
-                                            <div className="form-outline formInput">
+                                        <div className='custom-input me-4 d-flex align-items-center'>
+                                            <div className="form-outline formInput me-3">
                                                 <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
 
                                                 <div className="formulationName ">
-                                                    <input type="text" id="comparisonName" name="comparisonName" className="groupField-Input px-2    rounded-2 py-1" onChange={(e)=>setComaprisonName(e.target.value)} />
-                                                </div>
+                                                    <input type="text" id="comparisonName" name="comparisonName" className="form-control mb-2" onChange={(e)=>setComaprisonName(e.target.value)} />
+                                                </div>                                                
+                                            </div>
+                                            <div className='mt-4'>
+                                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
                                             </div>
                                         </div>
                                     </div>
@@ -239,9 +242,9 @@ export const ComparisonFormulation = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                            {/* <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                                 <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
-                            </div>
+                            </div> */}
 
                         </div>
                     </div>
@@ -273,7 +276,7 @@ interface AccordionItemPropsInterface {
     dataKey?: any
 }
 
-const AccordionItem = (props: AccordionItemPropsInterface) => {
+export const AccordionItem = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, weightData, dataKey } = props;
     if ((hide) || (!weightData || weightData.length === 0)) return null;
 
@@ -388,7 +391,7 @@ interface AccordionItemPropsInterface {
     weightData?: WeightDataItem[]
 }
 
-const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
+export const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, weightData } = props;
     if ((hide)) return null;
 
@@ -448,7 +451,7 @@ const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface) => {
         </div>
     )
 }
-const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
+export const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
     if ((hide)) return null;
 
@@ -525,7 +528,7 @@ interface AccordianKpiFormulationInterface {
 }
 
 
-const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
+export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
     if (hide) return null;
 
@@ -608,4 +611,4 @@ const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     );
 };
 
-export default AccordianKpiFormulation;
+// export default AccordianKpiFormulation;

@@ -1,6 +1,6 @@
 import * as Images from '../../assets/images';
 import _ from 'lodash';
-import { FilterReplacementListData, Loader } from '../../helper';
+import { Camelize, FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import React, { useEffect, useState, useRef } from 'react';
@@ -223,11 +223,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               : 
              dispatch(
                 CreateProductFormulation(productId, formulationData,async(response:any)=>{
-                  const { data,status }= response;
-                if(!!status)
+                  const { data,status}= response;
+                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
+                  if(!!status)
                 {
                   await dispatch(addNotification(
-                    `New <a href='productFormulationLog/${productId}/${data[0].formulation_id}'>Formulation</a> has been created under <a href='/productDetail/${productId}'>Product</a>`,
+                    notificationMessages,
                     [productTeamLeadId]
                   ));
                   await dispatch(GetProductFormulations(productId));
@@ -429,7 +430,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 if (!!status) {
                     dispatch(closeDialog());
                   const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
-                  const notificationMessage = `The Status of this <a href='productFormulationLog/${productId}/${product_formulation_id}'> Formulation </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> Product</a>`;
+                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${product_formulation_id}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
   
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
@@ -586,8 +587,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
             <div className="compare-formulation">
-                {
-                state.productFormuationGroupIds?.length ===2?
+            {
+                state.productFormuationGroupIds?.length >1?
                  <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
                    >compare formulations
                     </button>

@@ -143,7 +143,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if (!grp.additiveId && (grp.productAdditives?.id && grp.productAdditives?.id > 0)) {
+      if ((grp.productAdditives?.id && grp.productAdditives?.id > 0)) {
 
         if (grp.weight !== null) {
           userProductadditiveIds[grp.productAdditives?.id] = {
@@ -1380,7 +1380,6 @@ const AddProductFormulation = (props: Props) => {
   };
 
 
-
   return (
     <>
       <div>
@@ -2123,7 +2122,9 @@ const AddProductFormulation = (props: Props) => {
                     </>
                   )}
 
-                  {productAdditivePicklist && productAdditivePicklist.length > 0 && (
+                  {productAdditivePicklist && productAdditivePicklist.length > 0 && productAdditivePicklist.filter(
+                        (obj: any) => { return obj && obj?.plant_extraction_id }
+                      ).length > 0 && (
                     <>
                       <tr>
                         <td colSpan={3}>

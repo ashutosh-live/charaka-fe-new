@@ -13,8 +13,12 @@ import {
   startAnimation,
   stopAnimation,
   SaveProductComment,
+  setProductTabMenu,
+  getComparedFormulationsList,
+  deleteComparedFormulation,
 } from '../../slices';
 import {
+  ComparedFormulations,
   IngredientList,
   ProductDetailComponent,
   ProductFormuations,
@@ -31,6 +35,7 @@ import * as Images from '../../assets/images';
 import { CONFIRMATION_BOX } from '../../components/DialogComponents';
 import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
 import { getKPIByProductId } from '../../slices/productKpis';
+import { PRODUCT_TAB_MENU } from '../../helper/Constants';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -80,38 +85,52 @@ export const ProductDetail = () => {
     (state) => state.productTeamMembers.teamMemberData
   );
 
+  const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
+  const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
+
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
-      await dispatch(getProductCategories());
-      await handleProductDetailsAction("initial");
+      if (activeProductTabMenu === 'product-ingredients') {
+        await dispatch(getProductCategories());
+        await handleProductDetailsAction("ingredients");
+      } else if (activeProductTabMenu === 'selected-replacements') {
+        await handleProductDetailsAction("selectedReplacements");
+      } else if (activeProductTabMenu === 'replacement-groups') {
+        await handleReplacementGroupsAction();
+      } else if (activeProductTabMenu === 'product-formulations') {
+        await handleProductFormulationsAction();
+      } else if (activeProductTabMenu === 'compared-formulations') {
+        await handleComparedFormulationsAction();
+      }
       await dispatch(stopAnimation());
     }
     GetData();
-  }, []);
+  }, [activeProductTabMenu]);
 
 
   async function handleProductDetailsAction(type: string) {
-    await dispatch(startAnimation());
     await dispatch(getProduct(productId, () => navigate('/', { replace: true })));
-    if(["initial", "ingredients"].includes(type))
+    if (["ingredients"].includes(type))
       await dispatch(getProductTeamMembersByProductId(productId));
-    await dispatch(stopAnimation());
   }
 
 
-  const handleReplacementGroupsAction = async () => {
-    await dispatch(startAnimation());
+  async function handleReplacementGroupsAction() {
+    await handleProductDetailsAction("");
     await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true })));
-    await dispatch(stopAnimation());
   }
 
-  const handleProductFormulationsAction =async () => {
-    await dispatch(startAnimation());
-    await dispatch(GetProductFormulations(productId,{}, () => navigate('/', { replace: true })));
+  async function handleProductFormulationsAction() {
+    await handleProductDetailsAction("");
+    await dispatch(GetProductFormulations(productId, {}, () => navigate('/', { replace: true })));
     await dispatch(GetPlantReplacementGroups(productId));
     await dispatch(getKPIByProductId(productId));
-    await dispatch(stopAnimation());
+  }
+
+  async function handleComparedFormulationsAction() {
+    await handleProductDetailsAction("");
+    await dispatch(getComparedFormulationsList(productId));
   }
 
 
@@ -189,6 +208,69 @@ export const ProductDetail = () => {
     );
   };
 
+  const openDeleteComparedFormulationModal = (ids: number[], name: string) => {
+    dispatch(
+      openDialog({
+        config: CONFIRMATION_BOX,
+        options: {
+          confirmationText: `Are you sure you want to delete Compared Formulation (${name})?`,
+          submit: async () => {
+            if (activeProductTabMenu === 'compared-formulations') {
+              dispatch(closeDialog());
+              await dispatch(startAnimation());
+              await dispatch(deleteComparedFormulation(productId, ids));
+              await handleComparedFormulationsAction();
+              await dispatch(stopAnimation());
+            }
+          },
+        },
+      })
+    );
+  };
+
+  const viewComparedFormulations=async(comparedId:number,ids:any,parameters:any)=>{
+   const formualtionIds = ids.split(',').map(Number);
+   const formulationParameter = parameters.split(',')
+   navigate(`/viewComparedFormulation/${comparedId}`,{ state: {productId:productId, formulation :formualtionIds,formulationParameter} })
+
+  }
+
+  const renderTab = () => {
+    if (activeProductTabMenu === 'product-ingredients') {
+      return (
+        <IngredientList
+          title="Ingredients"
+          limit={10}
+          searchAvailable={true}
+          productId={productId}
+          productTeamMemberData={productTeamMemberData}
+          projectSettingsFlag={projectSettings.length ? fetchProjectSettings(projectSettings) : false}
+        />
+      );
+    } else if (activeProductTabMenu === 'selected-replacements') {
+      return <SearchReplacementComponent
+        productId={productId}
+        deleteSearchAdditive={openDeleteSearchAdditiveModal}
+      />;
+    } else if (activeProductTabMenu === 'replacement-groups') {
+      return <ReplacementGroups
+        productId={productId}
+        encryptedProductId={params.product_id ?? ''}
+      />;
+    } else if (activeProductTabMenu === 'product-formulations') {
+      return <ProductFormuations
+        productId={productId}
+        encryptedProductId={params.product_id ?? ''}
+      />;
+    } else if (activeProductTabMenu === 'compared-formulations') {
+      return <ComparedFormulations
+        data={comparedFormulationsListData || []}
+        handleDeleteModal={openDeleteComparedFormulationModal}
+        handleViewComparison={viewComparedFormulations}
+      />;
+    }
+  };
+
   return (
     <>
       <section className="main-section">
@@ -202,29 +284,36 @@ export const ProductDetail = () => {
             />
           </div>
           <div className="inner-section">
-
-              <div className="inner-tabs">
+            <div className="inner-tabs">
               <div className="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <button className="nav-link active" id="v-pills-ingredients-tab" data-bs-toggle="pill" data-bs-target="#v-pills-ingredients" type="button" role="tab" aria-controls="v-pills-ingredients" aria-selected="true" onClick={() => handleProductDetailsAction("ingredients")}><span>ingredients</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-replacements-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacements" type="button" role="tab" aria-controls="v-pills-replacements" aria-selected="false" onClick={() => handleProductDetailsAction("selectedReplacements")}><span>Selected Replacements</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                {PRODUCT_TAB_MENU.length > 0 && PRODUCT_TAB_MENU.map(({ ID, LABEL }) => {
+                  return (
+                    <button
+                      key={ID}
+                      className={`nav-link ${activeProductTabMenu === ID ? 'active' : ''}`}
+                      id={`v-pills-${ID}-tab`}
+                      data-bs-toggle="pill"
+                      data-bs-target={`#v-pills-${ID}`}
+                      type="button" role="tab"
+                      aria-controls="v-pills-ingredients" aria-selected="true"
+                      onClick={() => dispatch(setProductTabMenu(ID))}>
+                      <span>{LABEL}</span>
+                      <img src={Images.ArrowWhiteSvg} alt="" />
+                    </button>
+                  )
+                })}
+                {/* <button className="nav-link" id="v-pills-replacements-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacements" type="button" role="tab" aria-controls="v-pills-replacements" aria-selected="false" onClick={() => handleProductDetailsAction("selectedReplacements")}><span>Selected Replacements</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
                 <button className="nav-link" id="v-pills-replacement_groups-tab" data-bs-toggle="pill" data-bs-target="#v-pills-replacement_groups" type="button" role="tab" aria-controls="v-pills-replacement_groups" aria-selected="false" onClick={handleReplacementGroupsAction}><span>Replacement Groups</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
-                <button className="nav-link" id="v-pills-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulations" type="button" role="tab" aria-controls="v-pills-formulations" aria-selected="false" onClick={handleProductFormulationsAction}><span>Formulations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button>
+                <button className="nav-link" id="v-pills-formulations-tab" data-bs-toggle="pill" data-bs-target="#v-pills-formulations" type="button" role="tab" aria-controls="v-pills-formulations" aria-selected="false" onClick={() => { handleProductFormulationsAction() }}><span>Formulations</span> <img src={Images.ArrowWhiteSvg} alt="" /></button> */}
               </div>
-              
+
               <div className="tab-content" id="v-pills-tabContent">
-                <div className="tab-pane fade show active" id="v-pills-ingredients" role="tabpanel" aria-labelledby="v-pills-ingredients-tab" tabIndex={0}>
-                <div className="additivesList">
-                  <IngredientList
-                    title="Ingredients"
-                    limit={10}
-                    searchAvailable={true}
-                    productId={productId}
-                    productTeamMemberData={productTeamMemberData}
-                    projectSettingsFlag={projectSettings.length ? fetchProjectSettings(projectSettings) : false}
-                  />
+                <div className={'tab-pane fade show active'} id={`v-pills-${activeProductTabMenu}`} role="tabpanel" aria-labelledby={`v-pills-${activeProductTabMenu}-tab`} tabIndex={0}>
+                  <div className="additivesList">
+                    {renderTab()}
+                  </div>
                 </div>
-                </div>
-                <div className="tab-pane fade" id="v-pills-replacements" role="tabpanel" aria-labelledby="v-pills-replacements-tab" tabIndex={0}>
+                {/* <div className="tab-pane fade" id="v-pills-replacements" role="tabpanel" aria-labelledby="v-pills-replacements-tab" tabIndex={0}>
                   <div className="additivesList">
                     <SearchReplacementComponent
                       productId={productId}
@@ -247,78 +336,77 @@ export const ProductDetail = () => {
                       encryptedProductId={params.product_id ?? ''}
                     />
                   </div>
+                </div> */}
+              </div>
+            </div>
+
+            <div className="additivesList footer-btn">
+              {state.comment === '' && state.commentBoxOpened == false ? (
+                <div className="d-flex mt-0 d-flex justify-content-end align-items-center flex-wrap">
+                  <button
+                    className="btn-primary ms-3"
+                    onClick={() => toggleValue('commentBoxOpened')}
+                  >
+                    Add Comment
+                  </button>
                 </div>
-              </div>
-              </div>
-                
-              <div className="additivesList footer-btn">
-                  {state.comment === '' && state.commentBoxOpened == false ? (
-                    <div className="d-flex mt-0 d-flex justify-content-end align-items-center flex-wrap">
-                      <button
-                        className="btn-primary ms-3"
-                        onClick={() => toggleValue('commentBoxOpened')}
-                      >
-                        Add Comment
-                      </button>
-                    </div>
+              ) : (
+                <>
+                  {state.commentBoxOpened == false ? (
+                    <>
+                      <div className="form-outline mb-4 mt-3 formInput">
+                        <label
+                          className="form-label cursor-pointer"
+                          onClick={() => toggleValue('commentBoxOpened')}
+                          aria-hidden={true}
+                        >
+                          Comment
+                          <img
+                            src={Images.EditGreenSvg}
+                            className="edit-comment"
+                            alt=""
+                          />
+                        </label>
+                        <hr className="m-2 mr-0 ml-0" />
+                        <span>{state.comment}</span>
+                      </div>
+                    </>
                   ) : (
                     <>
-                      {state.commentBoxOpened == false ? (
-                        <>
-                          <div className="form-outline mb-4 mt-3 formInput">
-                            <label
-                              className="form-label cursor-pointer"
-                              onClick={() => toggleValue('commentBoxOpened')}
-                              aria-hidden={true}
-                            >
-                              Comment
-                              <img
-                                src={Images.EditGreenSvg}
-                                className="edit-comment"
-                                alt=""
-                              />
-                            </label>
-                            <hr className="m-2 mr-0 ml-0" />
-                            <span>{state.comment}</span>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="form-outline mb-4 mt-3 formInput">
-                            <label className="form-label">
-                              {state.commentState === 'new' ? 'Add' : 'Edit'}{' '}
-                              Comment
-                            </label>
-                            <textarea
-                              name="comment"
-                              className={`form-control ${
-                                state.commentError ? 'error' : ''
-                              }`}
-                              placeholder="Enter your comment"
-                              onChange={handleChange}
-                              disabled={state.loading}
-                              onFocus={resetErrorMessage}
-                              value={state.comment}
-                              rows={2}
-                            />
-                            <MessageAlertDiv
-                              message={state.commentError}
-                              type={'error'}
-                            />
-                          </div>
-                          <div className="d-flex mt-0 d-flex justify-content-end align-items-center flex-wrap">
-                            <button
-                              className="btn-primary ms-3"
-                              onClick={handleSubmit}
-                            >
-                              {state.commentState === 'new' ? 'Submit' : 'Update'}
-                            </button>
-                          </div>
-                        </>
-                      )}
+                      <div className="form-outline mb-4 mt-3 formInput">
+                        <label className="form-label">
+                          {state.commentState === 'new' ? 'Add' : 'Edit'}{' '}
+                          Comment
+                        </label>
+                        <textarea
+                          name="comment"
+                          className={`form-control ${state.commentError ? 'error' : ''
+                            }`}
+                          placeholder="Enter your comment"
+                          onChange={handleChange}
+                          disabled={state.loading}
+                          onFocus={resetErrorMessage}
+                          value={state.comment}
+                          rows={2}
+                        />
+                        <MessageAlertDiv
+                          message={state.commentError}
+                          type={'error'}
+                        />
+                      </div>
+                      <div className="d-flex mt-0 d-flex justify-content-end align-items-center flex-wrap">
+                        <button
+                          className="btn-primary ms-3"
+                          onClick={handleSubmit}
+                        >
+                          {state.commentState === 'new' ? 'Submit' : 'Update'}
+                        </button>
+                      </div>
                     </>
                   )}
-              </div>
+                </>
+              )}
+            </div>
 
           </div>
         </div>
