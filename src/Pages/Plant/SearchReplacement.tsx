@@ -238,16 +238,16 @@ export const SearchReplacement = () => {
     }
   }, [productId]);
 
-  useEffect(() => {
-    if (productData && productData.id === productId) {
-      if (currentUser && currentUser.id !== productData.user_id) {
-        dispatch(
-          pushAlertMessage({ type: 'error', message: 'permission.denied' })
-        );
-        navigate('/', { replace: true });
-      }
-    }
-  }, [productData]);
+  // useEffect(() => {
+  //   if (productData && productData.id === productId) {
+  //     if (currentUser && currentUser.id !== productData.user_id) {
+  //       dispatch(
+  //         pushAlertMessage({ type: 'error', message: 'permission.denied' })
+  //       );
+  //       navigate('/', { replace: true });
+  //     }
+  //   }
+  // }, [productData]);
 
   useEffect(() => {
     setState((prevState) => ({ ...prevState, ingredientData: ingredients }));
