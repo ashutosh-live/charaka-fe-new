@@ -8167,6 +8167,16 @@ button.btn.inactive.comparebutton {
   margin: 0 0 20px;
 }
 
+.unit-values .list-inline .list-inline-item .plus, .unit-values .list-inline .list-inline-item .minus{
+  font-size:16px;font-weight: 600;padding:2px 10px; border-radius: 3px;
+}
+.unit-values .list-inline .list-inline-item .plus{color:#487412;background:#48741217;}
+.unit-values .list-inline .list-inline-item .minus{color:#cf0505; background: #cf050514;}
+
+.unit-values{padding-top:30px; text-align: right;}
+
+
+
 .tb-link{
   color: #336699;
   cursor: pointer;
