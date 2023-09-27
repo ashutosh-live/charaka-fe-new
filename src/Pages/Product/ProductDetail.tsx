@@ -117,6 +117,7 @@ export const ProductDetail = () => {
 
 
   async function handleReplacementGroupsAction() {
+    await handleProductDetailsAction("");
     await dispatch(GetPlantReplacementGroups(productId, () => navigate('/', { replace: true })));
   }
 
@@ -128,6 +129,7 @@ export const ProductDetail = () => {
   }
 
   async function handleComparedFormulationsAction() {
+    await handleProductDetailsAction("");
     await dispatch(getComparedFormulationsList(productId));
   }
 

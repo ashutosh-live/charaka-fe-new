@@ -407,9 +407,8 @@ export const ProductFormulationLogs = () => {
     async function GetData() {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
-      if (activeProductFormulationsTabMenu === 'formulation-ingredients') {
-        await handleGetFormulationIngredientDetailsByProductId();
-      } else if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
+      await handleGetFormulationIngredientDetailsByProductId();
+       if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
         await handleGetSensoryEvaluationsProductId();
       } else if (activeProductFormulationsTabMenu === 'update-formulation') {
         await handleEditFormulation();
@@ -424,40 +423,30 @@ export const ProductFormulationLogs = () => {
   }, [activeProductFormulationsTabMenu]);
 
   async function handleGetFormulationIngredientDetailsByProductId() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulations(productId));
     await dispatch(getRefreshProduct(productId));
     await dispatch(GetPlantReplacementGroups(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetSensoryEvaluationsProductId() {
-    await dispatch(startAnimation());
     await dispatch(getSensoryEvaluationKPIByProductId(productId));
     await dispatch(getTrialByFormulationId(productFormulationId));
     await dispatch(getUsers());
-    await dispatch(stopAnimation());
   }
 
   async function handleEditFormulation() {
-    await dispatch(startAnimation());
     await dispatch(getProductTeamMembersByProductId(productId));
     await dispatch(GetProductFormulationById(productFormulationId));
     await dispatch(getKPIByProductId(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetProductFormulationLogs() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulationLog(productId, productFormulationId));
     await dispatch(GetProductFormulationLogTags(productId));
-    await dispatch(stopAnimation());
   }
 
   async function handleGetProductFormulationActivityLogs() {
-    await dispatch(startAnimation());
     await dispatch(GetProductFormulationActivityLogs(productId, productFormulationId));
-    await dispatch(stopAnimation());
   }
 
   useEffect(() => {
