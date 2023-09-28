@@ -265,7 +265,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
               <div className='float-end'>
                 {
                  formulationData?.worksFlowStatus?
-                 <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus}</h5> :''
+                 <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''
                 }
                
               </div>
