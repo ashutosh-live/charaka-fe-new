@@ -207,7 +207,7 @@ const Reports = () => {
                     />
                   </div>
                   {
-                    reportTypeFilters.reportType =='formulationReport' ?
+                    reportTypeFilters.reportType =='formulationResult' ?
                     <div className='col-sm-4'>
                     <label>Product Category</label>
                     <Select
