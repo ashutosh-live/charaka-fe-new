@@ -18,6 +18,8 @@ export type ReportTypeFilter = {
     reportType: string;
     startDate: string | number | any;
     endDate: string | number | any;
+    productName: string;
+    productCategoryId: string | number;
 };
 
 export type CommonReportSingleRowDataType = {

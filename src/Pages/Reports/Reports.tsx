@@ -10,7 +10,7 @@ import * as Images from '../../assets/images';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
 import { DEFAULT_DATE_TIME_FORMAT, DEFAULT_REPORT_DATE_FORMAT } from '../../utils/constant';
-import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportList, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation } from '../../slices';
+import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportList, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation, getProductCategories } from '../../slices';
 import { DecodeEntities } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { LocationState } from '../Product';
@@ -33,10 +33,14 @@ const Reports = () => {
     reportType: '',
     startDate: null,
     endDate: null,
+    productName: '',
+    productCategoryId: 0,
   });
   const navigate = useNavigate();
   const location = useLocation();
   const getFormulationURL = location.state as LocationState ;
+
+  const [activeFilter, setActiveFilter] = useState<boolean>(false)
 
   const { reportsList, reportTypeListData } = useAppSelector(
     (state) => state.reports
@@ -45,6 +49,7 @@ const Reports = () => {
 
   useEffect(() => {
     async function GetData() {
+      await dispatch(getProductCategories());
       // Update the document title using the browser API
       await dispatch(startAnimation());
       await dispatch(getReportListData());
@@ -69,6 +74,32 @@ const Reports = () => {
     }
   },[getFormulationURL])
 
+  const productCategories = useAppSelector(
+    (state) => state.productCategories.data
+  );
+
+  const productCategoryOptions = [{
+    label: 'Select Product Category',
+    value: 0,
+  }]
+  .concat(GetCategoryOption(productCategories));
+
+  const handleProductNameChange = (e: any) => {
+      setReportTypeFilters({
+      ...reportTypeFilters,
+      ['productName']: e.target.value,
+     });
+  };
+
+  const handleProductCategoryChange = (selectedOption: ReportsListData | null) => {
+    if(selectedOption) {
+      setReportTypeFilters({
+      ...reportTypeFilters,
+      ['productCategoryId']: selectedOption.value,
+     });
+    }
+  };
+
   const handleSelect = (selectedOption: ReportsListData | null) => {
     if(selectedOption)
         {
@@ -82,6 +113,7 @@ const Reports = () => {
         : null,
        ['endDate']:
       selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
+      ['productCategoryId']: selectedOption.value.toString() === 'formulationResult' ? reportTypeFilters.productCategoryId : '',
      });
    }
   };
@@ -174,7 +206,52 @@ const Reports = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-3 mt-lg-0 mt-4 d-flex justify-content-start align-items-center">
+                      {activeFilter && <div className="col-sm-3">
+                        <div className="form-outline mb-4 formInput">
+                          <label className="form-label" htmlFor="test1">
+                            Product Name
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Enter Product Name"
+                            className={`form-control`}
+                            name="product_name"
+                            required={true}
+                            maxLength={50}
+                            onChange={handleProductNameChange}
+                            value={reportTypeFilters.productName}
+                          />
+                        </div>
+                      </div>}
+                      {activeFilter && reportTypeFilters.reportType === 'formulationResult' ? <div className="col-sm-3">
+                        <div className="form-outline mb-4 formInput">
+                          <label className="form-label" htmlFor="form2Example1">
+                            Product Category
+                          </label>
+                          <Select
+                            // value={state.product_category_id}
+                            placeholder={'Select Product Category'}
+                            name="product_category_id"
+                            onChange={handleProductCategoryChange}
+                            value={productCategoryOptions.find(
+                              (obj) => obj.value + '' === reportTypeFilters.productCategoryId + ''
+                            )}
+                            // required={true}
+                            // disabled={false}
+                            options={productCategoryOptions}
+                            onFocus={() => {
+                              // resetSelectError('product_category_id')
+                            }}
+                            onBlur={() => {
+                              // checkSelectValidation('product_category_id')
+                            }}
+                            className={`single-form-select`}
+                          />
+                        </div>
+                      </div> : null}
+                    </div>
+                    <div className="row">
+                      <div className="col-sm-6 mt-lg-0 mt-4 d-flex justify-content-start align-items-center">
                         <button
                           className="btn-primary"
                           type={'button'}
@@ -184,6 +261,32 @@ const Reports = () => {
                           onClick={handleRunReport}
                         >
                           Run Report
+                          {/* <LoaderButtonIcon loading={state.loading} /> */}
+                        </button>
+                        &nbsp;&nbsp;
+                        <button
+                          className='filter-icon btn-primary' onClick={(e) => {
+                            e.preventDefault();
+                            setActiveFilter(!activeFilter)
+                          }}>
+                          <i className="fa-solid fa-filter"></i>  {activeFilter ? 'Hide' : 'Show'} Advanced Filters
+                        </button>
+                        &nbsp;&nbsp;
+                        <button
+                          className="btn-primary"
+                          type={'button'}
+                          onClick={(e)=>{
+                            e.preventDefault();
+                            setReportTypeFilters({
+                              reportType: '0',
+                              startDate: null,
+                              endDate: null,
+                              productName: '',
+                              productCategoryId: 0,
+                            });
+                          }}
+                        >
+                          Clear Filters
                           {/* <LoaderButtonIcon loading={state.loading} /> */}
                         </button>
                       </div>
@@ -237,6 +340,8 @@ const Reports = () => {
                         </th>
                         <th>Product Created On
                         </th>
+                        <th>Product Category
+                        </th>
                         <th>Formulation Created By
                         </th>
                         <th>Number of Formulation
@@ -271,6 +376,9 @@ const Reports = () => {
                                 </td>
                                 <td>
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
+                                </td>
+                                <td>
+                                  {data.productCategory?.label || '-'}
                                 </td>
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
@@ -317,6 +425,8 @@ const Reports = () => {
                         <th style={{minWidth: "150px"}}>Product Created By
                         </th>
                         <th style={{minWidth: "150px"}}>Product Created On
+                        </th>
+                        <th style={{minWidth: "150px"}}>Product Category
                         </th>
                         <th style={{minWidth: "150px"}}>Formulation By
                         </th>
@@ -366,6 +476,13 @@ const Reports = () => {
                                 </td>
                                 <td>
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
+                                </td>
+                                <td>
+                                <Tooltip title={data.productCategory?.label&& data.productCategory?.label}>
+                                <span className="productGroupOne">
+                                 {data.productCategory?.label || '-'}
+                                 </span>
+                                  </Tooltip>
                                 </td>
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
