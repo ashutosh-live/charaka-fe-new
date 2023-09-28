@@ -29,6 +29,7 @@ import { ProductAdditiveReplacementGroupLogs } from './Pages/Product/ProductAddi
 import Reports from './Pages/Reports/Reports';
 import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
 import Notification from './Pages/Notifications/Notification'
+import { ViewComparedFormulation } from './components/Product/ComparedFormulations/viewComparedFormulation';
 const App = () => (
   <Routes>
     <Route element={<BaseLayout />}>
@@ -106,7 +107,9 @@ const App = () => (
       {/* Reports Route Start*/}
       <Route path="/reports" element={<Reports />} />
       {/* Reports Route End*/}
-
+      {/* Compared Formulations Route Start*/}
+      <Route path='/viewComparedFormulation/:compared_formulation_id' element={<ViewComparedFormulation />}/>
+      {/* Compared Formulations Route End*/}
       <Route path="*" element={<NotFound />} />
     </Route>
   </Routes>

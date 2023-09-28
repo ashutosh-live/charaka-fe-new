@@ -11,3 +11,5 @@ export * from './ingredients';
 export * from './plants';
 export * from './projectSettings';
 export * from './reports';
+export * from './tabMenu';
+export * from './comparedFormulations';

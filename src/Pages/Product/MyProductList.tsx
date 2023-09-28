@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories, USERS_ROLES_CHARAKA_ADMIN } from "../../slices";
+import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories, USERS_ROLES_CHARAKA_ADMIN, setProductTabMenu, setProductFormulationsTabMenu } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
 import { Camelize, encrypt, GetCategoryName, Loader, S3ProductImage } from "../../helper";
@@ -135,6 +135,7 @@ interface ProductItemsProps {
 }
 
 const ProductItems = (props: ProductItemsProps) => {
+    const dispatch = useAppDispatch();
     const { products, onDelete, productCategories, loading } = props;
 
     if (loading) {
@@ -147,7 +148,7 @@ const ProductItems = (props: ProductItemsProps) => {
                     let product_photos = product.product_photos;
                     let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                     return (
-                        <div className="col-sm-6 col-md-3 products" key={index}>
+                        <div className="col-sm-6 col-md-3 products" key={index} onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients')); }}>
                             <div className="slider-inner-product slider-inner my-product-screen">
                                 <Link to={`/productDetail/${product.id}`}>
                                     <S3ProductImage image={imageObject}

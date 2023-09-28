@@ -1211,7 +1211,7 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
   }
 };
 
-export const ComparedFormulations =
+export const getComparedFormulationsData =
 (
   productId: number,
   formulationIds: number[],

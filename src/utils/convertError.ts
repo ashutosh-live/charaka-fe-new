@@ -92,7 +92,7 @@ const errors = {
   'formulationObjective.length':'Objective cannot be smaller than 20 characters',
   'inference.length':'Inference is required',
   'ingredient.update': 'Plant preparation cancelled successfully.',
-
+  'comparedFormulation.deleted': 'Compared Formulation deleted successfully',
 };
 
 export const convertError = (value: string) => {

@@ -7313,6 +7313,20 @@ table.withoutStripsSensory {
   max-width: 100%;
   white-space: nowrap;
 }
+.detail-workflow {
+  border-radius: 8px;
+  background-color: #f5fef9;
+  color: #5e8e22;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
+  white-space: nowrap;
+}
 .wk-button {
   display: flex;
   flex-wrap: wrap;
@@ -7346,6 +7360,36 @@ button.filter-icon {
 }
 .date-picker-tags.active {
   display: flex;
+}
+
+.detail-approved-workflow{
+  height: 35px;
+  border-radius: 8px;
+  background-color: #ebf1ff;
+  color: #004eff;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  white-space: nowrap;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
+}
+
+.detail-reject-workflow{
+  border-radius: 8px;
+  background-color: #fff3f6;
+  color: #eb557b;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 0;
+  line-height: 35px;
+  display: inline-block;
+  text-align: center;
+  padding: 0 15px !important;
+  max-width: 100%;
 }
 
 .approvedWorkFlow {
@@ -8122,6 +8166,16 @@ button.btn.inactive.comparebutton {
   align-items: center;
   margin: 0 0 20px;
 }
+
+.unit-values .list-inline .list-inline-item .plus, .unit-values .list-inline .list-inline-item .minus{
+  font-size:16px;font-weight: 600;padding:2px 10px; border-radius: 3px;
+}
+.unit-values .list-inline .list-inline-item .plus{color:#487412;background:#48741217;}
+.unit-values .list-inline .list-inline-item .minus{color:#cf0505; background: #cf050514;}
+
+.unit-values{padding-top:30px; text-align: right;}
+
+
 
 .tb-link{
   color: #336699;

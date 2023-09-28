@@ -21,7 +21,9 @@ import {
   pushAlertMessage,
   getSuggestedSearchReplacementData,
   getPlantPreparationReplacementData,
-  getSearchReplacementTagsData
+  getSearchReplacementTagsData,
+  setProductTabMenu,
+  setProductFormulationsTabMenu
 } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
@@ -238,16 +240,16 @@ export const SearchReplacement = () => {
     }
   }, [productId]);
 
-  useEffect(() => {
-    if (productData && productData.id === productId) {
-      if (currentUser && currentUser.id !== productData.user_id) {
-        dispatch(
-          pushAlertMessage({ type: 'error', message: 'permission.denied' })
-        );
-        navigate('/', { replace: true });
-      }
-    }
-  }, [productData]);
+  // useEffect(() => {
+  //   if (productData && productData.id === productId) {
+  //     if (currentUser && currentUser.id !== productData.user_id) {
+  //       dispatch(
+  //         pushAlertMessage({ type: 'error', message: 'permission.denied' })
+  //       );
+  //       navigate('/', { replace: true });
+  //     }
+  //   }
+  // }, [productData]);
 
   useEffect(() => {
     setState((prevState) => ({ ...prevState, ingredientData: ingredients }));
@@ -606,6 +608,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
+              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
             >
               <i className="fa-solid fa-angle-left me-2" /> Back
             </Link>

@@ -98,7 +98,8 @@ export const AddOrEditProductFormulationLogDetails = ({
                                         name="file"
                                         multiple={true}
                                         className="form-control"
-                                        id="formFile"
+                                        id={`formFile`}
+                                        key={`formFile_${Math.random().toString(4)}`}
                                         types={[
                                             'doc',
                                             'docx',
