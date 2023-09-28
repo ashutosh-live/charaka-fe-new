@@ -21,7 +21,8 @@ import {
   openDialog,
   closeDialog,
   GetProductFormulationActivityLogs,
-  setProductFormulationsTabMenu
+  setProductFormulationsTabMenu,
+  setProductTabMenu
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -1257,7 +1258,7 @@ export const ProductFormulationLogs = () => {
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <div  className="backBtn hover-effect" onClick={() => navigateBack()}>
+            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients')); }}>
             <i className="fa-solid fa-angle-left me-2" />
               Back
             </div>

@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks";
 import React, { useEffect, useState } from "react";
 import { DecodeEntities, GetCategoryName, GetFilteredPlantPreparations, NavigateWithToaster, getFoodCategoryId, getProductCategoryId } from "../../helper";
 import { SearchedPlantPreparation } from "../../components/Plant";
-import { closeDialog, getSearchedPlantPreparationData, linkProductIngredient, openDialog, startAnimation, stopAnimation } from "../../slices";
+import { closeDialog, getSearchedPlantPreparationData, linkProductIngredient, openDialog, setProductFormulationsTabMenu, setProductTabMenu, startAnimation, stopAnimation } from "../../slices";
 import { LINK_INGREDIENT } from "../../components/DialogComponents";
 import Select, { MultipleSelect } from "../../components/Select";
 
@@ -270,6 +270,7 @@ export const SearchPlantPreparation = () => {
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
+              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
             >
               <i className="fa-solid fa-angle-left me-2" /> Back
             </Link>

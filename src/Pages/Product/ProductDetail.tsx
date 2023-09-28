@@ -356,7 +356,7 @@ export const ProductDetail = () => {
                     <>
                       <div className="form-outline mb-4 mt-3 formInput">
                         <label
-                          className="form-label cursor-pointer"
+                          className="d-flex justify-content-between form-label cursor-pointer"
                           onClick={() => toggleValue('commentBoxOpened')}
                           aria-hidden={true}
                         >
