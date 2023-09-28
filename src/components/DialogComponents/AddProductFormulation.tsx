@@ -271,40 +271,22 @@ const filterNullWeight = (groupdIds: any) => {
   return groupdIds
 }
 
-const calulatePercentage=(groupdIds:any)=>{
-
-  let totalRemainingWeight = 0;
+const calulatePercentage = (groupdIds:any, totalWeight:number) => {
   for (const groupId in groupdIds) {
       if (groupdIds.hasOwnProperty(groupId)) {
           const group = groupdIds[groupId];
           const weight = parseFloat(group.weight);
           if (!isNaN(weight)) {
-              totalRemainingWeight += weight;
-          }
-      }
-  }
-
-  // Calculate the percentage for each group based on totalRemainingWeight
-  for (const groupId in groupdIds) {
-      if (groupdIds.hasOwnProperty(groupId)) {
-          const group = groupdIds[groupId];
-          const weight = parseFloat(group.weight);
-          if (!isNaN(weight)) {
-            if(weight ==0)
-            {
-              group.percent =0
-            }
-          else{  const percentage = ((weight / totalRemainingWeight) * 100).toFixed(2);      
-            group.percent = percentage + "%";}
+              const percentage = ((weight / totalWeight) * 100).toFixed(2);
+              group.percent = percentage + "%";
           } else {
-            group.percent = "";
+              group.percent = "";
           }
       }
   }
 
   return groupdIds;
-}
-
+};
 const AddProductFormulation = (props: Props) => {
   const dispatch = useAppDispatch();
   const {
@@ -466,15 +448,15 @@ const AddProductFormulation = (props: Props) => {
           finalResult.push(data)
         }
       })
-      const updateValueGroupIds = calulatePercentage(groupIdsData)
+      const updateValueGroupIds = calulatePercentage(groupIdsData,calculateWeight)
       setGroupIdsData(updateValueGroupIds)
-      const updateuserProductadditiveIds = calulatePercentage(userProductadditiveIds)
+      const updateuserProductadditiveIds = calulatePercentage(userProductadditiveIds,calculateWeight)
       setAdditiveIds(updateuserProductadditiveIds)
-      const updateadditivePlantReplacementIds = calulatePercentage(additivePlantReplacementIds)
+      const updateadditivePlantReplacementIds = calulatePercentage(additivePlantReplacementIds,calculateWeight)
       setAdditivePlantReplacementIds(updateadditivePlantReplacementIds)
-      const updateAdditiveIds = calulatePercentage(additiveProductIds)
+      const updateAdditiveIds = calulatePercentage(additiveProductIds,calculateWeight)
       setFormulationAdditiveIds(updateAdditiveIds)
-      const updateBaseProductFormulation = calulatePercentage(baseProductFormulationIds)
+      const updateBaseProductFormulation = calulatePercentage(baseProductFormulationIds,calculateWeight)
       setBaseProductFormulationIds(updateBaseProductFormulation)
       const fixedValue: any = calculateWeight.toFixed(3)
       seTotalPercentage(fixedValue)
