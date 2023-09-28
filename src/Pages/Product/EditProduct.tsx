@@ -22,6 +22,8 @@ import {
   updateProduct,
   UpdateProductInterface,
   UserProductPhotosInterface,
+  setProductTabMenu,
+  setProductFormulationsTabMenu,
 } from '../../slices';
 import * as Images from '../../assets/images';
 import {
@@ -1314,6 +1316,8 @@ export const EditProduct = () => {
   };
 
   function goBack() {
+    dispatch(setProductTabMenu('product-ingredients')); 
+    dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1);
     } else {
