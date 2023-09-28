@@ -224,9 +224,8 @@ const Reports = () => {
                   }
                 
 
-
                   <div className='col-sm-4 mt-4'>
-                    <button className="btn btn-primary" onClick={handleSearchReport}>Search</button>{' '}
+                    <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportTypeFilters.productName && !reportTypeFilters.productCategoryId}>Search</button>{' '}
                     <button className="btn btn-primary" onClick={hadleClearReport} >Clear</button>
 
                   </div>
