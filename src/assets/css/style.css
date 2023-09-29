@@ -8205,7 +8205,9 @@ button.btn.inactive.comparebutton {
   border-radius: 10px;
 }
 
-
+button.filter-icon.disable{
+  background-color: #d3d3d3;
+}
 
 
 

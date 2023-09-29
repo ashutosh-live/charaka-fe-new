@@ -18,6 +18,8 @@ export type ReportTypeFilter = {
     reportType: string;
     startDate: string | number | any;
     endDate: string | number | any;
+};
+export type ReportFilters = {
     productName: string;
     productCategoryId: string | number;
 };
@@ -129,11 +131,11 @@ export const resetReportStateFn = () => async (dispatch: AppDispatch) => {
 };
 
 export const runReport =
-    (reportReportTypeFilter: ReportTypeFilter) =>
+    (reportReportTypeFilter: ReportTypeFilter,reportFilters:ReportFilters) =>
         async (dispatch: AppDispatch) => {
             dispatch(reportTypeListDataInProgress());
             const response = await ReportService.GetReportTypeListData(
-                reportReportTypeFilter
+                reportReportTypeFilter,reportFilters
             );
             if (!response.status) {
                 dispatch(pushAlertMessage({ type: 'error', message: response.message }));

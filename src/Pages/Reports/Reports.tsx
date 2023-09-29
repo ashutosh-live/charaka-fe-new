@@ -15,6 +15,11 @@ import { DecodeEntities, GetCategoryOption } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { LocationState } from '../Product';
 
+interface ReportsFilters{
+  productName:string,
+  productCategoryId:number
+}
+
 const getJson = (reportFuncRow: Record<string, CommonReportSingleRowDataType> | undefined = {}) =>
   Object.keys(reportFuncRow).reduce(
     (acc, rowCellKey) => ({
@@ -32,9 +37,11 @@ const Reports = () => {
   const [reportTypeFilters, setReportTypeFilters] = useState<ReportTypeFilter>({
     reportType: '',
     startDate: null,
-    endDate: null,
+    endDate: null
+  });
+  const [reportFilters, setReportFilters] = useState<ReportsFilters>({
     productName: '',
-    productCategoryId: '',
+    productCategoryId: 0,
   });
   const navigate = useNavigate();
   const location = useLocation();
@@ -65,7 +72,11 @@ const Reports = () => {
       if (getFormulationURL) {
         const reportTypeFilters = getFormulationURL.reportTypeFilters as ReportTypeFilter;
         setReportTypeFilters(reportTypeFilters)
-        await dispatch(runReport(reportTypeFilters));
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        await dispatch(runReport(reportTypeFilters,update));
       }
       await dispatch(stopAnimation());
     }
@@ -83,8 +94,8 @@ const Reports = () => {
   const handleProductNameChange = (e: any) => {
     const { name, value } = e.target;
 
-    setReportTypeFilters({
-      ...reportTypeFilters,
+    setReportFilters({
+      ...reportFilters,
       [name]: value
     });
 
@@ -92,9 +103,9 @@ const Reports = () => {
 
   const handleProductCategoryChange = (selectedOption: ReportsListData | null) => {
     if (selectedOption) {
-      setReportTypeFilters({
-        ...reportTypeFilters,
-        ['productCategoryId']: selectedOption.value.toString(),
+      setReportFilters({
+        ...reportFilters,
+        ['productCategoryId']: Number(selectedOption.value),
       });
     }
   };
@@ -110,12 +121,12 @@ const Reports = () => {
             ? getTime(subDays(new Date(), 6))
             : null,
         ['endDate']:
-          selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
-        ['productCategoryId']: selectedOption.value.toString() === 'formulationResult' ? reportTypeFilters.productCategoryId : '',
+          selectedOption.value.toString() != '0' ? getTime(new Date()) : null
       });
+      setActive(false)
     }
   };
-   const handleDateChange = (dates: any) => {
+  const handleDateChange = (dates: any) => {
     if (dates) {
       const [updatedStart, updatedEnd] = dates || [null, null];
       setReportTypeFilters({
@@ -125,7 +136,6 @@ const Reports = () => {
       });
     }
   };
-
   const handleRunReport = () => {
     if (
       reportTypeFilters.reportType &&
@@ -134,7 +144,11 @@ const Reports = () => {
     ) {
       (async () => {
         await dispatch(startAnimation());
-        await dispatch(runReport(reportTypeFilters));
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        await dispatch(runReport(reportTypeFilters,update));
         await dispatch(stopAnimation());
       })();
     }
@@ -162,15 +176,15 @@ const Reports = () => {
   const handleSearchReport = () => {
     (async () => {
       await dispatch(startAnimation());
-      await dispatch(runReport(reportTypeFilters));
+      await dispatch(runReport(reportTypeFilters,reportFilters));
       await dispatch(stopAnimation());
     })();
   }
-  const hadleClearReport=()=>{
-    setReportTypeFilters({
+  const hadleClearReport = () => {
+    setReportFilters({
       ...reportTypeFilters,
-      ['productCategoryId']: '',
-      ['productName']:''
+      ['productCategoryId']: 0,
+      ['productName']: ''
     });
   }
 
@@ -181,18 +195,16 @@ const Reports = () => {
           <div className="inner-section">
             <h2>Reports</h2>
 
-            <div className={`form-outer report-filter`}>    
-              <button className='filter-icon' onClick={() => { setActive(!active) }}
-              
-              disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
+            <div className={`form-outer report-filter`}>
+              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ? 'disable':''}`} onClick={() => { setActive(!active) }}
+                disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
 
-              
-
-              <div className={`date-picker-tags report-filter-dropdown filterDropdown ${active ? 'active' : ''}`} >
-                <div className='row'>
-
-                  <div className='col-sm-4'>
-                    <label className="form-label" htmlFor="test1">
+                {
+                active ?
+                <div className={`date-picker-tags  report-filter-dropdown d-inline-block filterDropdown cursor-pointer ${active ? 'active' : ''}`} >
+                <div className={`row`}>
+                  <div className='col-sm-12 col-md-4'>
+                    <label className="form-label mb-0" htmlFor="test1">
                       Product Name
                     </label>
                     <input
@@ -203,36 +215,38 @@ const Reports = () => {
                       required={true}
                       maxLength={50}
                       onChange={handleProductNameChange}
-                      value={reportTypeFilters.productName}
+                      value={reportFilters.productName}
                     />
                   </div>
                   {
-                    reportTypeFilters.reportType =='formulationResult' ?
-                    <div className='col-sm-4'>
-                    <label>Product Category</label>
-                    <Select
-                      placeholder={'Select product category'}
-                      name="productCategoryId"
-                      options={productCategoryOptions}
-                      onChange={handleProductCategoryChange}
-                      value={productCategoryOptions.find(
-                        (obj) => obj.value == reportTypeFilters.productCategoryId
-                      )}
-                      className={`single-form-select wkSelect`}
-                    />
-                  </div> :''
+                    reportTypeFilters.reportType == 'formulationResult' ?
+                      <div className='col-sm-12 col-md-4'>
+                        <label className='mb-0'>Product Category</label>
+                        <Select
+                          placeholder={'Select product category'}
+                          name="productCategoryId"
+                          options={productCategoryOptions}
+                          onChange={handleProductCategoryChange}
+                          value={
+                            reportFilters.productCategoryId
+                              ? productCategoryOptions.find((obj) => obj.value == reportFilters.productCategoryId)
+                              : null
+                          }
+                          className={`single-form-select wkSelect`}
+                        />
+                      </div> : ''
                   }
-                
-
-                  <div className='col-sm-4 mt-4'>
-                    <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportTypeFilters.productName && !reportTypeFilters.productCategoryId}>Search</button>{' '}
-                    <button className="btn btn-primary" onClick={hadleClearReport} >Clear</button>
-
+                  <div className='col-sm-4 col-md-4'>
+                    <div>
+                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Search</button>{' '}
+                    </div>
+                    <div>
+                      <button className="btn btn-primary" onClick={hadleClearReport} >Clear</button>
+                    </div>
                   </div>
-
                 </div>
-              </div>
-
+              </div>:''
+              }
             </div>
 
             <form id={'login-form'} role="form">
