@@ -200,6 +200,7 @@ const Reports = () => {
   }
     setReportFilters(update)
    }
+   
   return (
     <>
       <section className="main-section">
