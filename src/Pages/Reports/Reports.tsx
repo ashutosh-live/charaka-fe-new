@@ -123,7 +123,12 @@ const Reports = () => {
         ['endDate']:
           selectedOption.value.toString() != '0' ? getTime(new Date()) : null
       });
+      const update ={
+        "productName": "",
+        "productCategoryId": 0
+    }
       setActive(false)
+      setReportFilters(update)
     }
   };
   const handleDateChange = (dates: any) => {
@@ -187,7 +192,14 @@ const Reports = () => {
       ['productName']: ''
     });
   }
-
+  const handleFitlerButton=()=>{
+    setActive(!active)
+    const update ={
+      "productName": "",
+      "productCategoryId": 0
+  }
+    setReportFilters(update)
+   }
   return (
     <>
       <section className="main-section">
@@ -196,7 +208,7 @@ const Reports = () => {
             <h2>Reports</h2>
 
             <div className={`form-outer report-filter`}>
-              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ? 'disable':''}`} onClick={() => { setActive(!active) }}
+              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ? 'disable':''}`} onClick={handleFitlerButton}
                 disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
 
                 {
