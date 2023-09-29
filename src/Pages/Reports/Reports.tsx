@@ -123,7 +123,12 @@ const Reports = () => {
         ['endDate']:
           selectedOption.value.toString() != '0' ? getTime(new Date()) : null
       });
+      const update ={
+        "productName": "",
+        "productCategoryId": 0
+    }
       setActive(false)
+      setReportFilters(update)
     }
   };
   const handleDateChange = (dates: any) => {

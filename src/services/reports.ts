@@ -2,7 +2,7 @@ import { ReportFilters, ReportTypeFilter } from '../slices';
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
 
-const generateQueryParams = (params:any) => {
+const generateQueryParams = (params:ReportFilters) => {
   const queryParams = [];
 
   if (params.productName) {
