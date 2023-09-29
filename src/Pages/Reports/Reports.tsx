@@ -200,7 +200,7 @@ const Reports = () => {
   }
     setReportFilters(update)
    }
-   
+
   return (
     <>
       <section className="main-section">
@@ -365,8 +365,8 @@ const Reports = () => {
                         </th>
                         <th>Product Created On
                         </th>
-                        <th>Product Category
-                        </th>
+                        {/* <th>Product Category
+                        </th> */}
                         <th>Formulation Created By
                         </th>
                         <th>Number of Formulation
@@ -402,9 +402,9 @@ const Reports = () => {
                                 <td>
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
-                                <td>
+                                {/* <td>
                                   {data.productCategory?.label || '-'}
-                                </td>
+                                </td> */}
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
