@@ -133,13 +133,23 @@ const Reports = () => {
   };
   const handleDateChange = (dates: any) => {
     if (dates) {
-      const [updatedStart, updatedEnd] = dates || [null, null];
+      const [updatedStart, updatedEnd] = dates || [null, null];  
       setReportTypeFilters({
         ...reportTypeFilters,
         ['startDate']: updatedStart ? getTime(updatedStart) : updatedStart,
         ['endDate']: updatedEnd ? getTime(updatedEnd) : updatedEnd,
       });
+      if(!updatedStart && !updatedEnd)
+      {
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        setActive(false)
+        setReportFilters(update)
+      }
     }
+
   };
   const handleRunReport = () => {
     if (
@@ -185,12 +195,20 @@ const Reports = () => {
       await dispatch(stopAnimation());
     })();
   }
-  const hadleClearReport = () => {
+  const hadleClearReport = async() => {
     setReportFilters({
       ...reportTypeFilters,
       ['productCategoryId']: 0,
       ['productName']: ''
     });
+    const update ={
+      "productName": "",
+      "productCategoryId": 0
+  }
+    await dispatch(startAnimation());
+    await dispatch(runReport(reportTypeFilters,update));
+    await dispatch(stopAnimation());
+  
   }
   const handleFitlerButton=()=>{
     setActive(!active)
@@ -207,9 +225,8 @@ const Reports = () => {
         <div className="container-fluid">
           <div className="inner-section">
             <h2>Reports</h2>
-
             <div className={`form-outer report-filter`}>
-              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ? 'disable':''}`} onClick={handleFitlerButton}
+              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ||(!reportTypeFilters.endDate && !reportTypeFilters.startDate) ? 'disable':''}`} onClick={handleFitlerButton}
                 disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
 
                 {
@@ -251,10 +268,10 @@ const Reports = () => {
                   }
                   <div className='col-sm-4 col-md-4'>
                     <div>
-                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Search</button>{' '}
+                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId &&!reportTypeFilters.endDate && !reportTypeFilters.startDate}>Search</button>{' '}
                     </div>
                     <div>
-                      <button className="btn btn-primary" onClick={hadleClearReport} >Clear</button>
+                      <button className="btn btn-primary" onClick={hadleClearReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Clear</button>
                     </div>
                   </div>
                 </div>
@@ -307,7 +324,7 @@ const Reports = () => {
                         type={'button'}
                         disabled={!(reportTypeFilters.reportType &&
                           reportTypeFilters.startDate &&
-                          reportTypeFilters.endDate)}
+                          reportTypeFilters.endDate) || !reportTypeFilters.reportType}
                         onClick={handleRunReport}
                       >
                         Run Report
