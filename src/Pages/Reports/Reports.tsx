@@ -268,7 +268,7 @@ const Reports = () => {
                   }
                   <div className='col-sm-4 col-md-4'>
                     <div>
-                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId &&!reportTypeFilters.endDate && !reportTypeFilters.startDate}>Search</button>{' '}
+                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId || !(reportTypeFilters.endDate && reportTypeFilters.startDate)}>Search</button>{' '}
                     </div>
                     <div>
                       <button className="btn btn-primary" onClick={hadleClearReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Clear</button>
@@ -324,7 +324,7 @@ const Reports = () => {
                         type={'button'}
                         disabled={!(reportTypeFilters.reportType &&
                           reportTypeFilters.startDate &&
-                          reportTypeFilters.endDate) || !reportTypeFilters.reportType}
+                          reportTypeFilters.endDate) || reportTypeFilters.reportType =="0"}
                         onClick={handleRunReport}
                       >
                         Run Report
