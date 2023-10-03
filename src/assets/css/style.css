@@ -8184,13 +8184,30 @@ button.btn.inactive.comparebutton {
 .tb-link:hover{
   color: #5e8e22;
 }
+.report-filter
+{
+  position: relative;
 
+}
+.report-filter .css-1s2u09g-control
+{
+  background-color: #fff !important;
+}
+.report-filter .filter-icon {
+  position: absolute;
+  right: 0;
+  top: -45px;
+}
 
+.report-filter-dropdown{
+  background-color: #eee;
+  padding: 10px;
+  border-radius: 10px;
+}
 
-
-
-
-
+button.filter-icon.disable{
+  background-color: #d3d3d3;
+}
 
 
 

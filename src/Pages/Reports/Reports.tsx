@@ -10,10 +10,15 @@ import * as Images from '../../assets/images';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
 import { DEFAULT_DATE_TIME_FORMAT, DEFAULT_REPORT_DATE_FORMAT } from '../../utils/constant';
-import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportList, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation } from '../../slices';
-import { DecodeEntities } from '../../helper';
+import { CommonReportSingleRowDataType, ReportAllRowData, ReportSingleRowData, ReportTypeFilter, ReportsListData, getReportList, getReportListData, resetReportStateFn, runReport, startAnimation, stopAnimation, getProductCategories } from '../../slices';
+import { DecodeEntities, GetCategoryOption } from '../../helper';
 import { Tooltip } from '@mui/material';
 import { LocationState } from '../Product';
+
+interface ReportsFilters{
+  productName:string,
+  productCategoryId:number
+}
 
 const getJson = (reportFuncRow: Record<string, CommonReportSingleRowDataType> | undefined = {}) =>
   Object.keys(reportFuncRow).reduce(
@@ -32,19 +37,26 @@ const Reports = () => {
   const [reportTypeFilters, setReportTypeFilters] = useState<ReportTypeFilter>({
     reportType: '',
     startDate: null,
-    endDate: null,
+    endDate: null
+  });
+  const [reportFilters, setReportFilters] = useState<ReportsFilters>({
+    productName: '',
+    productCategoryId: 0,
   });
   const navigate = useNavigate();
   const location = useLocation();
-  const getFormulationURL = location.state as LocationState ;
+  const getFormulationURL = location.state as LocationState;
+
+  const [active, setActive] = useState(false);
 
   const { reportsList, reportTypeListData } = useAppSelector(
     (state) => state.reports
-  ); 
+  );
 
 
   useEffect(() => {
     async function GetData() {
+      await dispatch(getProductCategories());
       // Update the document title using the browser API
       await dispatch(startAnimation());
       await dispatch(getReportListData());
@@ -53,49 +65,92 @@ const Reports = () => {
     GetData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  
-  useEffect(()=>{
+
+  useEffect(() => {
     async function GetRunReportData() {
       await dispatch(startAnimation());
       if (getFormulationURL) {
         const reportTypeFilters = getFormulationURL.reportTypeFilters as ReportTypeFilter;
         setReportTypeFilters(reportTypeFilters)
-        await dispatch(runReport(reportTypeFilters));
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        await dispatch(runReport(reportTypeFilters,update));
       }
       await dispatch(stopAnimation());
     }
     if (getFormulationURL && getFormulationURL.redirect.includes('productFormulationLog')) {
       GetRunReportData();
     }
-  },[getFormulationURL])
+  }, [getFormulationURL])
+
+  const productCategories = useAppSelector(
+    (state) => state.productCategories.data
+  );
+
+  const productCategoryOptions = GetCategoryOption(productCategories);
+
+  const handleProductNameChange = (e: any) => {
+    const { name, value } = e.target;
+
+    setReportFilters({
+      ...reportFilters,
+      [name]: value
+    });
+
+  };
+
+  const handleProductCategoryChange = (selectedOption: ReportsListData | null) => {
+    if (selectedOption) {
+      setReportFilters({
+        ...reportFilters,
+        ['productCategoryId']: Number(selectedOption.value),
+      });
+    }
+  };
 
   const handleSelect = (selectedOption: ReportsListData | null) => {
-    if(selectedOption)
-        {
+    if (selectedOption) {
       dispatch(resetReportStateFn());
       setReportTypeFilters({
-      ...reportTypeFilters,
-      ['reportType']: selectedOption.value.toString(),
-      ['startDate']:
-       selectedOption.value.toString() != '0'
-        ? getTime(subDays(new Date(), 6))
-        : null,
-       ['endDate']:
-      selectedOption.value.toString() != '0' ? getTime(new Date()) : null,
-     });
-   }
+        ...reportTypeFilters,
+        ['reportType']: selectedOption.value.toString(),
+        ['startDate']:
+          selectedOption.value.toString() != '0'
+            ? getTime(subDays(new Date(), 6))
+            : null,
+        ['endDate']:
+          selectedOption.value.toString() != '0' ? getTime(new Date()) : null
+      });
+      const update ={
+        "productName": "",
+        "productCategoryId": 0
+    }
+      setActive(false)
+      setReportFilters(update)
+    }
   };
   const handleDateChange = (dates: any) => {
     if (dates) {
-      const [updatedStart, updatedEnd] = dates || [null, null];
+      const [updatedStart, updatedEnd] = dates || [null, null];  
       setReportTypeFilters({
         ...reportTypeFilters,
         ['startDate']: updatedStart ? getTime(updatedStart) : updatedStart,
         ['endDate']: updatedEnd ? getTime(updatedEnd) : updatedEnd,
       });
+      if(!updatedStart && !updatedEnd)
+      {
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        setActive(false)
+        setReportFilters(update)
+      }
     }
-  };
 
+  };
   const handleRunReport = () => {
     if (
       reportTypeFilters.reportType &&
@@ -104,18 +159,22 @@ const Reports = () => {
     ) {
       (async () => {
         await dispatch(startAnimation());
-        await dispatch(runReport(reportTypeFilters));
+        const update ={
+          "productName": "",
+          "productCategoryId": 0
+      }
+        await dispatch(runReport(reportTypeFilters,update));
         await dispatch(stopAnimation());
       })();
     }
   };
-  
+
   const exportToExcel = async () => {
     const fileType =
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
     const fileExtension = '.xlsx';
     const jsonArray: any[] = [];
-    reportTypeListData.rowList.map((rowObj:any) => {
+    reportTypeListData.rowList.map((rowObj: any) => {
       jsonArray.push(getJson(rowObj?.data));
     });
     const ws = XLSX.utils.json_to_sheet(jsonArray);
@@ -125,9 +184,42 @@ const Reports = () => {
     FileSaver.saveAs(data, reportTypeListData.reportSlug + fileExtension);
   };
 
-  const handleNavigation =(productId:number,formulationId:number)=>{
-    navigate(`/productFormulationLog/${productId}/${formulationId}`,{state:{redirect:'report',reportTypeFilters}})
+  const handleNavigation = (productId: number, formulationId: number) => {
+    navigate(`/productFormulationLog/${productId}/${formulationId}`, { state: { redirect: 'report', reportTypeFilters } })
   }
+
+  const handleSearchReport = () => {
+    (async () => {
+      await dispatch(startAnimation());
+      await dispatch(runReport(reportTypeFilters,reportFilters));
+      await dispatch(stopAnimation());
+    })();
+  }
+  const hadleClearReport = async() => {
+    setReportFilters({
+      ...reportTypeFilters,
+      ['productCategoryId']: 0,
+      ['productName']: ''
+    });
+    const update ={
+      "productName": "",
+      "productCategoryId": 0
+  }
+  setActive(false)
+  setReportFilters(update)
+    await dispatch(startAnimation());
+    await dispatch(runReport(reportTypeFilters,update));
+    await dispatch(stopAnimation());
+  
+  }
+  const handleFitlerButton=()=>{
+    setActive(!active)
+    const update ={
+      "productName": "",
+      "productCategoryId": 0
+  }
+    setReportFilters(update)
+   }
 
   return (
     <>
@@ -135,59 +227,114 @@ const Reports = () => {
         <div className="container-fluid">
           <div className="inner-section">
             <h2>Reports</h2>
-              <form id={'login-form'} role="form">
-                <div className="row">
-                  <div className="col-md-12">
-                    <div className="row">
-                      <div className="col-sm-3">
-                        <div className="form-outline mb-4 formInput">
-                          <label className="form-label" htmlFor="form2Example1">
-                            Report Type
-                          </label>
+            <div className={`form-outer report-filter`}>
+              <button className={`filter-icon ${!Object.keys(reportTypeListData).length ||(!reportTypeFilters.endDate && !reportTypeFilters.startDate) ? 'disable':''}`} onClick={handleFitlerButton}
+                disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
 
-                          <Select
-                            className={`single-form-select`}
-                            name="reportType"
-                            onChange={handleSelect}
-                            options={reportsList}
-                            value={reportsList.find(
-                              (obj) => obj.value === reportTypeFilters.reportType
-                            )}
-                          />
-                        </div>
-                      </div>
+                {
+                active ?
+                <div className={`date-picker-tags  report-filter-dropdown d-inline-block filterDropdown cursor-pointer ${active ? 'active' : ''}`} >
+                <div className={`row`}>
+                  <div className='col-sm-12 col-md-4'>
+                    <label className="form-label mb-0" htmlFor="test1">
+                      Product Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter Product Name"
+                      className={`form-control`}
+                      name="productName"
+                      required={true}
+                      maxLength={50}
+                      onChange={handleProductNameChange}
+                      value={reportFilters.productName}
+                    />
+                  </div>
+                  {
+                    reportTypeFilters.reportType == 'formulationResult' ?
+                      <div className='col-sm-12 col-md-4'>
+                        <label className='mb-0'>Product Category</label>
+                        <Select
+                          placeholder={'Select product category'}
+                          name="productCategoryId"
+                          options={productCategoryOptions}
+                          onChange={handleProductCategoryChange}
+                          value={
+                            reportFilters.productCategoryId
+                              ? productCategoryOptions.find((obj) => obj.value == reportFilters.productCategoryId)
+                              : null
+                          }
+                          className={`single-form-select wkSelect`}
+                        />
+                      </div> : ''
+                  }
+                  <div className='col-sm-4 col-md-4'>
+                    <div>
+                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId || !(reportTypeFilters.endDate && reportTypeFilters.startDate)}>Search</button>{' '}
+                    </div>
+                    <div>
+                      <button className="btn btn-primary" onClick={hadleClearReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Clear</button>
+                    </div>
+                  </div>
+                </div>
+              </div>:''
+              }
+            </div>
 
-                      <div className="col-sm-3">
-                        <div className="form-outline formInput report-datepicker">
-                          <label className="form-label" htmlFor="dateRange">Date Range</label>
-                          <DatePicker
-                            maxDate={new Date()}
-                            startDate={reportTypeFilters.startDate}
-                            endDate={reportTypeFilters.endDate}
-                            onChange={(dates: any) => handleDateChange(dates)}
-                            onCalendarClose={() => handleDateChange(null)}
-                            onChangeRaw={(e: any) => e.preventDefault()}
-                            placeholderText="Select date range"
-                            selectsRange
-                            isClearable={true}
-                            dateFormat={DEFAULT_REPORT_DATE_FORMAT}
-                          />
-                        </div>
+            <form id={'login-form'} role="form">
+              <div className="row">
+                <div className="col-md-12">
+                  <div className="row">
+                    <div className="col-sm-3">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Report Type
+                        </label>
+
+                        <Select
+                          className={`single-form-select`}
+                          name="reportType"
+                          onChange={handleSelect}
+                          options={reportsList}
+                          value={reportsList.find(
+                            (obj) => obj.value === reportTypeFilters.reportType
+                          )}
+                        />
                       </div>
-                      <div className="col-sm-3 mt-lg-0 mt-4 d-flex justify-content-start align-items-center">
-                        <button
-                          className="btn-primary"
-                          type={'button'}
-                          disabled={!(reportTypeFilters.reportType &&
-                            reportTypeFilters.startDate &&
-                            reportTypeFilters.endDate)}
-                          onClick={handleRunReport}
-                        >
-                          Run Report
-                          {/* <LoaderButtonIcon loading={state.loading} /> */}
-                        </button>
+                    </div>
+
+                    <div className="col-sm-3">
+                      <div className="form-outline formInput report-datepicker">
+                        <label className="form-label" htmlFor="dateRange">Date Range</label>
+                        <DatePicker
+                          maxDate={new Date()}
+                          startDate={reportTypeFilters.startDate}
+                          endDate={reportTypeFilters.endDate}
+                          onChange={(dates: any) => handleDateChange(dates)}
+                          onCalendarClose={() => handleDateChange(null)}
+                          onChangeRaw={(e: any) => e.preventDefault()}
+                          placeholderText="Select date range"
+                          selectsRange
+                          isClearable={true}
+                          dateFormat={DEFAULT_REPORT_DATE_FORMAT}
+                        />
                       </div>
-                      {reportTypeListData && reportTypeListData.rowList &&
+                    </div>
+                    <div className="col-sm-3 mt-lg-0 mt-4 d-flex justify-content-start align-items-center">
+                      <button
+                        className="btn-primary"
+                        type={'button'}
+                        disabled={!(reportTypeFilters.reportType &&
+                          reportTypeFilters.startDate &&
+                          reportTypeFilters.endDate) || reportTypeFilters.reportType =="0"}
+                        onClick={handleRunReport}
+                      >
+                        Run Report
+                        {/* <LoaderButtonIcon loading={state.loading} /> */}
+                      </button>
+
+                    </div>
+                    {reportTypeListData && reportTypeListData.rowList &&
                       reportTypeListData.rowList.length > 0 &&
                       (
                         <div className="col-sm-3 text-end">
@@ -204,10 +351,10 @@ const Reports = () => {
                           </Link>
                         </div>
                       )}
-                    </div>
                   </div>
                 </div>
-              </form>
+              </div>
+            </form>
             {reportTypeListData && reportTypeListData.reportSlug &&
               (
                 <div className="subHeading">
@@ -237,6 +384,8 @@ const Reports = () => {
                         </th>
                         <th>Product Created On
                         </th>
+                        {/* <th>Product Category
+                        </th> */}
                         <th>Formulation Created By
                         </th>
                         <th>Number of Formulation
@@ -272,6 +421,9 @@ const Reports = () => {
                                 <td>
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
+                                {/* <td>
+                                  {data.productCategory?.label || '-'}
+                                </td> */}
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
@@ -303,36 +455,38 @@ const Reports = () => {
                 </div>
               )}
 
-                {reportTypeListData && reportTypeListData.reportSlug ===FORMULATION_RESULT  &&
+            {reportTypeListData && reportTypeListData.reportSlug === FORMULATION_RESULT &&
               (
                 <div className="table-responsive">
                   <table className="table withoutStrips">
                     <thead>
                       <tr>
-                        <th style={{minWidth: "80px"}}>
+                        <th style={{ minWidth: "80px" }}>
                           Product Id
                         </th>
-                        <th style={{minWidth: "120px"}}>Product Name
+                        <th style={{ minWidth: "120px" }}>Product Name
                         </th>
-                        <th style={{minWidth: "150px"}}>Product Created By
+                        <th style={{ minWidth: "150px" }}>Product Created By
                         </th>
-                        <th style={{minWidth: "150px"}}>Product Created On
+                        <th style={{ minWidth: "150px" }}>Product Created On
                         </th>
-                        <th style={{minWidth: "150px"}}>Formulation By
+                        <th style={{ minWidth: "150px" }}>Product Category
                         </th>
-                        <th style={{minWidth: "150px"}}>Formulation Name
+                        <th style={{ minWidth: "150px" }}>Formulation By
                         </th>
-                        <th style={{minWidth: "150px"}} >Objective
+                        <th style={{ minWidth: "150px" }}>Formulation Name
                         </th>
-                        <th style={{minWidth: "150px"}} >Inference
+                        <th style={{ minWidth: "150px" }} >Objective
                         </th>
-                        <th style={{minWidth: "150px"}} >Status
-                        </th>                        
-                        <th style={{minWidth: "170px"}}>Formulation Created On
+                        <th style={{ minWidth: "150px" }} >Inference
                         </th>
-                        <th style={{minWidth: "150px"}}>KPIs
+                        <th style={{ minWidth: "150px" }} >Status
                         </th>
-                        <th style={{minWidth: "150px"}}>Pass/Fail(FormulationResult)
+                        <th style={{ minWidth: "170px" }}>Formulation Created On
+                        </th>
+                        <th style={{ minWidth: "150px" }}>KPIs
+                        </th>
+                        <th style={{ minWidth: "150px" }}>Pass/Fail(FormulationResult)
                         </th>
                       </tr>
                     </thead>
@@ -343,22 +497,22 @@ const Reports = () => {
                           reportTypeListData.rowList,
                           (reportTypeData: ReportAllRowData, index: number) => {
                             const data: ReportSingleRowData | any = reportTypeData && reportTypeData.data;
-                            const formulationCreated =  data.formulationCreatedOn.lable && new Date(data.formulationCreatedOn.lable).getTime();
+                            const formulationCreated = data.formulationCreatedOn.lable && new Date(data.formulationCreatedOn.lable).getTime();
                             const ProductCreatedOnTime = data.productCreatedOn?.label && new Date(data.productCreatedOn?.label).getTime();
                             return (
                               <tr key={index}>
                                 <td>
-                                <Link to={`/productDetail/${data.productId?.value}`} className="" >
-                                  {data.productId?.label || '-'}
-                                  </Link> 
+                                  <Link to={`/productDetail/${data.productId?.value}`} className="" >
+                                    {data.productId?.label || '-'}
+                                  </Link>
                                 </td>
                                 <Tooltip title={data.productName && data.productName?.label}>
                                   <td>
-                                  <Link to={`/productDetail/${data.productId?.value}`} className="" >
-                                    <span className="productGroupOne">
-                                      {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
-                                    </span>
-                                    </Link> 
+                                    <Link to={`/productDetail/${data.productId?.value}`} className="" >
+                                      <span className="productGroupOne">
+                                        {data.productName && data.productName?.label ? DecodeEntities(data.productName.label) : '-'}
+                                      </span>
+                                    </Link>
                                   </td>
                                 </Tooltip>
                                 <td>
@@ -368,48 +522,55 @@ const Reports = () => {
                                   {format(ProductCreatedOnTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
                                 <td>
+                                  <Tooltip title={data.productCategory?.label && data.productCategory?.label}>
+                                    <span className="productGroupOne">
+                                      {data.productCategory?.label || '-'}
+                                    </span>
+                                  </Tooltip>
+                                </td>
+                                <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
                                 <Tooltip title={data.formulationName && data.formulationName?.label}>
                                   <td>
-                                  {/* <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
+                                    {/* <Link to={`/productFormulationLog/${data.productId?.value}/${data.formulationName?.value}`} className="" >
                                     <span className="productGroupOne">
                                       {data.formulationName?.label || '-'}
                                     </span>
                                     </Link>  */}
-                                    <div className='tb-link' onClick={()=>handleNavigation(data.productId?.value,data.formulationName?.value)}>
-                                    <span className="productGroupOne">
-                                      {data.formulationName?.label || '-'}
-                                    </span>
+                                    <div className='tb-link' onClick={() => handleNavigation(data.productId?.value, data.formulationName?.value)}>
+                                      <span className="productGroupOne">
+                                        {data.formulationName?.label || '-'}
+                                      </span>
                                     </div>
                                   </td>
                                 </Tooltip>
-                                
+
                                 <td>
-                                <Tooltip title={data.objective?.label&& data.objective?.label}>
-                                <span className="productGroupOne">
-                                 {data.objective?.label || '-'}
-                                 </span>
+                                  <Tooltip title={data.objective?.label && data.objective?.label}>
+                                    <span className="productGroupOne">
+                                      {data.objective?.label || '-'}
+                                    </span>
                                   </Tooltip>
                                 </td>
                                 <td>
-                                <Tooltip title={data.inference?.label&& data.inference?.label}>
-                                <span className="productGroupOne">
-                                 {data.inference?.label || '-'}
-                                 </span>
+                                  <Tooltip title={data.inference?.label && data.inference?.label}>
+                                    <span className="productGroupOne">
+                                      {data.inference?.label || '-'}
+                                    </span>
                                   </Tooltip>
                                 </td>
                                 <td>
-                                <Tooltip title={data.workflowStatus?.label&& data.workflowStatus?.label}>
-                                <span className="productGroupOne">
-                                 {data.workflowStatus?.label || '-'}
-                                 </span>
+                                  <Tooltip title={data.workflowStatus?.label && data.workflowStatus?.label}>
+                                    <span className="productGroupOne">
+                                      {data.workflowStatus?.label || '-'}
+                                    </span>
                                   </Tooltip>
-                                </td>                              
-        
-                              <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
-                              <td>{data?.kpiData?.label}</td>
-                                 <td>{data?.formulationResult?.label}</td>
+                                </td>
+
+                                <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
+                                <td>{data?.kpiData?.label}</td>
+                                <td>{data?.formulationResult?.label}</td>
                               </tr>
                             );
                           }
