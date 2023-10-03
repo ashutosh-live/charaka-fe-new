@@ -217,7 +217,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 UpdateProductFormulation(
                   productId,
                   editGroup.formulationId,
-                  formulationData
+                  formulationData,async(response:any)=>{
+                    const { data,status}= response;
+                    if(!!status)
+                    {
+                      await dispatch(GetProductFormulations(productId));
+                    }
+                  }
                 )
               )
               : 

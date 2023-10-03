@@ -327,8 +327,9 @@ const AddProductFormulation = (props: Props) => {
   });
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
-  const [calculate, seTotalPercentage] = useState(0);
+  const [calculate, setTotalWeights] = useState(0);
   const [edit, setEdit] = useState(false)
+  const [isEditTotalWeight,setIsEditTotalWeight]= useState(0)
   const [selectedOption, setSelectedOption] = useState('weight');
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
@@ -413,12 +414,12 @@ const AddProductFormulation = (props: Props) => {
         if (el.weight !== null) {
           copyData.push({ id: el.groupId, weight: el.weight })
         }
-      })
+      }) 
       if (copyData.length > 0) {
         setTotalWeight(copyData)
       }
       const checkToggleValue = currentEditGroup.toggle ? 'weight' : 'percentage';
-
+      setIsEditTotalWeight(Number(currentEditGroup.formulationData[0].total_weight))
       setToggle(!currentEditGroup.toggle)
       setSelectedOption(checkToggleValue)
       // if (currentEditGroup.toggle) {
@@ -426,7 +427,6 @@ const AddProductFormulation = (props: Props) => {
       // }
     }
   }, [currentEditGroup])
-
 
 
   useEffect(() => {
@@ -458,8 +458,7 @@ const AddProductFormulation = (props: Props) => {
       setFormulationAdditiveIds(updateAdditiveIds)
       const updateBaseProductFormulation = calulatePercentage(baseProductFormulationIds,calculateWeight)
       setBaseProductFormulationIds(updateBaseProductFormulation)
-      const fixedValue: any = calculateWeight.toFixed(3)
-      seTotalPercentage(fixedValue)
+      setTotalWeights(calculateWeight)
 
     }
 
@@ -1614,48 +1613,57 @@ const AddProductFormulation = (props: Props) => {
           </div>
           :
           <>
-            <div>
-              <div className="form-outline formInput">
-                <label className="form-label fmtBold" htmlFor="form2Example1">
-                  Formulation Name
-                </label>
-                <div className="formulationName">
-                  <input
-                    type="text"
-                    id="formulationName"
-                    name="formulationName"
-                    className={
-                      errorMessage ? ' groupField-Input error' : 'groupField-Input'
-                    }
-                    value={replacementGroupData.formulationName}
-                    onChange={(e) => handleGroup(e)}
-                  />
-                  <MessageAlertDiv message={errorMessage} type="error" />
+            <div className='row'>
+              <div className='col-md-6 col-sm-12'>
+                <div className="form-outline formInput">
+                  <label className="form-label fmtBold" htmlFor="form2Example1">
+                    Formulation Name
+                  </label>
+                  <div className="formulationName">
+                    <input
+                      type="text"
+                      id="formulationName"
+                      name="formulationName"
+                      className={
+                        errorMessage ? ' groupField-Input error' : 'groupField-Input'
+                      }
+                      value={replacementGroupData.formulationName}
+                      onChange={(e) => handleGroup(e)}
+                    />
+                    <MessageAlertDiv message={errorMessage} type="error" />
+                  </div>
                 </div>
               </div>
-              {/* {
-                  isEdit ?
-                  <div className='col-md-6 col-sm-12'>
+              {
+                isEdit ?
+                <>
+                {
+                  isEditTotalWeight === calculate ?'':
+                <div className='col-md-6 col-sm-12'>
                   <div className='unit-values'>
                     <ul className='list-inline'>
-
-                    {totalWeightEdit == calculateTotalWeight ? (
-                    ''
-                    ) : totalWeightEdit > calculateTotalWeight ? (
-               
+                    {
+                     isEditTotalWeight>calculate ?
                    <li className='list-inline-item'>
-                   <p className='minus mb-0'><span className='me-2'>-</span>{totalWeightEdit-calculateTotalWeight}</p>
+                   <p className='minus mb-0'><span className='me-2'>-</span>{(isEditTotalWeight -calculate).toFixed(3)}</p>
                    </li>
-                  ) : (
+                    :
                     <li className='list-inline-item'>
-                    <p className='plus mb-0'><span className='me-2'>+</span>{calculateTotalWeight-totalWeightEdit}</p>
+                    <p className='plus mb-0'><span className='me-2'>+</span> {(calculate - isEditTotalWeight).toFixed(3)}</p>
                      </li>
-                   )}
-                     
+                    }
                     </ul>
                   </div>
-                </div>  : ''
-              } */}
+                </div>
+                }
+               </>
+                :
+                ''
+
+              }
+    
+                   
+              
             </div>
 
             <div className="table-responsive addGroupTable tableSticky-hideScroll">
@@ -2239,7 +2247,7 @@ const AddProductFormulation = (props: Props) => {
         ) : (
           <>
             {
-              selectedOption === 'weight' ? <> Total Weight: {calculate} </> :''
+              selectedOption === 'weight' ? <> Total Weight: {calculate.toFixed(3)} </> :''
             }
 
             <button
