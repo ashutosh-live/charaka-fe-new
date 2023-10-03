@@ -205,6 +205,8 @@ const Reports = () => {
       "productName": "",
       "productCategoryId": 0
   }
+  setActive(false)
+  setReportFilters(update)
     await dispatch(startAnimation());
     await dispatch(runReport(reportTypeFilters,update));
     await dispatch(stopAnimation());
