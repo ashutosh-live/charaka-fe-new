@@ -13,6 +13,8 @@ import {
   startAnimation,
   stopAnimation,
   UpdateReplacementGroupLog,
+  setProductTabMenu,
+  setProductFormulationsTabMenu,
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -504,7 +506,7 @@ export const ProductAdditiveReplacementGroupLogs = () => {
             <Link
               to="#"
               className="backBtn hover-effect"
-              onClick={() => navigateBack()}
+              onClick={() => {navigateBack(); dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
             >
               <i className="fa-solid fa-angle-left me-2" />
               Back
