@@ -42,22 +42,22 @@ export const setGroupIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationData &&
     currentEditGroup.formulationId > 0
   ) {
-    currentEditGroup.formulationData.map((grp: any) => {
+    currentEditGroup.formulationData.forEach((grp: any) => {
       if (grp.groupId && grp.groupId > 0) {
         if (grp.weight !== null) {
           Object.assign(groupIds, {
             [grp.groupId]: {
               checked: true,
               weight: grp.weight,
-              measurement_type: grp.measurement_type || "weight"
+              measurement_type: "weight"
             },
           });
-        } else {
+        } else if (grp.percentage !== null) {
           Object.assign(groupIds, {
             [grp.groupId]: {
               checked: true,
               percent: grp.percentage,
-              measurement_type: grp.measurement_type || "percentage"
+              measurement_type: "percentage"
             },
           });
         }
@@ -83,7 +83,7 @@ export const setBasedFormulationFun = (currentEditGroup: any) => {
               measurement_type: grp.measurement_type || "weight"
             },
           });
-        } else {
+        } else if(grp.percentage !== null) {
           Object.assign(baseProductFormulationIds, {
             [grp.baseProductFormulationId]: {
               checked: true,
@@ -119,7 +119,7 @@ export const setAdditivePlantReplacementIdsFunc = (currentEditGroup: any) => {
               ...(grp.labSampleId && { sample_id: grp.labSampleId })
             },
           });
-        } else {
+        } else if(grp.percentage !== null) {
           Object.assign(additivePlantReplacementIds, {
             [grp.additivePlantReplacementId]: {
               checked: true,
@@ -152,7 +152,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             weight: grp.weight,
             measurement_type: grp.measurement_type || "weight"
           };
-        } else {
+        } else if(grp.percentage !== null) {
           userProductadditiveIds[grp.productAdditives?.id] = {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
             checked: true,
@@ -188,7 +188,7 @@ export const setProductAdditiveIds = (currentEditGroup: any) => {
             measurement_type: grp.measurement_type || "weight",
             additiveId: grp?.additiveId
           };
-        } else {
+        } else if(grp.percentage !== null){
           additiveProductIds[grp.productAdditives?.id] = {
             ...(additiveProductIds[grp.productAdditives?.id] || {}),
             checked: true,
@@ -277,13 +277,11 @@ const calulatePercentage = (groupdIds:any, totalWeight:number) => {
           const group = groupdIds[groupId];
           const weight = parseFloat(group.weight);
           if (!isNaN(weight)) {
-              const percentage = ((weight / totalWeight) * 100).toFixed(2);
-              group.percent = percentage + "%";
-          } else {
-              group.percent = "";
+            const percentage = ((weight / totalWeight) * 100).toFixed(2);
+            group.percent = percentage + "%";
           }
+        }
       }
-  }
 
   return groupdIds;
 };
@@ -411,10 +409,23 @@ const AddProductFormulation = (props: Props) => {
     if (isEdit) {
       let copyData: any = [];
       currentEditGroup.formulationData.forEach((el: any) => {
-        if (el.weight !== null) {
+        if (el.weight !== null && el.groupId !== null) {
           copyData.push({ id: el.groupId, weight: el.weight })
         }
-      }) 
+        else if (el.weight !== null && el.additivePlantReplacementId) {
+          copyData.push({ id: el.additivePlantReplacementId, weight: el.weight })
+        }
+        else if (el.weight !== null && el.user_product_additives_id) 
+        {
+          copyData.push({ id: el.user_product_additives_id, weight: el.weight })
+
+        }
+        else if (el.weight !== null && el.baseProductFormulationId) 
+        {
+          copyData.push({ id: el.baseProductFormulationId, weight: el.weight })
+
+        }
+      })
       if (copyData.length > 0) {
         setTotalWeight(copyData)
       }
@@ -730,7 +741,7 @@ const AddProductFormulation = (props: Props) => {
   };
 
   const onWeightChange = (event: React.ChangeEvent<HTMLInputElement>, grpId: any, additive_id?: any) => {
-    if (event.currentTarget.id === 'weight') {
+    if (event.currentTarget.id === 'weight' && !isNaN(+event.currentTarget.value)) {
       const updatedArray = {
         ...groupIdsData,
         [event.currentTarget.name]: {
@@ -740,8 +751,7 @@ const AddProductFormulation = (props: Props) => {
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].weight,
               percent:
-            !isNaN(+event.currentTarget.value) &&
-              +event.currentTarget.value <= 100
+            !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
               : groupIdsData[event.currentTarget.name].percent,
           measurement_type: "weight"
@@ -767,7 +777,7 @@ const AddProductFormulation = (props: Props) => {
         const totalCalculation = { id: grpId, weight: weightValue };
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
-    } else if (event.currentTarget.id === 'additivesPlantReplacementIdweight') {
+    } else if (event.currentTarget.id === 'additivesPlantReplacementIdweight' && !isNaN(+event.currentTarget.value)) {
       const { sample_id, ...rest } = additivePlantReplacementIds[event.currentTarget.name]
       const updatedArray = {
         ...additivePlantReplacementIds,
@@ -778,8 +788,7 @@ const AddProductFormulation = (props: Props) => {
               ? event.currentTarget.value
               : additivePlantReplacementIds[event.currentTarget.name].weight,
               percent:
-              !isNaN(+event.currentTarget.value) &&
-                +event.currentTarget.value <= 100
+              !isNaN(+event.currentTarget.value)
                 ? event.currentTarget.value
                 : groupIdsData[event.currentTarget.name].percent,
           measurement_type: "weight",
@@ -804,7 +813,7 @@ const AddProductFormulation = (props: Props) => {
         const totalCalculation = { id: grpId, weight: weightValue };
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
-    } else if (event.currentTarget.id === 'userProductadditiveIdWeight') {
+    } else if (event.currentTarget.id === 'userProductadditiveIdWeight'&& !isNaN(+event.currentTarget.value)) {
       const updatedArray = {
         ...userProductadditiveIds,
         [event.currentTarget.name]: {
@@ -814,8 +823,7 @@ const AddProductFormulation = (props: Props) => {
               ? event.currentTarget.value
               : userProductadditiveIds[event.currentTarget.name].weight,
               percent:
-              !isNaN(+event.currentTarget.value) &&
-                +event.currentTarget.value <= 100
+              !isNaN(+event.currentTarget.value)
                 ? event.currentTarget.value
                 : groupIdsData[event.currentTarget.name].percent,
           measurement_type: "weight"
@@ -841,7 +849,7 @@ const AddProductFormulation = (props: Props) => {
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
     }
-    else if (event.currentTarget.id === 'additiveWeightIds') {
+    else if (event.currentTarget.id === 'additiveWeightIds' && !isNaN(+event.currentTarget.value)) {
       const updatedArray = {
         ...additiveProductIds,
         [event.currentTarget.name]: {
@@ -851,8 +859,7 @@ const AddProductFormulation = (props: Props) => {
               ? event.currentTarget.value
               : additiveProductIds[event.currentTarget.name].weight,
               percent:
-              !isNaN(+event.currentTarget.value) &&
-                +event.currentTarget.value <= 100
+              !isNaN(+event.currentTarget.value) 
                 ? event.currentTarget.value
                 : groupIdsData[event.currentTarget.name].percent,
           measurement_type: "weight",
@@ -880,7 +887,7 @@ const AddProductFormulation = (props: Props) => {
         setTotalWeight((prevTotalWeight) => [...prevTotalWeight, totalCalculation]);
       }
     }
-    else if (event.currentTarget.id === 'weightBaseProductIds') {
+    else if (event.currentTarget.id === 'weightBaseProductIds' && !isNaN(+event.currentTarget.value)) {
       const updatedArray = {
         ...baseProductFormulationIds,
         [event.currentTarget.name]: {
@@ -888,12 +895,11 @@ const AddProductFormulation = (props: Props) => {
           weight:
             !isNaN(+event.currentTarget.value)
               ? event.currentTarget.value
-              : baseProductFormulationIds[event.currentTarget.name].weight,
+              : baseProductFormulationIds[event.currentTarget.name]?.weight,
               percent:
-              !isNaN(+event.currentTarget.value) &&
-                +event.currentTarget.value <= 100
+              !isNaN(+event.currentTarget.value)
                 ? event.currentTarget.value
-                : groupIdsData[event.currentTarget.name].percent,
+                : groupIdsData[event.currentTarget.name]?.percent,
           measurement_type: "weight",
         },
       };
@@ -1490,7 +1496,6 @@ const AddProductFormulation = (props: Props) => {
                   type={'error'}
                 />
               </div>
-
               <div className="form-outline mb-4 formInput col-sm-6">
                 <label className="form-label" htmlFor="form2Example1">
                   Conducted By
