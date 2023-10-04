@@ -1121,7 +1121,6 @@ const AddProductFormulation = (props: Props) => {
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
-      console.log("chekeeee",updatedData.formulationData)
       Object.entries(updatedData.formulationData).forEach(([key, value]:any) => {
         Object.entries(value).forEach(([objKey, objValue]:any) => {
           if (key == 'groupIds' && objKey != null) {
