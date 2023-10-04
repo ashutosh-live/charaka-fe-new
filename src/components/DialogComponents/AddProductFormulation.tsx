@@ -1121,7 +1121,7 @@ const AddProductFormulation = (props: Props) => {
       setReplacementGroupData(updatedData);
       let totalPercentage = 0.0;
       //
-   
+      console.log("chekeeee",updatedData.formulationData)
       Object.entries(updatedData.formulationData).forEach(([key, value]:any) => {
         Object.entries(value).forEach(([objKey, objValue]:any) => {
           if (key == 'groupIds' && objKey != null) {
@@ -1143,6 +1143,12 @@ const AddProductFormulation = (props: Props) => {
               objValue.percent = percentWithoutSymbol.toFixed(2); 
             }
           }else if (key == 'baseProductFormulationIds' && objKey != null) {
+            const percentWithoutSymbol = parseFloat(objValue.percent);
+            if (!isNaN(percentWithoutSymbol)) {
+              totalPercentage += percentWithoutSymbol;
+              objValue.percent = percentWithoutSymbol.toFixed(2); 
+            }
+          }else if (key == 'additiveProductIds' && objKey != null) {
             const percentWithoutSymbol = parseFloat(objValue.percent);
             if (!isNaN(percentWithoutSymbol)) {
               totalPercentage += percentWithoutSymbol;
