@@ -237,9 +237,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
              dispatch(
                 CreateProductFormulation(productId, formulationData,async(response:any)=>{
                   const { data,status}= response;
-                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   if(!!status)
-                {
+                  {
+                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   await dispatch(addNotification(
                     notificationMessages,
                     [productTeamLeadId]
