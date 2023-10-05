@@ -27,7 +27,7 @@ import {
   pushAlertMessage,
   productWrokflowStatus
 } from '../../slices';
-import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
+import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
 import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
 import { addNotification } from '../../slices/notifications';
@@ -147,6 +147,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const stopLoading = () => {
     setState((prevState) => ({ ...prevState, loading: false }));
   };
+  
+  useEffect(()=>{
+   async function setProductTeamMember(){
+    await (dispatch(getProductTeamMembersByProductId(productId)))
+   }
+   setProductTeamMember()
+  },[])
 
   useEffect(() => {
     if (productFormulationList) {
@@ -217,16 +224,22 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 UpdateProductFormulation(
                   productId,
                   editGroup.formulationId,
-                  formulationData
+                  formulationData,async(response:any)=>{
+                    const { data,status}= response;
+                    if(!!status)
+                    {
+                      await dispatch(GetProductFormulations(productId));
+                    }
+                  }
                 )
               )
               : 
              dispatch(
                 CreateProductFormulation(productId, formulationData,async(response:any)=>{
                   const { data,status}= response;
-                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   if(!!status)
-                {
+                  {
+                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   await dispatch(addNotification(
                     notificationMessages,
                     [productTeamLeadId]

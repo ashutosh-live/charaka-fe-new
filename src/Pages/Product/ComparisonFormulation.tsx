@@ -10,23 +10,45 @@ import { getComparedFormulationsData, SaveComparedformulation, startAnimation, s
 import { Tooltip } from '@mui/material';
 
 
+interface kpisComparisonResult {
+    kpi_id: number;
+    kpi_lookup_id: number;
+    kpi_name: string,
+    kpi_result: string,
+    observation_log: string;
+    created_at: string;
+    kpi_value: string;
+}
+
+interface comparisonResult {
+    objective: string;
+    inference: string;
+    kpis: kpisComparisonResult[]
+}
+interface weightResults {
+    created_at: string;
+    ingredient_id: number;
+    ingredient_name: string;
+    weight: string
+}
+interface percentageResults {
+    created_at: string;
+    ingredient_id: number;
+    ingredient_name: string;
+    weight: string
+}
+interface formulationResult {
+    kpi?: comparisonResult;
+    weight?: weightResults;
+    percentage?: percentageResults;
+    image?: any;
+    video?: any
+}
+
 interface WeightDataItem {
     formulationId: number;
     formulationName: string;
-    formulationResult: {
-        weight?: {
-            weight?: string;
-            ingredient_name: string;
-        }[];
-        kpi?: {
-            objective?: string;
-            kpi_name?: string;
-            kpi_value?: number | string
-
-        }[];
-        image?: any,
-        video: any
-    };
+    formulationResult: formulationResult
 }
 interface IngredientItem {
     formulationName: string;
@@ -57,7 +79,7 @@ export const ComparisonFormulation = () => {
         image: null,
         video: null,
     };
-    const [ comparisonName,setComaprisonName] = useState<string>('')
+    const [comparisonName, setComaprisonName] = useState<string>('')
 
     const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
 
@@ -95,7 +117,7 @@ export const ComparisonFormulation = () => {
         e.preventDefault()
         const comparedFormulations = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
         await dispatch(startAnimation())
-        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations,comparisonName))
+        await dispatch(SaveComparedformulation(productId, formulationIds, comparedFormulations, comparisonName))
         await dispatch(stopAnimation())
 
     }
@@ -107,7 +129,7 @@ export const ComparisonFormulation = () => {
                 <div className="main-section">
                     <div className="container-fluid">
                         <div className="inner-section comparision-sec">
-                        <div className="">
+                            <div className="">
                                 <h2 className="mt-0">Compared Formulations</h2>
                                 <div className='row'>
                                     <div className='col-md-6 col-lg-6 col-sm-12'>
@@ -116,11 +138,11 @@ export const ComparisonFormulation = () => {
                                                 <label className="form-label fmtBold">Comparison Name<span className="text-danger m-lg-1">*</span></label>
 
                                                 <div className="formulationName ">
-                                                    <input type="text" id="comparisonName" name="comparisonName" className="form-control mb-2" onChange={(e)=>setComaprisonName(e.target.value)} />
-                                                </div>                                                
+                                                    <input type="text" id="comparisonName" name="comparisonName" className="form-control mb-2" onChange={(e) => setComaprisonName(e.target.value)} />
+                                                </div>
                                             </div>
                                             <div className='mt-4'>
-                                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName } onClick={handleSubmit}>Save</button>
+                                                <button className="btn btn-primary save-btn" disabled={!keysWithValues.length || !comparisonName} onClick={handleSubmit}>Save</button>
                                             </div>
                                         </div>
                                     </div>
@@ -176,8 +198,8 @@ export const ComparisonFormulation = () => {
                                     </div>
                                 </div>
                                 <div className='d-flex mb-4 align-items-center justify-content-between'>
-                                    
-                                    
+
+
                                 </div>
                             </div>
                             <div className="">
@@ -347,10 +369,10 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                     {Object.keys(ingredientMap).map((ingredientKey) => {
                                         const [ingredientName] = ingredientKey.split('_');
                                         const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
-                                        // const rowStyle = isCreatedBigger ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white' } : {};
+                                        const rowStyle = isCreatedBigger ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white' } : {};
                                         return (
                                             <tr key={ingredientKey} >
-                                                <td >{ingredientName}</td>
+                                                <td style={rowStyle}>{ingredientName}</td>
                                                 {weightData.map((formulation) => {
                                                     const weights = ingredientMap[ingredientKey].filter(
                                                         (item) =>
@@ -358,14 +380,14 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                     );
                                                     if (weights.length > 0) {
                                                         return (
-                                                            <td key={formulation.formulationId}>
+                                                            <td key={formulation.formulationId} style={rowStyle}>
                                                                 {weights
                                                                     .map((entry) => entry.weight)
                                                                 }
                                                             </td>
                                                         );
                                                     }
-                                                    return <td key={formulation.formulationId} >N/A</td>;
+                                                    return <td style={rowStyle}key={formulation.formulationId} >N/A</td>;
                                                 })}
                                             </tr>
                                         );
@@ -531,27 +553,16 @@ interface AccordianKpiFormulationInterface {
 export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
     if (hide) return null;
-
-    const formulationNames = data?.map((item) => item?.formulationName);
+    const formulationId = data?.map((item) => item?.formulationId);
+    // const formulationNames = data.map((item) => item.formulationName);
     const kpiNames = Array.from(
         new Set(
             data
-                ?.flatMap((item) => item?.formulationResult?.kpi?.map((kpi) => kpi?.kpi_name))
+                ?.flatMap((item) => item?.formulationResult?.kpi?.kpis?.map((kpi: any) => kpi?.kpi_name))
                 .filter((kpiName) => kpiName !== undefined)
         )
     );
 
-    const allObjectives = [];
-
-    data?.forEach(formulation => {
-        if (formulation && formulation.formulationResult && Array.isArray(formulation.formulationResult.kpi)) {
-            formulation?.formulationResult?.kpi?.forEach((kpi: any) => {
-                if (kpi && kpi.objective) {
-                    allObjectives.push(kpi.objective);
-                }
-            });
-        }
-    });
     return (
         <div className="accordion-item">
             <h2 className="accordion-header" id="headingOne">
@@ -563,47 +574,114 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? "show" : ""}`}
                 aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                 <div className="accordion-body">
                     <div className="table-responsive">
-                        <table className="table">
+                        <div className="table-responsive">
+                        <table style={{ width: '100%' }} className="table">
                             <thead>
                                 <tr>
-                                    <th>Trail number</th>
-                                    {formulationNames?.map((formulationName) => (
-                                        <th key={formulationName}>{formulationName}</th>
-                                    ))}
+                                    <th></th>
+                                    {/* {data?.map((item) => (
+                                        <th key={item.formulationId} >
+                                            {item.formulationName}
+                                        </th>
+                                    ))} */}
+                                       {formulationId?.map((formulationName,index) => {
+                                            const formulation = data?.find((item) => item.formulationId === formulationName);
+                                            return <th key={index} colSpan={kpiNames.length}>{formulation?.formulationName}</th>;
+                                        })}
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
                                     <td>Objective</td>
-                                    {formulationNames?.map((formulationName) => {
-                                        const formulation = data?.find((item) => item.formulationName === formulationName);
-                                        const objectives: any = formulation?.formulationResult?.kpi?.map((kpi) => kpi.objective);
-                                        const objectivesContent = <span className="productGroupOne">{objectives || '-'}</span>;
-                                        return (
-                                            <td key={formulationName}>
-                                                <Tooltip title={objectives}>
-                                                    {objectivesContent}
-                                                </Tooltip>
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                                {kpiNames.map((kpiName) => (
-                                    <tr key={kpiName}>
-                                        <td>{kpiName}</td>
-                                        {formulationNames?.map((formulationName) => {
-                                            const formulation = data?.find((item) => item.formulationName === formulationName);
-                                            const kpi = formulation?.formulationResult?.kpi?.find((kpi) => kpi.kpi_name === kpiName);
-                                            return <td key={formulationName}>{kpi?.kpi_value ? kpi?.kpi_value : '-'}</td>;
+                                    {data &&
+                                        data?.map((formulationName, index) => {
+                                            const objective =
+                                                formulationName?.formulationResult?.kpi?.objective || '';
+                                            return (
+                                                <td colSpan={kpiNames.length} key={index}>
+                                                    <Tooltip title={objective}>
+                                                        <span className="productGroupOne">
+                                                            {objective || '-'}
+                                                        </span>
+                                                    </Tooltip>
+                                                </td>
+                                            );
                                         })}
-                                    </tr>
-                                ))}
+                                </tr>
+                                <tr>
+                                    <td>Inference</td>
+                                    {data &&
+                                        data?.map((formulationName, index) => {
+                                            const inference =
+                                                formulationName?.formulationResult?.kpi?.inference || '';
+                                            return (
+                                                <td colSpan={kpiNames.length} key={index}>
+                                                    <Tooltip title={inference}>
+                                                        <span className="productGroupOne">
+                                                            {inference || '-'}
+                                                        </span>
+                                                    </Tooltip>
+                                                </td>
+                                            );
+                                        })}
+                                </tr>
+                                <tr>
+                                    <td>KPI</td>
+                                    {data?.map((item) =>
+                                        kpiNames.map((kpiName) => {
+                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
+                                                (k) => k.kpi_name === kpiName
+                                            );
+                                            return <td key={`${item.formulationId}-${kpiName}-kpi`}>{kpiName}</td>;
+                                        })
+                                    )}
+                                </tr>
+                                <tr>
+                                    <td>KPI Value</td>
+                                    {data?.map((item) =>
+                                        kpiNames.map((kpiName) => {
+                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
+                                                (k) => k.kpi_name === kpiName
+                                            );
+                                            return (
+                                                <td key={`${item.formulationId}-${kpiName}-value`}>
+                                                    {kpi ? kpi.kpi_value : '-'}
+                                                </td>
+                                            );
+                                        })
+                                    )}
+                                </tr>
+                                <tr>
+                                    <td>Observation Log</td>
+                                    {data?.map((item) =>
+                                        kpiNames.map((kpiName) => {
+                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
+                                                (k) => k.kpi_name === kpiName
+                                            );
+                                            const kpis = kpi ? kpi?.observation_log || '' : '';
+                                            return (
+                                                <td key={`${item.formulationId}-${kpiName}-observation`}>
+                                                    {kpi ? (
+                                                        <Tooltip title={kpis}>
+                                                            <span className="productGroupOne">
+                                                                {kpis || '-'}
+                                                            </span>
+                                                        </Tooltip>
+                                                    ) : (
+                                                        '-'
+                                                    )}
+                                                </td>
+                                            );
+                                        })
+                                    )}
+                                </tr>
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 </div>
             </div>

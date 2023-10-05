@@ -7840,7 +7840,20 @@ label {
 .comparision-sec .accordion-body table.table tbody tr:nth-child(even) td {
   background: #fff ;
 }
-
+.comparision-sec .kpi-table .accordion-body table.table tbody tr:nth-child(odd) td {
+  background: transparent;
+}
+.comparision-sec .kpi-table .accordion-body table.table td {
+  border: 1px solid #DEE2E6;
+  border-left: 1px solid #DEE2E6;;
+  border-right: 1px solid #DEE2E6;;
+}
+.comparision-sec .kpi-table .accordion-body table.table th {
+  font-weight: 600;
+  border: 1px solid #eee;
+  padding: 9px 20px 10px;
+  background: #eee;
+}
 .comparision-sec .accordion-header button::after {display: none;}
 
 .comparision-sec .accordion-header button.collapsed {
@@ -8184,13 +8197,30 @@ button.btn.inactive.comparebutton {
 .tb-link:hover{
   color: #5e8e22;
 }
+.report-filter
+{
+  position: relative;
 
+}
+.report-filter .css-1s2u09g-control
+{
+  background-color: #fff !important;
+}
+.report-filter .filter-icon {
+  position: absolute;
+  right: 0;
+  top: -45px;
+}
 
+.report-filter-dropdown{
+  background-color: #eee;
+  padding: 10px;
+  border-radius: 10px;
+}
 
-
-
-
-
+button.filter-icon.disable{
+  background-color: #d3d3d3;
+}
 
 
 
