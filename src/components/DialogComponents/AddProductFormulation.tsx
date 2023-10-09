@@ -2850,7 +2850,7 @@ const AddProductFormulation = (props: Props) => {
           </div>
         </>
       )}
-      {console.log("calculate",!calculate)}
+    
 
       <div className="align-items-center d-flex flex-wrap justify-content-end">
         {nextStep ? (
