@@ -1758,7 +1758,7 @@ const AddProductFormulation = (props: Props) => {
       setTotalWeights('');
     }
   };
-  console.log("conoleee",formulationData)
+
  
 
 
