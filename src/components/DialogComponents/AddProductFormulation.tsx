@@ -1156,7 +1156,7 @@ const AddProductFormulation = (props: Props) => {
           }
         });
       });
-      if (totalPercentage <= 0 || totalPercentage > 100) {
+      if (totalPercentage <= 0 || Math.floor(totalPercentage) > 100) {
         dispatch(
           pushAlertMessage({
             type: 'error',
