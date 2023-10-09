@@ -2850,6 +2850,7 @@ const AddProductFormulation = (props: Props) => {
           </div>
         </>
       )}
+      {console.log("calculate",!calculate)}
 
       <div className="align-items-center d-flex flex-wrap justify-content-end">
         {nextStep ? (
@@ -2926,7 +2927,7 @@ const AddProductFormulation = (props: Props) => {
                     Object.keys(formulationData?.baseProductFormulationIds)
                       ?.length > 0 ||
                     Object.keys(formulationData?.userProductadditiveIds)?.length >
-                    0)
+                    0) && calculate
                   ? false
                   : true
               }
