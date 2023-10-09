@@ -2903,6 +2903,7 @@ const AddProductFormulation = (props: Props) => {
                 <input
                   type="number"
                   maxLength={2}
+                  min="0"
                   value={xTimeOfWeightValue}
                   className="form-control w-25"
                   onChange={handleXTimeOfWeightValue}
