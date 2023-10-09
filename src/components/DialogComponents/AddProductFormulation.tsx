@@ -1575,6 +1575,16 @@ const AddProductFormulation = (props: Props) => {
     if (isNaN(value)) {
       value = event.target.value;
     }
+    if(value >=1000 && alertShow)
+    {
+      dispatch(
+        pushAlertMessage({
+          type: 'error',
+          message: 'Please enter value less than 4 digits.',
+        })
+      );
+      value =''
+    }
     if (value !== '') {
       const updateWeight = Number(calculate) * value;
 
@@ -1645,6 +1655,7 @@ const AddProductFormulation = (props: Props) => {
           updatedtotalWeight
         )
       );
+     
     }
     setXTimeOfWeightValue(value);
   };
@@ -2058,7 +2069,8 @@ const AddProductFormulation = (props: Props) => {
             </div>
             {isEdit ? (
               <>
-                {isEditTotalWeight == Number(calculate) ? (
+       
+                {calculate ? isEditTotalWeight == Math.round(+calculate) ? (
                   ''
                 ) : (
                   <div className="col-md-6 col-sm-12">
@@ -2082,7 +2094,7 @@ const AddProductFormulation = (props: Props) => {
                       </ul>
                     </div>
                   </div>
-                )}
+                ):''}
               </>
             ) : (
               ''
@@ -2902,7 +2914,6 @@ const AddProductFormulation = (props: Props) => {
                 <div className="mx-2"> x </div>
                 <input
                   type="number"
-                  maxLength={2}
                   min="0"
                   value={xTimeOfWeightValue}
                   className="form-control w-25"
