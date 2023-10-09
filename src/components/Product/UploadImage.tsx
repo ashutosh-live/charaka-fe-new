@@ -5,6 +5,7 @@ import { closeDialog, openDialog, pushAlertMessage } from "../../slices";
 import { CROP_IMAGE, IDENTIFY_INGREDIENTS } from "../DialogComponents";
 import { useAppDispatch } from "../../hooks";
 import { getOcrData } from "../../services/ocr";
+import _ from 'lodash';
 
 interface UploadLabelStateInterface {
     ingredientImage: File | string | null;
@@ -62,13 +63,17 @@ export const UploadImage = (props: UploadImageInterface) => {
             await setState(prevState => ({...prevState, errorMessage: "change.uploadImage" }));
         } else if (state.ingredientImage) {
             let ocrData: string[] = [];
+            let ocrData1: string[] = [];
+            let ocrData2: string[] = [];
             try {
                 const loadImageData: any = await convertToBase64(state.ingredientImage);
                 if(loadImageData){
                     await setState(prevState => ({...prevState, loading: true }));
                     const text = await getOcrData(loadImageData);
                     if(text){
-                        ocrData = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
+                        ocrData1 = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /ingredient/, /\.\n/);
+                        ocrData2 = convertOcrValue(text.text, ["INGREDIENTS","INGREDIENT","CONTAINS", ":"], /contains/, /\.\n/);
+                        ocrData = _.uniq([...ocrData1, ...ocrData2]);
                     }
                     await setState(prevState => ({...prevState, loading: false, ocrData: ocrData }));
                 }

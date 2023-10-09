@@ -1,10 +1,11 @@
 import Swiper, { SwiperSlide } from "./Swiper";
-import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface } from "../../slices";
+import { ProductCategoryInterface, ProductInterface, UserProductPhotosInterface, setProductFormulationsTabMenu, setProductTabMenu } from "../../slices";
 import {encrypt, GetCategoryName, S3ProductImage} from "../../helper";
 import * as Images from '../../assets/images';
 import { Link } from "react-router-dom";
 import React from "react";
 import {DecodeEntities} from '../../helper'
+import { useAppDispatch } from "../../hooks";
 
 interface Props {
     products: ProductInterface[];
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export const ProductSwiper = (props: Props) => {
+    const dispatch = useAppDispatch();
     const { products, onDelete, productCategories, showDelete } = props;
     return (
         <Swiper>
@@ -23,7 +25,7 @@ export const ProductSwiper = (props: Props) => {
                 return (
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width"
-                              to={`/productDetail/${product.id}`}>
+                              to={`/productDetail/${product.id}`} onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients')); }}>
                             <S3ProductImage image={image}  src={Images.DefaultProduct} alt=""/>
                             <div className={`overlay-text`}>
                                 {showDelete &&

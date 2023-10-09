@@ -6,10 +6,48 @@ import { deleteFormulationTrial, getSensoryTrialForEdit, getTrialByFormulationId
 import { CONFIRMATION_BOX } from "../DialogComponents";
 import { ADD_PRODUCT_SENSORY_TRIAL } from "../DialogComponents";
 
+const filterSensoryTrailTable = (data: Array<any>) => {
+  const uniqueRecords: Array<{
+    user_product_formulation_id: number;
+    sensory_evaluation_kpi_user_id: number;
+    updated_at: string;
+    updated_by: number | null;
+    created_by: number;
+    created_at: string;
+    first_name: string;
+    last_name: string | null;
+    assessment_date: string; 
+  }> = [];
+  const seenUserIds: { [key: number]: boolean } = {}; 
+
+  data.forEach(record => {
+    const userId = record.sensory_evaluation_kpi_user_id;
+
+    if (!seenUserIds[userId]) {
+      seenUserIds[userId] = true;
+      const uniqueRecord = {
+        user_product_formulation_id: record.user_product_formulation_id,
+        sensory_evaluation_kpi_user_id: userId,
+        updated_at: record.updated_at,
+        updated_by: record.updated_by,
+        created_by: record.created_by,
+        created_at: record.created_at,
+        first_name: record.first_name,
+        last_name: record.last_name,
+        assessment_date: record.assessment_date,
+      };
+
+      uniqueRecords.push(uniqueRecord);
+    }
+  });
+  return uniqueRecords;
+};
+
+
 export const SensoryTrialTable = (props: { productFormulationTrialList: Array<any>, formulationId: number, workFlowStatus: string }) => {
   const { productFormulationTrialList, formulationId, workFlowStatus } = props;
   const dispatch = useAppDispatch();
-
+   const dataFilter = filterSensoryTrailTable(productFormulationTrialList)
   // const handleEdit = (index: number, configSettings: any) => {
   //     dispatch(getSensoryTrialForEdit(productFormulationTrialList[index]))
   //     dispatch(
@@ -73,69 +111,27 @@ export const SensoryTrialTable = (props: { productFormulationTrialList: Array<an
                 <th>
                   S.no
                 </th>
-                {/* <th>KPI</th>
-              <th>KPI Value</th> */}
                 <th>Evaluated By</th>
-                {/* <th>Username (external only)</th> */}
                 <th>Date</th>
-                {/* <th>Actions</th> */}
               </tr>
             </thead>
 
             <tbody>
-              {productFormulationTrialList &&
-                productFormulationTrialList.length > 0 ? (
+              {dataFilter &&
+                dataFilter.length > 0 ? (
                 <>
                   {
-                    productFormulationTrialList.map((val, index) => {
+                    dataFilter.map((val, index) => {
                       return <tr key={index}>
                         <td scope="col">
                           {index + 1}
                         </td>
-                        {/* <td scope="col">
-                        {val.sensory_evaluation_kpi}
-                      </td>
-                      <td scope="col">
-                        {val.sensory_evaluation_kpi_value}
-                      </td> */}
                         <td scope="col">
                           {val.first_name ? val.first_name + ' ' + (val.last_name || '') : '-'}
                         </td>
-
-                        {/* <td scope="col">
-                        {val.sensory_evaluation_kpi_user_name || '-'} 
-                      </td> */}
                         <td scope="col">
                           {val.assessment_date && new Date(val.assessment_date).toISOString().substring(0, 10)}
                         </td>
-                        {/* <td colSpan={2} scope="col" >
-                    
-                        <Link
-                          className="tableBtn cursor-pointer"
-                          to={''}
-                        >
-                          <img
-                            src={Images.EditSvg}
-                            alt={Images.EditSvg}
-                            aria-hidden={true}
-                            onClick={() => handleEdit(index, ADD_PRODUCT_SENSORY_TRIAL)}
-                          />
-                        </Link>
-
-                        <Link
-                          className="tableBtn cursor-pointer"
-                          to={''}
-                        >
-                          <img
-                            src={Images.DeleteBlackSvg}
-                            alt={Images.DeleteBlackSvg}
-                            aria-hidden={true}
-                            onClick={() =>
-                              handleDelete(val.id)
-                            }
-                          />
-                        </Link>
-                      </td> */}
                       </tr>
                     })
                   }

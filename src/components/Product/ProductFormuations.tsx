@@ -27,7 +27,7 @@ import {
   pushAlertMessage,
   productWrokflowStatus
 } from '../../slices';
-import { productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
+import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
 import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
 import { addNotification } from '../../slices/notifications';
@@ -147,6 +147,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const stopLoading = () => {
     setState((prevState) => ({ ...prevState, loading: false }));
   };
+  
+  useEffect(()=>{
+   async function setProductTeamMember(){
+    await (dispatch(getProductTeamMembersByProductId(productId)))
+   }
+   setProductTeamMember()
+  },[])
 
   useEffect(() => {
     if (productFormulationList) {
@@ -217,16 +224,22 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 UpdateProductFormulation(
                   productId,
                   editGroup.formulationId,
-                  formulationData
+                  formulationData,async(response:any)=>{
+                    const { data,status}= response;
+                    if(!!status)
+                    {
+                      await dispatch(GetProductFormulations(productId));
+                    }
+                  }
                 )
               )
               : 
              dispatch(
                 CreateProductFormulation(productId, formulationData,async(response:any)=>{
                   const { data,status}= response;
-                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   if(!!status)
-                {
+                  {
+                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
                   await dispatch(addNotification(
                     notificationMessages,
                     [productTeamLeadId]
@@ -587,8 +600,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
             <div className="compare-formulation">
-                {
-                state.productFormuationGroupIds?.length ===2?
+            {
+                state.productFormuationGroupIds?.length >1?
                  <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
                    >compare formulations
                     </button>

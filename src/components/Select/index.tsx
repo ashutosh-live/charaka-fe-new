@@ -25,12 +25,10 @@ type Props = {
 };
 
 const Select = (props: Props) => {
-  const { options, value: defaultValue, name,disabled, onChange, ...otherProps } = props;
-  const [value, setValue] = useState(defaultValue)
+  const { options, value, name,disabled, onChange, ...otherProps } = props;
   const onChangeFunction = (event: any) => {
-    let { value: selectedValue } = event;
-    onChange({ target: { name: name, value: selectedValue ?? '' } });
-    setValue(selectedValue);
+    let { value } = event;
+    onChange({ target: { name: name, value: value ?? '' } });
   };
 
   let selected = null;

@@ -23,7 +23,9 @@ import {
   getPlantPreparationReplacementData,
   getSearchReplacementTagsData,
   updateIngredients,
-  linkProductIngredient
+  linkProductIngredient,
+  setProductTabMenu,
+  setProductFormulationsTabMenu
 } from '../../slices';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { SearchedReplacementsSuggestions } from "../../components/Plant/SearchReplacement/SearchedReplacementSuggestions";
@@ -660,6 +662,7 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
+              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
             >
               <i className="fa-solid fa-angle-left me-2" /> Back
             </Link>

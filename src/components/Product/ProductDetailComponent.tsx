@@ -51,6 +51,10 @@ const DefaultProductState: ProductDetailStateInterface = {
   images: [],
   userProductId: -1,
 };
+interface ProductFormulation {
+  formulationName: string;
+  worksFlowStatus: string;
+}
 
 export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const dispatch = useAppDispatch();
@@ -172,34 +176,38 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
       if (previousIndex >= 0) {
         const previousFormulationId = data[previousIndex].formulationId;
         navigate(`/productFormulationLog/${currentProductId}/${previousFormulationId}`);
-        if(window !== undefined)
+        if (window !== undefined)
           window.location.reload();
       }
-      
+
     } catch (error) {
       // console.log(error)
     }
   }
   const handleNextFormulation = (data: any, currentFormulationId: number) => {
-   try {
-    const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
+    try {
+      const currentIndex = data.findIndex((item: any) => item.formulationId === currentFormulationId);
 
-    const nextIndex = currentIndex + 1;
+      const nextIndex = currentIndex + 1;
 
-    if (nextIndex >= 0 && nextIndex < data.length) {
-      const nextFormulationId = data[nextIndex].formulationId;
-      navigate(`/productFormulationLog/${currentProductId}/${nextFormulationId}`)
-      if(window !== undefined)
-      window.location.reload();
+      if (nextIndex >= 0 && nextIndex < data.length) {
+        const nextFormulationId = data[nextIndex].formulationId;
+        navigate(`/productFormulationLog/${currentProductId}/${nextFormulationId}`)
+        if (window !== undefined)
+          window.location.reload();
+      }
+    } catch (error) {
+      // console.log(error)
     }
-   } catch (error) {
-        // console.log(error)
-   }
 
   }
   const currentIndex = productFormulationList && productFormulationList.findIndex((item: any) => item.formulationId == currentFormulationId);
-  const previousIndex =  currentIndex - 1;
-  const nextIndex =  currentIndex + 1;
+  const previousIndex = currentIndex - 1;
+  const nextIndex = currentIndex + 1;
+  const formulationData = (productFormulationList && productFormulationList.find(
+    (item: any) => item.formulationId == currentFormulationId
+  )) as ProductFormulation | undefined
+
   return (
     <>
       <div className="row">
@@ -241,10 +249,33 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           </div>
         </div>
 
-        <div className="col-sm-9 productDetail">
-          <h4>{DecodeEntities(productName)}</h4>
+        <div className="col-sm-9 col-12 productDetail">
+          <div className='row'>
+            <div className='col-md-6 col-sm-12'>
+              <div className='d-flex'>
+                {!showButtons ? <Link to={`/productDetail/${productId}`}>
+                  <h4><u>{DecodeEntities(productName)}</u></h4>
+                </Link> : <h4>{DecodeEntities(productName)}</h4>}
+               {!showButtons && location.pathname.includes('productFormulationLog')&& formulationData && formulationData?.formulationName  ? <span className='formulation-label text-black ms-3 pt-1'>({formulationData?.formulationName})</span> :'' }
+              </div>
+            </div>
+            {
+              !showButtons && location.pathname.includes('productFormulationLog') && formulationData && formulationData.worksFlowStatus?
+              <div className='col-md-6 col-sm-12'>
+              <div className='float-end'>
+                {
+                 formulationData?.worksFlowStatus?
+                 <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''
+                }
+               
+              </div>
+              </div>:''
+            }
+           
+          </div>
+
           <span>{productCategory}</span>
-          <p>{productDescription}</p>
+          <p>{DecodeEntities(productDescription)}</p>
           {showButtons && currentUser && (
             <div className="productBtnOuter">
               <Link

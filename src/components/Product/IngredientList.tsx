@@ -163,6 +163,7 @@ export const IngredientList = (props: IngredientListProps) => {
             obj.additive_name.toLowerCase()
           ),
           submit: async (name: string) => {
+            await dispatch(startAnimation());
             await dispatch(
               updateIngredients({
                 additive_name: name,
@@ -170,6 +171,7 @@ export const IngredientList = (props: IngredientListProps) => {
                 productId: productId,
               })
             );
+            await dispatch(stopAnimation());
             closeDialogBox();
           },
         },
