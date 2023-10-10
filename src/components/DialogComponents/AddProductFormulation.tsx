@@ -39,6 +39,18 @@ interface LabSample {
     sample_no: string;
   }[];
 }
+interface JsonDataInterface {
+  [key: string]: {
+    checked: boolean;
+    weight: string | number;
+    measurement_type: string;
+    percent: string;
+  };
+}
+interface totalWeightInterface {
+  id:number,
+  weight:string
+}
 export const setGroupIdsFunc = (currentEditGroup: any) => {
   const groupIds: any = {};
   if (
@@ -145,7 +157,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
     currentEditGroup.formulationId > 0
   ) {
     currentEditGroup.formulationData.map((grp: any) => {
-      if (grp.productAdditives?.id && grp.productAdditives?.id > 0) {
+      if (grp.productAdditives?.id && grp.productAdditives?.id > 0 && !(grp?.productAdditives?.additive && grp?.productAdditives?.additive?.enumber)) {
         if (grp.weight !== null) {
           userProductadditiveIds[grp.productAdditives?.id] = {
             ...(userProductadditiveIds[grp.productAdditives?.id] || {}),
@@ -262,7 +274,7 @@ const filterNullWeight = (groupdIds: any) => {
   return groupdIds;
 };
 
-const calulatePercentage = (groupdIds: any, totalWeight: number) => {
+const calulatePercentage = (groupdIds: JsonDataInterface, totalWeight: number) => {
   for (const groupId in groupdIds) {
     if (groupdIds.hasOwnProperty(groupId)) {
       const group = groupdIds[groupId];
@@ -338,7 +350,7 @@ const AddProductFormulation = (props: Props) => {
   });
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
-  const [calculate, setTotalWeights] = useState('');
+  const [calculate, setTotalWeights] = useState<string | number>('');
   const [edit, setEdit] = useState(false);
   const [isEditTotalWeight, setIsEditTotalWeight] = useState(0);
   const [selectedOption, setSelectedOption] = useState('weight');
@@ -389,6 +401,7 @@ const AddProductFormulation = (props: Props) => {
     additiveProductIds: additiveProductIds,
     baseProductFormulationIds: baseProductFormulationIds,
   };
+
 
   const [replacementGroupData, setReplacementGroupData] = useState(
     setReplacementGroupDataFunc(currentEditGroup)
@@ -477,6 +490,7 @@ const AddProductFormulation = (props: Props) => {
       if (copyData.length > 0) {
         setTotalWeight(copyData);
       }
+    
       const checkToggleValue = currentEditGroup.toggle
         ? 'weight'
         : 'percentage';
@@ -495,8 +509,8 @@ const AddProductFormulation = (props: Props) => {
     if (totalWeight) {
       const calculateWeight = totalWeight.reduce(
         (accumulator, currentValue) => {
-          if (currentValue.weight !== null && currentValue.weight !== '') {
-            return accumulator + Number(currentValue.weight);
+          if (currentValue?.weight !== null && currentValue?.weight !== '') {
+            return accumulator + Number(currentValue?.weight);
           } else {
             return accumulator;
           }
@@ -1535,7 +1549,7 @@ const AddProductFormulation = (props: Props) => {
     formulationData.additivePlantReplacementIds = updatedArray;
   };
   const handleWeightInputsOnChangeXTimes = (
-    groupIdsData: any,
+    groupIdsData: JsonDataInterface,
     value: number
   ) => {
     const data = { ...groupIdsData };
@@ -1548,7 +1562,7 @@ const AddProductFormulation = (props: Props) => {
     }
     return groupIdsData;
   };
-  function calculateTotalWeight(totalWeight: any) {
+  function calculateTotalWeight(totalWeight: totalWeightInterface[]) {
     const calculateWeight = totalWeight.reduce((accumulator:any, currentValue:any) => {
       if (currentValue.weight !== null && currentValue.weight !== '') {
         return accumulator + Number(currentValue.weight);
@@ -1586,7 +1600,8 @@ const AddProductFormulation = (props: Props) => {
       value =''
     }
     if (value !== '') {
-      const updateWeight = Number(calculate) * value;
+         const totalWeights = calculateTotalWeight(totalWeight)
+      const updateWeight = Number(totalWeights) * value;
 
       const updatedGroupData = handleWeightInputsOnChangeXTimes(
         groupIdsData,
@@ -1660,9 +1675,8 @@ const AddProductFormulation = (props: Props) => {
     setXTimeOfWeightValue(value);
   };
 
-  const distributeTotalEqually = (jsonData: any, total: any,formulationData:any) => {
+  const distributeTotalEqually = (jsonData:JsonDataInterface, total: number,formulationData:any) => {
     let count = 0;
-
     for (const key in formulationData) {
         if (typeof formulationData[key] === 'object') {
             for (const innerKey in formulationData[key]) {
@@ -1672,13 +1686,12 @@ const AddProductFormulation = (props: Props) => {
             }
         }
     }
-    
     const increment = total / count;
     for (const key in jsonData) {
       if (jsonData.hasOwnProperty(key)) {
         const item = jsonData[key];
         if (item.hasOwnProperty('weight')) {
-          item.weight = increment;
+          item.weight = increment
         }
       }
     }
@@ -2069,7 +2082,6 @@ const AddProductFormulation = (props: Props) => {
             </div>
             {isEdit ? (
               <>
-       
                 {calculate ? isEditTotalWeight == Math.round(+calculate) ? (
                   ''
                 ) : (
@@ -2905,9 +2917,10 @@ const AddProductFormulation = (props: Props) => {
                 <div >Total Weight: </div>
                 <input
                   className="form-control w-25"
-                  type="text"
+                  type="number"
                   id="calculate"
                   name="calculate"
+                  min="0"
                   value={calculate}
                   onChange={handleTotalWeightChange}
                 />
