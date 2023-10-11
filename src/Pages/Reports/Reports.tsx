@@ -230,8 +230,6 @@ const Reports = () => {
             <div className={`form-outer report-filter`}>
               <button className={`filter-icon ${!Object.keys(reportTypeListData).length ||(!reportTypeFilters.endDate && !reportTypeFilters.startDate) ? 'disable':''}`} onClick={handleFitlerButton}
                 disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
-
-             
             </div>
 
             <form id={'login-form'} role="form">
