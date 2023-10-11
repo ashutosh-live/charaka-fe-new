@@ -287,23 +287,7 @@ const Reports = () => {
                       </button>
 
                     </div>
-                    {reportTypeListData && reportTypeListData.rowList &&
-                      reportTypeListData.rowList.length > 0 &&
-                      (
-                        <div className="col-sm-3 text-end">
-                          <Link
-                            className="reportDownloadIcon"
-                            to="#"
-                            onClick={() => exportToExcel()}
-                          >
-                            <span>
-                              <img src={Images.DownloadIcon} width={'30px'} height={'30px'} className="imgFirst img-fluid" alt="" />
-                              <img src={Images.DownloadIconHover} width={'30px'} height={'30px'} className="imghover img-fluid" alt="" />
-                            </span>
-                            Download Report
-                          </Link>
-                        </div>
-                      )}
+                    
                   </div>
                 </div>
               </div>
@@ -363,7 +347,7 @@ const Reports = () => {
 
             {reportTypeListData && reportTypeListData.reportSlug &&
               (
-                <div className="subHeading">
+                <div className="subHeading d-flex justify-content-between align-items-center">
                   <h2>
                     {_.startCase(reportTypeListData.reportSlug)} ({' '}
                     {reportTypeListData.startDate &&
@@ -373,6 +357,23 @@ const Reports = () => {
                       format(+reportTypeListData.endDate, DEFAULT_REPORT_DATE_FORMAT)}
                     )
                   </h2>
+                  <div className=''>
+                    {reportTypeListData && reportTypeListData.rowList &&
+                        reportTypeListData.rowList.length > 0 &&
+                        (
+                            <Link
+                              className="reportDownloadIcon m-0"
+                              to="#"
+                              onClick={() => exportToExcel()}
+                            >
+                              <span>
+                                <img src={Images.DownloadIcon} width={'30px'} height={'30px'} className="imgFirst img-fluid" alt="" />
+                                <img src={Images.DownloadIconHover} width={'30px'} height={'30px'} className="imghover img-fluid" alt="" />
+                              </span>
+                              Download Report
+                            </Link>
+                        )}
+                  </div>
                 </div>
               )}
             {reportTypeListData && reportTypeListData.reportSlug === FORMULATION_REPORT &&

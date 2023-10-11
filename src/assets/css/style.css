@@ -7356,7 +7356,7 @@ button.filter-icon {
   border-radius: 50px;
   background: #5e8e22;
   color: #fff;
-  padding: 7px 19px;
+  padding: 10px 19px;
 }
 .date-picker-tags.active {
   display: flex;
@@ -7449,7 +7449,7 @@ button.filter-icon {
 .reportDownloadIcon {
   gap: 5px;
   color: #6a7587;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   letter-spacing: 0;
   line-height: 19px;
@@ -7457,6 +7457,7 @@ button.filter-icon {
   align-items: center;
   margin-top: 28px;
 }
+.reportDownloadIcon span{height:22px;width: 22px;}
 
 .reportDownloadIcon .imghover {
   display: none;
@@ -8274,6 +8275,12 @@ input[type=number]::-webkit-outer-spin-button {
   font-size: 14px;
   color: #aaa;
 }
+
+.action-btns{}
+
+
+
+
 @media screen and (max-width: 767px) {
   .inner-tabs 
   {flex-wrap: wrap;

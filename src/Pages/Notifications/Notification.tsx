@@ -48,31 +48,9 @@ const Notifications = () => {
       <div className="main-section">
             <div className="container-fluid">
             <div className="inner-section comparision-sec">
-                    
-            <div className='d-flex justify-content-between align-items-center'>
               <h2>Notifications</h2>
-              {/* <button className='disable_btn btn'><i className="fa-solid fa-check me-2"></i>Mark as Read</button> */}
-              <ul className='list-inline'>
-                <li className='list-inline-item'>
-                  {
-                    selectedIds.length > 0 ?
-                      <button className='btn mark_btn' onClick={handleMarkAsRead} ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
-                      :
-                      <button className='disable_btn btn' ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
-                  }
-                </li>
-                <li className='list-inline-item'>
-                  {
-                    notificationList.length > 0 ?
-                      <button className='btn mark_btn' onClick={toggleSelectAll}>{selectedIds.length === notificationList.length ? 'Unselect All' : 'Select All'}</button>
-                      :
-                      <button className='disable_btn btn' >Select All</button>
-
-
-                  }
-                </li>
-              </ul>
-            </div>
+              {/* <button className='disable_btn btn'><i className="fa-solid fa-check me-2"></i>Mark as Read</button> */}              
+           
                 <div className="">
                   <div className="row">
                       <div className="col-sm-12">
@@ -83,13 +61,12 @@ const Notifications = () => {
                                           id={"accordion-item-1"}
                                           selectedIds={selectedIds}
                                           notificationList={notificationList}
-                                          child_attributes={["Functional Information", "Physico Chemical and Mechanical Properties", "Organoleptic/Sensory Properties", "Nutrional Information Properties"]}
+                                    
                                           />
                                               <AccordionItem title={"ReadList"}
                                           hide={false}
                                           defaultOpen={false}
                                           id={"accordion-item-2"}
-                                          child_attributes={["Functional Information", "Physico Chemical and Mechanical Properties", "Organoleptic/Sensory Properties", "Nutrional Information Properties"]}
                                           />
                           </div>
                       </div>
@@ -107,14 +84,13 @@ const Notifications = () => {
 interface AccordionItemPropsInterface {
   setFunctionComponent: Function;
   title: string;
-  child_attributes: string[];
   active_function: string;
   id: string;
   hide?: boolean;
   defaultOpen?: boolean;
 }
 const AccordionItem = (props: AccordionItemPropsInterface) => {
-  const { hide, setFunctionComponent, title,selectedIds,notificationList, child_attributes, active_function, id, defaultOpen } = props;
+  const { hide, setFunctionComponent, title,selectedIds,notificationList, active_function, id, defaultOpen } = props;
   if (hide) return null;
   return (
       <div className="accordion-item">
@@ -127,12 +103,36 @@ const AccordionItem = (props: AccordionItemPropsInterface) => {
                   {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
               </button>
           </h2>
+          
           <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
               <div className="accordion-body">
                   <div className="table-responsive">
                   <div className="notify_seq">
               <div className="row">
+                <div className='col-md-12'>
+                  <div className='action-btns'>
+                    <ul className='list-inline'>
+                      <li className='list-inline-item'>
+                        {
+                          selectedIds?.length > 0 ?
+                            <button className='btn mark_btn' ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
+                            :
+                            <button className='disable_btn btn' ><i className="fa-solid fa-check me-2"></i>Mark as Read</button>
+                        }
+                      </li>
+                      <li className='list-inline-item'>
+                        {
+                          notificationList?.length > 0 ?
+                            <button className='btn mark_btn' >{selectedIds.length === notificationList.length ? 'Unselect All' : 'Select All'}</button>
+                            :
+                            <button className='disable_btn btn' >Select All</button>
+                        }
+                      </li>
+                    </ul>
+                  </div>
+                  <hr className='m-0'/>
+                </div>
                 {notificationList?.length > 0 ?
                   notificationList && notificationList.map((el) => {
                     const { id, created_at, created_by, notification_text, status, updated_at } = el
