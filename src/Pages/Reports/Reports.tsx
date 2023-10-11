@@ -231,54 +231,7 @@ const Reports = () => {
               <button className={`filter-icon ${!Object.keys(reportTypeListData).length ||(!reportTypeFilters.endDate && !reportTypeFilters.startDate) ? 'disable':''}`} onClick={handleFitlerButton}
                 disabled={!Object.keys(reportTypeListData).length}><i className="fa-solid fa-filter"></i>  Filter</button>
 
-                {
-                active ?
-                <div className={`date-picker-tags  report-filter-dropdown d-inline-block filterDropdown cursor-pointer ${active ? 'active' : ''}`} >
-                <div className={`row`}>
-                  <div className='col-sm-12 col-md-4'>
-                    <label className="form-label mb-0" htmlFor="test1">
-                      Product Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Enter Product Name"
-                      className={`form-control`}
-                      name="productName"
-                      required={true}
-                      maxLength={50}
-                      onChange={handleProductNameChange}
-                      value={reportFilters.productName}
-                    />
-                  </div>
-                  {
-                    reportTypeFilters.reportType == 'formulationResult' ?
-                      <div className='col-sm-12 col-md-4'>
-                        <label className='mb-0'>Product Category</label>
-                        <Select
-                          placeholder={'Select product category'}
-                          name="productCategoryId"
-                          options={productCategoryOptions}
-                          onChange={handleProductCategoryChange}
-                          value={
-                            reportFilters.productCategoryId
-                              ? productCategoryOptions.find((obj) => obj.value == reportFilters.productCategoryId)
-                              : null
-                          }
-                          className={`single-form-select wkSelect`}
-                        />
-                      </div> : ''
-                  }
-                  <div className='col-sm-4 col-md-4'>
-                    <div>
-                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId || !(reportTypeFilters.endDate && reportTypeFilters.startDate)}>Search</button>{' '}
-                    </div>
-                    <div>
-                      <button className="btn btn-primary" onClick={hadleClearReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Clear</button>
-                    </div>
-                  </div>
-                </div>
-              </div>:''
-              }
+             
             </div>
 
             <form id={'login-form'} role="form">
@@ -355,6 +308,59 @@ const Reports = () => {
                 </div>
               </div>
             </form>
+            <div className={`form-outer report-filter`}>
+
+
+                {
+                active ?
+                <div className={`date-picker-tags  report-filter-dropdown d-inline-block filterDropdown cursor-pointer ${active ? 'active' : ''}`} >
+                <div className={`row`}>
+                  <div className='col-sm-12 col-md-4'>
+                    <label className="form-label mb-0" htmlFor="test1">
+                      Product Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter Product Name"
+                      className={`form-control`}
+                      name="productName"
+                      required={true}
+                      maxLength={50}
+                      onChange={handleProductNameChange}
+                      value={reportFilters.productName}
+                    />
+                  </div>
+                  {
+                    reportTypeFilters.reportType == 'formulationResult' ?
+                      <div className='col-sm-12 col-md-4'>
+                        <label className='mb-0'>Product Category</label>
+                        <Select
+                          placeholder={'Select product category'}
+                          name="productCategoryId"
+                          options={productCategoryOptions}
+                          onChange={handleProductCategoryChange}
+                          value={
+                            reportFilters.productCategoryId
+                              ? productCategoryOptions.find((obj) => obj.value == reportFilters.productCategoryId)
+                              : null
+                          }
+                          className={`single-form-select wkSelect`}
+                        />
+                      </div> : ''
+                  }
+                  <div className='col-sm-4 col-md-4'>
+                    <div>
+                      <button className="btn btn-primary" onClick={handleSearchReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId || !(reportTypeFilters.endDate && reportTypeFilters.startDate)}>Search</button>{' '}
+                    </div>
+                    <div>
+                      <button className="btn btn-primary" onClick={hadleClearReport} disabled={!reportFilters.productName && !reportFilters.productCategoryId}>Clear</button>
+                    </div>
+                  </div>
+                </div>
+              </div>:''
+              }
+            </div>
+
             {reportTypeListData && reportTypeListData.reportSlug &&
               (
                 <div className="subHeading">

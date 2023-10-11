@@ -39,6 +39,7 @@ import {
   productPrimaryKPIID,
   getSensoryKpi,
 } from '../../slices/productKpis';
+import { FileUploader } from 'react-drag-drop-files';
 
 interface productStateType {
   image_files: File[];
@@ -1297,6 +1298,55 @@ export const AddProduct = () => {
                       />
                     </div>
                   </div>
+                  {/* <div className="col-sm-5 form-outline mb-4 position-relative">
+                  <label>Documents/Images</label>
+                            <div className="dragAndDrop w-100">
+                              <FileUploader
+                              
+                                name="file"
+                                multiple={true}
+                                className="form-control"
+                                id="formFile"
+                                types={[
+                                  'doc',
+                                  'docx',
+                                  'odt',
+                                  'pdf',
+                                  'rtf',
+                                  'txt',
+                                  'xls',
+                                  'xlsx',
+                                  'jpg',
+                                  'jpeg',
+                                  'png',
+                                  'webp',
+                                ]}
+                              >
+                                <label
+                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                  htmlFor="formFile"
+                                >
+                                  <img
+                                    className="dummy"
+                                    src={Images.DocumentCombo}
+                                    alt=""
+                                  />
+                                  <div>
+                                    <div className="mt-2">
+                                      Drag and drop documents or images
+                                    </div>
+                                    <div>
+                                      <span className="">
+                                        Extensions allowed are doc, docx, odt,
+                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png
+                                        and webp.
+                                      </span>
+                                    </div>
+                                  </div>
+                                </label>
+                              </FileUploader>
+                            </div>
+                          </div> */}
 
                   <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                     <button

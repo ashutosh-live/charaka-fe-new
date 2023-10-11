@@ -45,9 +45,10 @@ const Notifications = () => {
   };
   return (
     <>
-      <section className="main-section pb-0">
-        <div className="container-fluid">
-          <div className="inner-section notify_sec">
+      <div className="main-section">
+            <div className="container-fluid">
+            <div className="inner-section comparision-sec">
+                    
             <div className='d-flex justify-content-between align-items-center'>
               <h2>Notifications</h2>
               {/* <button className='disable_btn btn'><i className="fa-solid fa-check me-2"></i>Mark as Read</button> */}
@@ -72,9 +73,67 @@ const Notifications = () => {
                 </li>
               </ul>
             </div>
-            <div className="notify_seq">
+                <div className="">
+                  <div className="row">
+                      <div className="col-sm-12">
+                          <div className="accordion" id="accordionExample">
+                              <AccordionItem title={"UnreadList"}
+                                          hide={false}
+                                          defaultOpen={false}
+                                          id={"accordion-item-1"}
+                                          selectedIds={selectedIds}
+                                          notificationList={notificationList}
+                                          child_attributes={["Functional Information", "Physico Chemical and Mechanical Properties", "Organoleptic/Sensory Properties", "Nutrional Information Properties"]}
+                                          />
+                                              <AccordionItem title={"ReadList"}
+                                          hide={false}
+                                          defaultOpen={false}
+                                          id={"accordion-item-2"}
+                                          child_attributes={["Functional Information", "Physico Chemical and Mechanical Properties", "Organoleptic/Sensory Properties", "Nutrional Information Properties"]}
+                                          />
+                          </div>
+                      </div>
+                  </div>
+            </div>
+
+        </div>
+        </div>
+    </div>
+    </>
+  );
+};
+
+
+interface AccordionItemPropsInterface {
+  setFunctionComponent: Function;
+  title: string;
+  child_attributes: string[];
+  active_function: string;
+  id: string;
+  hide?: boolean;
+  defaultOpen?: boolean;
+}
+const AccordionItem = (props: AccordionItemPropsInterface) => {
+  const { hide, setFunctionComponent, title,selectedIds,notificationList, child_attributes, active_function, id, defaultOpen } = props;
+  if (hide) return null;
+  return (
+      <div className="accordion-item">
+          <h2 className="accordion-header" id="headingOne">
+              <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                      data-bs-toggle="collapse"
+                      data-bs-target={`#${id}`}
+                      aria-expanded="true"
+                      aria-controls={id}>
+                  {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+              </button>
+          </h2>
+          <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
+               aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+              <div className="accordion-body">
+                  <div className="table-responsive">
+                  <div className="notify_seq">
               <div className="row">
-                {notificationList.length > 0 ?
+                {notificationList?.length > 0 ?
                   notificationList && notificationList.map((el) => {
                     const { id, created_at, created_by, notification_text, status, updated_at } = el
                     return (
@@ -113,11 +172,12 @@ const Notifications = () => {
                 }
               </div>
             </div>
+                  </div>
+              </div>
           </div>
-        </div>
-      </section>
-    </>
-  );
-};
+      </div>
+  )
+}
+
 
 export default Notifications;

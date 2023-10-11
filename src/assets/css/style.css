@@ -7671,7 +7671,7 @@ border: none;
   position: sticky;
   top: 120px;
   margin-right: 5px;
-  flex: 0 0 200px;
+  flex: 0 0 225px;
 }
 
 .inner-section #v-pills-tabContent {
@@ -7697,7 +7697,11 @@ border: none;
   overflow: hidden;
   column-gap: 15px;
 }
-
+.inner-section #v-pills-tab.nav button.nav-link span 
+{
+  display: flex;
+  align-items: center;
+}
 /* .inner-section #v-pills-tab.nav button.nav-link span {
   white-space: nowrap;
   overflow: hidden;
@@ -7715,7 +7719,10 @@ border: none;
   right: -40px;
   transition: all 0.5s ease;
 }
-
+.inner-section #v-pills-tab.nav button.nav-link.active .formulation-count 
+{
+  color: #fff;
+}
 .inner-section #v-pills-tab.nav button.nav-link.active {
   background: #5e8e22;
   color: #fff;
@@ -8259,7 +8266,14 @@ input[type=number]::-webkit-outer-spin-button {
     appearance: none;
     margin: 0; 
 }
-
+.formulation-label{
+  width: auto !important;
+}
+.formulation-count {
+  margin-left: 4px;
+  font-size: 14px;
+  color: #aaa;
+}
 @media screen and (max-width: 767px) {
   .inner-tabs 
   {flex-wrap: wrap;

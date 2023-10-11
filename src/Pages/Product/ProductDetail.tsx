@@ -84,7 +84,9 @@ export const ProductDetail = () => {
   const productTeamMemberData = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
-
+  const productFormulationList = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
   const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
   const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
 
@@ -297,7 +299,7 @@ export const ProductDetail = () => {
                       type="button" role="tab"
                       aria-controls="v-pills-ingredients" aria-selected="true"
                       onClick={() => dispatch(setProductTabMenu(ID))}>
-                      <span>{LABEL}</span>
+                      <span>{LABEL} {productFormulationList && productFormulationList.length && ['All Formulations'].includes(LABEL) ?<div className='formulation-count'>({productFormulationList && productFormulationList.length})</div>:''}</span>
                       <img src={Images.ArrowWhiteSvg} alt="" />
                     </button>
                   )
