@@ -13,15 +13,20 @@ import {
   closeDialog,
   createSharedProducts,
   deleteProduct,
+  GetProductFormulations,
   openDialog,
+  formulationWorkflowStatus,
+  formulationWorkflowStatusInterface,
   startAnimation,
   stopAnimation,
   UserProductPhotosInterface,
 } from '../../slices';
-import { CONFIRMATION_BOX, SHARE_PRODUCT } from '../DialogComponents';
+import { CONFIRMATION_BOX, Formulation_Status, SHARE_PRODUCT } from '../DialogComponents';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { useEffect, useState } from 'react';
 import { DecodeEntities } from '../../helper'
+import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
+import { addNotification } from '../../slices/notifications';
 const sliderSetting = {
   slidesToShow: 1,
   slidesToScroll: 1,
@@ -54,6 +59,8 @@ const DefaultProductState: ProductDetailStateInterface = {
 interface ProductFormulation {
   formulationName: string;
   worksFlowStatus: string;
+  formulationId: number;
+  createdBy: number;
 }
 
 export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
@@ -71,13 +78,35 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const productFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
+  const productTeamMemberList = useAppSelector(
+    (state) => state.productTeamMembers.teamMemberData
+  );
+  const productTeamLeadId = useAppSelector(
+    (state) => state.productTeamMembers.productTeamLeadId
+  );
+
+  const userId = useAppSelector(
+    (state) => state.auth?.userDetails?.id);
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
 
+  const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
+
   useEffect(() => {
     setProductData();
   }, [productData]);
+
+
+  useEffect(()=>{
+   async function GetTeamMemberlist(){
+      await dispatch(getProductTeamMembersByProductId(productId));
+    }
+  if(location.pathname.includes('productFormulationLog'))
+  {
+    GetTeamMemberlist()
+  }
+  },[])
 
   const setProductData = () => {
     if (productData) {
@@ -206,7 +235,78 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const nextIndex = currentIndex + 1;
   const formulationData = (productFormulationList && productFormulationList.find(
     (item: any) => item.formulationId == currentFormulationId
-  )) as ProductFormulation | undefined
+  )) as ProductFormulation | undefined;
+ 
+  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number) => {
+    let disableButton = false;
+    if (!findTeamLeadStatus) {
+      if (
+        (['Draft', 'trial_complete'].includes(worksFlowStatus)) ||
+        (userId !== createdBy && worksFlowStatus !== 'Approved') ||
+        (userId === createdBy && worksFlowStatus === 'documentation_complete') ||
+        (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+      ) {
+        disableButton = true;
+      }
+    }
+    if(findTeamLeadStatus)
+     {
+      if(userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+      {
+        disableButton = true;
+      }
+     }
+
+    if (disableButton || worksFlowStatus === 'trial_complete') {
+      return;
+    }
+     const findTeamMemberIds=productTeamMemberList.map((el)=>el.user_id)
+    dispatch(
+      openDialog({
+        config: Formulation_Status,
+        options: {
+          findTeamLeadStatus,
+          user_id,
+          worksFlowStatus,
+          formulationCreatedBy: createdBy,
+          submit: async (data: formulationWorkflowStatusInterface) => {
+            try {
+             await dispatch(startAnimation());
+              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+                 const {status, data }= response
+                if (!!status) {
+                    dispatch(closeDialog());
+                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
+                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${product_formulation_id}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
+  
+                  if (data.workflow_status === 'Rejected') {
+                    await dispatch(addNotification(notificationMessage, [createdBy]));
+                  } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
+                    await dispatch(addNotification(notificationMessage, findTeamMemberIds));
+                  } else if (data.workflow_status === 'documentation_complete' ) {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='Draft')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }
+                
+                  await dispatch(GetProductFormulations(productId));
+                  await dispatch(stopAnimation());
+                }
+                if(!status)
+                {
+                   dispatch(closeDialog());
+                  await dispatch(stopAnimation());
+                }
+              }))
+            } catch (error) {
+              dispatch(stopAnimation());
+            }
+          }
+        },
+      })
+    );
+  }
 
   return (
     <>
@@ -261,8 +361,8 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
             </div>
             {
               !showButtons && location.pathname.includes('productFormulationLog') && formulationData && formulationData.worksFlowStatus?
-              <div className='col-md-6 col-sm-12'>
-              <div className='float-end'>
+              <div className='col-md-6 col-sm-12 cursor-pointer'>
+              <div className='float-end' onClick={()=>handleDraft(formulationData.formulationId,userId,formulationData.createdBy,formulationData.worksFlowStatus,productTeamLeadId)}>
                 {
                  formulationData?.worksFlowStatus?
                  <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''

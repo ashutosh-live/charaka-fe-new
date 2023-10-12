@@ -366,9 +366,6 @@ export const getProduct =
       dispatch(SaveProductIngredientData(response.data?.product_additives));
       dispatch(SetProductReplacementListData(response.data?.replacementData));
       dispatch(setReplacementGroupList(response.data?.replacementGroupList));
-      dispatch(
-        setProductFormulationList(response.data?.productFormulationList)
-      );
       dispatch(setDefaultReplacementGroupLog());
       dispatch(
         setProductAdditivePicklist(response.data?.productAdditivePicklist)
@@ -405,6 +402,7 @@ export const getProducts =
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
+     dispatch(setProductFormulationList([]))
       dispatch(
         ListProductsData({
           rows: response.data.rows,
