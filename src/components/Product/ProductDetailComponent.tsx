@@ -78,10 +78,13 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const productFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const [productTeamLeadId, setProductTeamLeadId] = useState<number>(0);
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
+  const productTeamLeadId = useAppSelector(
+    (state) => state.productTeamMembers.productTeamLeadId
+  );
+
   const userId = useAppSelector(
     (state) => state.auth?.userDetails?.id);
   const productCategories = useAppSelector(
@@ -94,19 +97,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     setProductData();
   }, [productData]);
 
-  useEffect(() => {
-    if (productTeamMemberList && productTeamMemberList.length) {
-      const data = [...productTeamMemberList];
-      // check for the lead
-      const leadIndex = data.findIndex(
-        (val: any) => val.team_member_role_id === productTeamMemberLeadRoleId
-      );
-      if (leadIndex !== -1) {
-        const [lead] = data.splice(leadIndex, 1);
-        setProductTeamLeadId(lead.user_id)
-      }
-    }
-  }, [productTeamMemberList])
+
   useEffect(()=>{
    async function GetTeamMemberlist(){
       await dispatch(getProductTeamMembersByProductId(productId));
