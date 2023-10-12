@@ -15,8 +15,8 @@ import {
   deleteProduct,
   GetProductFormulations,
   openDialog,
-  productWorkflowStatus,
-  productWrokflowStatus,
+  formulationWorkflowStatus,
+  formulationWorkflowStatusInterface,
   startAnimation,
   stopAnimation,
   UserProductPhotosInterface,
@@ -276,10 +276,10 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
-          submit: async (data: productWrokflowStatus) => {
+          submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
-              await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());

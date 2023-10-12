@@ -7671,9 +7671,18 @@ border: none;
   position: sticky;
   top: 120px;
   margin-right: 5px;
-  flex: 0 0 200px;
+  flex: 0 0 225px;
 }
 
+.inner-section #v-pills-tab.nav button.nav-link span 
+{
+  display: flex;
+  align-items: center;
+}
+.inner-section #v-pills-tab.nav button.nav-link.active .formulation-count 
+{
+  color: #fff;
+}
 .inner-section #v-pills-tabContent {
   padding: 0;
   width: calc(100% - 180px);
@@ -8258,6 +8267,14 @@ input[type=number]::-webkit-outer-spin-button {
     -moz-appearance: none;
     appearance: none;
     margin: 0; 
+}
+.formulation-label{
+  width: auto !important;
+}
+.formulation-count {
+  margin-left: 4px;
+  font-size: 14px;
+  color: #aaa;
 }
 
 @media screen and (max-width: 767px) {
