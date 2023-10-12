@@ -6,10 +6,29 @@ import * as NotificationServices from '../services/notifications';
 
 import { pushAlertMessage } from './alerts';
 
+export interface INotificationListInterface {
+    created_at : string;
+    created_by: number;
+    id: number;
+    notification_text: string;
+    status: number;
+    updated_at: string;
+    updated_by: number;
+    user_id: number;
+}
+
+export interface IntitalStateInterface {
+    notificationList: INotificationListInterface[];
+    unreadListData: INotificationListInterface[];
+    readListData: INotificationListInterface[];
+}
+
 
 // Define the initial state using that type
-const initialState = {
-    notificationList: []
+const initialState: IntitalStateInterface = {
+    notificationList: [] as INotificationListInterface[],
+    unreadListData: [] as INotificationListInterface[],
+    readListData: [] as INotificationListInterface[]
 };
 
 
@@ -20,13 +39,17 @@ export const notificationSlice = createSlice({
     reducers: {
         setNotificationList: (
             state,
-            action: PayloadAction<any>
+            action: PayloadAction<INotificationListInterface[]>
         ) => {
             if (action.payload && action.payload.length > 0) {
                 state.notificationList = action.payload
+                state.unreadListData = action.payload.filter(({status}) => status === 1);
+                state.readListData = action.payload.filter(({status}) => status === 0);
             }
             else {
-                state.notificationList = []
+                state.notificationList = [];
+                state.unreadListData = [];
+                state.readListData = [];
             }
         }
     },
