@@ -8070,7 +8070,7 @@ label {
 .notifyg_icon img{width: 20px;}
 .notify_text p{font-size: 18px;}
 .notify_seq {
-  max-height: calc(100vh - 311px);
+  max-height: calc(100vh - 348px);
   overflow: auto;
   overflow-x: hidden;
 }
@@ -8114,7 +8114,8 @@ label {
   padding: 5px 15px;
   color:#5f9022;
   font-weight: 700;
-  margin: 20px 0;}
+  margin: 20px 0;
+}
 
 .mark_btn:hover{
     background-color:#5f9022;
@@ -8122,9 +8123,10 @@ label {
   }
 
 .disable_btn,.disable_btn:hover{
-  padding: 5px 15px;
   border-radius:30px;
+  padding: 5px 15px;
   font-weight: 700;
+  margin: 20px 0;
   background-color: #dfdfdf;
   color: #a3a3a3;
   cursor:  not-allowed;
