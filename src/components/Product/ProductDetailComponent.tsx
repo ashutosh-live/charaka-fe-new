@@ -59,6 +59,8 @@ const DefaultProductState: ProductDetailStateInterface = {
 interface ProductFormulation {
   formulationName: string;
   worksFlowStatus: string;
+  formulationId: number;
+  createdBy: number;
 }
 
 export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
