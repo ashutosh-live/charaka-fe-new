@@ -22,8 +22,11 @@ import {
   updateProduct,
   UpdateProductInterface,
   UserProductPhotosInterface,
+  UserProductDocumentsInterface,
   setProductTabMenu,
   setProductFormulationsTabMenu,
+  DeleteProductDocument,
+  AddProductDocuments,
 } from '../../slices';
 import * as Images from '../../assets/images';
 import {
@@ -63,6 +66,8 @@ import {
   getSensoryKpi,
   deleteProductKPI
 } from '../../slices/productKpis';
+import { FileUploader } from "react-drag-drop-files";
+import { UploadedDocumentView } from './ProductFormulationLogs';
 
 interface DefaultImageInterface {
   type: string;
@@ -83,6 +88,10 @@ interface productDataInterfaceType {
 interface productStateType extends productDataInterfaceType {
   existingImagesDeletedIds: number[];
   image_files_error: string;
+  document_files: File[];
+  existing_documents: any[];
+  existing_document_deleted_ids: number[];
+  document_files_error: string;
   product_name_error: string;
   product_category_id_error: string;
   food_category_id_error: string;
@@ -146,6 +155,10 @@ export const EditProduct = () => {
     existing_images: [],
     existingImagesDeletedIds: [],
     image_files_error: '',
+    document_files: [],
+    existing_documents: [],
+    existing_document_deleted_ids: [],
+    document_files_error: '',
     product_name: '',
     product_name_error: '',
     product_category_id: '',
@@ -172,6 +185,7 @@ export const EditProduct = () => {
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
+
   const foodCategories = useAppSelector((state) => state.foodCategories.data);
   const productCategoryOptions = GetCategoryOption(productCategories);
   const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
@@ -440,9 +454,11 @@ export const EditProduct = () => {
       food_category_id,
       description,
       product_photos,
+      product_files,
       is_test,
     } = productData;
     const existing_images = [] as UserProductPhotosInterface[];
+    const existing_documents = [] as UserProductDocumentsInterface[];
     let defaultId = undefined as number | undefined;
     product_photos &&
       _.map(product_photos, (data) => {
@@ -451,6 +467,13 @@ export const EditProduct = () => {
           defaultId = data.id;
         }
       });
+      product_files &&
+    _.map(product_files, (data) => {
+      existing_documents.push({
+        ...data,
+        file: `${process.env.S3_BASE_URL}/products/Documents/${data.user_product_id}/${data.file_path}`,
+      });
+    });
     return {
       product_name: DecodeEntities(product_name),
       product_category_id: product_category_id,
@@ -460,6 +483,8 @@ export const EditProduct = () => {
       defaultImage: { type: 'existing', id: defaultId },
       defaultImageId: defaultId,
       image_files: [],
+      existing_documents: existing_documents,
+      document_files: [],
       is_test: !!is_test,
     };
   };
@@ -501,6 +526,75 @@ export const EditProduct = () => {
       }
     }
     event.target.files = null;
+  };
+
+  const uploadDocument = (files: any) => {
+    // const { files } = event.target;
+    if (files) {
+      const fileData = _.map(files, (file) => file);
+      const fixSizeExceeded = fileData.find((data) => data.size > 100 * 1024000);
+      if (fixSizeExceeded) {
+        dispatch(
+          pushAlertMessage({
+            message: 'documentUpload.exceedSizeLimit20mb',
+            type: 'error',
+          })
+        );
+        return;
+      }
+      if ([...state.document_files, ...fileData].length > 10) {
+        const remainingCount = 10 - state.document_files.length;
+        const remainingFiles = fileData.filter(
+          (data, index) => index < remainingCount
+        );
+        dispatch(
+          pushAlertMessage({ message: 'documentUpload.limit10', type: 'error' })
+        );
+        setState((prevState) => ({
+          ...prevState,
+          document_files: [...prevState.document_files, ...remainingFiles],
+          document_files_error: '',
+        }));
+      } else {
+        setState((prevState) => ({
+          ...prevState,
+          document_files: [...prevState.document_files, ...fileData],
+          document_files_error: '',
+        }));
+      }
+    }
+    // event.target.files = null;
+  };
+
+  const removeFile = (fileId: any, newDocument: boolean) => {
+    setState((prevState) => ({
+      ...prevState,
+      document_files: prevState.document_files.filter((document_file, fileIndex)=>fileIndex !== fileId),
+      document_files_error: '',
+    }));
+    if (newDocument) {
+      const newDocuments = [
+        ...state.document_files
+          .slice(0, fileId)
+          .concat(...state.document_files.slice(fileId + 1)),
+      ];
+      setState((prevState) => ({
+        ...prevState,
+        document_files: newDocuments,
+        documentsError: '',
+      }));
+    } else {
+      const existingDocuments = [
+        ...state.existing_documents
+          .slice(0, fileId)
+          .concat(...state.existing_documents.slice(fileId + 1)),
+      ];
+      setState((prevState) => ({
+        ...prevState,
+        existing_documents: existingDocuments,
+        existing_document_deleted_ids: [...state.existing_document_deleted_ids, fileId],
+      }));
+    }
   };
 
   const addTeamMember = () => {
@@ -1009,7 +1103,8 @@ export const EditProduct = () => {
       await setState((prevState) => ({ ...prevState, updateLoader: false }));
     }
   
-    if (ImageDataChanged || ProductDataChanged || DefaultImageChanged) {
+    if (ImageDataChanged || ProductDataChanged || DefaultImageChanged
+       || state.document_files.length || state.existing_document_deleted_ids.length) {
       if (DefaultImageChanged) {
         startLoading();
         const onlyDefaultImageChanged = !(
@@ -1107,6 +1202,57 @@ export const EditProduct = () => {
           )
         );
       }
+
+      const newly_uploaded_documents = [] as UserProductDocumentsInterface[];
+      let existing_uploaded_documents = state.existing_documents;
+      if (state.document_files.length) {
+        startLoading();
+        const productDocFormData = new FormData();
+        _.map(state.document_files, async (documentFile: File, index: number) => {
+          productDocFormData.append(`documents${index + 1}`, documentFile);
+        });
+        await dispatch(
+          AddProductDocuments({
+            id: productId,
+            documentParams: productDocFormData,
+          }, false, (productDocResponse: any) => {
+            _.map(productDocResponse.data, (data) => {
+              newly_uploaded_documents.push({
+                ...data,
+                file: `${process.env.S3_BASE_URL}/products/Documents/${data.user_product_id}/${data.file_path}`,
+              });
+            });
+            existing_uploaded_documents = existing_uploaded_documents.concat(newly_uploaded_documents);
+            stopLoading();
+          })
+        );
+      }
+
+      if (state.existing_document_deleted_ids.length) {
+        startLoading();
+        await dispatch(
+          DeleteProductDocument({
+            product_id: productId,
+            document_ids: state.existing_document_deleted_ids,
+          }, false, (productDocResponse: any) => {
+            stopLoading();
+          })
+        );
+      }
+
+      if (newly_uploaded_documents.length || state.existing_document_deleted_ids.length) {
+        setState((prevState)=>{
+          return {
+            ...prevState,
+            existing_documents: existing_uploaded_documents,
+            document_files: [],
+            // existing_document_deleted_ids: [],
+          }
+        });
+        navigateToProduct(redirectTo, true);
+        stopLoading();
+      }
+
       stopLoading();
     } else {
       const arr = teamMembers.map(member => [member.roleId, member.userId.map(user => user.value)]);
@@ -2000,6 +2146,67 @@ export const EditProduct = () => {
                       />
                     </div>
                   </div>
+
+                  <div className="row docS">
+                    {(state.document_files.length > 0 || state.existing_documents.length > 0) && (
+                        <div className="col-sm-7">
+                            <label htmlFor="Documents">Documents</label>
+
+                            <UploadedDocumentView
+                                existingDocuments={state.existing_documents}
+                                newDocuments={state.document_files}
+                                disabled={state.loading}
+                                deletedIds={state.existing_document_deleted_ids}
+                                removeDocument={removeFile}
+                            />
+
+                        </div>
+                    )}
+                   { <div className="col-sm-5 form-outline mb-4 position-relative">
+                            <label>Documents</label>
+                            <div className="dragAndDrop w-100">
+                              <FileUploader
+                              handleChange={uploadDocument}
+                                name="file"
+                                multiple={true}
+                                className="form-control"
+                                id="formFile"
+                                types={[
+                                  'doc',
+                                  'docx',
+                                  'odt',
+                                  'pdf',
+                                  'rtf',
+                                  'txt',
+                                  'xls',
+                                  'xlsx',
+                                ]}
+                              >
+                                <label
+                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                  htmlFor="formFile"
+                                >
+                                  <img
+                                    className="dummy"
+                                    src={Images.DocumentCombo}
+                                    alt=""
+                                  />
+                                  <div>
+                                    <div className="mt-2">
+                                      Drag and drop documents.
+                                    </div>
+                                    <div>
+                                      <span className="">
+                                        Extensions allowed are doc, docx, odt,
+                                        pdf, rtf, txt, xls and xlsx.
+                                      </span>
+                                    </div>
+                                  </div>
+                                </label>
+                              </FileUploader>
+                            </div>
+                          </div> }
+                          </div>
 
                   <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                     <button

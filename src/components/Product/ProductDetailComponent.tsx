@@ -20,6 +20,7 @@ import {
   startAnimation,
   stopAnimation,
   UserProductPhotosInterface,
+  UserProductDocumentsInterface,
 } from '../../slices';
 import { CONFIRMATION_BOX, Formulation_Status, SHARE_PRODUCT } from '../DialogComponents';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -46,6 +47,7 @@ interface ProductDetailStateInterface {
   productCategory: string;
   productDescription: string;
   images: UserProductPhotosInterface[];
+  documents: UserProductDocumentsInterface[];
   userProductId: number;
 }
 
@@ -54,6 +56,7 @@ const DefaultProductState: ProductDetailStateInterface = {
   productCategory: '',
   productDescription: '',
   images: [],
+  documents: [],
   userProductId: -1,
 };
 interface ProductFormulation {
@@ -115,6 +118,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         product_category_id,
         description,
         product_photos,
+        product_files,
         user_id,
       } = productData;
       let images = [] as UserProductPhotosInterface[];
@@ -122,6 +126,11 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         _.map(product_photos, (data, index: number) => {
           images.push(data);
         });
+      let documents = [] as UserProductDocumentsInterface[];
+        product_files &&
+          _.map(product_files, (data, index: number) => {
+            documents.push(data);
+          });
       setState((prevState) => ({
         ...prevState,
         productName: product_name,
@@ -131,6 +140,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
         ),
         productDescription: description,
         images: images,
+        documents: documents,
         userProductId: user_id,
       }));
     } else {
@@ -140,6 +150,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
 
   const {
     images,
+    documents,
     productName,
     productCategory,
     productDescription,

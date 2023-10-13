@@ -181,7 +181,10 @@ export const UploadedDocFile = (props: any) => {
                <>
                {
                 type === 'existing' ?
-                <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
+                // <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
+                <a  href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file 
+                : process.env.S3_BASE_URL + '/productFormulationLog/files/' + 
+                image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
                 target="_blank">
               <img
                 src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
@@ -273,7 +276,10 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
             }
             return (
               <UploadedDocFile
-                onDelete={() => removeDocument(file.id)}
+                onDelete={(e: any) => {
+                  e.preventDefault();
+                  removeDocument(file.id)
+                }}
                 fileName={file.file}
                 image={file}
                 type={'existing'}
@@ -287,7 +293,10 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
           newDocuments.length > 0 &&
           newDocuments.map((file: File, key: number) => (
             <UploadedDocFile
-              onDelete={() => removeDocument(key, true)}
+              onDelete={(e: any) => {
+                e.preventDefault();
+                removeDocument(key, true);
+              }}
               fileName={file.name}
               type={'new'}
               image={file}
