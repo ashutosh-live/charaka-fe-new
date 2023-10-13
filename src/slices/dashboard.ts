@@ -9,6 +9,7 @@ import {
   SharedProductInterface,
   AdditiveInterface,
   PlantInterface,
+  setProductFormulationList,
 } from './';
 
 interface ProductState {
@@ -97,6 +98,7 @@ export const getProductData = (isAdmin: boolean) => async (dispatch: AppDispatch
   if (!response.status) {
     dispatch(pushAlertMessage({ type: 'error', message: response.message }));
   } else {
+    dispatch(setProductFormulationList([]))
     dispatch(saveDashboardProductData({ products: response.data.rows }));
   }
 };
