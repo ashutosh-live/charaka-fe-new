@@ -536,7 +536,7 @@ export const EditProduct = () => {
       if (fixSizeExceeded) {
         dispatch(
           pushAlertMessage({
-            message: 'documentUpload.exceedSizeLimit20mb',
+            message: 'documentUpload.exceedSizeLimit100mb',
             type: 'error',
           })
         );

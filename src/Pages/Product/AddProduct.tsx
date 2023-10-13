@@ -230,7 +230,7 @@ export const AddProduct = () => {
       if (fixSizeExceeded) {
         dispatch(
           pushAlertMessage({
-            message: 'documentUpload.exceedSizeLimit20mb',
+            message: 'documentUpload.exceedSizeLimit100mb',
             type: 'error',
           })
         );
@@ -257,7 +257,7 @@ export const AddProduct = () => {
         }));
       }
     }
-    // event.target.files = null;
+    //event.target.files = null;
   };
 
   const removeFile = (fileId: any) => {
@@ -660,16 +660,20 @@ export const AddProduct = () => {
                       id: response.data.id,
                       documentParams: productDocFormData,
                     }, false, (productDocResponse: any) => {
-                      console.log(productDocResponse);
                     })
                   );
                 }
 
-                await dispatch(
-                  createKPI(kpiData, (status, kpiResponse) => {
-                    navigate(`/uploadLabel/${encryptId}`);
-                  })
-                );
+                if(kpiIds.length)
+                {
+                 await dispatch(
+                   createKPI(kpiData, (status, kpiResponse) => {
+                     navigate(`/uploadLabel/${encryptId}`);
+                   })
+                 );
+                }else{
+                 navigate(`/uploadLabel/${encryptId}`)
+                }
               })
             );
           }
