@@ -25,6 +25,17 @@ export interface UserProductPhotosInterface {
   default_image: boolean;
 }
 
+export interface UserProductDocumentsInterface {
+  id: number;
+  user_product_id: number;
+  file_path: string;
+  file: string;
+  created_at: string;
+  updated_at: string | null;
+  created_by?: number;
+  updated_by?: number;
+}
+
 export interface ProductInterface {
   id: number;
   product_name: string;
@@ -36,6 +47,7 @@ export interface ProductInterface {
   created_at: string;
   label_image_path: null | string;
   product_photos: UserProductPhotosInterface[];
+  product_files: UserProductDocumentsInterface[];
   product_users?: UserDetailsInterface;
 }
 
@@ -165,12 +177,21 @@ export interface DeleteProductImagesPayload {
   image_ids: number[];
 }
 
+export interface DeleteProductDocumentsPayload {
+  product_id: number;
+  document_ids: number[];
+}
+
 export interface AddProductImagePayload extends ProductIdPayload {
   imageParams: FormData;
 }
 
 export interface ProductDefaultImagePayload {
   image_id: number | undefined | string;
+}
+
+export interface AddProductDocumentPayload extends ProductIdPayload {
+  documentParams: FormData;
 }
 
 interface NewProductPayload {
@@ -759,5 +780,40 @@ export const UpdateProductFormulation =
     callback && callback(response);
   };
 
+  export const DeleteProductDocument =
+  (
+    payload: DeleteProductDocumentsPayload,
+    successMessage?: boolean,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.DeleteProductDocument(payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else if (successMessage) {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
+
+export const AddProductDocuments =
+  (
+    payload: AddProductDocumentPayload,
+    successMessage?: boolean,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.AddProductDocuments(payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else if (successMessage) {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+    callback && callback(response);
+  };
 
 export default productSlice.reducer;

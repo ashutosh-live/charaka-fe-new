@@ -5,6 +5,8 @@ import {
   ProductDefaultImagePayload,
   ProductIdPayload,
   UpdateProductInterface,
+  DeleteProductDocumentsPayload,
+  AddProductDocumentPayload
 } from '../slices';
 import { ReturnData, ReturnError, ReturnSuccess } from './index';
 
@@ -388,6 +390,25 @@ export const sensoryEvaluationKpi = () => {
 
 export const deleteProductKPI = (ids: number[]) => {
   return API.delete('/products/delete-product-kpi', {kpisIds: ids})
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const DeleteProductDocument = async (
+  payload: DeleteProductDocumentsPayload
+) => {
+  return API.delete(`/products/product-documents`, payload)
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+
+export const AddProductDocuments = async ({
+  id,
+  documentParams,
+}: AddProductDocumentPayload) => {
+  return API.post(`/products/add-document/${id}`, documentParams)
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);

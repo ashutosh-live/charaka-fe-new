@@ -9,6 +9,7 @@ import _ from 'lodash';
 import Switch from 'react-switch';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
+  AddProductDocuments,
   createProduct,
   getProductCategories,
   pushAlertMessage,
@@ -39,10 +40,14 @@ import {
   productPrimaryKPIID,
   getSensoryKpi,
 } from '../../slices/productKpis';
+import { FileUploader } from "react-drag-drop-files";
+import { UploadedDocumentView } from './ProductFormulationLogs';
 
 interface productStateType {
   image_files: File[];
   image_files_error: string;
+  document_files: File[];
+  document_files_error: string;
   product_name: string;
   product_name_error: string;
   product_category_id: string;
@@ -86,6 +91,8 @@ export const AddProduct = () => {
     image_files: [],
     defaultImage: 0,
     image_files_error: '',
+    document_files: [],
+    document_files_error: '',
     product_name: '',
     product_name_error: '',
     product_category_id: '',
@@ -213,6 +220,52 @@ export const AddProduct = () => {
       }
     }
     event.target.files = null;
+  };
+
+  const uploadDocument = (files: any) => {
+    // const { files } = event.target;
+    if (files) {
+      const fileData = _.map(files, (file) => file);
+      const fixSizeExceeded = fileData.find((data) => data.size > 100 * 1024000);
+      if (fixSizeExceeded) {
+        dispatch(
+          pushAlertMessage({
+            message: 'documentUpload.exceedSizeLimit100mb',
+            type: 'error',
+          })
+        );
+        return;
+      }
+      if ([...state.document_files, ...fileData].length > 10) {
+        const remainingCount = 10 - state.document_files.length;
+        const remainingFiles = fileData.filter(
+          (data, index) => index < remainingCount
+        );
+        dispatch(
+          pushAlertMessage({ message: 'documentUpload.limit10', type: 'error' })
+        );
+        setState((prevState) => ({
+          ...prevState,
+          document_files: [...prevState.document_files, ...remainingFiles],
+          document_files_error: '',
+        }));
+      } else {
+        setState((prevState) => ({
+          ...prevState,
+          document_files: [...prevState.document_files, ...fileData],
+          document_files_error: '',
+        }));
+      }
+    }
+    //event.target.files = null;
+  };
+
+  const removeFile = (fileId: any) => {
+    setState((prevState) => ({
+      ...prevState,
+      document_files: prevState.document_files.filter((document_file, fileIndex)=>fileIndex !== fileId),
+      document_files_error: '',
+    }));
   };
 
   const addTeamMember = () => {
@@ -502,6 +555,7 @@ export const AddProduct = () => {
         food_category_id,
         product_description,
         is_test,
+        document_files,
       } = state;
       const formData = new FormData();
       formData.append('product_name', product_name.trim());
@@ -596,11 +650,30 @@ export const AddProduct = () => {
                   );
                 }
 
-                await dispatch(
-                  createKPI(kpiData, (status, kpiResponse) => {
-                    navigate(`/uploadLabel/${encryptId}`);
-                  })
-                );
+                if (document_files.length) {
+                  const productDocFormData = new FormData();
+                  _.map(document_files, async (documentFile: File, index: number) => {
+                    productDocFormData.append(`documents${index + 1}`, documentFile);
+                  });
+                  await dispatch(
+                    AddProductDocuments({
+                      id: response.data.id,
+                      documentParams: productDocFormData,
+                    }, false, (productDocResponse: any) => {
+                    })
+                  );
+                }
+
+                if(kpiIds.length)
+                {
+                 await dispatch(
+                   createKPI(kpiData, (status, kpiResponse) => {
+                     navigate(`/uploadLabel/${encryptId}`);
+                   })
+                 );
+                }else{
+                 navigate(`/uploadLabel/${encryptId}`)
+                }
               })
             );
           }
@@ -1298,6 +1371,66 @@ export const AddProduct = () => {
                     </div>
                   </div>
 
+                  <div className="row docS">
+                    {state.document_files.length > 0 && (
+                        <div className="col-sm-7">
+                            <label htmlFor="Documents">Documents</label>
+
+                            <UploadedDocumentView
+                                existingDocuments={[]}
+                                newDocuments={state.document_files}
+                                disabled={state.loading}
+                                // deletedIds={state.existingDocumentDeletedIds}
+                                removeDocument={removeFile}
+                            />
+
+                        </div>
+                    )}
+                   { <div className="col-sm-5 form-outline mb-4 position-relative">
+                            <label>Documents</label>
+                            <div className="dragAndDrop w-100">
+                              <FileUploader
+                              handleChange={uploadDocument}
+                                name="file"
+                                multiple={true}
+                                className="form-control"
+                                id="formFile"
+                                types={[
+                                  'doc',
+                                  'docx',
+                                  'odt',
+                                  'pdf',
+                                  'rtf',
+                                  'txt',
+                                  'xls',
+                                  'xlsx',
+                                ]}
+                              >
+                                <label
+                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                                  htmlFor="formFile"
+                                >
+                                  <img
+                                    className="dummy"
+                                    src={Images.DocumentCombo}
+                                    alt=""
+                                  />
+                                  <div>
+                                    <div className="mt-2">
+                                      Drag and drop documents.
+                                    </div>
+                                    <div>
+                                      <span className="">
+                                        Extensions allowed are doc, docx, odt,
+                                        pdf, rtf, txt, xls and xlsx.
+                                      </span>
+                                    </div>
+                                  </div>
+                                </label>
+                              </FileUploader>
+                            </div>
+                          </div> }
+                          </div>
                   <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                     <button
                       className="btn-primary"
