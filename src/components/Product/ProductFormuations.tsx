@@ -307,6 +307,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           currentEditGroup: editGroup,
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
+          productAdditve: filterAdditives,
         },
       })
     );
