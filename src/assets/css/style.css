@@ -7449,13 +7449,17 @@ button.filter-icon {
 .reportDownloadIcon {
   gap: 5px;
   color: #6a7587;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   letter-spacing: 0;
   line-height: 19px;
   display: inline-flex;
   align-items: center;
   margin-top: 28px;
+}
+.reportDownloadIcon span{
+  height:22px;
+  width: 22px;
 }
 
 .reportDownloadIcon .imghover {
@@ -7465,6 +7469,9 @@ button.filter-icon {
   display: none;
 }
 .reportDownloadIcon:hover .imghover {
+  display: block;
+}
+.reportDownloadIcon img {
   display: block;
 }
 .react-datepicker__day--keyboard-selected:hover,
@@ -8224,9 +8231,9 @@ button.btn.inactive.comparebutton {
 }
 
 .report-filter-dropdown{
-  background-color: #eee;
-  padding: 10px;
-  border-radius: 10px;
+  /* background-color: #eee; */
+  /* padding: 10px; */
+  /* border-radius: 10px; */
 }
 
 button.filter-icon.disable{

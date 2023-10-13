@@ -137,15 +137,12 @@ export const PrivateLayout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
-  useEffect(() => {
-    async function getNotificationData() {
-      await dispatch(startAnimation())
-      await dispatch(getNotificationList())
-      await dispatch(stopAnimation())
-
-    }
-    getNotificationData()
-  }, [])
+  // useEffect(() => {
+  //   async function getNotificationData() {
+  //     await dispatch(getNotificationList())
+  //   }
+  //   getNotificationData()
+  // }, [])
 
   const dispatchNotificationList = () => {
     dispatch(getNotificationList());

@@ -378,6 +378,7 @@ export const getProduct =
         callBack();
       }
     } else {
+      dispatch(setProductFormulationList([]));
       dispatch(setProductData({ product: response.data }));
       dispatch(
         setProductCommentData({
