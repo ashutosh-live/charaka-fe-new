@@ -1217,7 +1217,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 100) {
+    if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
@@ -1310,12 +1310,12 @@ const AddProductFormulation = (props: Props) => {
           });
         }
       );
-      if (totalPercentage <= 0 || totalPercentage > 100) {
+      if (totalPercentage <= 0 || Math.floor(totalPercentage) > 100) {
         dispatch(
           pushAlertMessage({
             type: 'error',
             message:
-              'Total percentage should be greater than 0 and less than or equal to 100. total percentage is  ' +
+              'Total percentage should be greater than 0 and less than or equal to 100. Total percentage is  ' +
               totalPercentage,
           })
         );
