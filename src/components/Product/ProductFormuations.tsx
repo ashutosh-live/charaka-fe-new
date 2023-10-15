@@ -20,12 +20,12 @@ import {
   UpdateProductFormulation,
   CreateBaseProductFormulation,
   AddDuplicateProductFormulation,
-  productWorkflowStatus,
+  formulationWorkflowStatus,
   startAnimation,
   stopAnimation,
   getProductFormulationFilter,
   pushAlertMessage,
-  productWrokflowStatus
+  formulationWorkflowStatusInterface
 } from '../../slices';
 import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -436,10 +436,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
-          submit: async (data: productWrokflowStatus) => {
+          submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
-              await dispatch(productWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());

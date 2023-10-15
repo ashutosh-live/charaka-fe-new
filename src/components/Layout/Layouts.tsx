@@ -103,7 +103,7 @@ export const PrivateLayout = () => {
     (state) => state.chat
   );
 
-  const { notificationList } = useAppSelector(
+  const { unreadListData } = useAppSelector(
     (state) => state.notifications
   );
 
@@ -137,15 +137,27 @@ export const PrivateLayout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
-  useEffect(() => {
-    async function getNotificationData() {
-      await dispatch(startAnimation())
-      await dispatch(getNotificationList())
-      await dispatch(stopAnimation())
+  // useEffect(() => {
+  //   async function getNotificationData() {
+  //     await dispatch(getNotificationList())
+  //   }
+  //   getNotificationData()
+  // }, [])
 
-    }
-    getNotificationData()
-  }, [])
+  const dispatchNotificationList = () => {
+    dispatch(getNotificationList());
+  };
+
+  useEffect(() => {
+    // Dispatch the action immediately when the component mounts
+    dispatchNotificationList();
+
+    // Set up an interval to dispatch the action every 30 seconds
+    const intervalId = setInterval(dispatchNotificationList, 30000);
+
+    // Clean up the interval when the component unmounts
+    return () => clearInterval(intervalId);
+  }, [dispatch]);
 
   useEffect(() => {
     if (user) {
@@ -308,7 +320,7 @@ export const PrivateLayout = () => {
                   </li>
                   <li>
                     <Link className="dropdown-item" to={'/notifications'}>
-                      Notifications {notificationList.filter((item:any) => item.status === 1).length>0?<b className="text-danger m-lg-1">*</b> :''}
+                      Notifications {unreadListData && unreadListData.length > 0 ? <b className="text-danger m-lg-1">*</b> : ''}
                     </Link>
                   </li>
                   <li>

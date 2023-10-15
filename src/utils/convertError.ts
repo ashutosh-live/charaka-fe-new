@@ -43,8 +43,10 @@ const errors = {
     'Image must not exceed size limit of more than 20MB',
   'documentUpload.exceedSizeLimit10mb':
     'Document must not exceed size limit of more than 10MB',
-    'documentUpload.exceedSizeLimit400mb':
+  'documentUpload.exceedSizeLimit400mb':
     'Video must not exceed size limit of more than 400MB',
+  'documentUpload.exceedSizeLimit100mb':
+    'Document must not exceed size limit of more than 100MB',
   'uploadFile.limit.files10.size20mb':
     'Up to 10 files are allowed to be uploaded with a maximum size of 20 MB per file. Extensions allowed are .png, .jpeg and .webp.',
   'profileImage.requirement':

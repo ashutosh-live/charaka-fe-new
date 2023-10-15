@@ -81,13 +81,16 @@ export const ProductDetail = () => {
   const { projectSettings } = useAppSelector(
     (state) => state.projectSettings
   );
+  const productFormulationList = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
   const productTeamMemberData = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
 
   const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
   const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
-
+  
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -98,10 +101,12 @@ export const ProductDetail = () => {
         await handleProductDetailsAction("selectedReplacements");
       } else if (activeProductTabMenu === 'replacement-groups') {
         await handleReplacementGroupsAction();
-      } else if (activeProductTabMenu === 'product-formulations') {
-        await handleProductFormulationsAction();
       } else if (activeProductTabMenu === 'compared-formulations') {
         await handleComparedFormulationsAction();
+      }
+      if (activeProductTabMenu === 'product-formulations' && (productFormulationList && productFormulationList.length === 0)) {
+        await handleProductDetailsAction("");
+
       }
       await dispatch(stopAnimation());
     }
@@ -111,10 +116,13 @@ export const ProductDetail = () => {
 
   async function handleProductDetailsAction(type: string) {
     await dispatch(getProduct(productId, () => navigate('/', { replace: true })));
-    if (["ingredients"].includes(type))
+    if (["ingredients"].includes(type)) {
       await dispatch(getProductTeamMembersByProductId(productId));
+    }
+    if (productFormulationList && productFormulationList.length === 0) {
+      await handleProductFormulationsAction();
+    }
   }
-
 
   async function handleReplacementGroupsAction() {
     await handleProductDetailsAction("");
@@ -122,7 +130,6 @@ export const ProductDetail = () => {
   }
 
   async function handleProductFormulationsAction() {
-    await handleProductDetailsAction("");
     await dispatch(GetProductFormulations(productId, {}, () => navigate('/', { replace: true })));
     await dispatch(GetPlantReplacementGroups(productId));
     await dispatch(getKPIByProductId(productId));
@@ -228,10 +235,10 @@ export const ProductDetail = () => {
     );
   };
 
-  const viewComparedFormulations=async(comparedId:number,ids:any,parameters:any)=>{
-   const formualtionIds = ids.split(',').map(Number);
-   const formulationParameter = parameters.split(',')
-   navigate(`/viewComparedFormulation/${comparedId}`,{ state: {productId:productId, formulation :formualtionIds,formulationParameter} })
+  const viewComparedFormulations = async (comparedId: number, ids: any, parameters: any) => {
+    const formualtionIds = ids.split(',').map(Number);
+    const formulationParameter = parameters.split(',')
+    navigate(`/viewComparedFormulation/${comparedId}`, { state: { productId: productId, formulation: formualtionIds, formulationParameter } })
 
   }
 
@@ -297,7 +304,7 @@ export const ProductDetail = () => {
                       type="button" role="tab"
                       aria-controls="v-pills-ingredients" aria-selected="true"
                       onClick={() => dispatch(setProductTabMenu(ID))}>
-                      <span>{LABEL}</span>
+                     <span>{LABEL} {['All Formulations'].includes(LABEL) ? productFormulationList && productFormulationList.length > 0 && ['All Formulations'].includes(LABEL) ? <div className='formulation-count'>({productFormulationList && productFormulationList.length})</div> : <div className='formulation-count'>({productFormulationList && productFormulationList.length})</div> : ''}</span>
                       <img src={Images.ArrowWhiteSvg} alt="" />
                     </button>
                   )
