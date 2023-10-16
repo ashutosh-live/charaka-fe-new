@@ -415,8 +415,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     );
   };
 
-  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number,grp:FormulationInterface) => {
-     
+  const handleDraft = (user_id: number | undefined,productTeamLeadId:number,grp:FormulationInterface) => {
+    
+     const { formulationId ,createdBy,worksFlowStatus} = grp
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -451,12 +452,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
-              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+              await dispatch(formulationWorkflowStatus(productId, formulationId, data, async (response: any) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());
                   const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
-                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${product_formulation_id}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
+                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
   
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
@@ -839,7 +840,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                       <label
                                         className="form-check-label"
                                         htmlFor="productReplacements"
-                                        onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId,grp)}
+                                        onClick={() => handleDraft( userId,productTeamLeadId,grp)}
                                       >
                                         <span className="productGroupOne">
                                           {grp?.formulationName}
@@ -851,7 +852,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                               </Tooltip>
                               {grp?.objective && grp?.objective?.length ? (<>
                                 <Tooltip title={grp?.objective}>
-                                  <td scope="col" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId,grp)}  >
+                                  <td scope="col" onClick={() => handleDraft( userId,productTeamLeadId,grp)}  >
                                     <span className="objective cursor-pointer">
                                       {grp?.objective}
                                     </span>
@@ -864,7 +865,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   </div>
                                 </td>
                               </>)}
-                              <td onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId,grp)}>
+                              <td onClick={() => handleDraft( userId,productTeamLeadId,grp)}>
                                 <button
                                   className={`${grp?.worksFlowStatus === 'Approved'
                                     || grp?.worksFlowStatus === 'documentation_complete' ||
@@ -878,7 +879,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
                               </td>
 
-                              <td className="tableWorkflow" onClick={() => handleDraft(grp.formulationId, userId, grp.createdBy, grp?.worksFlowStatus,productTeamLeadId,grp)} >
+                              <td className="tableWorkflow" onClick={() => handleDraft( userId,productTeamLeadId,grp)} >
                                 {new Date(grp.createAt).toISOString().substring(0, 10)}
                               </td>
                               <td className="text-end tableWorkflow">

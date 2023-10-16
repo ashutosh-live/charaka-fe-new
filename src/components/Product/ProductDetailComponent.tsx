@@ -249,7 +249,8 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     (item: any) => item.formulationId == currentFormulationId
   )) as ProductFormulation | undefined;
  
-  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number,formulationData:FormulationInterface) => {
+  const handleDraft = ( user_id: number | undefined,productTeamLeadId:number,formulationData:FormulationInterface) => {
+    const { formulationId ,createdBy,worksFlowStatus} =formulationData
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -285,12 +286,12 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
-              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+              await dispatch(formulationWorkflowStatus(productId, formulationId, data, async (response: any) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());
                   const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
-                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${product_formulation_id}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
+                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
   
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
