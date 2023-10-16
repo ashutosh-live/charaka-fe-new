@@ -1157,6 +1157,7 @@ a {
   line-height: 18px;
   color: #000000;
   margin-bottom: 3px;
+  line-break: anywhere;
 }
 
 .productDetail span {

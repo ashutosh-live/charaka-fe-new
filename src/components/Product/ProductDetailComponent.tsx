@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react';
 import { DecodeEntities } from '../../helper'
 import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { addNotification } from '../../slices/notifications';
+import { FormulationInterface } from '../DialogComponents/AddFormulationStatus';
 const sliderSetting = {
   slidesToShow: 1,
   slidesToScroll: 1,
@@ -248,7 +249,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
     (item: any) => item.formulationId == currentFormulationId
   )) as ProductFormulation | undefined;
  
-  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number) => {
+  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number,formulationData:FormulationInterface) => {
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -280,6 +281,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
+          formulationData,
           submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
@@ -373,7 +375,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
             {
               !showButtons && location.pathname.includes('productFormulationLog') && formulationData && formulationData.worksFlowStatus?
               <div className='col-md-6 col-sm-12 cursor-pointer'>
-              <div className='float-end' onClick={()=>handleDraft(formulationData.formulationId,userId,formulationData.createdBy,formulationData.worksFlowStatus,productTeamLeadId)}>
+              <div className='float-end' onClick={()=>handleDraft(formulationData.formulationId,userId,formulationData.createdBy,formulationData.worksFlowStatus,productTeamLeadId,formulationData)}>
                 {
                  formulationData?.worksFlowStatus?
                  <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''
