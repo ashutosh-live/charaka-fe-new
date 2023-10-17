@@ -247,7 +247,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const nextIndex = currentIndex + 1;
   const formulationData = (productFormulationList && productFormulationList.find(
     (item: any) => item.formulationId == currentFormulationId
-  )) as ProductFormulation | undefined;
+  )) as FormulationInterface | undefined;
  
   const handleDraft = ( user_id: number | undefined,productTeamLeadId:number,formulationData:FormulationInterface) => {
     const { formulationId ,createdBy,worksFlowStatus} =formulationData
@@ -376,7 +376,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
             {
               !showButtons && location.pathname.includes('productFormulationLog') && formulationData && formulationData.worksFlowStatus?
               <div className='col-md-6 col-sm-12 cursor-pointer'>
-              <div className='float-end' onClick={()=>handleDraft(formulationData.formulationId,userId,formulationData.createdBy,formulationData.worksFlowStatus,productTeamLeadId,formulationData)}>
+              <div className='float-end' onClick={()=>handleDraft(userId,productTeamLeadId,formulationData)}>
                 {
                  formulationData?.worksFlowStatus?
                  <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''
