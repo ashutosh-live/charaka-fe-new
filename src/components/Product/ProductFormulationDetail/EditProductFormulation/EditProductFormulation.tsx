@@ -1,5 +1,6 @@
 import { ProductFormulationStateInterface } from "../../../../Pages/Product";
 import { MessageAlertDiv } from "../../../../helper"
+import { ProductKPIs } from "../../../../slices/productKpis";
 import Select, { ReactSelectInterface } from "../../../Select";
 import { EditProductFormulationTable } from "./EditProductFormulationTable";
 
@@ -18,6 +19,7 @@ interface EditProductFormulationProps {
     checkValidation: (name: string) => void;
     resetSelectError: (name: string) => void;
     handleSelectProp: (e: ReactSelectInterface) => void;
+    productKPIList: ProductKPIs[];
 }
 
 export const EditProductFormulation = (props : EditProductFormulationProps) => {
@@ -35,7 +37,8 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
         handleIsestedByExternalLabCheckbox,
         KPIListOptions,
         handledeleteProductFormulationKPI,
-        handleBlur
+        handleBlur,
+        productKPIList
     } = props;
     return (
         <div className="additivesList">
@@ -53,6 +56,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         KPIListOptions={KPIListOptions} 
                         handledeleteKPI={handledeleteProductFormulationKPI} 
                         handleBlur={handleBlur} 
+                        productKPIList={productKPIList}
                     />
                     <MessageAlertDiv
                         message={kpiDataProp.kpisError}

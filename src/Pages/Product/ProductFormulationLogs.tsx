@@ -50,7 +50,7 @@ import { SensoryForm } from '../../components/Product/SensoryForm';
 import { SensoryTrialTable } from '../../components/Product/SensoryTrialTable';
 import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
-import { deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
+import { ProductKPIs, deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
 import { CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents';
 import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
@@ -336,7 +336,7 @@ export const ProductFormulationLogs = () => {
     (state) => state.productKpis.productSensoryTrialList
   );
 
-  const productKPIList: any = useAppSelector(
+  const productKPIList: ProductKPIs[] | any = useAppSelector(
     (state) => state.productKpis.productKpiData
   );
   const productTeamMemberList = useAppSelector(
@@ -691,11 +691,11 @@ export const ProductFormulationLogs = () => {
     let kpiError = false
     const updatedKpis = kpiDataProp.kpis.map((kpi: any) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '') {
-        updatedKpi.kpiValueError = true;
-        hasError = true;
-        kpiError = true
-      }
+      // if (updatedKpi.lookupValue === '') {
+      //   updatedKpi.kpiValueError = true;
+      //   hasError = true;
+      //   kpiError = true
+      // }
       if (updatedKpi.lookupResult === '') {
         updatedKpi.kpiResultError = true;
         hasError = true;
@@ -760,10 +760,10 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index) {
-        updatedKpi.kpiValueError = true;
-        hasError = true;
-      }
+      // if (updatedKpi.lookupValue === '' && i == index) {
+      //   updatedKpi.kpiValueError = true;
+      //   hasError = true;
+      // }
       if (updatedKpi.lookupResult === '' && i == index) {
         updatedKpi.kpiResultError = true;
         hasError = true;
@@ -784,10 +784,10 @@ export const ProductFormulationLogs = () => {
     let hasError = false;
     const updatedKpis = kpiDataProp.kpis.map((kpi: any, i: number) => {
       let updatedKpi = { ...kpi };
-      if (updatedKpi.lookupValue === '' && i == index) {
-        updatedKpi.kpiValueError = true;
-        hasError = true;
-      }
+      // if (updatedKpi.lookupValue === '' && i == index) {
+      //   updatedKpi.kpiValueError = true;
+      //   hasError = true;
+      // }
       if (updatedKpi.lookupResult === '' && i == index) {
         updatedKpi.kpiResultError = true;
         hasError = true;
@@ -932,7 +932,7 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
-      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension)) {
+      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
         openCropper(files[0]);
       } else {
         setState((prevState) => ({
@@ -1244,6 +1244,7 @@ export const ProductFormulationLogs = () => {
       KPIListOptions={KPIListOptions}
       handledeleteProductFormulationKPI={handledeleteProductFormulationKPI}
       handleBlur={handleBlur}
+      productKPIList={productKPIList}
     />;
     } else if (activeProductFormulationsTabMenu === 'add-logs') {
       return <ProductFormulationLogTab

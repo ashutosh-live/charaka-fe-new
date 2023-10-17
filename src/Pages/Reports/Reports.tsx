@@ -422,9 +422,11 @@ const Reports = () => {
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
+                                <Tooltip title={(data.workflowStatusList && data.workflowStatusList?.label) || ''}>
                                 <td>
                                   {data.numberOfFormulation?.label || '-'}
                                 </td>
+                                </Tooltip>
                                 <td>
                                   {format(LastUpdatedTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
