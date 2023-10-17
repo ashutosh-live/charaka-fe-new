@@ -42,6 +42,7 @@ export type ReportSingleRowData = {
     objective?:CommonReportSingleRowDataType;
     formulationResult?:CommonReportSingleRowDataType;
     formulationCreatedOn?:CommonReportSingleRowDataType;
+    workflowStatusList?:CommonReportSingleRowDataType;
 };
 
 // BE MAPPING
