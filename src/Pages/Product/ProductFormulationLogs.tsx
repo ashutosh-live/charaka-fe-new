@@ -932,7 +932,7 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
-      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension) && files && files.length <= 1) {
+      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
         openCropper(files[0]);
       } else {
         setState((prevState) => ({
