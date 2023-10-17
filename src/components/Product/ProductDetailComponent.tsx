@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react';
 import { DecodeEntities } from '../../helper'
 import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { addNotification } from '../../slices/notifications';
+import { FormulationInterface } from '../DialogComponents/AddFormulationStatus';
 const sliderSetting = {
   slidesToShow: 1,
   slidesToScroll: 1,
@@ -246,9 +247,10 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
   const nextIndex = currentIndex + 1;
   const formulationData = (productFormulationList && productFormulationList.find(
     (item: any) => item.formulationId == currentFormulationId
-  )) as ProductFormulation | undefined;
+  )) as FormulationInterface | undefined;
  
-  const handleDraft = (product_formulation_id: number, user_id: number | undefined, createdBy: number, worksFlowStatus: string,productTeamLeadId:number) => {
+  const handleDraft = ( user_id: number | undefined,productTeamLeadId:number,formulationData:FormulationInterface) => {
+    const { formulationId ,createdBy,worksFlowStatus} =formulationData
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -280,15 +282,16 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
+          formulationData,
           submit: async (data: formulationWorkflowStatusInterface) => {
             try {
              await dispatch(startAnimation());
-              await dispatch(formulationWorkflowStatus(productId, product_formulation_id, data, async (response: any) => {
+              await dispatch(formulationWorkflowStatus(productId, formulationId, data, async (response: any) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());
                   const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
-                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${product_formulation_id}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
+                  const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
   
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
@@ -373,7 +376,7 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
             {
               !showButtons && location.pathname.includes('productFormulationLog') && formulationData && formulationData.worksFlowStatus?
               <div className='col-md-6 col-sm-12 cursor-pointer'>
-              <div className='float-end' onClick={()=>handleDraft(formulationData.formulationId,userId,formulationData.createdBy,formulationData.worksFlowStatus,productTeamLeadId)}>
+              <div className='float-end' onClick={()=>handleDraft(userId,productTeamLeadId,formulationData)}>
                 {
                  formulationData?.worksFlowStatus?
                  <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulationData.worksFlowStatus) ? 'approved-workflow' : formulationData.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulationData.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulationData.worksFlowStatus ==='trial_complete' ? 'Trail Completed': formulationData.worksFlowStatus}</h5> :''
