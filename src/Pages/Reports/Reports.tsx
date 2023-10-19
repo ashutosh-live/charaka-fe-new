@@ -398,6 +398,14 @@ const Reports = () => {
                             const data: ReportSingleRowData | any = reportTypeData && reportTypeData.data;
                             const LastUpdatedTime = data.lastUpdatedOn?.label && new Date(data.lastUpdatedOn?.label).getTime();
                             const ProductCreatedOnTime = data.productCreatedOn?.label && new Date(data.productCreatedOn?.label).getTime();
+                            const ApprovedWorkFlowStatus = data.Approved && data.Approved.label ? `Approved: ${data.Approved.label}` : '';
+                            const RejectedWorkFlowStatus = data.Rejected && data.Rejected.label ? `Rejected: ${data.Rejected.label}` : '';
+                            const DraftWorkFlowStatus = data.Draft && data.Draft.label ? `Draft: ${data.Draft.label}` : '';
+                            const TrialWorkFlowStatus = data.Trial_Complete && data.Trial_Complete.label ? `Trial Complete: ${data.Trial_Complete.label}` : '';
+                            const DocumentationWorkFlowStatus = data.Documentation_Complete && data.Documentation_Complete.label ? `Documentation Complete: ${data.Documentation_Complete.label}` : '';
+                            const statusArray = [ApprovedWorkFlowStatus, RejectedWorkFlowStatus, DraftWorkFlowStatus, TrialWorkFlowStatus, DocumentationWorkFlowStatus];
+                            const filteredStatusArray = statusArray.filter(status => status.length > 0);
+                            const workflowStatusTooltip = filteredStatusArray.join(', ');
                             return (
                               <tr key={index}>
                                 <td>
@@ -422,7 +430,7 @@ const Reports = () => {
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>
-                                <Tooltip title={(data.workflowStatusList && data.workflowStatusList?.label) || ''}>
+                                <Tooltip title={workflowStatusTooltip || ''}>
                                 <td>
                                   {data.numberOfFormulation?.label || '-'}
                                 </td>
