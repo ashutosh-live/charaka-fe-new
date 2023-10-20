@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Select, {
   MultipleSelect,
+  ReactMultiSelectInterface,
   ReactSelectInterface,
 } from '../../components/Select';
 import _, { clone } from 'lodash';
@@ -108,7 +109,9 @@ interface productStateType extends productDataInterfaceType {
 
 interface teamMemberStateType {
   roleId: number;
-  userId: { id: number; value: number }[];
+  userId: {
+    label: any; id: number; value: number 
+}[];
 }
 interface SensorykpiStateType {
   sensoryEvaluationKPI: string;
@@ -121,31 +124,43 @@ interface KpiListing {
   kpiListingId: string | number | null;
   id?: number;
   kpiValue: string;
-  isQuantify: number | null;
+  isQuantify?: number | null;
   error?:string
 }
 
 interface kpiStateType {
   kpiLevel: number | null;
-  kpiListingId: Array<KpiListing>;
-  kpiLevelError?: string
+  kpiListingId: KpiListing[];
+  kpiLevelError?: string;
+  kpiValue?:string
 }
 type ResultType = {
   label: string,
   value: number,
   id: number
 }[]
-
-// interface kpiStateType {
-//   kpiLevel: number, kpiListingId: number, kpiValue: string | null, isQuantify: number
-// }
+interface userIdInterface{
+  id:number;
+  value:number;
+  label:string;
+  }
+  
+  interface teamMembersInterface{
+  roleId:number;
+  userId:userIdInterface[]
+  }
+interface kpiListingInterface{
+  label:string;
+  value:number;
+  id?:number
+}
 let distinctUntilChange = null;
 export const EditProduct = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const params = useParams();
   const location = useLocation();
-  const productId = +params.product_id;
+  const productId = +(params?.product_id || 0)
   let existingProductData = null as any;
 
   const [state, setState] = useState<productStateType>({
@@ -177,7 +192,7 @@ export const EditProduct = () => {
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [kpis, setKPIs] = useState<kpiStateType[]>([]);
-  const [sensoryKPI, setSensoryKPIs] = useState([]);
+  const [sensoryKPI, setSensoryKPIs] = useState<kpiListingInterface[]>([]);
   const [companyIds ,setCompanyIds] = useState<Users[]>([])
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
@@ -239,9 +254,6 @@ export const EditProduct = () => {
   const [kpiError, setKpiError] = useState('');
   const [sensoryError , setSensoryError] = useState('')
 
- 
-  const [toBeDeletedSensoryEvaluations, setToBeDeletedSensoryEvaluation] =
-    useState([]);
   useEffect(() => {
     async function GetData() {
       await dispatch(startAnimation());
@@ -283,8 +295,10 @@ export const EditProduct = () => {
   useEffect(()=>{
     if(state.food_category_id)
     {
+      // Filter the `sensoryKpiLisitng` array based on `food_category_id`
      const fitlerList = sensoryKpiLisitng.filter((el:any)=> el.food_category_id == state.food_category_id)
    
+         // filtered list and get options label,value
      const kpiListingOptions = GetKpiListing(fitlerList)
     //  setFoodSensory(kpiListingOptions)
      setSensoryKPIs(kpiListingOptions)
@@ -307,11 +321,11 @@ export const EditProduct = () => {
           product_team_lead_id: lead.id,
         }));
       }
-      const memberData: any = [];
+      const memberData:teamMembersInterface[] = [];
       data.forEach((element) => {
         const { team_member_role_id, user_id, id } = element;
         const theOneIndex = memberData.findIndex(
-          (val) => val.roleId === team_member_role_id
+          (val:teamMembersInterface) => val.roleId === team_member_role_id
         );
         if (theOneIndex !== -1) {
           memberData[theOneIndex].userId.push({
@@ -370,7 +384,6 @@ export const EditProduct = () => {
 
   useEffect(() => {
     if (productSensoryEvaluations && productSensoryEvaluations.length) {
-    
       const  data2 = productSensoryEvaluations.map((el)=>({
         label: el.sensory_evaluation_kpi,
         value:parseInt(el.sensory_evaluation_kpi_id),
@@ -711,10 +724,8 @@ export const EditProduct = () => {
     childIndex: number
   ) => {
     const { name, value } = e.target;
-    const cloned: {
-      kpiLevel: number;
-      kpiListingId: { kpiListingId: number; kpiValue: string }[];
-    }[] = [...kpis];
+  
+       const cloned: kpiStateType[]= [...kpis];
     let requireKPIValue = null;
     if (name === 'kpiListingId') {
       const listed = kpiListing.find((val: any) => val.id === value);
@@ -771,17 +782,16 @@ export const EditProduct = () => {
   ) => {
     setState((prevState) => ({ ...prevState, defaultImage: { type, id } }));
   };
-
   const removeExistingImage = (
     key: number,
     id: number,
     defaultImage: boolean
-  ) => {
-    const existing_images = [
-      ...state.existing_images
+    ) => {
+      const existing_images = [
+        ...state.existing_images
         .slice(0, key)
         .concat(...state.existing_images.slice(key + 1)),
-    ];
+      ];
     if (defaultImage) {
       if (existing_images.length > 0) {
         markDefaultImage('existing', existing_images[0].id);
@@ -1079,7 +1089,7 @@ export const EditProduct = () => {
 
     sensoryKPIData = sensoryKPI
       .filter((val:any) => val.id)
-      .map((val:{ id: number; value: number }) => {
+      .map((val:kpiListingInterface) => {
         return {
           user_product_id: productId,
           sensory_evaluation_kpi_id: val.value,
@@ -1844,7 +1854,7 @@ export const EditProduct = () => {
                                   placeholder={'Select Role'}
                                   name="product_team_member_role"
                                   onChange={(e) =>
-                                    handleSelectTeam(e, index, 'roleId')
+                                    handleSelectTeam(e, index)
                                   }
                                   required={true}
                                   disabled={state.loading}
@@ -1873,7 +1883,7 @@ export const EditProduct = () => {
                                   name={'product_team_member_value'}
                                   className={'multi-select-tag'}
                                   onChange={(e) =>
-                                    handleSelectTeam(e, index, 'userId')
+                                    handleSelectTeam(e, index)
                                   }
                                   selected={val.userId.map((val) => {
                                     return {
@@ -1902,7 +1912,7 @@ export const EditProduct = () => {
                         onClick={addTeamMember}
                         type="button"
                         disabled={
-                          teamMemberError ||
+                          Boolean(teamMemberError) ||
                           teamMembers.length === 3 ||
                           teamMembers.some((val) => !val.roleId || !val.userId)
                         }
@@ -1920,22 +1930,20 @@ export const EditProduct = () => {
                       </label>
                       <div className="col-md-4">
                              <MultipleSelect
-                                  isClearable ={false}
+                          isClearable={false}
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
-                         name={'kpi_Listing'}
-                         className={`multi-select-tag ${
-                          sensoryError ? 'error' : ''
-                        }`}
+                          name={'kpi_Listing'}
+                          className={`multi-select-tag ${sensoryError ? 'error' : ''}`}
                           onChange={handleSensoryKPI}
-                        selected={sensoryKPI.map((val:any) => {
-                          return {
-                            value: val.value,
-                            label: val.label,
-                            id: val.id,
-                          };
-                        })}
-                        //  options={kpiListingOptions}
+                          selected={sensoryKPI.map((val: any) => {
+                            return {
+                              value: val.value,
+                              label: val.label,
+                              id: val.id,
+                            };
+                          })} 
+                          // options={[]}                        //  options={kpiListingOptions}
                          
                           />
                            {sensoryError && (
@@ -2030,8 +2038,7 @@ export const EditProduct = () => {
                                             handleChildren(
                                               e,
                                               index,
-                                              childIndex,
-                                              'kpiListingId'
+                                              childIndex
                                             )
                                           }
                                           required={true}

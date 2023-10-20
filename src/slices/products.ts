@@ -49,6 +49,7 @@ export interface ProductInterface {
   product_photos: UserProductPhotosInterface[];
   product_files: UserProductDocumentsInterface[];
   product_users?: UserDetailsInterface;
+  is_test:number
 }
 
 export interface SharedProductInterface {
