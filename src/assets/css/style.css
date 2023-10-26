@@ -8240,8 +8240,8 @@ button.btn.inactive.comparebutton {
 button.filter-icon.disable{
   background-color: #d3d3d3;
 }
-
-
+.formulation-search{min-width: 310px!important;}
+.formulation-value{top:-40px;z-index:99;right:0}
 
 
 
