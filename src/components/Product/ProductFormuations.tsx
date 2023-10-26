@@ -448,7 +448,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                  const {status, data }= response
                 if (!!status) {
                     dispatch(closeDialog());
-                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trail Completed': data.workflow_status;
+                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trial Completed': data.workflow_status;
                   const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
   
                   if (data.workflow_status === 'Rejected') {
