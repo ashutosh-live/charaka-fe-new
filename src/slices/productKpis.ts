@@ -5,6 +5,7 @@ import * as ProductService from '../services/products';
 import { closeDialog } from './dialog';
 
 export interface ProductKPIs {
+    productKPIDetails: any;
     id: number;
     user_product_id: number,
     user_product_kpi_lookup_id: number,

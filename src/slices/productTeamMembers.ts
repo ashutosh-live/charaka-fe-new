@@ -35,14 +35,16 @@ export interface ProductTeamMembersRoles {
 interface ProductTeamMembersState {
     data: Users[];
     roles: ProductTeamMembersRoles[];
-    teamMemberData: ProductTeamMembers[]
+    teamMemberData: ProductTeamMembers[],
+    productTeamLeadId: number
   }
   
   // Define the initial state using that type
   const initialState: ProductTeamMembersState = {
     data: [],
     roles: [],
-    teamMemberData: []
+    teamMemberData: [],
+    productTeamLeadId:0
   };
   
   export const productTeamMemberSlice = createSlice({
@@ -68,11 +70,22 @@ interface ProductTeamMembersState {
       ) => {
         return {...state, teamMemberData: action.payload}
       },
+       saveTeamRoleIds : (state,
+        action: PayloadAction<ProductTeamMembers[]>) => {
+        const teamLead = findTeamLead(action.payload);
+        if (teamLead) {
+          state.productTeamLeadId = teamLead.user_id;
+        }
+      }
     },
   });
   
-  const { saveUsers, saveTeamMemberRoles, saveProductTeamMemberData } = productTeamMemberSlice.actions;
+  const { saveUsers, saveTeamMemberRoles, saveProductTeamMemberData,saveTeamRoleIds } = productTeamMemberSlice.actions;
   
+  const findTeamLead = (arr:ProductTeamMembers[]) => {
+    return arr.find((el) => el.team_member_role_id === productTeamMemberLeadRoleId);
+  };
+
   export const getUsers = () => async (dispatch: AppDispatch) => {
     const response = await ProductService.getUsers();
     if (!response.status) {
@@ -142,6 +155,7 @@ interface ProductTeamMembersState {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
       dispatch(saveProductTeamMemberData(response.data));
+      dispatch(saveTeamRoleIds(response.data))
     }
   };
   export const productTeamMemberLeadRoleId = 1

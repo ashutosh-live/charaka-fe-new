@@ -1157,6 +1157,7 @@ a {
   line-height: 18px;
   color: #000000;
   margin-bottom: 3px;
+  line-break: anywhere;
 }
 
 .productDetail span {
@@ -7449,13 +7450,17 @@ button.filter-icon {
 .reportDownloadIcon {
   gap: 5px;
   color: #6a7587;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   letter-spacing: 0;
   line-height: 19px;
   display: inline-flex;
   align-items: center;
   margin-top: 28px;
+}
+.reportDownloadIcon span{
+  height:22px;
+  width: 22px;
 }
 
 .reportDownloadIcon .imghover {
@@ -7465,6 +7470,9 @@ button.filter-icon {
   display: none;
 }
 .reportDownloadIcon:hover .imghover {
+  display: block;
+}
+.reportDownloadIcon img {
   display: block;
 }
 .react-datepicker__day--keyboard-selected:hover,
@@ -7671,9 +7679,18 @@ border: none;
   position: sticky;
   top: 120px;
   margin-right: 5px;
-  flex: 0 0 200px;
+  flex: 0 0 225px;
 }
 
+.inner-section #v-pills-tab.nav button.nav-link span 
+{
+  display: flex;
+  align-items: center;
+}
+.inner-section #v-pills-tab.nav button.nav-link.active .formulation-count 
+{
+  color: #fff;
+}
 .inner-section #v-pills-tabContent {
   padding: 0;
   width: calc(100% - 180px);
@@ -8061,7 +8078,7 @@ label {
 .notifyg_icon img{width: 20px;}
 .notify_text p{font-size: 18px;}
 .notify_seq {
-  max-height: calc(100vh - 311px);
+  max-height: calc(100vh - 348px);
   overflow: auto;
   overflow-x: hidden;
 }
@@ -8105,7 +8122,8 @@ label {
   padding: 5px 15px;
   color:#5f9022;
   font-weight: 700;
-  margin: 20px 0;}
+  margin: 20px 0;
+}
 
 .mark_btn:hover{
     background-color:#5f9022;
@@ -8113,9 +8131,10 @@ label {
   }
 
 .disable_btn,.disable_btn:hover{
-  padding: 5px 15px;
   border-radius:30px;
+  padding: 5px 15px;
   font-weight: 700;
+  margin: 20px 0;
   background-color: #dfdfdf;
   color: #a3a3a3;
   cursor:  not-allowed;
@@ -8213,9 +8232,9 @@ button.btn.inactive.comparebutton {
 }
 
 .report-filter-dropdown{
-  background-color: #eee;
-  padding: 10px;
-  border-radius: 10px;
+  /* background-color: #eee; */
+  /* padding: 10px; */
+  /* border-radius: 10px; */
 }
 
 button.filter-icon.disable{
@@ -8258,6 +8277,14 @@ input[type=number]::-webkit-outer-spin-button {
     -moz-appearance: none;
     appearance: none;
     margin: 0; 
+}
+.formulation-label{
+  width: auto !important;
+}
+.formulation-count {
+  margin-left: 4px;
+  font-size: 14px;
+  color: #aaa;
 }
 
 @media screen and (max-width: 767px) {

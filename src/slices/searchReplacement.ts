@@ -513,7 +513,7 @@ interface searchReplacementStateInterface {
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
   productFormulationActivityLogs:ProductFormulationAcitvityLog[]
 }
-export interface productWrokflowStatus {
+export interface formulationWorkflowStatusInterface {
   workflowStatus: string;
   comment: string;
 }
@@ -1185,8 +1185,8 @@ export const GetProductFormulationById =
       //   dispatch(setProductFormulationLogData(response.data));
       // }
     };
-export const productWorkflowStatus =
-  (productId: number, productFormulationId: number, data: productWrokflowStatus, callback?: Function) =>
+export const formulationWorkflowStatus =
+  (productId: number, productFormulationId: number, data: formulationWorkflowStatusInterface, callback?: Function) =>
     async (dispatch: AppDispatch) => {
       const response: any =
         await SearchReplacementService.productWorkflowstatus(

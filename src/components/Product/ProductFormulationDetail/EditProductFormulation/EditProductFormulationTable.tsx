@@ -1,6 +1,7 @@
 import React from "react";
 import Select from "../../../Select";
 import SelectWithPopover from "../../../Popover/SelectWithPopover";
+import { ProductKPIs } from "../../../../slices/productKpis";
 
 interface EditProductFormulationTableProps {
     loading: boolean;
@@ -13,6 +14,7 @@ interface EditProductFormulationTableProps {
     workFlowStatus: string;
     handleFocus: any;
     handleBlur: any
+    productKPIList: ProductKPIs[];
 }
 export enum IsTestedInExternalLabEnum {
     "y" = "y",
@@ -42,7 +44,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
         KPIListOptions,
         workFlowStatus,
         handleFocus,
-        handleBlur
+        handleBlur,
+        productKPIList
     } = props;
     const handleOnFocus = (index: number, field: string) => {
         handleFocus(index, field)
@@ -69,6 +72,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             {
                                 data.length > 0 ?
                                     data.map((el: EditProductFormulationKPIDataInterface, index: number) => {
+                                        const dataValuesSet = new Set(data.map(dd => dd.value));
+                                        const filteredProductKPIValueList = productKPIList && productKPIList.length > 0 ?  productKPIList.filter((obj: ProductKPIs) => dataValuesSet.has((obj).user_product_kpi_lookup_id)) : [];
                                         return (
                                             <tr key={index}>
                                                 <td className="text-left">{index + 1}</td>
@@ -90,13 +95,12 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 </td>
 
                                                 <td className="text-center">
-
-                                                    <div>
+                                                   {filteredProductKPIValueList.length > 0 && filteredProductKPIValueList[index].kpi_value ? <div>
                                                         <input
-                                                            value={el.lookupValue}
+                                                            value={filteredProductKPIValueList[index].kpi_value}
                                                             style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px", padding: "10px" }}
                                                             placeholder="KPI value"
-                                                            disabled={loading || workFlowStatus === 'trial_complete'}
+                                                            disabled={true}
                                                             type="text"
                                                             name="lookupValue"
                                                             onChange={(e) => handleSelectKPI(e, index)}
@@ -106,7 +110,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                 }`}
                                                         />
 
-                                                    </div>
+                                                    </div> : '-'}
                                                 </td>
                                                 <td className="text-center">
                                                     <div className={`${workFlowStatus === 'trial_complete' ? 'disabled-popover' : ''} `}>

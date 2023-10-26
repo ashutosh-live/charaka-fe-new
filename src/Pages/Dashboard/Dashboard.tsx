@@ -8,7 +8,9 @@ import {
     getPlantsData,
     getTrendingReplacementData,
     getProductCategories,
-    USERS_ROLES_CHARAKA_ADMIN
+    USERS_ROLES_CHARAKA_ADMIN,
+    startAnimation,
+    stopAnimation
 } from "../../slices";
 import {
     AdditiveSwiper,
@@ -44,6 +46,7 @@ export const Dashboard = () => {
     useEffect(() => {
         if (userDetails) {
             (async () => {
+                await dispatch(startAnimation());
                 await dispatch(getProductCategories());
                 await dispatch(getProductData(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN)))
                 await dispatch(getSharedProductData());
@@ -51,6 +54,7 @@ export const Dashboard = () => {
                 await dispatch(getAdditivesData());
                 await dispatch(getPlantsData());
                 await dispatch(getTrendingReplacementData());
+                await dispatch(stopAnimation());
                 setIsCarakAdmin(userDetails.roleIds.includes(USERS_ROLES_CHARAKA_ADMIN))
             })()
         }
