@@ -335,7 +335,7 @@ const AddProductFormulation = (props: Props) => {
     setGroupIdsFunc(currentEditGroup)
   );
   const [xTimeOfWeightValue, setXTimeOfWeightValue] = useState();
-  const [searchValue, setSearchValue] = useState('');
+  const [searchValue, setSearchValue] = useState<string>('');
 
   const [kpiDataProp, setkpiDataProp] = useState<any>({
     preparedByUserId: 0,
@@ -1814,7 +1814,7 @@ const AddProductFormulation = (props: Props) => {
     }
   };
 
-  const handleSearchInputChange = (e) => {
+  const handleSearchInputChange = (e:ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
   };
 
