@@ -430,6 +430,23 @@ export const FilterReplacementListData = (
   return data;
 };
 
+export const FilterPlantBasedIngredients = (replacementData: any[]) => {
+  return  replacementData.filter((obj:any)=>{
+          return obj && obj?.plant_extraction_id
+         }).map((item: any) => {
+          const{ plants_extraction }= item
+    if (item.plant_extraction_id) {
+      return {
+        value: item.id,
+        label: item.additive_name,
+        additive_id: item.additive_id,
+        plant_extraction_id: item.plant_extraction_id,
+        extractionSample:plants_extraction.extractionSample
+      };
+    } 
+  });
+};
+
 export const EditorTagsCheck = (commentState: string) => {
   let comment = commentState;
   comment = comment.replace(/\n/g, '');

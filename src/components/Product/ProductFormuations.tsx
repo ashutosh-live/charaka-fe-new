@@ -1,6 +1,6 @@
 import * as Images from '../../assets/images';
 import _ from 'lodash';
-import { Camelize, FilterReplacementListData, Loader } from '../../helper';
+import { Camelize, FilterPlantBasedIngredients, FilterReplacementListData, Loader } from '../../helper';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import React, { useEffect, useState, useRef } from 'react';
@@ -135,6 +135,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productFormualtionAdditive = useAppSelector(
     (state) => state.searchReplacement.productAdditives
   );
+  const filterPlantBasedIngredients = FilterPlantBasedIngredients(productFormualtionAdditive)
 
   const { alerts } = useAppSelector((state: any) => state.alerts);
 
@@ -256,6 +257,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           replacementGroupList: replacementGroupList,
           productAdditve: filterAdditives,
           filterBaseFormultion: filterBaseFormultion,
+          filterPlantBasedIngredients,
           productTeamMemberList,
           productKPIList,
           formulationDataForKPI: Array.isArray(editGroup.formulationData) ? editGroup.formulationData[0] : {
