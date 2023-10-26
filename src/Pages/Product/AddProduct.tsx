@@ -78,9 +78,9 @@ interface kpiStateType {
   kpiLevelError?: string;
 }
 interface SensorykpiStateType {
-  sensoryEvaluationKPI: string;
-  description: object[];
-  error: string;
+  label:string;
+  value:number;
+  id?:number
 }
 
 export const AddProduct = () => {
@@ -110,10 +110,10 @@ export const AddProduct = () => {
   const [kpis, setKPIs] = useState<kpiStateType[]>([]);
   const [kpiError, setKpiError] = useState('');
   const [kpiErrors, setKpiErrors] = useState([]);
-  const [filterSensoryKpi, setFilterSensoryKpi] = useState([]);
+  const [filterSensoryKpi, setFilterSensoryKpi] = useState<SensorykpiStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [senSoryError, setSensoryError] = useState('');
-  const [sensoryKPI, setSensoryKPIs] = useState([]);
+  const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([]);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
   const [companyIds ,setCompanyIds] = useState<Users[]>([])
 
@@ -308,7 +308,7 @@ export const AddProduct = () => {
     const cloned = [...kpis];
     const parent = cloned[parentIndex];
     const child = {
-      kpiListingId: '',
+      kpiListingId: 0,
       kpiValue: '',
       error: '',
     };
@@ -447,7 +447,7 @@ export const AddProduct = () => {
   };
 
   const renderKPIValueField = (
-    value: number,
+    value: number | null,
     index: number,
     childIndex: number
   ) => {
@@ -456,7 +456,7 @@ export const AddProduct = () => {
       return (
         <div className="col-md-5">
           <input
-            value={value.kpiValue}
+            value={value?.kpiValue}
             style={{ width: '100%' }}
             placeholder="KPI value"
             type="text"
@@ -1089,7 +1089,7 @@ export const AddProduct = () => {
                                   name={'product_team_member_value'}
                                   className={'multi-select-tag'}
                                   onChange={(e) =>
-                                    handleSelectTeam(e, index, 'userId')
+                                    handleSelectTeam(e, index)
                                   }
                                   selected={val.userId}
                                   options={productTeamMembersOptions}
@@ -1117,7 +1117,7 @@ export const AddProduct = () => {
                         onClick={addTeamMember}
                         type="button"
                         disabled={
-                          teamMemberError ||
+                          Boolean(teamMemberError) ||
                           teamMembers.length === 3 ||
                           teamMembers.some(
                             (val) =>

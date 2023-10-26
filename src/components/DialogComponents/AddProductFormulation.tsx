@@ -25,6 +25,7 @@ type Props = {
   productKPIList: [] | any;
   formulationDataForKPI: any;
   filterBaseFormultion: [];
+  filterPlantBasedIngredients:[];
   isEdit: boolean;
 };
 type TotalWeight = {
@@ -164,6 +165,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             checked: true,
             weight: grp.weight,
             measurement_type: grp.measurement_type || 'weight',
+            ...(grp.labSampleId && { sample_id: grp.labSampleId }),
           };
         } else if (grp.percentage !== null) {
           userProductadditiveIds[grp.productAdditives?.id] = {
@@ -171,6 +173,7 @@ export const setAdditiveIdsFunc = (currentEditGroup: any) => {
             checked: true,
             percent: grp.percentage,
             measurement_type: grp.measurement_type || 'percentage',
+            ...(grp.labSampleId && { sample_id: grp.labSampleId }),
           };
         }
       }
@@ -325,6 +328,7 @@ const AddProductFormulation = (props: Props) => {
     productKPIList,
     formulationDataForKPI,
     filterBaseFormultion,
+    filterPlantBasedIngredients,
     isEdit,
   } = props;
   const [groupIdsData, setGroupIdsData] = useState<any>(
@@ -576,7 +580,6 @@ const AddProductFormulation = (props: Props) => {
     additive_id?: any
   ) => {
     const { value: groupDataId } = event.currentTarget;
-
     if (event.currentTarget.name === 'group_ids') {
       if (groupIdsData[groupDataId]) {
         const { [groupDataId]: removeKey, ...updatedGroupData } = groupIdsData;
@@ -657,7 +660,7 @@ const AddProductFormulation = (props: Props) => {
     if (event.currentTarget.name === 'user_product_additives_ids') {
       if (userProductadditiveIds[groupDataId]) {
         const { [groupDataId]: removeKey, ...updatedGroupData } =
-          userProductadditiveIds;
+        userProductadditiveIds;
         setAdditiveIds(updatedGroupData);
         formulationData.userProductadditiveIds = updatedGroupData;
         const cloned = [...totalWeight];
@@ -803,17 +806,31 @@ const AddProductFormulation = (props: Props) => {
       event.target.id === 'userProductadditiveId'
     ) {
       const cloned = { ...userProductadditiveIds };
-      if (userProductadditiveIds[id]?.weight !== 0) {
-        updatedArray = {
-          ...cloned,
-          [id]: { ...userProductadditiveIds[id], checked: true },
-        };
-      } else {
-        updatedArray = {
-          ...cloned,
-          [id]: { checked: true, weight: 0 },
-        };
+      if(selectedOption ==='weight')
+      {
+        if (selectedOption ==='weight' && userProductadditiveIds[id]) {
+          if (userProductadditiveIds[id]?.sample_id) {
+            updatedArray = {
+              ...cloned,
+              [id]: {
+                ...userProductadditiveIds[id],
+                checked: true,
+                sample_id: userProductadditiveIds[id].sample_id,
+              },
+            };
+          } else {
+            updatedArray = {
+              ...cloned,
+              [id]: { ...userProductadditiveIds[id], checked: true },
+            };
+          }
+        }} else {
+            updatedArray = {
+              ...cloned,
+              [id]: { ...userProductadditiveIds[id], checked: true },
+            };
       }
+   
       setAdditiveIds(updatedArray);
       formulationData.userProductadditiveIds = updatedArray;
     }
@@ -934,6 +951,7 @@ const AddProductFormulation = (props: Props) => {
       event.currentTarget.id === 'userProductadditiveIdWeight' &&
       !isNaN(+event.currentTarget.value)
     ) {
+      const { sample_id, ...rest} = userProductadditiveIds[event.currentTarget.name]
       const updatedArray = {
         ...userProductadditiveIds,
         [event.currentTarget.name]: {
@@ -945,6 +963,7 @@ const AddProductFormulation = (props: Props) => {
             ? event.currentTarget.value
             : groupIdsData[event.currentTarget.name].percent,
           measurement_type: 'weight',
+          ...(sample_id && ({ sample_id}))
         },
       };
       setAdditiveIds(updatedArray);
@@ -1511,30 +1530,21 @@ const AddProductFormulation = (props: Props) => {
       value: theOne.productKPIDetails.id,
     };
   });
-
-  const onChangeRadioButton = (id: number, labSampleId: number) => {
+  const onChangeRadioButton = (id: number, labSampleId: number,ingredientName:string) => {
+  if(ingredientName ==='replacementIngredients')
+  {
     const cloned = { ...additivePlantReplacementIds };
     let updatedArray;
     if (additivePlantReplacementIds[id]) {
-      if (toggle) {
-        const { weight, measurement_type } = additivePlantReplacementIds[id];
+      if (selectedOption ==='weight') {
+        const { weight, measurement_type,percent } = additivePlantReplacementIds[id];
         updatedArray = {
           ...cloned,
           [id]: {
             checked: true,
             weight: weight ? weight : 0,
             sample_id: labSampleId,
-            ...(measurement_type && { measurement_type }),
-          },
-        };
-      } else {
-        const { percent, measurement_type } = additivePlantReplacementIds[id];
-        updatedArray = {
-          ...cloned,
-          [id]: {
-            checked: true,
             percent: percent ? percent : 0,
-            sample_id: labSampleId,
             ...(measurement_type && { measurement_type }),
           },
         };
@@ -1547,6 +1557,34 @@ const AddProductFormulation = (props: Props) => {
     }
     setAdditivePlantReplacementIds(updatedArray);
     formulationData.additivePlantReplacementIds = updatedArray;
+  }
+  if(ingredientName ==='plantBasedIngredients')
+  {
+    const cloned = { ...userProductadditiveIds };
+    let updatedArray;
+    if (userProductadditiveIds[id]) {
+      if (selectedOption ==='weight') {
+        const { weight, measurement_type,percent } = userProductadditiveIds[id];
+        updatedArray = {
+          ...cloned,
+          [id]: {
+            checked: true,
+            weight: weight ? weight : 0,
+            percent: percent ? percent : 0,
+            sample_id: labSampleId,
+            ...(measurement_type && { measurement_type }),
+          },
+        };
+      } 
+    } else {
+      updatedArray = {
+        ...cloned,
+        [id]: { checked: true, sample_id: labSampleId },
+      };
+    }
+    setAdditiveIds(updatedArray);
+    formulationData.userProductadditiveIds = updatedArray;
+  }
   };
   const handleWeightInputsOnChangeXTimes = (
     groupIdsData: JsonDataInterface,
@@ -2434,7 +2472,7 @@ const AddProductFormulation = (props: Props) => {
                                             onChange={() =>
                                               onChangeRadioButton(
                                                 replacement.additives_plant_replacement_id,
-                                                el.lab_sample_id
+                                                el.lab_sample_id,'replacementIngredients'
                                               )
                                             }
                                           />
@@ -2752,12 +2790,8 @@ const AddProductFormulation = (props: Props) => {
                     )}
                   </>
                 )}
-
-                {productAdditivePicklist &&
-                  productAdditivePicklist.length > 0 &&
-                  productAdditivePicklist.filter((obj: any) => {
-                    return obj && obj?.plant_extraction_id;
-                  }).length > 0 && (
+                {filterPlantBasedIngredients &&
+                  filterPlantBasedIngredients.length > 0 && (
                     <>
                       <tr>
                         <td colSpan={3}>
@@ -2768,11 +2802,7 @@ const AddProductFormulation = (props: Props) => {
                           </div>
                         </td>
                       </tr>
-                      {productAdditivePicklist
-                        .filter((obj: any) => {
-                          return obj && obj?.plant_extraction_id;
-                        })
-                        .map((replacement: any, index: number) => {
+                      {filterPlantBasedIngredients.map((replacement: any, index: number) => {
                           return (
                             <tr key={index}>
                               <td>
@@ -2794,6 +2824,51 @@ const AddProductFormulation = (props: Props) => {
                                 <div className="d-flex align-items-center">
                                   <span>{replacement.label}</span>
                                 </div>
+                                {replacement &&
+                              replacement?.extractionSample &&
+                              replacement?.extractionSample.length
+                              ? replacement?.extractionSample?.map(
+                                (el: LabSample, sampleIndex: number) => (
+                                  <div key={sampleIndex}>
+                                    {el.labSamples.map(
+                                      (
+                                        labSample: any,
+                                        labSampleIndex: number
+                                      ) => (
+                                        <div
+                                          className="d-flex align-items-center"
+                                          key={labSampleIndex}
+                                        >
+                                          <input
+                                            type="radio"
+                                            name={`labSample_${index}`}
+                                            value={labSample.lab_sample_id}
+                                            checked={
+                                              userProductadditiveIds[
+                                                replacement.value
+                                              ]?.sample_id == el.lab_sample_id
+                                            }
+                                            onChange={() =>
+                                              onChangeRadioButton(
+                                                replacement.value,
+                                                el.lab_sample_id,'plantBasedIngredients'
+                                              )
+                                            }
+                                          />
+                                          <label
+                                            className="ms-2"
+                                            htmlFor={`labSample_${index}`}
+                                          >
+                                            {labSample.sample_name},
+                                            {labSample.sample_no}
+                                          </label>
+                                        </div>
+                                      )
+                                    )}
+                                  </div>
+                                )
+                              )
+                              : ''}
                               </td>
                               <td>
                                 <div className="input-box">
