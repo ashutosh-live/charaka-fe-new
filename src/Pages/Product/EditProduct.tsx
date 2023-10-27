@@ -1034,6 +1034,7 @@ export const EditProduct = () => {
         })
       );
     }
+  
    // delete kpis Ids which not match
     let unmatchedKpisIds = productKPI.filter((obj)=>{
       return !needToUpdateKpi.some(object=>{
@@ -1103,6 +1104,10 @@ export const EditProduct = () => {
           (status, kpiResponse) => {}
         )
       );
+    }
+      if(needToCreateKpi.length || needToUpdateKpi.length)
+    {
+      await dispatch(getKPIByProductId(productId));
     }
     if(redirectTo =='uploadLabel')
     {

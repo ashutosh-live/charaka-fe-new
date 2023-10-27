@@ -95,7 +95,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 </td>
 
                                                 <td className="text-center">
-                                                   {filteredProductKPIValueList.length > 0 && filteredProductKPIValueList[index].kpi_value ? <div>
+                                                   {filteredProductKPIValueList.length > 0 && filteredProductKPIValueList[index]?.kpi_value ? <div>
                                                         <input
                                                             value={filteredProductKPIValueList[index].kpi_value}
                                                             style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px", padding: "10px" }}
