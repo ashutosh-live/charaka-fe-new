@@ -335,6 +335,7 @@ const AddProductFormulation = (props: Props) => {
     setGroupIdsFunc(currentEditGroup)
   );
   const [xTimeOfWeightValue, setXTimeOfWeightValue] = useState();
+  const [searchValue, setSearchValue] = useState<string>('');
 
   const [kpiDataProp, setkpiDataProp] = useState<any>({
     preparedByUserId: 0,
@@ -494,7 +495,6 @@ const AddProductFormulation = (props: Props) => {
       if (copyData.length > 0) {
         setTotalWeight(copyData);
       }
-    
       const checkToggleValue = currentEditGroup.toggle
         ? 'weight'
         : 'percentage';
@@ -806,31 +806,28 @@ const AddProductFormulation = (props: Props) => {
       event.target.id === 'userProductadditiveId'
     ) {
       const cloned = { ...userProductadditiveIds };
-      if(selectedOption ==='weight')
-      {
-        if (selectedOption ==='weight' && userProductadditiveIds[id]) {
-          if (userProductadditiveIds[id]?.sample_id) {
-            updatedArray = {
-              ...cloned,
-              [id]: {
-                ...userProductadditiveIds[id],
-                checked: true,
-                sample_id: userProductadditiveIds[id].sample_id,
-              },
-            };
-          } else {
-            updatedArray = {
-              ...cloned,
-              [id]: { ...userProductadditiveIds[id], checked: true },
-            };
-          }
-        }} else {
-            updatedArray = {
-              ...cloned,
-              [id]: { ...userProductadditiveIds[id], checked: true },
-            };
+      if (selectedOption === 'weight') {
+        if (userProductadditiveIds[id]?.sample_id) {
+          updatedArray = {
+            ...cloned,
+            [id]: {
+              ...userProductadditiveIds[id],
+              checked: true,
+              sample_id: userProductadditiveIds[id].sample_id,
+            },
+          };
+        } else {
+          updatedArray = {
+            ...cloned,
+            [id]: { ...userProductadditiveIds[id], checked: true },
+          };
+        }
+      } else {
+        updatedArray = {
+          ...cloned,
+          [id]: { ...userProductadditiveIds[id], checked: true },
+        };
       }
-   
       setAdditiveIds(updatedArray);
       formulationData.userProductadditiveIds = updatedArray;
     }
@@ -1531,8 +1528,7 @@ const AddProductFormulation = (props: Props) => {
     };
   });
   const onChangeRadioButton = (id: number, labSampleId: number,ingredientName:string) => {
-  if(ingredientName ==='replacementIngredients')
-  {
+  if(ingredientName ==='replacementIngredients') {
     const cloned = { ...additivePlantReplacementIds };
     let updatedArray;
     if (additivePlantReplacementIds[id]) {
@@ -1541,10 +1537,10 @@ const AddProductFormulation = (props: Props) => {
         updatedArray = {
           ...cloned,
           [id]: {
-            checked: true,
+           checked: true,
             weight: weight ? weight : 0,
             sample_id: labSampleId,
-            percent: percent ? percent : 0,
+          percent: percent ? percent : 0,
             ...(measurement_type && { measurement_type }),
           },
         };
@@ -1558,8 +1554,7 @@ const AddProductFormulation = (props: Props) => {
     setAdditivePlantReplacementIds(updatedArray);
     formulationData.additivePlantReplacementIds = updatedArray;
   }
-  if(ingredientName ==='plantBasedIngredients')
-  {
+  if(ingredientName ==='plantBasedIngredients') {
     const cloned = { ...userProductadditiveIds };
     let updatedArray;
     if (userProductadditiveIds[id]) {
@@ -1575,7 +1570,7 @@ const AddProductFormulation = (props: Props) => {
             ...(measurement_type && { measurement_type }),
           },
         };
-      } 
+      }
     } else {
       updatedArray = {
         ...cloned,
@@ -1627,8 +1622,7 @@ const AddProductFormulation = (props: Props) => {
     if (isNaN(value)) {
       value = event.target.value;
     }
-    if(value >=1000 && alertShow)
-    {
+    if(value >=1000 && alertShow) {
       dispatch(
         pushAlertMessage({
           type: 'error',
@@ -1638,7 +1632,7 @@ const AddProductFormulation = (props: Props) => {
       value =''
     }
     if (value !== '') {
-         const totalWeights = calculateTotalWeight(totalWeight)
+      const totalWeights = calculateTotalWeight(totalWeight)
       const updateWeight = Number(totalWeights) * value;
 
       const updatedGroupData = handleWeightInputsOnChangeXTimes(
@@ -1708,7 +1702,6 @@ const AddProductFormulation = (props: Props) => {
           updatedtotalWeight
         )
       );
-     
     }
     setXTimeOfWeightValue(value);
   };
@@ -1821,8 +1814,9 @@ const AddProductFormulation = (props: Props) => {
     }
   };
 
- 
-
+  const handleSearchInputChange = (e:ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value);
+  };
 
   return (
     <>
@@ -2101,7 +2095,7 @@ const AddProductFormulation = (props: Props) => {
                 <label className="form-label fmtBold" htmlFor="form2Example1">
                   Formulation Name
                 </label>
-                <div className="formulationName">
+                <div className="formulationName searchBoxNEw">
                   <input
                     type="text"
                     id="formulationName"
@@ -2118,38 +2112,59 @@ const AddProductFormulation = (props: Props) => {
                 </div>
               </div>
             </div>
-            {isEdit ? (
-              <>
-                {calculate ? isEditTotalWeight == Math.round(+calculate) ? (
-                  ''
-                ) : (
-                  <div className="col-md-6 col-sm-12">
-                    <div className="unit-values">
-                      <ul className="list-inline">
-                        {isEditTotalWeight > Number(calculate) ? (
-                          <li className="list-inline-item">
-                            <p className="minus mb-0">
-                              <span className="me-2">-</span>
-                              {(isEditTotalWeight - Number(calculate)).toFixed(3)}
-                            </p>
-                          </li>
-                        ) : (
-                          <li className="list-inline-item">
-                            <p className="plus mb-0">
-                              <span className="me-2">+</span>{' '}
-                              {(Number(calculate) - isEditTotalWeight).toFixed(3)}
-                            </p>
-                          </li>
-                        )}
-                      </ul>
+            <div className='col-md-6'>
+              <div className='position-relative'>
+                <div className='formulation-value position-absolute'>
+                  {isEdit ? (
+                    <>
+                      {calculate ? isEditTotalWeight == Math.round(+calculate) ? (
+                        ''
+                      ) : (
+                        
+                          <div className="unit-values">
+                            <ul className="list-inline">
+                              {isEditTotalWeight > Number(calculate) ? (
+                                <li className="list-inline-item">
+                                  <p className="minus mb-0">
+                                    <span className="me-2">-</span>
+                                    {(isEditTotalWeight - Number(calculate)).toFixed(3)}
+                                  </p>
+                                </li>
+                              ) : (
+                                <li className="list-inline-item">
+                                  <p className="plus mb-0">
+                                    <span className="me-2">+</span>{' '}
+                                    {(Number(calculate) - isEditTotalWeight).toFixed(3)}
+                                  </p>
+                                </li>
+                              )}
+                            </ul>
+                          </div>
+                        
+                      ) : ''}
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </div>
+                <div className="searchBoxNEw mt-4 float-right">
+                  <div className="search-replacement-form position-relative"> 
+                    <input
+                      className='formulation-search'
+                      type="text"
+                      name="search"
+                      value={searchValue}
+                      onChange={handleSearchInputChange}
+                      placeholder="Type here to search by Ingredient name..."
+                    />
+                    <img src={Images.SearchGreenSvg} className="" alt="" />
                     </div>
-                  </div>
-                ):''}
-              </>
-            ) : (
-              ''
-            )}
+                </div>
+              </div>
+            </div>
+
           </div>
+
 
           <div className="table-responsive addGroupTable tableSticky-hideScroll">
             <table className="table withoutStrips">
@@ -2202,101 +2217,112 @@ const AddProductFormulation = (props: Props) => {
                 </tr>
               </thead>
               <tbody>
-                {filterBaseFormultion && filterBaseFormultion.length > 0 && (
-                  <>
-                    <tr>
-                      <td colSpan={3}>
-                        <div className="firstDiv">
-                          <label htmlFor="test">Base Formulation</label>
-                        </div>
-                      </td>
-                    </tr>
 
-                    {_.map(
-                      filterBaseFormultion,
-                      (baseFormulation: any, index: number) => {
+                {filterBaseFormultion && (filterBaseFormultion.length > 0 &&
+                  filterBaseFormultion.filter((el: any) => {
+                    const searchInput = searchValue.toLowerCase();
+                    return (
+                      el.formulationName.toLowerCase().includes(searchInput)
+                    );
+                  }).length > 0) && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Base Formulation</label>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {filterBaseFormultion.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
                         return (
-                          <tr key={index}>
-                            <td>
-                              <input
-                                type="checkbox"
-                                id="base_ids"
-                                name="base_ids"
-                                value={baseFormulation.formulationId}
-                                checked={
-                                  !!baseProductFormulationIds[
-                                  baseFormulation.formulationId
-                                  ]
-                                }
-                                onChange={onChangeCheckBox}
-                                disabled={['trial_complete'].includes(
-                                  currentEditGroup.worksFlowStatus
-                                )}
-                              />
-                            </td>
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <span>
-                                  {baseFormulation.formulationName}
-                                  <br />
-                                  {baseFormulation.replacement}
-                                </span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className="input-box">
+                          el.formulationName.toLowerCase().includes(searchInput)
+                        );
+                      }).map(
+                        (baseFormulation: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
                                 <input
-                                  type="text"
-                                  id="baseProductFormulationIds"
-                                  className={`groupField-Input ${toggle ? 'active' : ''
-                                    }`}
-                                  name={baseFormulation.formulationId}
-                                  value={
-                                    baseProductFormulationIds[
-                                      baseFormulation.formulationId
-                                    ]?.percent
-                                      ? baseProductFormulationIds[
-                                        baseFormulation.formulationId
-                                      ].percent
-                                      : ''
+                                  type="checkbox"
+                                  id="base_ids"
+                                  name="base_ids"
+                                  value={baseFormulation.formulationId}
+                                  checked={
+                                    !!baseProductFormulationIds[
+                                    baseFormulation.formulationId
+                                    ]
                                   }
-                                  onChange={(event) =>
-                                    onPercentChange(
-                                      event,
-                                      baseFormulation.formulationId
-                                    )
-                                  }
-                                  onFocus={(event) =>
-                                    handleFocus(
-                                      event,
-                                      baseFormulation.formulationId
-                                    )
-                                  }
+                                  onChange={onChangeCheckBox}
                                   disabled={['trial_complete'].includes(
                                     currentEditGroup.worksFlowStatus
                                   )}
                                 />
-
-                                <input
-                                  type="text"
-                                  id="weightBaseProductIds"
-                                  name={baseFormulation.formulationId}
-                                  className={`groupField-Input ${toggle ? '' : 'active'
-                                    }`}
-                                  // readOnly={!groupIdsData[replacement.groupId]}
-                                  value={
-                                    baseProductFormulationIds[
-                                      baseFormulation.formulationId
-                                    ]?.weight
-                                      ? baseProductFormulationIds[
+                              </td>
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>
+                                    {baseFormulation.formulationName}
+                                    <br />
+                                    {baseFormulation.replacement}
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                <div className="input-box">
+                                  <input
+                                    type="text"
+                                    id="baseProductFormulationIds"
+                                    className={`groupField-Input ${toggle ? 'active' : ''
+                                      }`}
+                                    name={baseFormulation.formulationId}
+                                    value={
+                                      baseProductFormulationIds[
                                         baseFormulation.formulationId
-                                      ].weight
-                                      : ''
-                                  }
-                                  onChange={(event) =>
-                                    onWeightChange(
-                                      event,
-                                      baseFormulation.formulationId
+                                      ]?.percent
+                                        ? baseProductFormulationIds[
+                                          baseFormulation.formulationId
+                                        ].percent
+                                        : ''
+                                    }
+                                    onChange={(event) =>
+                                      onPercentChange(
+                                        event,
+                                        baseFormulation.formulationId
+                                      )
+                                    }
+                                    onFocus={(event) =>
+                                      handleFocus(
+                                        event,
+                                        baseFormulation.formulationId
+                                      )
+                                    }
+                                    disabled={['trial_complete'].includes(
+                                      currentEditGroup.worksFlowStatus
+                                    )}
+                                  />
+
+                                  <input
+                                    type="text"
+                                    id="weightBaseProductIds"
+                                    name={baseFormulation.formulationId}
+                                    className={`groupField-Input ${toggle ? '' : 'active'
+                                      }`}
+                                    // readOnly={!groupIdsData[replacement.groupId]}
+                                    value={
+                                      baseProductFormulationIds[
+                                        baseFormulation.formulationId
+                                      ]?.weight
+                                        ? baseProductFormulationIds[
+                                          baseFormulation.formulationId
+                                        ].weight
+                                        : ''
+                                    }
+                                    onChange={(event) =>
+                                      onWeightChange(
+                                        event,
+                                        baseFormulation.formulationId
                                     )
                                   }
                                   onFocus={(event) =>
@@ -2317,7 +2343,12 @@ const AddProductFormulation = (props: Props) => {
                     )}
                   </>
                 )}
-                {replacementGroupList && replacementGroupList.length > 0 && (
+                {replacementGroupList && (replacementGroupList.length > 0 && replacementGroupList.filter((el: any) => {
+                  const searchInput = searchValue.toLowerCase();
+                  return (
+                    el.groupName.toLowerCase().includes(searchInput)
+                  );
+                }).length > 0) && (
                   <>
                     <tr>
                       <td colSpan={3}>
@@ -2327,9 +2358,13 @@ const AddProductFormulation = (props: Props) => {
                       </td>
                     </tr>
 
-                    {_.map(
-                      replacementGroupList,
-                      (replacement: any, index: number) => {
+                    {replacementGroupList.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return (
+                          el.groupName.toLowerCase().includes(searchInput)
+                        );
+                      }).map(
+                        (replacement: any, index: number) => {
                         return (
                           <tr key={index}>
                             <td>
@@ -2402,196 +2437,48 @@ const AddProductFormulation = (props: Props) => {
                                   )}
                                 />
                               </div>
-                            </td>
+                           </td>
                           </tr>
                         );
                       }
                     )}
                   </>
                 )}
-                {filteredData && filteredData.length > 0 && (
-                  <>
-                    <tr>
-                      <td colSpan={3}>
-                        <div className="firstDiv">
-                          <label htmlFor="test">
-                            Replacements / Lab Samples
-                          </label>
-                        </div>
-                      </td>
-                    </tr>
-                    {_.map(filteredData, (replacement: any, index: number) => {
-                      return (
-                        <tr key={index}>
-                          <td>
-                            <input
-                              type="checkbox"
-                              id="additives_plant_replacement_ids"
-                              name="additives_plant_replacement_ids"
-                              value={replacement.additives_plant_replacement_id}
-                              checked={
-                                !!additivePlantReplacementIds[
-                                replacement.additives_plant_replacement_id
-                                ]
-                              }
-                              onChange={onChangeCheckBox}
-                              disabled={['trial_complete'].includes(
-                                currentEditGroup.worksFlowStatus
-                              )}
-                            />
-                          </td>
-                          <td>
-                            <div className="d-flex align-items-center mb-2">
-                              <span>{replacement.plantName}</span>
-                            </div>
-                            {replacement &&
-                              replacement?.extractionSample &&
-                              replacement?.extractionSample.length
-                              ? replacement?.extractionSample?.map(
-                                (el: LabSample, sampleIndex: number) => (
-                                  <div key={sampleIndex}>
-                                    {el.labSamples.map(
-                                      (
-                                        labSample: any,
-                                        labSampleIndex: number
-                                      ) => (
-                                        <div
-                                          className="d-flex align-items-center"
-                                          key={labSampleIndex}
-                                        >
-                                          <input
-                                            type="radio"
-                                            name={`labSample_${index}`}
-                                            value={labSample.lab_sample_id}
-                                            checked={
-                                              additivePlantReplacementIds[
-                                                replacement
-                                                  .additives_plant_replacement_id
-                                              ]?.sample_id == el.lab_sample_id
-                                            }
-                                            onChange={() =>
-                                              onChangeRadioButton(
-                                                replacement.additives_plant_replacement_id,
-                                                el.lab_sample_id,'replacementIngredients'
-                                              )
-                                            }
-                                          />
-                                          <label
-                                            className="ms-2"
-                                            htmlFor={`labSample_${index}`}
-                                          >
-                                            {labSample.sample_name},
-                                            {labSample.sample_no}
-                                          </label>
-                                        </div>
-                                      )
-                                    )}
-                                  </div>
-                                )
-                              )
-                              : ''}
-                          </td>
-                          <td>
-                            <div className="input-box">
-                              <input
-                                type="text"
-                                id="additivesPlantReplacementId"
-                                className={`groupField-Input ${toggle ? 'active' : ''
-                                  }`}
-                                name={
-                                  replacement.additives_plant_replacement_id
-                                }
-                                value={
-                                  additivePlantReplacementIds[
-                                    replacement.additives_plant_replacement_id
-                                  ]?.percent
-                                    ? additivePlantReplacementIds[
-                                      replacement
-                                        .additives_plant_replacement_id
-                                    ]?.percent
-                                    : ''
-                                }
-                                onChange={(event) =>
-                                  onPercentChange(
-                                    event,
-                                    replacement.additives_plant_replacement_id
-                                  )
-                                }
-                                onFocus={(event) =>
-                                  handleFocus(
-                                    event,
-                                    replacement.additives_plant_replacement_id
-                                  )
-                                }
-                                disabled={['trial_complete'].includes(
-                                  currentEditGroup.worksFlowStatus
-                                )}
-                              />
-                              <input
-                                type="text"
-                                id="additivesPlantReplacementIdweight"
-                                name={
-                                  replacement.additives_plant_replacement_id
-                                }
-                                className={`groupField-Input ${toggle ? '' : 'active'
-                                  }`}
-                                value={
-                                  additivePlantReplacementIds[
-                                    replacement.additives_plant_replacement_id
-                                  ]?.weight
-                                    ? additivePlantReplacementIds[
-                                      replacement
-                                        .additives_plant_replacement_id
-                                    ]?.weight
-                                    : ''
-                                }
-                                onFocus={(event) =>
-                                  handleFocus(
-                                    event,
-                                    replacement.additives_plant_replacement_id
-                                  )
-                                }
-                                onChange={(event) =>
-                                  onWeightChange(
-                                    event,
-                                    replacement.additives_plant_replacement_id
-                                  )
-                                }
-                                disabled={['trial_complete'].includes(
-                                  currentEditGroup.worksFlowStatus
-                                )}
-                              />
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </>
-                )}
-                {productAdditivePicklist && productAdditivePicklist.length > 0 && (
-                  <>
-                    <tr>
-                      <td colSpan={3}>
-                        <div className="firstDiv">
-                          <label htmlFor="test">Non-Replaced Ingredients</label>
-                        </div>
-                      </td>
-                    </tr>
-                    {productAdditivePicklist
-                      .filter((obj: any) => {
-                        return !(obj && obj?.plant_extraction_id);
-                      })
-                      .map((replacement: any, index: number) => {
+                {filteredData && (filteredData.length > 0 &&
+                  filteredData.filter((el: any) => {
+                    const searchInput = searchValue.toLowerCase();
+                    return (
+                      el.plantName.toLowerCase().includes(searchInput)
+                    );
+                  }).length > 0) && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">
+                              Replacements / Lab Samples
+                            </label>
+                          </div>
+                        </td>
+                      </tr>
+                      {filteredData.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return (
+                          el.plantName.toLowerCase().includes(searchInput)
+                        );
+                      }).map((replacement: any, index: number) => {
                         return (
                           <tr key={index}>
                             <td>
                               <input
                                 type="checkbox"
-                                id="user_product_additives_ids"
-                                name="user_product_additives_ids"
-                                value={replacement.value}
+                                id="additives_plant_replacement_ids"
+                                name="additives_plant_replacement_ids"
+                                value={replacement.additives_plant_replacement_id}
                                 checked={
-                                  !!userProductadditiveIds[replacement.value]
+                                  !!additivePlantReplacementIds[
+                                  replacement.additives_plant_replacement_id
+                                  ]
                                 }
                                 onChange={onChangeCheckBox}
                                 disabled={['trial_complete'].includes(
@@ -2600,31 +2487,87 @@ const AddProductFormulation = (props: Props) => {
                               />
                             </td>
                             <td>
-                              <div className="d-flex align-items-center">
-                                <span>{replacement.label}</span>
+                              <div className="d-flex align-items-center mb-2">
+                                <span>{replacement.plantName}</span>
                               </div>
+                              {replacement &&
+                                replacement?.extractionSample &&
+                                replacement?.extractionSample.length
+                                ? replacement?.extractionSample?.map(
+                                  (el: LabSample, sampleIndex: number) => (
+                                    <div key={sampleIndex}>
+                                      {el.labSamples.map(
+                                        (
+                                          labSample: any,
+                                          labSampleIndex: number
+                                        ) => (
+                                          <div
+                                            className="d-flex align-items-center"
+                                            key={labSampleIndex}
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`labSample_${index}`}
+                                              value={labSample.lab_sample_id}
+                                              checked={
+                                                additivePlantReplacementIds[
+                                                  replacement
+                                                    .additives_plant_replacement_id
+                                                ]?.sample_id == el.lab_sample_id
+                                              }
+                                              onChange={() =>
+                                                onChangeRadioButton(
+                                                  replacement.additives_plant_replacement_id,
+                                                  el.lab_sample_id, 'replacementIngredients'
+                                                )
+                                              }
+                                            />
+                                            <label
+                                              className="ms-2"
+                                              htmlFor={`labSample_${index}`}
+                                            >
+                                              {labSample.sample_name},
+                                              {labSample.sample_no}
+                                            </label>
+                                          </div>
+                                        )
+                                      )}
+                                    </div>
+                                  )
+                                )
+                                : ''}
                             </td>
                             <td>
                               <div className="input-box">
                                 <input
                                   type="text"
-                                  id="userProductadditiveId"
-                                  name={replacement.value}
+                                  id="additivesPlantReplacementId"
                                   className={`groupField-Input ${toggle ? 'active' : ''
                                     }`}
+                                  name={
+                                    replacement.additives_plant_replacement_id
+                                  }
                                   value={
-                                    userProductadditiveIds[replacement.value]
-                                      ?.percent
-                                      ? userProductadditiveIds[
-                                        replacement.value
-                                      ].percent
+                                    additivePlantReplacementIds[
+                                      replacement.additives_plant_replacement_id
+                                    ]?.percent
+                                      ? additivePlantReplacementIds[
+                                        replacement
+                                          .additives_plant_replacement_id
+                                      ]?.percent
                                       : ''
                                   }
-                                  onFocus={(event) =>
-                                    handleFocus(event, replacement.value)
-                                  }
                                   onChange={(event) =>
-                                    onPercentChange(event, replacement.value)
+                                    onPercentChange(
+                                      event,
+                                      replacement.additives_plant_replacement_id
+                                    )
+                                  }
+                                  onFocus={(event) =>
+                                    handleFocus(
+                                      event,
+                                      replacement.additives_plant_replacement_id
+                                    )
                                   }
                                   disabled={['trial_complete'].includes(
                                     currentEditGroup.worksFlowStatus
@@ -2632,23 +2575,33 @@ const AddProductFormulation = (props: Props) => {
                                 />
                                 <input
                                   type="text"
-                                  id="userProductadditiveIdWeight"
+                                  id="additivesPlantReplacementIdweight"
+                                  name={
+                                    replacement.additives_plant_replacement_id
+                                  }
                                   className={`groupField-Input ${toggle ? '' : 'active'
                                     }`}
-                                  name={replacement.value}
                                   value={
-                                    userProductadditiveIds[replacement.value]
-                                      ?.weight
-                                      ? userProductadditiveIds[
-                                        replacement.value
-                                      ].weight
+                                    additivePlantReplacementIds[
+                                      replacement.additives_plant_replacement_id
+                                    ]?.weight
+                                      ? additivePlantReplacementIds[
+                                        replacement
+                                          .additives_plant_replacement_id
+                                      ]?.weight
                                       : ''
                                   }
                                   onFocus={(event) =>
-                                    handleFocus(event, replacement.value)
+                                    handleFocus(
+                                      event,
+                                      replacement.additives_plant_replacement_id
+                                    )
                                   }
                                   onChange={(event) =>
-                                    onWeightChange(event, replacement.value)
+                                    onWeightChange(
+                                      event,
+                                      replacement.additives_plant_replacement_id
+                                    )
                                   }
                                   disabled={['trial_complete'].includes(
                                     currentEditGroup.worksFlowStatus
@@ -2659,150 +2612,28 @@ const AddProductFormulation = (props: Props) => {
                           </tr>
                         );
                       })}
-                  </>
-                )}
-
-                {productAdditve && productAdditve.length > 0 && (
-                  <>
-                    <tr>
-                      <td colSpan={3}>
-                        <div className="firstDiv">
-                          <label htmlFor="test">Additives</label>
-                        </div>
-                      </td>
-                    </tr>
-
-                    {_.map(
-                      productAdditve,
-                      (productAdditve: any, index: number) => {
-                        return (
-                          <tr key={index}>
-                            <td>
-                              <input
-                                type="checkbox"
-                                id="additivesIds"
-                                name="additivesIds"
-                                value={productAdditve?.id}
-                                checked={
-                                  !!additiveProductIds[productAdditve?.id]
-                                }
-                                onChange={(event) =>
-                                  onChangeCheckBox(
-                                    event,
-                                    productAdditve?.additive_id
-                                  )
-                                }
-                                disabled={['trial_complete'].includes(
-                                  currentEditGroup.worksFlowStatus
-                                )}
-                              />
-                            </td>
-
-                            <td>
-                              <div className="d-flex align-items-center">
-                                <span>
-                                  {productAdditve.additive_name}{' '}
-                                  {productAdditve.functionalities.length > 0 ? (
-                                    <span>
-                                      [
-                                      {productAdditve.functionalities
-                                        .map((el: any) => el.name)
-                                        .join(', ')}
-                                      ]
-                                    </span>
-                                  ) : (
-                                    ''
-                                  )}
-                                </span>
-                              </div>
-                              <div className="d-flex align-items-center"></div>
-                            </td>
-                            <td>
-                              <div className="input-box">
-                                <input
-                                  type="text"
-                                  id="additiveProductPercentageIds"
-                                  className={`groupField-Input ${toggle ? 'active' : ''
-                                    }`}
-                                  name={productAdditve?.id}
-                                  value={
-                                    additiveProductIds[productAdditve?.id]
-                                      ?.percent
-                                      ? additiveProductIds[productAdditve?.id]
-                                        .percent
-                                      : ''
-                                  }
-                                  onChange={(event) =>
-                                    onPercentChange(
-                                      event,
-                                      productAdditve?.id,
-                                      productAdditve.additive_id
-                                    )
-                                  }
-                                  onFocus={(event) =>
-                                    handleFocus(
-                                      event,
-                                      productAdditve?.id,
-                                      productAdditve.additive_id
-                                    )
-                                  }
-                                  disabled={['trial_complete'].includes(
-                                    currentEditGroup.worksFlowStatus
-                                  )}
-                                />
-
-                                <input
-                                  type="text"
-                                  id="additiveWeightIds"
-                                  name={productAdditve?.id}
-                                  className={`groupField-Input ${toggle ? '' : 'active'
-                                    }`}
-                                  value={
-                                    additiveProductIds[productAdditve?.id]
-                                      ?.weight
-                                      ? additiveProductIds[productAdditve?.id]
-                                        .weight
-                                      : ''
-                                  }
-                                  onChange={(event) =>
-                                    onWeightChange(
-                                      event,
-                                      productAdditve?.id,
-                                      productAdditve?.additive_id
-                                    )
-                                  }
-                                  onFocus={(event) =>
-                                    handleFocus(
-                                      event,
-                                      productAdditve?.id,
-                                      productAdditve?.additive_id
-                                    )
-                                  }
-                                  disabled={['trial_complete'].includes(
-                                    currentEditGroup.worksFlowStatus
-                                  )}
-                                />
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      }
-                    )}
-                  </>
-                )}
-                {filterPlantBasedIngredients &&
-                  filterPlantBasedIngredients.length > 0 && (
+                    </>
+                  )}
+                  
+                {productAdditivePicklist &&
+                  (productAdditivePicklist.length > 0 && productAdditivePicklist.filter((el: any) => {
+                    const searchInput = searchValue.toLowerCase();
+                    return (!(el && el?.plant_extraction_id) && el.label.toLowerCase().includes(searchInput));
+                  }).length > 0) && (
                     <>
                       <tr>
                         <td colSpan={3}>
                           <div className="firstDiv">
-                            <label htmlFor="test">
-                              Plant Based Ingredients
-                            </label>
+                            <label htmlFor="test">Non-Replaced Ingredients</label>
                           </div>
                         </td>
                       </tr>
-                      {filterPlantBasedIngredients.map((replacement: any, index: number) => {
+                      {productAdditivePicklist
+                        .filter((obj: any) => {
+                          const searchInput = searchValue.toLowerCase();
+                          return (!(obj && obj?.plant_extraction_id) && obj?.label?.toLowerCase().includes(searchInput));
+                        })
+                        .map((replacement: any, index: number) => {
                           return (
                             <tr key={index}>
                               <td>
@@ -2824,51 +2655,6 @@ const AddProductFormulation = (props: Props) => {
                                 <div className="d-flex align-items-center">
                                   <span>{replacement.label}</span>
                                 </div>
-                                {replacement &&
-                              replacement?.extractionSample &&
-                              replacement?.extractionSample.length
-                              ? replacement?.extractionSample?.map(
-                                (el: LabSample, sampleIndex: number) => (
-                                  <div key={sampleIndex}>
-                                    {el.labSamples.map(
-                                      (
-                                        labSample: any,
-                                        labSampleIndex: number
-                                      ) => (
-                                        <div
-                                          className="d-flex align-items-center"
-                                          key={labSampleIndex}
-                                        >
-                                          <input
-                                            type="radio"
-                                            name={`labSample_${index}`}
-                                            value={labSample.lab_sample_id}
-                                            checked={
-                                              userProductadditiveIds[
-                                                replacement.value
-                                              ]?.sample_id == el.lab_sample_id
-                                            }
-                                            onChange={() =>
-                                              onChangeRadioButton(
-                                                replacement.value,
-                                                el.lab_sample_id,'plantBasedIngredients'
-                                              )
-                                            }
-                                          />
-                                          <label
-                                            className="ms-2"
-                                            htmlFor={`labSample_${index}`}
-                                          >
-                                            {labSample.sample_name},
-                                            {labSample.sample_no}
-                                          </label>
-                                        </div>
-                                      )
-                                    )}
-                                  </div>
-                                )
-                              )
-                              : ''}
                               </td>
                               <td>
                                 <div className="input-box">
@@ -2927,6 +2713,292 @@ const AddProductFormulation = (props: Props) => {
                         })}
                     </>
                   )}
+
+                {productAdditve && (productAdditve.length > 0 && productAdditve.filter((el: any) => {
+                  const searchInput = searchValue.toLowerCase();
+                  return (
+                    el.additive_name.toLowerCase().includes(searchInput)
+                  );
+                }).length > 0) && productAdditve.length > 0 && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">Additives</label>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {productAdditve.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return (
+                          el.additive_name.toLowerCase().includes(searchInput)
+                        );
+                      }).map(
+                        (productAdditve: any, index: number) => {
+                          return (
+                            <tr key={index}>
+                              <td>
+                                <input
+                                  type="checkbox"
+                                  id="additivesIds"
+                                  name="additivesIds"
+                                  value={productAdditve?.id}
+                                  checked={
+                                    !!additiveProductIds[productAdditve?.id]
+                                  }
+                                  onChange={(event) =>
+                                    onChangeCheckBox(
+                                      event,
+                                      productAdditve?.additive_id
+                                    )
+                                  }
+                                  disabled={['trial_complete'].includes(
+                                    currentEditGroup.worksFlowStatus
+                                  )}
+                                />
+                              </td>
+
+                              <td>
+                                <div className="d-flex align-items-center">
+                                  <span>
+                                    {productAdditve.additive_name}{' '}
+                                    {productAdditve.functionalities.length > 0 ? (
+                                      <span>
+                                        [
+                                        {productAdditve.functionalities
+                                          .map((el: any) => el.name)
+                                          .join(', ')}
+                                        ]
+                                      </span>
+                                    ) : (
+                                      ''
+                                    )}
+                                  </span>
+                                </div>
+                                <div className="d-flex align-items-center"></div>
+                              </td>
+                              <td>
+                                <div className="input-box">
+                                  <input
+                                    type="text"
+                                    id="additiveProductPercentageIds"
+                                    className={`groupField-Input ${toggle ? 'active' : ''
+                                      }`}
+                                    name={productAdditve?.id}
+                                    value={
+                                      additiveProductIds[productAdditve?.id]
+                                        ?.percent
+                                        ? additiveProductIds[productAdditve?.id]
+                                          .percent
+                                        : ''
+                                    }
+                                    onChange={(event) =>
+                                      onPercentChange(
+                                        event,
+                                        productAdditve?.id,
+                                        productAdditve.additive_id
+                                      )
+                                    }
+                                    onFocus={(event) =>
+                                      handleFocus(
+                                        event,
+                                        productAdditve?.id,
+                                        productAdditve.additive_id
+                                      )
+                                    }
+                                    disabled={['trial_complete'].includes(
+                                      currentEditGroup.worksFlowStatus
+                                    )}
+                                  />
+
+                                  <input
+                                    type="text"
+                                    id="additiveWeightIds"
+                                    name={productAdditve?.id}
+                                    className={`groupField-Input ${toggle ? '' : 'active'
+                                      }`}
+                                    value={
+                                      additiveProductIds[productAdditve?.id]
+                                        ?.weight
+                                        ? additiveProductIds[productAdditve?.id]
+                                          .weight
+                                        : ''
+                                    }
+                                    onChange={(event) =>
+                                      onWeightChange(
+                                        event,
+                                        productAdditve?.id,
+                                        productAdditve?.additive_id
+                                      )
+                                    }
+                                    onFocus={(event) =>
+                                      handleFocus(
+                                        event,
+                                        productAdditve?.id,
+                                        productAdditve?.additive_id
+                                      )
+                                    }
+                                    disabled={['trial_complete'].includes(
+                                      currentEditGroup.worksFlowStatus
+                                    )}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </>
+                  )}
+                {filterPlantBasedIngredients &&
+                  (filterPlantBasedIngredients.length > 0
+                    && filterPlantBasedIngredients.filter((el: any) => {
+                      const searchInput = searchValue.toLowerCase();
+                      return (
+                        el.label.toLowerCase().includes(searchInput)
+                      );
+                    }).length > 0) && (
+                    <>
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="firstDiv">
+                            <label htmlFor="test">
+                              Plant Based Ingredients
+                            </label>
+                          </div>
+                        </td>
+                      </tr>
+                      {filterPlantBasedIngredients.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return (
+                          el.label.toLowerCase().includes(searchInput)
+                        );
+                      }).map((replacement: any, index: number) => {
+                        return (
+                          <tr key={index}>
+                            <td>
+                              <input
+                                type="checkbox"
+                                id="user_product_additives_ids"
+                                name="user_product_additives_ids"
+                                value={replacement.value}
+                                checked={
+                                  !!userProductadditiveIds[replacement.value]
+                                }
+                                onChange={onChangeCheckBox}
+                                disabled={['trial_complete'].includes(
+                                  currentEditGroup.worksFlowStatus
+                                )}
+                              />
+                            </td>
+                            <td>
+                              <div className="d-flex align-items-center">
+                                <span>{replacement.label}</span>
+                              </div>
+                              {replacement &&
+                                replacement?.extractionSample &&
+                                replacement?.extractionSample.length
+                                ? replacement?.extractionSample?.map(
+                                  (el: LabSample, sampleIndex: number) => (
+                                    <div key={sampleIndex}>
+                                      {el.labSamples.map(
+                                        (
+                                          labSample: any,
+                                          labSampleIndex: number
+                                        ) => (
+                                          <div
+                                            className="d-flex align-items-center"
+                                            key={labSampleIndex}
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`labSample_${index}`}
+                                              value={labSample.lab_sample_id}
+                                              checked={
+                                                userProductadditiveIds[
+                                                  replacement.value
+                                                ]?.sample_id == el.lab_sample_id
+                                              }
+                                              onChange={() =>
+                                                onChangeRadioButton(
+                                                  replacement.value,
+                                                  el.lab_sample_id, 'plantBasedIngredients'
+                                                )
+                                              }
+                                            />
+                                            <label
+                                              className="ms-2"
+                                              htmlFor={`labSample_${index}`}
+                                            >
+                                              {labSample.sample_name},
+                                              {labSample.sample_no}
+                                            </label>
+                                          </div>
+                                        )
+                                      )}
+                                    </div>
+                                  )
+                                )
+                                : ''}
+                            </td>
+                            <td>
+                              <div className="input-box">
+                                <input
+                                  type="text"
+                                  id="userProductadditiveId"
+                                  name={replacement.value}
+                                  className={`groupField-Input ${toggle ? 'active' : ''
+                                    }`}
+                                  value={
+                                    userProductadditiveIds[replacement.value]
+                                      ?.percent
+                                      ? userProductadditiveIds[
+                                        replacement.value
+                                      ].percent
+                                      : ''
+                                  }
+                                  onFocus={(event) =>
+                                    handleFocus(event, replacement.value)
+                                  }
+                                  onChange={(event) =>
+                                    onPercentChange(event, replacement.value)
+                                  }
+                                  disabled={['trial_complete'].includes(
+                                    currentEditGroup.worksFlowStatus
+                                  )}
+                                />
+                                <input
+                                  type="text"
+                                  id="userProductadditiveIdWeight"
+                                  className={`groupField-Input ${toggle ? '' : 'active'
+                                    }`}
+                                  name={replacement.value}
+                                  value={
+                                    userProductadditiveIds[replacement.value]
+                                      ?.weight
+                                      ? userProductadditiveIds[
+                                        replacement.value
+                                      ].weight
+                                      : ''
+                                  }
+                                  onFocus={(event) =>
+                                    handleFocus(event, replacement.value)
+                                  }
+                                  onChange={(event) =>
+                                    onWeightChange(event, replacement.value)
+                                  }
+                                  disabled={['trial_complete'].includes(
+                                    currentEditGroup.worksFlowStatus
+                                  )}
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  )}
                 {!replacementGroupList &&
                   !filteredData &&
                   !productAdditivePicklist && (
@@ -2949,9 +3021,9 @@ const AddProductFormulation = (props: Props) => {
           </div>
         </>
       )}
-    
 
-      <div className="align-items-center d-flex flex-wrap justify-content-end">
+
+      <div className="align-items-center d-flex flex-wrap justify-content-end pt-3">
         {nextStep ? (
           <>
             <button
@@ -3009,9 +3081,9 @@ const AddProductFormulation = (props: Props) => {
                 />
               </div>
             ) : (
-             <>{
-              selectedOption === 'weight' ? <> Total Weight: {Number(calculate).toFixed(3)} </> :''
-            }</>
+              <>{
+                selectedOption === 'weight' ? <> Total Weight: {Number(calculate).toFixed(3)} </> : ''
+              }</>
             )}
 
             <button
