@@ -2147,7 +2147,9 @@ const AddProductFormulation = (props: Props) => {
                     ''
                   )}
                 </div>
-                <div className="searchBoxNEw mt-4 float-right">
+                {
+                  isEdit ? 
+                  <div className="searchBoxNEw mt-4 float-right">
                   <div className="search-replacement-form position-relative"> 
                     <input
                       className='formulation-search'
@@ -2159,7 +2161,9 @@ const AddProductFormulation = (props: Props) => {
                     />
                     <img src={Images.SearchGreenSvg} className="" alt="" />
                     </div>
-                </div>
+                </div>:''
+                }
+             
               </div>
             </div>
 
