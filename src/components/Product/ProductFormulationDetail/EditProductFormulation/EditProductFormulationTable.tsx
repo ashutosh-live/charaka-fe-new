@@ -72,8 +72,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             {
                                 data.length > 0 ?
                                     data.map((el: EditProductFormulationKPIDataInterface, index: number) => {
-                                        const dataValuesSet = new Set(data.map(dd => dd.value));
-                                        const filteredProductKPIValueList = productKPIList && productKPIList.length > 0 ?  productKPIList.filter((obj: ProductKPIs) => dataValuesSet.has((obj).user_product_kpi_lookup_id)) : [];
+                                        const matchingKPI = productKPIList.find((kpi) => kpi.user_product_kpi_lookup_id === el.value);
                                         return (
                                             <tr key={index}>
                                                 <td className="text-left">{index + 1}</td>
@@ -95,22 +94,22 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 </td>
 
                                                 <td className="text-center">
-                                                   {filteredProductKPIValueList.length > 0 && filteredProductKPIValueList[index]?.kpi_value ? <div>
-                                                        <input
-                                                            value={filteredProductKPIValueList[index].kpi_value}
-                                                            style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px", padding: "10px" }}
-                                                            placeholder="KPI value"
-                                                            disabled={true}
-                                                            type="text"
-                                                            name="lookupValue"
-                                                            onChange={(e) => handleSelectKPI(e, index)}
-                                                            onBlur={() => handleBlur(index, 'lookupValue')}
-                                                            onFocus={() => handleOnFocus(index, 'lookupValue')}
-                                                            className={`single-form-select ${el.kpiValueError ? 'error' : ''
-                                                                }`}
-                                                        />
-
-                                                    </div> : '-'}
+                                                {matchingKPI && matchingKPI?.productKPIDetails?.is_quantify === 1 ?
+                                                        <div>
+                                                            <input
+                                                                value={matchingKPI.kpi_value}
+                                                                style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px", padding: "10px" }}
+                                                                placeholder="KPI value"
+                                                                disabled={true}
+                                                                type="text"
+                                                                name="lookupValue"
+                                                                onChange={(e) => handleSelectKPI(e, index)}
+                                                                onBlur={() => handleBlur(index, 'lookupValue')}
+                                                                onFocus={() => handleOnFocus(index, 'lookupValue')}
+                                                                className={`single-form-select ${el.kpiValueError ? 'error' : ''}`}
+                                                            />
+                                                        </div> : '-'
+                                                    }
                                                 </td>
                                                 <td className="text-center">
                                                     <div className={`${workFlowStatus === 'trial_complete' ? 'disabled-popover' : ''} `}>
