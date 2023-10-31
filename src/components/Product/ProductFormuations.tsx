@@ -141,8 +141,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
 
   const filterAdditives = productFormualtionAdditive && productFormualtionAdditive.length &&
-    productFormualtionAdditive.filter(({ id: id1 }) => !productAdditivePicklist.some(({ value: id2 }) => id2 === id1)).filter((obj: any) => obj?.additive_id);
-
+    productFormualtionAdditive.filter(({ id: id1 }) => !productAdditivePicklist.some(({ value: id2 }) => id2 === id1)).filter((obj: any) => obj?.additive_id) || [];
 
   const startLoading = () => {
     setState((prevState) => ({ ...prevState, loading: true }));
@@ -337,7 +336,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const handleAdd = () => {
-    if((filteredData && filteredData.length >0) || ( productAdditivePicklist && productAdditivePicklist.length>0) || (replacementGroupList && replacementGroupList.length>0) || filterAdditives>0 || (filterBaseFormultion && filterBaseFormultion.length>0))
+    if((filteredData && filteredData.length >0) || ( productAdditivePicklist && productAdditivePicklist.length>0) || (replacementGroupList && replacementGroupList.length>0) || filterAdditives>0 || (filterBaseFormultion && filterBaseFormultion.length>0)||
+    (filterAdditives && filterAdditives.length >0))
      {
       const clickedGroup = {
         formulationData: {},
