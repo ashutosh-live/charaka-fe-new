@@ -58,6 +58,7 @@ import { ViewProductFormulationLogDetails } from '../../components/Product/Produ
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
 import { ProductFormulationAcitvityLogs } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ProductFormulationActivityLog';
 import { PRODUCT_FORMULATION_TAB_MENU } from '../../helper/Constants';
+import ReactPlayer from 'react-player';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -133,7 +134,8 @@ export const UploadedDocFile = (props: any) => {
   image = image;
   type = type;
   fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
-  fileType = fileType[fileType.length - 1];
+  fileType = fileType[fileType.length - 1]; 
+  const fileExtension = fileName.split('.').pop();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
@@ -159,52 +161,88 @@ export const UploadedDocFile = (props: any) => {
                 <img src={Images.CrossGraySvg} alt="" />
               </button>
             )}
-            {['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
-              <>
-                {type === 'existing' ? (
-                  <S3ProductFormulationImage
-                    image={image}
-                    src={Images.ImageFile}
-                    className="document-image cursor-pointer"
-                    onClick={() => {
-                      handleImageClick(image);
-                    }}
-                  />
-                ) : (
-                  <ProductFormulationImage
-                    src={image ? URL.createObjectURL(image) : ''}
-                    className="document-image"
-                  />
-                )}
-              </>
-            ) : (
-               <>
-               {
-                type === 'existing' ?
-                // <a  href={`${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`} download={fileName}
-                <a  href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file 
-                : process.env.S3_BASE_URL + '/productFormulationLog/files/' + 
-                image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
-                target="_blank">
-              <img
-                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
-                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
-                className="document-image"
-                alt=""
-              />
-                </a>
-                :
-                <a  href={image ? URL.createObjectURL(image) : ''} download={fileName}
-                target="_blank">
-              <img
-                src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileType) ? 
-                Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
-                className="document-image"
-                alt=""
-              />
-                </a>
-               }
-               
+            {   // Check if the fileType is one of these image types
+              ['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+                <>
+                  {type === 'existing' ? (
+                    // Render an S3ProductFormulationImage component
+                    <S3ProductFormulationImage
+                      image={image}
+                      src={Images.ImageFile}
+                      className="document-image cursor-pointer"
+                      onClick={() => {
+                        handleImageClick(image);
+                      }}
+                    />
+                  ) : (
+                    // Otherwise, render a ProductFormulationImage component
+                    <ProductFormulationImage
+                      src={image ? URL.createObjectURL(image) : ''}
+                      className="document-image"
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {
+                    // If it's not an image type
+                    type === 'existing' ?
+                      (
+                        <>
+                            { // Check if it's a video type
+                              ['mp4', 'mov', 'webm', 'quicktime'].includes(fileType) ? (
+                                <ReactPlayer
+                                  url={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                                    : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                                    image.user_product_formulation_log_id + '/' + image.file}`}
+                                  controls={true}
+                                  width={'100%'}
+                                  height={'auto'}
+                                />
+                              ) :
+                                // implement  download link for other file types
+                                <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                                  : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                                  image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
+                                  target="_blank">
+                                  <img
+                                    src={['wmv', 'mpg', 'mp2', 'mpe', 'mpv'].includes(fileType) ?
+                                      Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                                    className="document-image"
+                                    alt=""
+                                  />
+                                </a>
+                            }
+
+                        </>
+                      )
+                      :
+                      (
+                        <>
+                          { // Check if it's a video type on upload document
+                            ['mp4', 'mov', 'webm', 'quicktime'].includes(fileExtension) ? (
+                              <ReactPlayer
+                                url={image ? URL.createObjectURL(image) : ''}
+                                controls={true}
+                                width={'100%'}
+                                height={'auto'}
+                              />
+                            ) :
+                              // implement  download link for other file types on upload document
+                              <a href={image ? URL.createObjectURL(image) : ''} download={fileName}
+                                target="_blank">
+                                <img
+                                  src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', '', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) ?
+                                    Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                                  className="document-image"
+                                  alt=""
+                                />
+                              </a>
+                          }
+
+                        </>
+                      )
+                  }
                </>
             )}
           </div>
