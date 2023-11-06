@@ -1828,6 +1828,19 @@ const AddProductFormulation = (props: Props) => {
   const handleTabChange = (tab:string) => {
     setSelectedTab(tab);
   };
+  const filterValues =(selectedTab:string ,labelName:string,idsData:any,searchInput:string,id:number)=>{
+   return(
+    selectedTab === 'selected' ?(labelName.toLowerCase().includes(searchInput) && idsData[id]?.checked === true) :
+    labelName.toLowerCase().includes(searchInput)
+   )
+  }
+  const filterNonReplaceValues = (plant_extraction_id: number, selectedTab: string, labelName: string, idsData: any, searchInput: string, id: number) => {
+
+    return (
+      selectedTab === 'selected' ?
+        (!(plant_extraction_id) && labelName.toLowerCase().includes(searchInput) && idsData[id]?.checked === true) :
+        !(plant_extraction_id) && labelName.toLowerCase().includes(searchInput));
+  }
   return (
     <>
       <div>
@@ -2242,11 +2255,8 @@ const AddProductFormulation = (props: Props) => {
                   {filterBaseFormultion && (filterBaseFormultion.length > 0 &&
                     filterBaseFormultion.filter((el: any) => {
                       const searchInput = searchValue.toLowerCase();
-                      return (
-                        selectedTab === 'selected' ?
-                          (el.formulationName.toLowerCase().includes(searchInput) && baseProductFormulationIds[el.formulationId]?.checked === true) :
-                          el.formulationName.toLowerCase().includes(searchInput)
-                      );
+                    return filterValues(selectedTab,el.formulationName,baseProductFormulationIds,searchInput,el.formulationId)
+
                     }).length > 0) && (
                     <>
                       <tr>
@@ -2259,11 +2269,7 @@ const AddProductFormulation = (props: Props) => {
 
                       {filterBaseFormultion.filter((el: any) => {
                         const searchInput = searchValue.toLowerCase();
-                        return (
-                          selectedTab === 'selected' ?
-                            (el.formulationName.toLowerCase().includes(searchInput) && baseProductFormulationIds[el.formulationId]?.checked === true) :
-                            el.formulationName.toLowerCase().includes(searchInput)
-                        );
+                        return filterValues(selectedTab,el.formulationName,baseProductFormulationIds,searchInput,el.formulationId)
                       }).map(
                         (baseFormulation: any, index: number) => {
                           return (
@@ -2371,11 +2377,7 @@ const AddProductFormulation = (props: Props) => {
 
                   {replacementGroupList && (replacementGroupList.length > 0 && replacementGroupList.filter((el: any) => {
                     const searchInput = searchValue.toLowerCase();
-                    return (
-                      selectedTab === 'selected' ?
-                        (el.groupName.toLowerCase().includes(searchInput) && groupIdsData[el.groupId]?.checked === true) :
-                        el.groupName.toLowerCase().includes(searchInput)
-                    );
+                    return filterValues(selectedTab,el.groupName,groupIdsData,searchInput,el.groupId)
                   }).length > 0) && (
                   <>
                     <tr>
@@ -2388,11 +2390,7 @@ const AddProductFormulation = (props: Props) => {
 
                       {replacementGroupList.filter((el: any) => {
                         const searchInput = searchValue.toLowerCase();
-                        return (
-                          selectedTab === 'selected' ?
-                            (el.groupName.toLowerCase().includes(searchInput) && groupIdsData[el.groupId]?.checked === true) :
-                            el.groupName.toLowerCase().includes(searchInput)
-                        );
+                       return filterValues(selectedTab,el.groupName,groupIdsData,searchInput,el.groupId)
                       }).map(
                         (replacement: any, index: number) => {
                         return (
@@ -2477,11 +2475,7 @@ const AddProductFormulation = (props: Props) => {
                   {filteredData && (filteredData.length > 0 &&
                     filteredData.filter((el: any) => {
                       const searchInput = searchValue.toLowerCase();
-                      return (
-                        selectedTab === 'selected' ?
-                          (el.plantName.toLowerCase().includes(searchInput) && additivePlantReplacementIds[el.additives_plant_replacement_id]?.checked === true) :
-                          el.plantName.toLowerCase().includes(searchInput)
-                      );
+                      return filterValues(selectedTab,el.plantName,additivePlantReplacementIds,searchInput,el.additives_plant_replacement_id)
                     }).length > 0) && (
                     <>
                       <tr>
@@ -2495,11 +2489,8 @@ const AddProductFormulation = (props: Props) => {
                       </tr>
                       {filteredData.filter((el: any) => {
                         const searchInput = searchValue.toLowerCase();
-                        return (
-                          selectedTab === 'selected' ?
-                            (el.plantName.toLowerCase().includes(searchInput) && additivePlantReplacementIds[el.additives_plant_replacement_id]?.checked === true) :
-                            el.plantName.toLowerCase().includes(searchInput)
-                        );
+                       return filterValues(selectedTab,el.plantName,additivePlantReplacementIds,searchInput,el.additives_plant_replacement_id)
+
                       }).map((replacement: any, index: number) => {
                         return (
                           <tr key={index}>
@@ -2653,9 +2644,8 @@ const AddProductFormulation = (props: Props) => {
                   (productAdditivePicklist.length > 0 && productAdditivePicklist.filter((obj: any) => {
                     const searchInput = searchValue.toLowerCase();
                     return (
-                      selectedTab === 'selected' ?
-                      (!(obj && obj?.plant_extraction_id) && obj?.label?.toLowerCase().includes(searchInput) && userProductadditiveIds[obj.value]?.checked ===true) :
-                      !(obj && obj?.plant_extraction_id) && obj?.label?.toLowerCase().includes(searchInput) ) ;
+                      filterNonReplaceValues(obj?.plant_extraction_id, selectedTab, obj?.label, userProductadditiveIds, searchInput, obj.value)
+                    );
                   }).length > 0) && (
                     <>
                       <tr>
@@ -2669,9 +2659,8 @@ const AddProductFormulation = (props: Props) => {
                         .filter((obj: any) => {
                           const searchInput = searchValue.toLowerCase();
                           return (
-                            selectedTab === 'selected' ?
-                              (!(obj && obj?.plant_extraction_id) && obj?.label?.toLowerCase().includes(searchInput) && userProductadditiveIds[obj.value]?.checked === true) :
-                              !(obj && obj?.plant_extraction_id) && obj?.label?.toLowerCase().includes(searchInput));
+                            filterNonReplaceValues(obj?.plant_extraction_id, selectedTab, obj?.label, userProductadditiveIds, searchInput, obj.value)
+                          );
                         })
                         .map((replacement: any, index: number) => {
                           return (
@@ -2755,13 +2744,7 @@ const AddProductFormulation = (props: Props) => {
                   )}
 
                 {productAdditve && (productAdditve.length > 0 && productAdditve.filter((el: any) => {
-                  const searchInput = searchValue.toLowerCase();
-                  return (
-                    selectedTab === 'selected' ?
-                          el?.additive_name?.toLowerCase().includes(searchInput) && additiveProductIds[el.id]?.checked === true
-                           :
-                          el?.additive_name?.toLowerCase().includes(searchInput)
-                  );
+                  return filterValues(selectedTab,el?.additive_name,additiveProductIds,searchValue.toLowerCase(),el.id)
                 }).length > 0) && productAdditve.length > 0 && (
                     <>
                       <tr>
@@ -2774,12 +2757,7 @@ const AddProductFormulation = (props: Props) => {
                     
                       {productAdditve.filter((el: any) => {
                         const searchInput = searchValue.toLowerCase();
-                        return (
-                          selectedTab === 'selected' ?
-                          el?.additive_name?.toLowerCase().includes(searchInput) && additiveProductIds[el.id]?.checked === true
-                           :
-                          el?.additive_name?.toLowerCase().includes(searchInput)
-                        );
+                        return filterValues(selectedTab,el?.additive_name,additiveProductIds,searchInput,el.id)
                       }).map(
                         (productAdditve: any, index: number) => {
                           return (
@@ -2900,12 +2878,7 @@ const AddProductFormulation = (props: Props) => {
                 {filterPlantBasedIngredients &&
                   (filterPlantBasedIngredients.length > 0
                     && filterPlantBasedIngredients.filter((el: any) => {
-                      const searchInput = searchValue.toLowerCase();
-                      return (
-                        selectedTab === 'selected' ?
-                        el.label.toLowerCase().includes(searchInput) && userProductadditiveIds[el.value]?.checked === true  :
-                        el.label.toLowerCase().includes(searchInput) 
-                      );
+                  return filterValues(selectedTab, el.label,userProductadditiveIds,searchValue.toLowerCase(),el.value)
                     }).length > 0) && (
                     <>
                       <tr>
@@ -2918,12 +2891,7 @@ const AddProductFormulation = (props: Props) => {
                         </td>
                       </tr>
                       {filterPlantBasedIngredients.filter((el: any) => {
-                        const searchInput = searchValue.toLowerCase();
-                        return (
-                          selectedTab === 'selected' ?
-                            el.label.toLowerCase().includes(searchInput) && userProductadditiveIds[el.value]?.checked === true :
-                            el.label.toLowerCase().includes(searchInput)
-                        );
+                        return filterValues(selectedTab, el.label,userProductadditiveIds,searchValue.toLowerCase(),el.value)
                       }).map((replacement: any, index: number) => {
                         return (
                           <tr key={index}>
