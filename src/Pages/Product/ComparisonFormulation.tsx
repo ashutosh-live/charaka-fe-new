@@ -319,8 +319,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                 }
 
                 ingredientMap[key] = ingredientMap[key] || [];
-                const diff = firstFormulationWeight[key] === undefined ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
-
+                const diff = firstFormulationWeight[key] === undefined || numericValue=='N/A' ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
                 ingredientMap[key].push({
                     formulationName: formulation.formulationName,
                     weight: numericValue,
