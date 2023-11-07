@@ -54,7 +54,8 @@ interface IngredientItem {
     formulationName: string;
     weight?: string;
     percentage?: string;
-    created_at?: string
+    created_at?: string;
+    diff?:string
 }
 interface AppState {
     formulation: number[];
@@ -305,25 +306,33 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
 
     const preprocessData = () => {
         const ingredientMap: { [key: string]: IngredientItem[] } = {};
-        weightData.forEach((formulation: any) => {
+        const firstFormulationWeight: any = {};
+
+        weightData.forEach((formulation: any, index: number) => {
             formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
                 const { ingredient_name, ingredient_id, [dataKey]: value, created_at } = ingredient;
                 const key = `${ingredient_name}_${ingredient_id}`;
-                if (!ingredientMap[key]) {
-                    ingredientMap[key] = [];
+                const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+
+                if (index === 0) {
+                    firstFormulationWeight[key] = numericValue;
                 }
-                const filterValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+
+                ingredientMap[key] = ingredientMap[key] || [];
+                const diff = firstFormulationWeight[key] === undefined ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
+
                 ingredientMap[key].push({
                     formulationName: formulation.formulationName,
-                    weight: filterValue,
+                    weight: numericValue,
+                    ...(dataKey === 'weight' && { diff }),
                     created_at,
                 });
             });
         });
         return ingredientMap;
     };
-
     const ingredientMap = preprocessData();
+
     const isCreatedBiggerMap: { [key: string]: boolean } = {};
     const highLightMap: { [key: string]: boolean } = {};
     Object.keys(ingredientMap).forEach((ingredientKey) => {
@@ -336,13 +345,13 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                     break;
                 }
             }
-            
+
         }
         if (ingredientItems.length === 1) {
             if (ingredientItems[0].weight !== 'N/A') {
                 highLightMap[ingredientKey] = true;
             }
-            
+
         }
     });
 
@@ -376,27 +385,31 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                         const [ingredientName] = ingredientKey.split('_');
                                         const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
                                         const isDifferenceNA = highLightMap[ingredientKey] || false;
-                                        const rowStyle = isCreatedBigger ? { backgroundColor: 'rgb(231 165 165)', borderColor: 'white' ,fontWeight: 'bold'} : {};
-                                        const rowStyles = isDifferenceNA ?  { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white' ,fontWeight: 'bold'}  :{};
-                                        
+                                        const rowStyle = isCreatedBigger ? { backgroundColor: 'rgb(231 165 165)', borderColor: 'white', fontWeight: 'bold' } : {};
+                                        const rowStyles = isDifferenceNA ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white', fontWeight: 'bold' } : {};
+                                        const commonCellStyle = Object.keys(rowStyles).length ? rowStyles : rowStyle;
                                         return (
-                                            <tr key={ingredientKey} >
-                                                <td style={Object.keys(rowStyles).length ? rowStyles : rowStyle}>{ingredientName}</td>
-                                                {weightData.map((formulation) => {
-                                                    const weights = ingredientMap[ingredientKey].filter(
-                                                        (item) =>
-                                                            item.formulationName === formulation.formulationName
+                                            <tr key={ingredientKey}>
+                                                <td style={commonCellStyle}>{ingredientName}</td>
+                                                {weightData.map((formulation,index) => {
+                                                    const weights = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
+                                                    return (
+                                                        <td key={formulation.formulationId} style={commonCellStyle}>
+                                                            {weights ? 
+                                                        (
+                                                           <>
+                                                            {weights?.weight} 
+                                                            {index > 0 && weights && weights.diff ? (
+                                                                            <sup  className={`${Number(weights.diff) === 0.000 ? 'comparisonDifference':'' } `}>
+                                                                                {' '}
+                                                                                {Number(weights.diff) < 0 ? weights.diff : `+ ${weights.diff}`}
+                                                                            </sup>
+                                                                        ) : null}
+                                                           </>
+                                                        )
+                                                            : 'N/A'}
+                                                        </td>
                                                     );
-                                                    if (weights.length > 0) {
-                                                        return (
-                                                            <td key={formulation.formulationId} style={Object.keys(rowStyles).length ? rowStyles : rowStyle}>
-                                                                {weights
-                                                                    .map((entry) => entry.weight)
-                                                                }
-                                                            </td>
-                                                        );
-                                                    }
-                                                    return <td style={Object.keys(rowStyles).length ? rowStyles : rowStyle}key={formulation.formulationId} >N/A</td>;
                                                 })}
                                             </tr>
                                         );
