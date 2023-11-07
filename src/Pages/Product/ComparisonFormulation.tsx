@@ -399,10 +399,10 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                         (
                                                            <>
                                                             {weights?.weight} 
-                                                            {index > 0 && weights && weights.diff ? (
-                                                                            <sup  className={`${Number(weights.diff) === 0.000 ? 'comparisonDifference':'' } `}>
+                                                            {index > 0 && weights && weights?.diff ? (
+                                                                            <sup  className={`${Number(weights?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
                                                                                 {' '}
-                                                                                {Number(weights.diff) < 0 ? weights.diff : `+ ${weights.diff}`}
+                                                                                {Number(weights?.diff) < 0 ? weights.diff : `+ ${weights.diff}`}
                                                                             </sup>
                                                                         ) : null}
                                                            </>
