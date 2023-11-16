@@ -15,6 +15,8 @@ export type ProductPayload = {
   limit?: number;
   isTest?: boolean;
   keyword?: string;
+  productCategory?:number | null;
+  foodCategory?:number |null;
 };
 
 export const createProduct = (bodyParams: FormData) => {
@@ -40,8 +42,9 @@ export const getProduct = (id: number) => {
     .catch(ReturnError);
 };
 
-export const getProducts = ({ keyword, isTest, page, limit }: ProductPayload) => {
-  return API.get('/products/list', { keyword, isTest, page, limit })
+export const getProducts = ({ keyword,productCategory,foodCategory, isTest, page, limit }: ProductPayload) => {
+  
+  return API.get('/products/list', { keyword,productCategory,foodCategory,isTest, page, limit })
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
@@ -115,8 +118,8 @@ export const addSharedProduct = async (
     .catch(ReturnError);
 };
 
-export const getSharedProducts = ({ keyword, page, limit }: ProductPayload) => {
-  return API.get('/products/shared-products/list', { keyword, page, limit })
+export const getSharedProducts = ({ keyword,productCategory,foodCategory, page, limit }: ProductPayload) => {
+  return API.get('/products/shared-products/list', { keyword,productCategory,foodCategory, page, limit })
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
