@@ -8,19 +8,28 @@ import {
     UserProductPhotosInterface
 } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {encrypt, GetCategoryName, Loader, S3ProductImage} from "../../helper";
+import {encrypt, GetCategoryName, GetCategoryOption, GetFoodCategoryOption, Loader, S3ProductImage} from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
+import { productStateInterfaceType } from "./MyProductList";
+import Select, { ReactSelectInterface } from "../../components/Select";
+import { getFoodCategories } from "../../slices/foodCategory";
 
 export const MySharedProducts = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
     const [loading, setLoading] = useState<boolean>(false);
+    const [state, setState] = useState<productStateInterfaceType>({
+        productCategory: null,
+        foodCategory: null ,
+      });
+      const [activeFilter, setActiveFilter] = useState<boolean>(false)
 
     useEffect(() => {
         async function getData(){
             await setLoading(true);
             await dispatch(getProductCategories());
+            await dispatch(getFoodCategories());
             await dispatch(getSharedProducts({ page: 1, limit: 10, hasSearched: true }));
             await setLoading(false);
         }
@@ -30,12 +39,15 @@ export const MySharedProducts = () => {
     }, [search])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
+    const foodCategories = useAppSelector((state) => state.foodCategories.data);
     const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.sharedProducts);
-
+    const filterCategoryOption =  GetCategoryOption(productCategories);
+    const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getSharedProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false }));
+            dispatch(getSharedProducts({ keyword,  ...(state.foodCategory ? { foodCategory: state.foodCategory } : null),
+            ...(state.productCategory ? { productCategory: state.productCategory } : null),page: currentPage + 1, limit: 10, hasSearched: false }));
         }, 500);
     }
 
@@ -48,11 +60,37 @@ export const MySharedProducts = () => {
         event.preventDefault();
         if (search) {
             await setLoading(true);
-            await dispatch(getSharedProducts({ keyword: search, page: 1, limit: 10, hasSearched: true }));
+            await dispatch(getSharedProducts({ keyword: search,...(state.foodCategory ? { foodCategory: state.foodCategory } : null),
+            ...(state.productCategory ? { productCategory: state.productCategory } : null), page: 1, limit: 10, hasSearched: true }));
             await setLoading(false);
         }
     }
+    const handleSelect = async (e: ReactSelectInterface) => {
+        const { name, value } = e.target;
+        setState((prevState) => ({
+            ...prevState,
+            [name]: value
+        }));
+        await dispatch(getSharedProducts({ keyword: search, productCategory: Number(value), ...(state.foodCategory ? { foodCategory: state.foodCategory } : null), page: 1, limit: 10, hasSearched: true}));
+    };
+    const handleSelectFoodCategory = async (e: ReactSelectInterface) => {
+        const { name, value } = e.target;
+        setState((prevState) => ({
+            ...prevState,
+            [name]: value
+        }));
+        await dispatch(getSharedProducts({ keyword: search, foodCategory:Number(value), ...(state.productCategory ? { productCategory: state.productCategory } : null), page: 1, limit: 10, hasSearched: true}));
+    };
+    const handleClear = async () => {
 
+        if (state.foodCategory || state.productCategory) {
+            await dispatch(getSharedProducts({ keyword: search, page: currentPage, limit: 10, hasSearched: true}));
+            setState({
+                productCategory: null,
+                foodCategory: null,
+            })
+        }
+    }
     return(
         <>
             <section className="main-section">
@@ -72,8 +110,53 @@ export const MySharedProducts = () => {
                                     <img src={Images.SearchSvg} alt=""/>
                                 </button>
                             </form>
+                            <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
                         </div>
-
+                        {
+                                activeFilter ?
+                        <div className="row">
+                            <div className="col-md-6">                       
+                             
+                                <div className="filters">
+                                <ul className="list-inline">
+                                    <li className="list-inline-item">
+                                        <label className="form-label" htmlFor="form2Example1">
+                                            Product Category
+                                        </label>
+                                        <Select
+                                        value={state.productCategory}
+                                        placeholder={'Select Product Category'}
+                                        name="productCategory"
+                                        onChange={handleSelect}
+                                        options={filterCategoryOption}
+                                        className={`single-form-select`}
+                                    />
+                                    </li>
+                                    <li className="list-inline-item">
+                                    <label className="form-label" htmlFor="form2Example1">
+                                            Food  Category
+                                        </label>
+                                        <Select
+                                        value={state.foodCategory}
+                                        placeholder={'Select Food Category'}
+                                        name="foodCategory"
+                                        onChange={handleSelectFoodCategory}
+                                        options={foodCategoryOptions}
+                                        className={`single-form-select`}
+                                    />
+                                    </li>
+                                </ul>                                    
+                            </div>
+                               
+                            </div>
+                            <div className="col-md-6">
+                                <div className="clear-btn float-right">
+                                    <button type="button" className="btn btn-primary" onClick={handleClear}>Clear</button>
+                                </div>
+                            </div>
+                        </div>:''
+                              }
+                                 
                         <InfiniteScroll className="row"
                                         dataLength={products.length || 0}
                                         next={loadNextData}

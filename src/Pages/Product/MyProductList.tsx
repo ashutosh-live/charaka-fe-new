@@ -3,23 +3,37 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { deleteProduct, getProducts, ProductInterface, openDialog, closeDialog, ProductCategoryInterface, getProductCategories, USERS_ROLES_CHARAKA_ADMIN, setProductTabMenu, setProductFormulationsTabMenu } from "../../slices";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { CONFIRMATION_BOX } from "../../components/DialogComponents";
-import { Camelize, encrypt, GetCategoryName, Loader, S3ProductImage } from "../../helper";
+import { Camelize, encrypt, GetCategoryName, GetCategoryOption, GetFoodCategoryOption, Loader, S3ProductImage } from "../../helper";
 import * as Images from "../../assets/images";
 import { Link } from "react-router-dom";
 import Switch from "react-switch";
 import { DecodeEntities } from '../../helper'
+import Select, {  ReactSelectInterface } from "../../components/Select";
+import { getFoodCategories } from "../../slices/foodCategory";
+
+export interface productStateInterfaceType{
+    productCategory : number |null;
+    foodCategory : number |null
+    
+}
 export const MyProductList = () => {
     const dispatch = useAppDispatch();
     const [search, setSearch] = useState<string>("");
     const [hideTest, setHideTest] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
+    const [state, setState] = useState<productStateInterfaceType>({
+        productCategory: null,
+        foodCategory: null ,
+      });
+      
 
     const userDetails = useAppSelector((state) => state.auth.userDetails);
     useEffect(() => {
         async function getData() {
             await setLoading(true);
             await dispatch(getProductCategories());
-            await dispatch(getProducts({ page: 1, limit: 10, hasSearched: true, ...((userDetails as any).roleIds.includes(USERS_ROLES_CHARAKA_ADMIN) ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
+            await dispatch(getFoodCategories());
+            await dispatch(getProducts({ page: 1, limit: 10,...(state.productCategory ? {productCategory :state.productCategory} :null),...(state.foodCategory ? {foodCategory :state.foodCategory} :null) ,hasSearched: true, ...((userDetails as any).roleIds.includes(USERS_ROLES_CHARAKA_ADMIN) ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
             await setLoading(false);
         }
         if (!search && userDetails) {
@@ -28,6 +42,8 @@ export const MyProductList = () => {
     }, [search, userDetails])
 
     const productCategories = useAppSelector((state) => state.productCategories.data);
+    const foodCategories = useAppSelector((state) => state.foodCategories.data);
+    const [activeFilter, setActiveFilter] = useState<boolean>(false)
     const [isCharakAdmin, setIsCarakAdmin] = useState(false);
     useEffect(() => {
         if (userDetails) {
@@ -36,11 +52,13 @@ export const MyProductList = () => {
     }, [userDetails])
 
     const { rows: products, count: totalProducts, currentPage } = useAppSelector((state) => state.product.products);
-
+    const filterCategoryOption =  GetCategoryOption(productCategories);
+    const foodCategoryOptions = GetFoodCategoryOption(foodCategories);
+  
     const loadNextData = () => {
         let keyword = search ? search : undefined;
         setTimeout(() => {
-            dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
+            dispatch(getProducts({ keyword, page: currentPage + 1,...(state.productCategory ? {productCategory :state.productCategory} :null),...(state.foodCategory ? {foodCategory :state.foodCategory} :null), limit: 10, hasSearched: false, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null)) }));
             // dispatch(getProducts({ keyword, page: currentPage + 1, limit: 10, hasSearched: false,  }));
         }, 500);
     }
@@ -69,7 +87,7 @@ export const MyProductList = () => {
         event.preventDefault();
         if (search) {
             await setLoading(true);
-            await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null))}));
+            await dispatch(getProducts({ keyword: search, page: 1,...(state.productCategory ? {productCategory :state.productCategory} :null),...(state.foodCategory ? {foodCategory :state.foodCategory} :null), limit: 10, hasSearched: true, ...(isCharakAdmin ? {isTest: false} : (hideTest ? {isTest: false} : null))}));
             await setLoading(false);
 
         }
@@ -78,10 +96,36 @@ export const MyProductList = () => {
     const handleSwitch = async (checked: boolean) => {
         setHideTest(checked);
         await setLoading(true);
-        await dispatch(getProducts({ keyword: search, page: 1, limit: 10, hasSearched: true, ...(checked ? {isTest: false} : null) }));
+        await dispatch(getProducts({ keyword: search, page: 1,...(state.productCategory ? {productCategory :state.productCategory} :null),...(state.foodCategory ? {foodCategory :state.foodCategory} :null), limit: 10, hasSearched: true, ...(checked ? {isTest: false} : null) }));
         await setLoading(false);
     }
 
+    const handleSelect = async (e: ReactSelectInterface) => {
+        const { name, value } = e.target;
+        setState((prevState) => ({
+            ...prevState,
+            [name]: value
+        }));
+        await dispatch(getProducts({ keyword: search, productCategory: Number(value), ...(state.foodCategory ? { foodCategory: state.foodCategory } : null), page: 1, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
+    };
+    const handleSelectFoodCategory = async (e: ReactSelectInterface) => {
+        const { name, value } = e.target;
+        setState((prevState) => ({
+            ...prevState,
+            [name]: value
+        }));
+        await dispatch(getProducts({ keyword: search, foodCategory: Number(value), ...(state.productCategory ? { productCategory: state.productCategory } : null), page: 1, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
+    };
+    const handleClear = async () => {
+
+        if (state.foodCategory || state.productCategory) {
+            await dispatch(getProducts({ keyword: search, page: currentPage, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
+            setState({
+                productCategory: null,
+                foodCategory: null,
+            })
+        }
+    }
     return (
         <>
             <section className="main-section">
@@ -106,7 +150,53 @@ export const MyProductList = () => {
                                     <img src={Images.SearchSvg} alt="" />
                                 </button>
                             </form>
+                            <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
                         </div>
+                        {
+                                activeFilter ?
+                        <div className="row">
+                            <div className="col-md-6">                       
+                             
+                                <div className="filters">
+                                <ul className="list-inline">
+                                    <li className="list-inline-item">
+                                        <label className="form-label" htmlFor="form2Example1">
+                                            Product Category
+                                        </label>
+                                        <Select
+                                        value={state.productCategory}
+                                        placeholder={'Select Product Category'}
+                                        name="productCategory"
+                                        onChange={handleSelect}
+                                        options={filterCategoryOption}
+                                        className={`single-form-select`}
+                                    />
+                                    </li>
+                                    <li className="list-inline-item">
+                                    <label className="form-label" htmlFor="form2Example1">
+                                            Food  Category
+                                        </label>
+                                        <Select
+                                        value={state.foodCategory}
+                                        placeholder={'Select Food Category'}
+                                        name="foodCategory"
+                                        onChange={handleSelectFoodCategory}
+                                        options={foodCategoryOptions}
+                                        className={`single-form-select`}
+                                    />
+                                    </li>
+                                </ul>              
+                            </div>
+                               
+                            </div>
+                            <div className="col-md-6">
+                                <div className="clear-btn float-right">
+                                    <button type="button" className="btn btn-primary" onClick={handleClear}>Clear</button>
+                                </div>
+                            </div>
+                        </div>:''
+                              }
+                                  
 
                         <InfiniteScroll className="row"
                             dataLength={products.length || 0}

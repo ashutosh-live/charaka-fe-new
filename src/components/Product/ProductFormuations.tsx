@@ -946,7 +946,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   );
 };
 
-interface MultiOptionProps {
+export interface MultiOptionProps {
   // value: number[] | string[] | null;
   options: number[] | string[];
   className?: string;
@@ -957,7 +957,7 @@ interface MultiOptionProps {
   onChange: (event: ReactMultiSelectInterface) => void;
 }
 
-const MultiSelectOption = (props: MultiOptionProps) => {
+export const MultiSelectOption = (props: MultiOptionProps) => {
   const { options, ...otherProps } = props;
   return (
     <>
