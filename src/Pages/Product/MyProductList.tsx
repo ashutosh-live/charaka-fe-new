@@ -106,7 +106,9 @@ export const MyProductList = () => {
             ...prevState,
             [name]: value
         }));
+        await setLoading(true);
         await dispatch(getProducts({ keyword: search, productCategory: Number(value), ...(state.foodCategory ? { foodCategory: state.foodCategory } : null), page: 1, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
+        await setLoading(false);
     };
     const handleSelectFoodCategory = async (e: ReactSelectInterface) => {
         const { name, value } = e.target;
@@ -114,16 +116,20 @@ export const MyProductList = () => {
             ...prevState,
             [name]: value
         }));
+        await setLoading(true);
         await dispatch(getProducts({ keyword: search, foodCategory: Number(value), ...(state.productCategory ? { productCategory: state.productCategory } : null), page: 1, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
+        await setLoading(false);
     };
     const handleClear = async () => {
 
         if (state.foodCategory || state.productCategory) {
+            await setLoading(true);
             await dispatch(getProducts({ keyword: search, page: currentPage, limit: 10, hasSearched: true, ...(hideTest ? { isTest: false } : null) }));
             setState({
                 productCategory: null,
                 foodCategory: null,
             })
+            await setLoading(false);
         }
     }
     return (
