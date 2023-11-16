@@ -380,9 +380,9 @@ const Reports = () => {
                         <th>Product Created On
                         </th>
                         {/* <th>Product Category
-                        </th> */}
+                        </th> 
                         <th>Formulation Created By
-                        </th>
+                        </th>*/}
                         <th>Number of Formulation
                         </th>
                         <th>Last Updated Date
@@ -426,10 +426,10 @@ const Reports = () => {
                                 </td>
                                 {/* <td>
                                   {data.productCategory?.label || '-'}
-                                </td> */}
+                                </td> 
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
-                                </td>
+                                </td>*/}
                                 <Tooltip title={workflowStatusTooltip || ''}>
                                 <td>
                                   {data.numberOfFormulation?.label || '-'}
