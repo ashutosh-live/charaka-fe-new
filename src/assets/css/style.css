@@ -7837,7 +7837,7 @@ label {
 .comparision-sec .accordion-body table.table th {
   font-weight: 600;
   border: none;
-  padding: 0 20px 10px;
+  /* padding: 0 20px 10px; */
 }
 
 .comparision-sec .accordion-body table.table td {
@@ -7847,11 +7847,11 @@ label {
 }
 
 .comparision-sec .accordion-body table.table tbody tr:nth-child(odd) td {
-  background: #F4F5F7;
+  background:  #fff;
 }
 
 .comparision-sec .accordion-body table.table td:first-child {
-  font-weight: 600;
+  font-weight: 100;
 }
 
 .comparision-sec .accordion-body table.table tbody tr:nth-child(even) td {
@@ -8240,10 +8240,28 @@ button.btn.inactive.comparebutton {
 button.filter-icon.disable{
   background-color: #d3d3d3;
 }
+.formulation-search{min-width: 310px!important;}
+.formulation-value{top:-40px;z-index:99;right:0}
 
-
-
-
+.tabs_outer {
+  border-bottom: 1px solid #ddd;
+  gap: 2px;
+}
+.tab_btn {
+  background: #eee;
+  color: #000;
+  border-radius: 0;
+  min-width: 80px;
+  padding: 4px 20px;
+  border: none;
+box-shadow: none !important;
+font-weight: 600;
+border-radius: 5px 5px 0px 0px;
+}
+.tab_btn.active {
+  background: #92c321;
+  color: #fff;
+}
 
 
 
