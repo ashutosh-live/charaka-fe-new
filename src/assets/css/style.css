@@ -8262,7 +8262,9 @@ border-radius: 5px 5px 0px 0px;
   background: #92c321;
   color: #fff;
 }
-
+.comparisonDifference{
+  display: none;
+}
 
 
 

@@ -208,6 +208,8 @@ interface GetProductsPayload {
   page?: number;
   keyword?: string;
   hasSearched?: boolean;
+  productCategory?:number |null;
+  foodCategory?:number | null;
   isTest?: boolean;
 }
 
