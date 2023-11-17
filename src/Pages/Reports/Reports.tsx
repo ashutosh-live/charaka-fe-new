@@ -430,6 +430,7 @@ const Reports = () => {
                                 <td>
                                   {data.formulationCreatedBy?.label || '-'}
                                 </td>*/}
+                                
                                 <Tooltip title={workflowStatusTooltip || ''}>
                                 <td>
                                   {data.numberOfFormulation?.label || '-'}
