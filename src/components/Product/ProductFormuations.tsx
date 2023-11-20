@@ -431,7 +431,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     if (disableButton || worksFlowStatus === 'trial_complete') {
       return;
     }
-     const findTeamMemberIds=productTeamMemberList.map((el)=>el.user_id)
+    const findTeamMemberIds = productTeamMemberList
+      .filter((el, index, arr) =>
+        arr.findIndex((t) => t.user_id === el.user_id) === index
+      )
+      .map((el) => el.user_id);
     dispatch(
       openDialog({
         config: Formulation_Status,
