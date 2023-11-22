@@ -2,7 +2,6 @@ import React from "react";
 import Select from "../../../Select";
 import SelectWithPopover from "../../../Popover/SelectWithPopover";
 import { ProductKPIs } from "../../../../slices/productKpis";
-import { Tooltip } from '@mui/material';
 
 interface EditProductFormulationTableProps {
     loading: boolean;
@@ -86,10 +85,8 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
 
                                                 <td className="text-center">
                                                 {matchingKPI && matchingKPI?.productKPIDetails?.is_quantify === 1 ?
-                                                        <div className="kpi-value-text">
-                                                            <Tooltip title={matchingKPI.kpi_value}>
+                                                        <div className="kpi-value-text">                     
                                                                 <p className="mb-0">{matchingKPI.kpi_value}</p>
-                                                            </Tooltip>
                                                 
                                                         </div> : '-'
                                                     }
