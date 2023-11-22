@@ -8265,10 +8265,16 @@ border-radius: 5px 5px 0px 0px;
 .comparisonDifference{
   display: none;
 }
+.kpi-value-text{width: 80px;}
+.kpi-value-text p{
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
 
-
-
-
+.single-form-select.log-observation{
+  padding: 10px!important ;
+}
 
 
 @media screen and (max-width: 768px) {
