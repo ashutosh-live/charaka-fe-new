@@ -1397,7 +1397,6 @@ export const SaveFormulationLogDualTraingleTest =
     callback?: Function
   ) =>
     async (dispatch: AppDispatch) => {
-      console.log("logggg",testId,formulationId,data)
       const response: any = await SearchReplacementService.SaveFormulationLogsTest(
         testId,
         formulationId,

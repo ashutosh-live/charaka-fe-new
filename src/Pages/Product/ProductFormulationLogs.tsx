@@ -1311,10 +1311,12 @@ export const ProductFormulationLogs = () => {
         <ApexChart productFormulationTrialList={productFormulationTrialList} />
         :
         ''}
-          <div className="addTables tester-wrap ">
-             <div className='test-logs'>
-             <button className="tester-btn1 btn me-3" onClick={() => openProductFormualtionTestModal('duoTrio')}>Add Dual Test</button>
-            <button className="tester-btn2 btn" onClick={() => openProductFormualtionTestModal('Trianle')}>Add Triangle Test</button>
+          <div className="addTables  ">
+             <div className='test-logs' >
+             <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openProductFormualtionTestModal('duoTrio')}>Add Dual Test</button>
+             {' '}
+             <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openProductFormualtionTestModal('Trianle')}>Add Triangle Test</button>
+
              </div>
           <FormulationLogTestTable getformulationLogsTest={getformulationLogsTest}/>
       </div>

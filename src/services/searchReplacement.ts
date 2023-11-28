@@ -371,7 +371,7 @@ export const GetProductFormulationActivityLogs = async (
 
 export const AddDualTrailLogTest = async(productId: number,productFormulationId:number, bodyParams: AddDualTrianglTest) => {
   return API.post(
-    `/products/${productId}/${productFormulationId}/save-formulation-test`,
+    `/products/${productFormulationId}/save-formulation-test`,
     bodyParams
   )
     .then((response) => response.data)
@@ -407,7 +407,7 @@ export const SaveFormulationLogsTest = async (
 ) => {
   return API.post(
     `/products/${formulationId}/${testId}/save-formulation-test-result`,
-    {data}
+    data
   ).then((response) => response.data)
   .then(ReturnData)
   .catch(ReturnError);

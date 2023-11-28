@@ -5,7 +5,7 @@ export const FormulationLogTestTable = (props:{ getformulationLogsTest:Array<{
     name: string;
     type: string;
     primary_formulation_id: number;
-    all_formulation_ids: string;
+    all_formulation_ids: number[];
     url: string;
     created_by: number;
     updated_by: number;
