@@ -708,7 +708,7 @@ export const searchReplacementSlice = createSlice({
     setFormulationFormTestData:(state,action:PayloadAction<any>)=>{
       state.formulationTestData = action.payload
     },
-    setFormulationFormInputList:(state,action:PayloadAction<any>)=>{
+    setFormulationDualTestInputList:(state,action:PayloadAction<any>)=>{
       state.formulationTestInputList = action.payload
     }
   },
@@ -801,7 +801,7 @@ export const {
   setComparedFormulationList,
   setDualTriangleFromulationTest,
   setFormulationFormTestData,
-  setFormulationFormInputList
+  setFormulationDualTestInputList
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1377,6 +1377,7 @@ export const getDualFormulationLogTestById =
 export const getFormulationLogFormData =
   (productFormulationId: number, testId: number) =>
     async (dispatch: AppDispatch) => {
+        dispatch(setFormulationDualTestInputList({}))
       const response: any =
         await SearchReplacementService.getFormulationLogFormData(
           productFormulationId,
@@ -1385,7 +1386,7 @@ export const getFormulationLogFormData =
       if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       } else {
-        dispatch(setFormulationFormInputList(response.data));
+        dispatch(setFormulationDualTestInputList(response.data));
       }
     };
 
