@@ -30,6 +30,7 @@ import Reports from './Pages/Reports/Reports';
 import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
 import Notification from './Pages/Notifications/Notification'
 import { ViewComparedFormulation } from './components/Product/ComparedFormulations/viewComparedFormulation';
+import AddFormulationLogTest from './Pages/Test/AddFormulationLogTest';
 const App = () => (
   <Routes>
     <Route element={<BaseLayout />}>
@@ -38,6 +39,8 @@ const App = () => (
       <Route path="/verifyOtp" element={<VerifyOtp />} />
       <Route path="/resetPassword" element={<ResetPassword />} />
     </Route>
+
+    <Route path="/test/:formulationId/:test_id" element={<AddFormulationLogTest />} />
     <Route element={<PrivateLayout />}>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />

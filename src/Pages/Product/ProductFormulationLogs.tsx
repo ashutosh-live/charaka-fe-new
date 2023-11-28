@@ -22,7 +22,9 @@ import {
   closeDialog,
   GetProductFormulationActivityLogs,
   setProductFormulationsTabMenu,
-  setProductTabMenu
+  setProductTabMenu,
+  AddDualTrailFormulationLogTest,
+  GetDualTriangleLogTest
 } from '../../slices';
 import { ProductDetailComponent } from '../../components/Product';
 import {
@@ -52,13 +54,14 @@ import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { ProductKPIs, deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
-import { CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents';
+import { CONFIRMATION_BOX, CROP_IMAGE, Formulation_Logs_Test } from '../../components/DialogComponents';
 import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
 import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
 import { ProductFormulationAcitvityLogs } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ProductFormulationActivityLog';
 import { PRODUCT_FORMULATION_TAB_MENU } from '../../helper/Constants';
 import ReactPlayer from 'react-player';
+import { FormulationLogTestTable } from '../../components/Product/FormulationLogTestsTable';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -70,6 +73,18 @@ export interface LocationState {
     startDate: number;
     endDate: number;
   };
+}
+interface Test {
+  id: number;
+  name: string;
+  type: string;
+  primary_formulation_id: number;
+  all_formulation_ids: string;
+  url: string;
+  created_by: number;
+  updated_by: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ProductFormulationStateInterface extends IObjectKeys {
@@ -361,7 +376,6 @@ export const ProductFormulationLogs = () => {
   );
   const location = useLocation();
   const findLocation = location.state as LocationState ;
-
   const [grp, setGrp] = useState<any>(null);
   const [alertShow, setAlertShow] = useState<boolean>(true);
 
@@ -435,7 +449,7 @@ export const ProductFormulationLogs = () => {
     replacementGroupList,
     productFormulationDatas
   } = useAppSelector((state) => state.searchReplacement);
-
+  const getformulationLogsTest = useAppSelector((state) => state.searchReplacement.dualTriangleTest );
   const {
     formulationDataForProduct, kpis
   } = useAppSelector((state) => state.searchReplacement.productFormulationDatas);
@@ -479,6 +493,7 @@ export const ProductFormulationLogs = () => {
   async function handleGetSensoryEvaluationsProductId() {
     await dispatch(getSensoryEvaluationKPIByProductId(productId));
     await dispatch(getTrialByFormulationId(productFormulationId));
+    await dispatch(GetDualTriangleLogTest(productId,productFormulationId)); 
     await dispatch(getUsers());
   }
 
@@ -594,7 +609,7 @@ export const ProductFormulationLogs = () => {
       kpis: cloned,
     });
   }
-
+  
   const handledeleteProductFormulationKPI = async (e: React.MouseEvent<HTMLIFrameElement>, index: number) => {
     dispatch(
       openDialog({
@@ -1076,7 +1091,39 @@ export const ProductFormulationLogs = () => {
       await dispatch(stopAnimation());
     }
   };
+  const closeDialogBox = () => {
+    dispatch(closeDialog());
+  };
 
+  const openProductFormualtionTestModal = (type:string) => {
+    dispatch(
+      openDialog({
+        config: Formulation_Logs_Test,
+        options: {
+           type,
+          submit: async (name: string) => {
+            const data ={
+              Name:name,
+              Type:type,
+              formulationIds:[]
+            }
+            await dispatch(startAnimation());
+            await dispatch(
+              AddDualTrailFormulationLogTest(
+                productId,
+                productFormulationId,
+                data
+              )
+            )
+            await dispatch(GetDualTriangleLogTest(productId,productFormulationId))
+            await dispatch(stopAnimation());
+            closeDialogBox();
+          },
+        },
+      })
+    );
+  };
+  
   const navigateBack = () => {
     dispatch(setDefaultProductFormulationLog());
     if (windowHistory.state && windowHistory.state.idx > 0 && (findLocation && findLocation?.redirect !== null && ['report'].includes(findLocation.redirect))) {
@@ -1264,6 +1311,13 @@ export const ProductFormulationLogs = () => {
         <ApexChart productFormulationTrialList={productFormulationTrialList} />
         :
         ''}
+          <div className="addTables tester-wrap ">
+             <div className='test-logs'>
+             <button className="tester-btn1 btn me-3" onClick={() => openProductFormualtionTestModal('duoTrio')}>Add Dual Test</button>
+            <button className="tester-btn2 btn" onClick={() => openProductFormualtionTestModal('Trianle')}>Add Triangle Test</button>
+             </div>
+          <FormulationLogTestTable getformulationLogsTest={getformulationLogsTest}/>
+      </div>
       </>
       );
     } else if (activeProductFormulationsTabMenu === 'update-formulation') {

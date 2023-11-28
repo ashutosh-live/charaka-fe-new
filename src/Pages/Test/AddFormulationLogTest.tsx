@@ -1,0 +1,379 @@
+import { useEffect, useState } from "react";
+import { convertError, validateEmail } from "../../utils";
+import { Camelize, MessageAlertDiv } from "../../helper";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { SaveFormulationLogDualTraingleTest, getDualFormulationLogTestById, getFormulationLogFormData } from "../../slices";
+
+
+
+const AddFormulationLogTest = () => {
+ 
+  const navigate = useNavigate();
+   const dispatch = useAppDispatch();
+  const params = useParams();
+  const getTestId = +(params.test_id ||0);
+  const formualtionId = +(params.formulationId || 0);
+  const windowHistory = window.history;
+  const [formData, setFormData] = useState({
+    user_name: '',
+    user_email: '',
+    selectedSample: '1',
+    observation: '',
+    comment: '',
+    nameError: '',
+    emailError: '',
+    selectedSampleError: '',
+    observationError: '',
+    commentError: '',
+  });
+ 
+
+  const formulationTestData = useAppSelector(
+    (state) => state.searchReplacement.formulationTestData
+  );
+
+  const formInputList = useAppSelector(
+    (state) => state.searchReplacement.formulationTestInputList
+  );
+
+
+useEffect(()=>{
+  async function setTestData(){
+   await (dispatch(getDualFormulationLogTestById(formualtionId,getTestId)))
+   await (dispatch(getFormulationLogFormData(formualtionId,getTestId)))
+ 
+  }
+  setTestData()
+ },[])
+
+ useEffect(() => {
+  async function setTestFormData() {
+    if (formInputList) {
+      setFormData((prevState) => ({
+        ...prevState,
+        user_name: formInputList.user_name || '',
+        user_email: formInputList.user_email || '',
+        selectedSample: '1',
+        observation: formInputList.observation || '',
+        comment: formInputList.comment || '',
+        nameError: '',
+        emailError: '',
+        selectedSampleError: '',
+        observationError: '',
+        commentError: '',
+      }));
+    }
+  }
+  setTestFormData();
+}, [formInputList]);
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    })
+  }
+  const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      selectedSample: event.target.value
+    })
+  }
+
+
+  const handleCommentChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setFormData({
+      ...formData,
+      comment: event.target.value,
+    });
+  };
+
+  const validate = () => {
+    let error = false;
+    if (formData.user_email.length === 0) {
+      setFormData(prevState => ({...prevState, emailError: "Email is required"}));
+      setFormData(prevState => ({...prevState, emailError: convertError('email.required')}));
+        error = true;
+    } else if (!validateEmail(formData.user_email)) {
+      setFormData(prevState => ({...prevState, emailError: convertError('email.invalid')}));
+        error = true;
+    }
+    if(formData.user_name.length ===0)
+    {
+      setFormData(prevState => ({...prevState, nameError: "Name is required."}));
+    }
+    if(formData.observation.length ===0)
+    {
+      setFormData(prevState => ({...prevState, observationError: "Observation is required."}));
+    }
+    // if (formData.comment.length === 0) {
+    //   setFormData(prevState => ({ ...prevState, commentError: "Comment is required." }));
+    //   error = true;
+    // }
+    return !error;
+}
+
+const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
+  const {name, value} = e.target;
+  if (value.length === 0) {
+    setFormData(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.required`)}));
+  } else if (name === "email" && !validateEmail(value)) {
+    setFormData(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.invalid`)}))
+  }
+
+}
+
+  const resetErrorMessage = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.target;
+    setFormData(prevState => ({ ...prevState, [`${name}Error`]: "" }))
+  }
+
+  const handleSubmit = async (event: any) => {
+    event.preventDefault();
+    if (validate()) {
+      const { comment,user_email,user_name,observation,selectedSample} = formData
+      await dispatch(SaveFormulationLogDualTraingleTest(getTestId,formualtionId,{ comment,user_email,user_name,observation,selectedSample}))
+      await (dispatch(getFormulationLogFormData(formualtionId,getTestId)))
+      if(windowHistory.state && windowHistory.state.idx > 0){
+        navigate(-1, { replace: true }); 
+      }
+    } else {
+      console.log('Form has validation errors');
+    }
+  };
+  return (
+    <>
+      <section className="main-section">
+        <div className="container-fluid">
+          <div className="inner-section inner-test-card">
+            <h2>{Camelize(formulationTestData?.type)} Test : {Camelize(formulationTestData?.name)}</h2>
+            {
+              formulationTestData?.type === 'duoTrio' ?
+                <>
+                  Three samples has been given for the evaluation in one set. One sample coded as 'R' is
+                  your reference sample and Kindly evaluate which sample is more similar from the provided
+                  other two samples, (Evaluation can be done in terms of appearance, texture, taste etc)
+                </> :
+                <>
+                  Instructions:
+                  <ul>
+                    <li>1.Rinse your mouth with water before beginningRinse your mouth with water before beginning</li>
+                    <li> 2. Taste the samples from left to right</li>
+                    <li>3. Two of these are same and one is different, identify the odd sample</li>
+                    <li>4. Rinse your mouth with water between each sample</li>
+                  </ul>
+                </>
+            }
+
+
+            <div className="row mt-4">
+              <div className={`form-outline formInput col-sm-12 mb-4`}>
+                <label className="form-label" htmlFor="form2Example1">
+                  {'Name'}
+                  <b className="text-danger m-lg-1">*</b>
+                </label>
+                <div className="formulationName">
+                  <input
+                    type="text"
+                    name="user_name"
+                    className={`form-control ${formData.nameError ? "error" : ""}`}
+                    value={formData.user_name}
+                    onChange={handleInputChange}
+                    onFocus={resetErrorMessage}
+                    onBlur={checkValidation}
+                    placeholder={'Enter User Name'}
+                    disabled={formInputList && formInputList.user_name}
+                  />
+                </div>
+                {formData.nameError && (
+                  <MessageAlertDiv message={formData.nameError} className={`error-text`} type={'error'} />
+                )}
+              </div>
+
+              <div className={`form-outline formInput col-sm-12 mb-4`}>
+                <label className="form-label" htmlFor="form2Example1">
+                  Email
+                  <b className="text-danger m-lg-1">*</b>
+                </label>
+                <input type="email"
+                  className={`form-control ${formData.emailError ? "error" : ""}`}
+                  name="user_email"
+                  placeholder="Enter Email Address"
+                  value={formData.user_email}
+                  onFocus={resetErrorMessage}
+                  onBlur={checkValidation}
+                  onChange={handleInputChange}
+                  disabled={formInputList && formInputList.user_email}
+                />
+
+                {
+                  formData.emailError &&
+                  <MessageAlertDiv
+                    message={formData.emailError}
+                    className={`error-text`}
+                    type={'error'}
+                  />
+                }
+
+              </div>
+              {
+                formulationTestData?.type === 'duoTrio' ?
+                  <div className={`form-outline formInput col-sm-12 mb-4`}>
+                    <label className="form-label" htmlFor="form2Example1">
+                      Which Sample is similar to the Sample 'R'
+                      <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    <div className="formulationName d-flex">
+                      <div className="form-check me-3">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="1" checked={formData.selectedSample === '1'} onChange={handleRadioChange} id="flexRadioDefault1" />
+                        <label className="form-check-label">
+                          P
+                        </label>
+                      </div>
+                      <div className="form-check me-3">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="2" checked={formData.selectedSample === '2'} onChange={handleRadioChange} id="flexRadioDefault1" />
+                        <label className="form-check-label">
+                          Q
+                        </label>
+                      </div>
+                      <div className="form-check">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="3" checked={formData.selectedSample === '3'} onChange={handleRadioChange} id="flexRadioDefault2" />
+                        <label className="form-check-label">
+                          S
+                        </label>
+                      </div>
+                    </div>
+                  </div> :
+                  <div className={`form-outline formInput col-sm-12 mb-4`}>
+                    <label className="form-label" htmlFor="form2Example1">
+                      Which is the odd Sample?
+                      <b className="text-danger m-lg-1">*</b>
+                    </label>
+                    <div className="formulationName d-flex">
+                      <div className="form-check me-3">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="1" checked={formData.selectedSample === '1'} onChange={handleRadioChange} id="flexRadioDefault1" />
+                        <label className="form-check-label">
+                          Sample V1W
+                        </label>
+                      </div>
+                      <div className="form-check me-3">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="2" checked={formData.selectedSample === '2'} onChange={handleRadioChange} id="flexRadioDefault1" />
+                        <label className="form-check-label">
+                          Sample V1O
+                        </label>
+                      </div>
+                      <div className="form-check">
+                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="3" checked={formData.selectedSample === '3'} onChange={handleRadioChange} id="flexRadioDefault2" />
+                        <label className="form-check-label">
+                          Sample V1E
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+              }
+              {
+                formulationTestData?.type === 'duoTrio' ?
+                  <div className={`form-outline formInput col-sm-12 mb-4`}>
+                    <label className="form-label" htmlFor="form2Example1">
+                      Why the sample is similar according to your observation<br /><span className='small'>(Can evaluate parameter like appearance ,texture,taste etc)
+                        <b className="text-danger m-lg-1">*</b>
+                      </span>
+                    </label>
+                    <div className="formulationName">
+                      <input
+                        type="text"
+                        name="observation"
+                        className={`form-control ${formData.observationError ? "error" : ""}`}
+                        value={formData.observation}
+                        onChange={handleInputChange}
+                        onFocus={resetErrorMessage}
+                        onBlur={checkValidation}
+                        disabled={formInputList && formInputList.observation}
+                      />
+
+                    </div>
+
+                    {
+                      formData.observationError &&
+                      <MessageAlertDiv
+                        message={formData.observationError}
+                        className={`error-text`}
+                        type={'error'}
+                      />
+                    }
+                  </div> :
+                  <div className={`form-outline formInput col-sm-12 mb-4`}>
+                    <label className="form-label" htmlFor="form2Example1">
+                      Why is that sample odd according to you?<br /><span className='small'>(Can evaluate parameter like appearance ,texture,taste etc)
+                        <b className="text-danger m-lg-1">*</b>
+                      </span>
+                    </label>
+                    <div className="formulationName">
+                      <input
+                        type="text"
+                        name="observation"
+                        className={`form-control ${formData.observationError ? "error" : ""}`}
+                        value={formData.observation}
+                        onChange={handleInputChange}
+                        onFocus={resetErrorMessage}
+                        onBlur={checkValidation}
+                        disabled={formInputList && formInputList.observation}
+                      />
+
+                    </div>
+
+                    {
+                      formData.observationError &&
+                      <MessageAlertDiv
+                        message={formData.observationError}
+                        className={`error-text`}
+                        type={'error'}
+                      />
+                    }
+                  </div>
+              }
+
+              <div className={`form-outline formInput col-sm-12`}>
+                <label className="form-label" htmlFor="form2Example1">
+                  Any Comment or Suggestion
+                </label>
+                <div className="formulationName">
+                  <textarea
+                    className="form-control"
+                    placeholder="Please give suggestion or  comment here"
+                    id="comment"
+                    name="comment"
+                    value={formData.comment}
+                    onChange={handleCommentChange}
+                    // onBlur={checkValidation}
+                    // className={`form-control ${formData.commentError ? "error" : ""}`}
+                    // disabled={formInputList.length > 0} 
+                    disabled={formInputList && formInputList.comment}
+                  />
+                </div>
+              </div>
+            </div>
+
+
+            {
+              formInputList ===null?
+              <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+              <button
+                className="btn-primary"
+                onClick={handleSubmit}
+              >
+                Submit
+              </button>
+            </div>:
+               ''
+            }
+
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default AddFormulationLogTest;

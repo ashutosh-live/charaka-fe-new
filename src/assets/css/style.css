@@ -8275,7 +8275,16 @@ border-radius: 5px 5px 0px 0px;
 .single-form-select.log-observation{
   padding: 10px!important ;
 }
-
+.error-text{margin-bottom: 0px;}
+.test-modal{
+  overflow-y: scroll;
+  max-height: 500px;
+}
+.inner-section.inner-test-card{max-width: 600px;margin: 0 auto;}
+.test-logs{
+  text-align: right;
+    margin-bottom: 20px;
+}
 
 @media screen and (max-width: 768px) {
   .inner-section #v-pills-tab.nav{
@@ -8311,6 +8320,10 @@ input[type=number]::-webkit-outer-spin-button {
   margin-left: 4px;
   font-size: 14px;
   color: #aaa;
+}
+.tester-wrap button{
+  border: 1px solid #5f9022;
+  color: #5f9022;
 }
 
 @media screen and (max-width: 767px) {
