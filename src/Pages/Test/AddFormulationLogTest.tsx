@@ -17,7 +17,7 @@ const AddFormulationLogTest = () => {
   const windowHistory = window.history;
   const [formData, setFormData] = useState({
     user_name: '',
-    user_email: '',
+    email: '',
     selectedSample: '1',
     observation: '',
     comment: '',
@@ -53,7 +53,7 @@ useEffect(()=>{
       setFormData((prevState) => ({
         ...prevState,
         user_name: formInputList.user_name || '',
-        user_email: formInputList.user_email || '',
+        email: formInputList.user_email || '',
         selectedSample: '1',
         observation: formInputList.observation || '',
         comment: formInputList.comment || '',
@@ -91,11 +91,11 @@ useEffect(()=>{
 
   const validate = () => {
     let error = false;
-    if (formData.user_email.length === 0) {
+    if (formData.email.length === 0) {
       setFormData(prevState => ({...prevState, emailError: "Email is required"}));
       setFormData(prevState => ({...prevState, emailError: convertError('email.required')}));
         error = true;
-    } else if (!validateEmail(formData.user_email)) {
+    } else if (!validateEmail(formData.email)) {
       setFormData(prevState => ({...prevState, emailError: convertError('email.invalid')}));
         error = true;
     }
@@ -132,15 +132,13 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
   const handleSubmit = async (event: any) => {
     event.preventDefault();
     if (validate()) {
-      const { comment,user_email,user_name,observation,selectedSample} = formData
-      await dispatch(SaveFormulationLogDualTraingleTest(getTestId,formualtionId,{ comment,user_email,user_name,observation,selectedSample}))
+      const { comment,email,user_name,observation,selectedSample} = formData
+      await dispatch(SaveFormulationLogDualTraingleTest(getTestId,formualtionId,{ comment,user_email:email,user_name,observation,selectedSample}))
       await (dispatch(getFormulationLogFormData(formualtionId,getTestId)))
       if(windowHistory.state && windowHistory.state.idx > 0){
         navigate(-1, { replace: true }); 
       }
-    } else {
-      console.log('Form has validation errors');
-    }
+    } 
   };
   return (
     <>
@@ -198,13 +196,13 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                 </label>
                 <input type="email"
                   className={`form-control ${formData.emailError ? "error" : ""}`}
-                  name="user_email"
+                  name="email"
                   placeholder="Enter Email Address"
-                  value={formData.user_email}
+                  value={formData.email}
                   onFocus={resetErrorMessage}
                   onBlur={checkValidation}
                   onChange={handleInputChange}
-                  disabled={formInputList && formInputList.user_email}
+                  disabled={formInputList && formInputList.email}
                 />
 
                 {
