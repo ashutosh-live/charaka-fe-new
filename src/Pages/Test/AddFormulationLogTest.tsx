@@ -54,7 +54,7 @@ useEffect(()=>{
         ...prevState,
         user_name: formInputList.user_name || '',
         email: formInputList.user_email || '',
-        selectedSample: '1',
+        selectedSample:String(formInputList.selected_formulation_id),
         observation: formInputList.observation || '',
         comment: formInputList.comment || '',
         nameError: '',
