@@ -2,6 +2,7 @@ import React from "react";
 import Select from "../../../Select";
 import SelectWithPopover from "../../../Popover/SelectWithPopover";
 import { ProductKPIs } from "../../../../slices/productKpis";
+import { Tooltip } from '@mui/material';
 
 interface EditProductFormulationTableProps {
     loading: boolean;
@@ -60,7 +61,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                         <thead>
                             <tr>
                                 <th className="text-left">Sr. no</th>
-                                <th className="text-center" style={{ minWidth: "150px" }}>KPI Name</th>
+                                <th className="text-center" style={{ minWidth: "100px" }}>KPI Name</th>
                                 <th className="text-center">KPI Value</th>
                                 <th className="text-center" style={{ minWidth: "150px" }}>KPI Result</th>
                                 <th className="text-center obeservation" >Observation Log</th>
@@ -76,38 +77,20 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                         return (
                                             <tr key={index}>
                                                 <td className="text-left">{index + 1}</td>
-                                                <td className="text-center">
-                                                    <div>
-                                                        <Select
-                                                            className=""
-                                                            value={el.value}
-                                                            placeholder={'Select KPI'}
-                                                            name="value"
-                                                            onChange={(e) => handleSelectKPI(e, index)}
-                                                            required={true}
-                                                            disabled={loading || Boolean(el.value)}
-                                                            options={KPIListOptions}
-
-                                                        />
+                                                <td className="">
+                                                    <div className="kpi-value-text">
+                                                         <p className="mb-0">{el.label}</p>
                                                     </div>
 
                                                 </td>
 
                                                 <td className="text-center">
                                                 {matchingKPI && matchingKPI?.productKPIDetails?.is_quantify === 1 ?
-                                                        <div>
-                                                            <input
-                                                                value={matchingKPI.kpi_value}
-                                                                style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "90px", padding: "10px" }}
-                                                                placeholder="KPI value"
-                                                                disabled={true}
-                                                                type="text"
-                                                                name="lookupValue"
-                                                                onChange={(e) => handleSelectKPI(e, index)}
-                                                                onBlur={() => handleBlur(index, 'lookupValue')}
-                                                                onFocus={() => handleOnFocus(index, 'lookupValue')}
-                                                                className={`single-form-select ${el.kpiValueError ? 'error' : ''}`}
-                                                            />
+                                                        <div className="kpi-value-text">
+                                                            <Tooltip title={matchingKPI.kpi_value}>
+                                                                <p className="mb-0">{matchingKPI.kpi_value}</p>
+                                                            </Tooltip>
+                                                
                                                         </div> : '-'
                                                     }
                                                 </td>
@@ -146,7 +129,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                     onChange={(e) => handleSelectKPI(e, index)}
                                                                     onBlur={() => handleBlur(index, 'observationLog')}
                                                                     onFocus={() => handleOnFocus(index, 'observationLog')}
-                                                                    className={`single-form-select ${el.kpiObservationError ? 'error' : ''
+                                                                    className={`single-form-select log-observation ${el.kpiObservationError ? 'error' : ''
                                                                         }`}
                                                                 />
                                                             </div>
