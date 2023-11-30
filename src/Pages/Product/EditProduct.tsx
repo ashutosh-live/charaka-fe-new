@@ -192,7 +192,7 @@ interface KpiStateType {
 }
 
 interface VariantKpi {
-  varientName: string;
+  variantName: string;
   kpiState: KpiStateType[];
 }
 
@@ -206,11 +206,11 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
     const { user_product_variant_id, productKPIVariant, kpi_value, kpi_level, productKPIDetails, id } = item;
     const { variant_name } = productKPIVariant;
 
-    let variantEntry = transformedData.find(entry => entry.varientName === variant_name);
+    let variantEntry = transformedData.find(entry => entry.variantName === variant_name);
 
     if (!variantEntry) {
       variantEntry = {
-        varientName: variant_name,
+        variantName: variant_name,
         kpiState: [],
       };
       transformedData.push(variantEntry);
@@ -222,7 +222,7 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
       kpiStateEntry = {
         kpiLevel: kpi_level,
         user_product_variant_id: user_product_variant_id,
-        id: id,
+        // id: id,
         kpiListingId: [],
       };
       variantEntry.kpiState.push(kpiStateEntry);
@@ -231,6 +231,7 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
     kpiStateEntry.kpiListingId.push({
       kpiListingId: item.user_product_kpi_lookup_id,
       kpiValue: kpi_value,
+      id: id,
       user_product_variant_id: user_product_variant_id,
       is_quantify: productKPIDetails.is_quantify,
     });
@@ -272,6 +273,7 @@ export const EditProduct = () => {
     is_test: false,
     updateLoader:false
   });
+  
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [kpis, setKPIs] = useState<VariantKpi[]>([]);
@@ -437,10 +439,10 @@ export const EditProduct = () => {
     if (productKPI && productKPI.length) {
       // dispatch(getSensoryKpi())
        const data= kpiDataTransform(productKPI);
-      setKPIs(data);
-    }
-  }, [productKPI]);
-
+       setKPIs(data);
+      }
+    }, [productKPI]);
+    
   useEffect(() => {
     if (productSensoryEvaluations && productSensoryEvaluations.length) {
       const  data2 = productSensoryEvaluations.map((el)=>({
@@ -497,7 +499,7 @@ export const EditProduct = () => {
 
   const addVariant = () => {
     const newVariant = {
-      varientName: '',
+      variantName: '',
       kpiState: [{
         kpiLevel: null,
         kpiListingId: [
@@ -1036,40 +1038,47 @@ export const EditProduct = () => {
       dispatch(createTeamMembers(teamDataForCreation, async () => {}));
     }
    // update or create kpis 
-   const needToCreateKpi:any = [];
-   const needToUpdateKpi:any = [];
-   
-   kpis.forEach((item) => {
-     const variantName = item.varientName;
-   
-     item.kpiState.forEach((state) => {
-       state.kpiListingId.forEach((listing) => {
-         const kpiData = {
-           variantName: variantName,
-           user_product_kpi_lookup_id: listing.kpiListingId,
-           kpi_level: state.kpiLevel,
-           kpi_value: listing.kpiValue,
-           user_product_id: productId,
-           id:state.id
-         };
-   
-         if (listing.user_product_variant_id !== undefined) {
-           needToUpdateKpi.push(kpiData);
-         } else {
-           needToCreateKpi.push(kpiData);
-         }
-       });
-     });
-   });
-   
-   const kpiData = {
-     kpi: [...needToCreateKpi],
-     user_product_id: productId,
-   };
-   
-   const kpiUpdateData = {
-     kpiUpdate: needToUpdateKpi,
-   };
+
+    const needToCreateKpi: any = [];
+    const needToUpdateKpi: any = [];
+    
+    kpis.forEach((element) => {
+      const { variantName} = element
+      element.kpiState.forEach((ele) => {
+         const { kpiLevel }  = ele;
+         const needToCreate = ele.kpiListingId.filter((val) => !val.id);
+         const needToUpdate = ele.kpiListingId.filter((val) => val.id);
+         needToCreate.forEach((ele) => {
+          needToCreateKpi.push({
+            variantName:variantName,
+            user_product_kpi_lookup_id: ele.kpiListingId,
+            kpi_level: kpiLevel,
+            kpi_value: ele.kpiValue,
+          });
+        });
+        needToUpdate.forEach((ele) => {
+          needToUpdateKpi.push({
+            variantName:variantName,
+            user_product_kpi_lookup_id: ele.kpiListingId,
+            kpi_level: kpiLevel,
+            kpi_value: ele.kpiValue,
+            user_product_id: productId,
+            id: ele.id,
+          });
+        });
+      });
+    });
+
+    const kpiData = {
+      kpi: [...needToCreateKpi],
+      user_product_id: productId,
+    };
+
+    const kpiUpdateData = {
+      kpiUpdate: needToUpdateKpi,
+    };
+
+
     if (needToUpdateKpi.length) {
       dispatch(
         updateKPI(kpiUpdateData, async (status, resposne) => {
@@ -1083,7 +1092,7 @@ export const EditProduct = () => {
       );
     }
   
-   // delete kpis Ids which not match
+  // //  delete kpis Ids which not match
    let unmatchedKpisIds = productKPI.filter((obj)=>{
     return !needToUpdateKpi.some(object=>{
     return obj.id == object.id
@@ -2032,11 +2041,11 @@ export const EditProduct = () => {
                                   type="text"
                                   placeholder="Enter Variant Name"
                                   name={`variant_${varientIndex}`}
-                                  value={el.varientName}
+                                  value={el.variantName}
                                   disabled={state.loading}
                                   onChange={(e) => {
                                     const updatedKPIs = [...kpis];
-                                    updatedKPIs[varientIndex].varientName = e.target.value;
+                                    updatedKPIs[varientIndex].variantName = e.target.value;
                                     setKPIs(updatedKPIs);
                                   }}
                                 />
@@ -2048,7 +2057,6 @@ export const EditProduct = () => {
                               <label className="form-label" htmlFor="form2Example1">
                                 Product KPIs
                               </label>
-
                              {el.kpiState.map((val, index) => {
                                 return (
                                   <div className="row mb-2 sub-container">
@@ -2213,7 +2221,7 @@ export const EditProduct = () => {
                         type="button"
                         onClick={addVariant}
                       >
-                        <i className="fa-solid fa-plus"></i> Add Varient
+                        <i className="fa-solid fa-plus"></i> Add Variant
                       </button>
                     </div>
                   </div>

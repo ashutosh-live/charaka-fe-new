@@ -534,7 +534,14 @@ export const AddProduct = () => {
 
     setKPIs(clonedKpis);
   };
-
+  const deleteKPIs = (varientIndex:number, index:number) => {
+    const updatedKPIs = [...kpis];
+    // Remove the specific KPI at the provided indices
+    updatedKPIs[varientIndex].kpiState.splice(index, 1);
+    
+    // Update state with the modified KPI array
+    setKPIs(updatedKPIs);
+  };
   // const handleErrorKpis = (
   //   e: React.ChangeEvent<
   //     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -1378,7 +1385,7 @@ export const AddProduct = () => {
                                           </button>
                                           <i
                                             className="fa fa-trash mt-3 hand"
-                                            onClick={() => deleteKPI(index)}
+                                            onClick={() => deleteKPIs(varientIndex,index)}
                                             aria-hidden="true"
                                           ></i>
                                         </div>
