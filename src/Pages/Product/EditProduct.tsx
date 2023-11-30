@@ -1049,6 +1049,7 @@ export const EditProduct = () => {
            user_product_kpi_lookup_id: listing.kpiListingId,
            kpi_level: state.kpiLevel,
            kpi_value: listing.kpiValue,
+           user_product_id: productId,
            id:state.id
          };
    
@@ -1067,7 +1068,7 @@ export const EditProduct = () => {
    };
    
    const kpiUpdateData = {
-     kpiUpdate: needToUpdateKpi
+     kpiUpdate: needToUpdateKpi,
    };
     if (needToUpdateKpi.length) {
       dispatch(
