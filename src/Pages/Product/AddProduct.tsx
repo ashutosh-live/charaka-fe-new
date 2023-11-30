@@ -68,20 +68,35 @@ interface teamMemberStateType {
   userId: number[];
 }
 
-interface kpiStateType {
-  kpiLevel: number | null;
-  kpiListingId: {
-    kpiListingId: number | null;
-    kpiValue: string;
-    error?: string;
-  }[];
+interface KpiListing {
+  kpiListingId: string | number | null;
+  kpiValue: string;
+  error?: string;
+}
+
+interface KpiStateType {
+  kpiLevel: string | number | null;
+  kpiListingId: KpiListing[];
   kpiLevelError?: string;
 }
+
+interface VariantKpi {
+  varientName: string;
+  kpiState: KpiStateType[];
+}
+
 interface SensorykpiStateType {
   label:string;
   value:number;
   id?:number
 }
+
+
+interface KpiState {
+  kpiLevel: number | null;
+  kpiListingId: KpiListing[];
+}
+
 
 export const AddProduct = () => {
   const dispatch = useAppDispatch();
@@ -107,7 +122,7 @@ export const AddProduct = () => {
     is_test: false,
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
-  const [kpis, setKPIs] = useState<kpiStateType[]>([]);
+  const [kpis, setKPIs] = useState<VariantKpi[]>([]);
   const [kpiError, setKpiError] = useState('');
   const [kpiErrors, setKpiErrors] = useState([]);
   const [filterSensoryKpi, setFilterSensoryKpi] = useState<SensorykpiStateType[]>([]);
@@ -115,7 +130,8 @@ export const AddProduct = () => {
   const [senSoryError, setSensoryError] = useState('');
   const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([]);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const [companyIds ,setCompanyIds] = useState<Users[]>([])
+  const [companyIds ,setCompanyIds] = useState<Users[]>([]);
+  const [variants, setVariants] = useState([]);
 
   useEffect(() => {
     async function GetData() {
@@ -272,10 +288,26 @@ export const AddProduct = () => {
     setTeamMembers([...teamMembers, { roleId: 0, userId: [] }]);
   };
 
-  const addKPI = () => {
-    setKPIs([
-      ...kpis,
-      {
+
+  // const addKPI = () => {
+  //   setKPIs([
+  //     ...kpis,
+  //     {
+  //       kpiLevel: null,
+  //       kpiListingId: [
+  //         {
+  //           kpiListingId: null,
+  //           kpiValue: '',
+  //           error: '',
+  //         },
+  //       ],
+  //     },
+  //   ]);
+  // };
+  const addVariant = () => {
+    const newVariant = {
+      varientName: '',
+      kpiState: [{
         kpiLevel: null,
         kpiListingId: [
           {
@@ -284,9 +316,36 @@ export const AddProduct = () => {
             error: '',
           },
         ],
-      },
-    ]);
+      }],
+    };
+    setKPIs([...kpis, newVariant]);
   };
+  
+  // Function to handle selecting a KPI level
+  const handleLevelChange = (e, variantIndex) => {
+    const { value } = e.target;
+    const updatedKPIs = [...kpis];
+    updatedKPIs[variantIndex].kpiState.push({ kpiLevel: value, kpiListingId: [] });
+    setKPIs(updatedKPIs);
+  };
+  
+
+  const addKPI = (parentIndex:number) => {
+    const updatedKpis = [...kpis];
+  updatedKpis[parentIndex].kpiState.push({
+    kpiLevel: null,
+    kpiListingId: [
+      {
+        kpiListingId: null,
+        kpiValue: '',
+        error: '',
+      },
+    ],
+  });
+  setKPIs(updatedKpis);
+  };
+  
+  
 
   const deleteTeamMember = (index: number) => {
     const cloned = [...teamMembers];
@@ -304,19 +363,23 @@ export const AddProduct = () => {
     setKpiError('');
     
   };
-  const addKpiChild = (parentIndex: number) => {
+  
+
+  const addKpiChild = (parentIndex:number, index:number) => {
     const cloned = [...kpis];
     const parent = cloned[parentIndex];
-    const child = {
-      kpiListingId: 0,
+    
+    // Ensure kpiState[index].kpiListingId exists
+    if (!parent.kpiState[index].kpiListingId) {
+      parent.kpiState[index].kpiListingId = [];
+    }
+    
+    parent.kpiState[index].kpiListingId.push({
+      kpiListingId: null,
       kpiValue: '',
       error: '',
-    };
-    if (!parent.kpiListingId) {
-      parent.kpiListingId = [];
-    }
-    parent.kpiListingId.push(child);
-
+    });
+  
     setKPIs(cloned);
   };
 
@@ -375,60 +438,31 @@ export const AddProduct = () => {
 
   const handleSelectKPI = (
     e: ReactSelectInterface,
-    index: number,
-    field: string
+    kpiIndex: number,
+    variantIndex:number
   ) => {
     const { value } = e.target;
-    const cloned = [...kpis];
-    setKpiError('');
-    // if (field === 'kpiListingId') {
-    //   const listed = productKPIs.find((val: any) => val.id === value);
-    //   if (listed && !listed.is_quantify) {
-    //     cloned[index] = {
-    //       ...cloned[index],
-    //       kpiValue: '',
-    //     };
-    //   }
-    // }
-
-    // Update the specific kpis index element within the cloned array
-    cloned[index] = {
-      ...cloned[index],
-      [field]: value,
-      kpiLevelError: '',
-    };
-    // Update the state with the cloned array
-    setKPIs(cloned);
+    const updatedKpis = [...kpis];
+    
+    updatedKpis[variantIndex].kpiState[kpiIndex].kpiLevel = value;
+    setKPIs(updatedKpis);
   };
 
   const handleChildren = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    parentIndex: number,
+    variantIndex: number,
+    kpiIndex:number,
     childIndex: number
   ) => {
-    // Extract the 'name' and 'value' from the event target
-    const { name, value } = e.target;
-    // Create a shallow clone of the 'kpis' array
-    // const cloned: {
-    //   kpiLevel: number;
-    //   kpiListingId: { kpiListingId: number ; kpiValue: string ; error:string }[];
-    // }[] = [...kpis];
-    const cloned: kpiStateType[] = [...kpis];
-
-    // Update the specific child element within the cloned array
-    cloned[parentIndex].kpiListingId[childIndex] = {
-      ...cloned[parentIndex].kpiListingId[childIndex],
-      [name]: value,
-      error: '',
-    };
-
-    // Update the state with the cloned array
-    setKPIs(cloned);
+    const { value } = e.target;
+  const updatedKpis = [...kpis];
+  updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiListingId = value;
+  setKPIs(updatedKpis);
   };
 
-  const deleteChildrenKPI = (parentIndex: number, childIndex: number) => {
+  const deleteChildrenKPI = (varientIndex:number,parentIndex: number, childIndex: number) => {
     const cloned = [...kpis];
-    cloned[parentIndex].kpiListingId.splice(childIndex, 1);
+    cloned[varientIndex].kpiState[parentIndex].kpiListingId.splice(childIndex, 1);
     setKPIs(cloned);
     setKpiError('');
   };
@@ -446,10 +480,18 @@ export const AddProduct = () => {
     // setSensoryKPIs(value);
   };
 
+  const handleKPIValueChange = (e: React.ChangeEvent<HTMLInputElement>, varientIndex: number, index: number, childIndex: number) => {
+    const { value } = e.target;
+    const updatedKPIs = [...kpis];
+    updatedKPIs[varientIndex].kpiState[index].kpiListingId[childIndex].kpiValue = value;
+    setKPIs(updatedKPIs);
+  };
+
   const renderKPIValueField = (
     value: number | null,
     index: number,
-    childIndex: number
+    childIndex: number,
+    varientIndex:number
   ) => {
     const listed = productKPIs.find((val: any) => val.id === value);
     if (listed && listed.is_quantify) {
@@ -462,7 +504,7 @@ export const AddProduct = () => {
             type="text"
             name="kpiValue"
             onBlur={handleFocus}
-            onChange={(e) => handleChildren(e, index, childIndex)}
+            onChange={(e) => handleKPIValueChange(e, varientIndex, index, childIndex)}
           />
         </div>
       );
@@ -479,6 +521,9 @@ export const AddProduct = () => {
       }));
     }
   };
+  const isKpiStateEmpty = (kpiState:KpiState[]) => {
+    return kpiState.some((val) => val.kpiLevel === null);
+  };
   const handleFocus = (e: any) => {
     const { name, value } = e.target;
 
@@ -490,38 +535,38 @@ export const AddProduct = () => {
     setKPIs(clonedKpis);
   };
 
-  const handleErrorKpis = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    const clonedKpis = [...kpis];
-    for (let i = 0; i < clonedKpis.length; i++) {
-      if (clonedKpis[i].kpiLevel !== null) {
-        clonedKpis[i] = { ...clonedKpis[i], kpiLevelError: '' };
-      }
-    }
-    setKPIs(clonedKpis);
-  };
-  const handleLisitng = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    const clonedKpis = [...kpis];
+  // const handleErrorKpis = (
+  //   e: React.ChangeEvent<
+  //     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  //   >
+  // ) => {
+  //   const { name, value } = e.target;
+  //   const clonedKpis = [...kpis];
+  //   for (let i = 0; i < clonedKpis.length; i++) {
+  //     if (clonedKpis[i].kpiLevel !== null) {
+  //       clonedKpis[i] = { ...clonedKpis[i], kpiLevelError: '' };
+  //     }
+  //   }
+  //   setKPIs(clonedKpis);
+  // };
+  // const handleLisitng = (
+  //   e: React.ChangeEvent<
+  //     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  //   >
+  // ) => {
+  //   const { name, value } = e.target;
+  //   const clonedKpis = [...kpis];
 
-    for (let i = 0; i < clonedKpis.length; i++) {
-      for (let j = 0; j < clonedKpis[i].kpiListingId.length; j++) {
-        if (kpis[i].kpiListingId[j].kpiListingId !== null) {
-          kpis[i].kpiListingId[j].error = '';
-        }
-      }
-    }
+  //   for (let i = 0; i < clonedKpis.length; i++) {
+  //     for (let j = 0; j < clonedKpis[i].kpiListingId.length; j++) {
+  //       if (kpis[i].kpiListingId[j].kpiListingId !== null) {
+  //         kpis[i].kpiListingId[j].error = '';
+  //       }
+  //     }
+  //   }
 
-    setKPIs(clonedKpis);
-  };
+  //   setKPIs(clonedKpis);
+  // };
 
   const resetErrorMessage = (
     e: React.ChangeEvent<
@@ -616,15 +661,18 @@ export const AddProduct = () => {
                   transports: ['websocket'],
                   query: { token: token },
                 });
-                //
+
                 const kpiIds: any = [];
-                kpis.forEach((element) => {
-                  const { kpiLevel, kpiListingId } = element;
-                  kpiListingId.forEach((ele) => {
-                    kpiIds.push({
-                      user_product_kpi_lookup_id: ele.kpiListingId,
-                      kpi_level: kpiLevel,
-                      kpi_value: ele.kpiValue,
+                kpis.forEach((item) => {
+                  const variantName = item.varientName;
+                  item.kpiState.forEach((state) => {
+                    state.kpiListingId.forEach((listing) => {
+                      kpiIds.push({
+                        variantName: variantName,
+                        user_product_kpi_lookup_id: listing.kpiListingId,
+                        kpi_level: state.kpiLevel,
+                        kpi_value: listing.kpiValue
+                      });
                     });
                   });
                 });
@@ -1158,191 +1206,231 @@ export const AddProduct = () => {
                       )}
                     </div>
                   </div>
-
-                  <div className="col-sm-12">
-                    <div className="form-outline formInput">
-                      <label className="form-label" htmlFor="form2Example1">
-                        Product KPIs
-                      </label>
-
-                      {kpis.map((val, index) => {
-                        return (
-                          <div className="row mb-2 sensory-container">
-                            <div className="col-md-3">
-                              <Select
-                                value={val.kpiLevel}
-                                placeholder={'Select KPI'}
-                                name="kpi_level"
-                                onChange={(e) =>
-                                  handleSelectKPI(e, index, 'kpiLevel')
-                                }
-                                required={true}
-                                disabled={state.loading}
-                                options={[
-                                  {
-                                    label: 'Primary',
-                                    value: 0,
-                                  },
-                                  {
-                                    label: 'Secondary',
-                                    value: 1,
-                                  },
-                                  {
-                                    label: 'Tertiary',
-                                    value: 2,
-                                  },
-                                ].filter((obj) => {
-                                  const selectedOne = kpis.find(
-                                    (kpi) =>
-                                      kpi.kpiLevel === obj.value && kpi !== val
-                                  );
-                                  return !selectedOne || selectedOne === val;
-                                })}
-                                onBlur={handleErrorKpis}
-                                onFocus={handleErrorKpis}
-                                className={`single-form-select ${
-                                  val.kpiLevelError ? 'error' : ''
-                                }`}
-                              />
-
-                              {val.kpiLevelError && (
-                                <MessageAlertDiv
-                                  message={val.kpiLevelError}
-                                  type={'error'}
+                  
+                  {
+                    kpis.map((el, varientIndex) => {
+                      return(
+                      <div className="sensory-container p-3 parent-container mb-3" key={varientIndex}>
+                        <div className="row">
+                          <div className='col-md-4 mb-3'>
+                            <div className="form-outline formInput">
+                              <label className="form-label" htmlFor="form2Example1">
+                                Product Varient Name
+                              </label>
+                                <input
+                                  className='d-block form-control'
+                                  type="text"
+                                  placeholder="Enter Variant Name"
+                                  name={`variant_${varientIndex}`}
+                                  value={el.varientName}
+                                  disabled={state.loading}
+                                  onChange={(e) => {
+                                    const updatedKPIs = [...kpis];
+                                    updatedKPIs[varientIndex].varientName = e.target.value;
+                                    setKPIs(updatedKPIs);
+                                  }}
                                 />
-                              )}
                             </div>
+                          </div>
 
-                            <div className="col-md-9">
-                              <div
-                                className={`${
-                                  val.kpiListingId.length ? 'kpibox-outer' : ''
-                                }`}
-                              >
-                                {val.kpiListingId &&
-                                  val.kpiListingId.map((el, childIndex) => {
-                                    const prevOptions = val.kpiListingId.slice(
-                                      0,
-                                      childIndex
-                                    );
-                                    const nextOptions = val.kpiListingId.slice(
-                                      childIndex + 1
-                                    );
-                                    const options = productKPIOptions.filter(
-                                      (option) => {
-                                        const notSelectedInPrev =
-                                          !prevOptions.some(
-                                            (prevOption) =>
-                                              prevOption.kpiListingId ===
-                                              option.value
+                          <div className="col-md-12">
+                            <div className="form-outline formInput">
+                              <label className="form-label" htmlFor="form2Example1">
+                                Product KPIs
+                              </label>
+
+                             {el.kpiState.map((val, index) => {
+                                return (
+                                  <div className="row mb-2 sub-container">
+                                    <div className="col-md-3">
+                                      <Select
+                                        value={val.kpiLevel}
+                                        placeholder={'Select KPI'}
+                                        name="kpi_level"
+                                        onChange={(e) =>
+                                          handleSelectKPI(e, index, varientIndex)
+                                        }
+                                        required={true}
+                                        disabled={state.loading}
+                                        options={[
+                                          {
+                                            label: 'Primary',
+                                            value: 0,
+                                          },
+                                          {
+                                            label: 'Secondary',
+                                            value: 1,
+                                          },
+                                          {
+                                            label: 'Tertiary',
+                                            value: 2,
+                                          },
+                                        ].filter((obj) => {
+                                          const selectedOne = kpis[varientIndex].kpiState.find(
+                                            (kpi) => kpi.kpiLevel === obj.value && kpi !== val
                                           );
-                                        const notSelectedInNext =
-                                          !nextOptions.some(
-                                            (nextOption) =>
-                                              nextOption.kpiListingId ===
-                                              option.value
-                                          );
-                                        return (
-                                          notSelectedInPrev && notSelectedInNext
-                                        );
-                                      }
-                                    );
-                                    return (
-                                      <div className="row kpibox">
-                                        <div className="col-md-5">
-                                          <Select
-                                            value={el.kpiListingId}
-                                            placeholder={'Select KPI'}
-                                            name="kpiListingId"
-                                            onChange={(e) =>
-                                              handleChildren(
-                                                e,
-                                                index,
-                                                childIndex
-                                              )
-                                            }
-                                            required={true}
-                                            disabled={state.loading}
-                                            options={options}
-                                            onBlur={handleLisitng}
-                                            className={`single-form-select ${
-                                              el.error ? 'error' : ''
-                                            }`}
-                                          />
-                                          {el.error && (
-                                            <MessageAlertDiv
-                                              message={el.error}
-                                              type={'error'}
-                                            />
-                                          )}
-                                        </div>
-                                        {renderKPIValueField(
-                                          el.kpiListingId,
-                                          index,
-                                          childIndex
-                                        )}
-                                        <div className="col-md-2">
+                                          return !selectedOne || selectedOne === val;
+                                        })}
+                                        // onBlur={handleErrorKpis}
+                                        // onFocus={handleErrorKpis}
+                                        className={`single-form-select ${val.kpiLevelError ? 'error' : ''
+                                          }`}
+                                      />                                 
+                                      {val.kpiLevelError && (
+                                        <MessageAlertDiv
+                                          message={val.kpiLevelError}
+                                          type={'error'}
+                                        />
+                                      )}
+                                    </div>
+
+                                    <div className="col-md-9">
+                                      <div
+                                        className={`${val.kpiListingId.length ? 'kpibox-outer' : ''
+                                          }`}
+                                      >
+                                        {val.kpiListingId &&
+                                          val.kpiListingId.map((el, childIndex) => {
+                                            const prevOptions = val.kpiListingId.slice(
+                                              0,
+                                              childIndex
+                                            );
+                                            const nextOptions = val.kpiListingId.slice(
+                                              childIndex + 1
+                                            );
+                                            const options = productKPIOptions.filter(
+                                              (option) => {
+                                                const notSelectedInPrev =
+                                                  !prevOptions.some(
+                                                    (prevOption) =>
+                                                      prevOption.kpiListingId ===
+                                                      option.value
+                                                  );
+                                                const notSelectedInNext =
+                                                  !nextOptions.some(
+                                                    (nextOption) =>
+                                                      nextOption.kpiListingId ===
+                                                      option.value
+                                                  );
+                                                return (
+                                                  notSelectedInPrev && notSelectedInNext
+                                                );
+                                              }
+                                            );
+                                            return (
+                                              <div className="row kpibox">
+                                                <div className="col-md-5">
+                                                  <Select
+                                                    value={el.kpiListingId}
+                                                    placeholder={'Select KPI'}
+                                                    name="kpiListingId"
+                                                    onChange={(e) =>
+                                                      handleChildren(
+                                                        e, varientIndex, index, childIndex
+                                                      )
+                                                    }
+                                                    required={true}
+                                                    disabled={state.loading}
+                                                    options={options}
+                                                    // onBlur={handleLisitng}
+                                                    className={`single-form-select ${el.error ? 'error' : ''
+                                                      }`}
+                                                  />
+                                                  {el.error && (
+                                                    <MessageAlertDiv
+                                                      message={el.error}
+                                                      type={'error'}
+                                                    />
+                                                  )}
+                                                </div>
+                                                {renderKPIValueField(
+                                                  el.kpiListingId,
+                                                  index,
+                                                  childIndex,
+                                                  varientIndex
+                                                )}
+                                                <div className="col-md-2">
+                                                  <i
+                                                    className="fa fa-trash mt-3 hand"
+                                                    onClick={() =>
+                                                      deleteChildrenKPI(
+                                                        varientIndex,
+                                                        index,
+                                                        childIndex
+                                                      )
+                                                    }
+                                                    aria-hidden="true"
+                                                  ></i>
+                                                </div>
+                                              </div>
+                                            );
+                                          })}
+                                      </div>
+
+                                      <div className="row">
+                                        <div className="col-md-12 mt-auto d-flex">
+                                          <button
+                                            className="btn btn-primary small-btn me-3 btn-outline"
+                                            onClick={() => addKpiChild(varientIndex,index)}
+                                            type="button"
+                                          >
+                                            <i className="fa-solid fa-plus"></i> Add kpi
+                                          </button>
                                           <i
                                             className="fa fa-trash mt-3 hand"
-                                            onClick={() =>
-                                              deleteChildrenKPI(
-                                                index,
-                                                childIndex
-                                              )
-                                            }
+                                            onClick={() => deleteKPI(index)}
                                             aria-hidden="true"
                                           ></i>
                                         </div>
                                       </div>
-                                    );
-                                  })}
-                              </div>
+                                    </div>
+                                  </div>
+                                );
+                              })} 
+                            </div>
+                            {kpiError && (
+                              <MessageAlertDiv message={kpiError} type={'error'} />
+                            )}
 
-                              <div className="row">
-                                <div className="col-md-12 mt-auto d-flex">
-                                  <button
-                                    className="btn btn-primary small-btn me-3 btn-outline"
-                                    onClick={() => addKpiChild(index)}
-                                    type="button"
-                                  >
-                                    <i className="fa-solid fa-plus"></i> Add kpi
-                                  </button>
-                                  <i
-                                    className="fa fa-trash mt-3 hand"
-                                    onClick={() => deleteKPI(index)}
-                                    aria-hidden="true"
-                                  ></i>
-                                </div>
+                            <div className="row mb-2 ">
+                              <div className="col-sm-12">
+                                <button
+                                  className="btn btn-primary small-btn btn-outline"
+                                  onClick={()=>addKPI(varientIndex)}
+                                  type="button"
+                                  disabled={el.kpiState && el.kpiState.length === 3 ||
+                                    isKpiStateEmpty(el.kpiState )}
+                                  // disabled={
+                                  //   kpis.length === 3 ||
+                                  //   kpis.some(
+                                  //     (item) =>
+                                  //       item.kpiLevel === null ||
+                                  //       item.kpiListingId.some((el) => !el.kpiListingId)
+                                  //   )
+                                  // }
+                                >
+                                  <i className="fa-solid fa-plus"></i> Add
+                                </button>
                               </div>
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                    {kpiError && (
-                      <MessageAlertDiv message={kpiError} type={'error'} />
-                    )}
 
-                    <div className="row mb-2 ">
-                      <div className="col-sm-12">
-                        <button
-                          className="btn btn-primary small-btn btn-outline"
-                          onClick={addKPI}
-                          type="button"
-                          disabled={
-                            kpis.length === 3 ||
-                            kpis.some(
-                              (item) =>
-                                item.kpiLevel === null ||
-                                item.kpiListingId.some((el) => !el.kpiListingId)
-                            )
-                          }
-                        >
-                          <i className="fa-solid fa-plus"></i> Add
-                        </button>
+                        </div>
                       </div>
+                    )})
+                  }
+                  <div className="row mb-2 ">
+                    <div className="col-sm-12">
+                      <button
+                        className="btn btn-primary small-btn btn-outline"
+                        type="button"
+                        onClick={addVariant}
+                      >
+                        <i className="fa-solid fa-plus"></i> Add Varient
+                      </button>
                     </div>
                   </div>
+            
 
                   <div className="col-sm-12">
                     <div className="form-outline mb-4 formInput">
