@@ -1399,15 +1399,7 @@ export const AddProduct = () => {
                                   onClick={()=>addKPI(varientIndex)}
                                   type="button"
                                   disabled={el.kpiState && el.kpiState.length === 3 ||
-                                    isKpiStateEmpty(el.kpiState )}
-                                  // disabled={
-                                  //   kpis.length === 3 ||
-                                  //   kpis.some(
-                                  //     (item) =>
-                                  //       item.kpiLevel === null ||
-                                  //       item.kpiListingId.some((el) => !el.kpiListingId)
-                                  //   )
-                                  // }
+                                    isKpiStateEmpty(el.kpiState)}
                                 >
                                   <i className="fa-solid fa-plus"></i> Add
                                 </button>
