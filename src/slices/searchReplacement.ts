@@ -545,6 +545,7 @@ export interface getProductFormulationFilter {
   formulation_name?: string;
   kpiName?: string;
   kpiResult?: number;
+  workflow_status?:string;
   sortOrder?: string;
   sortKey?: string
 }

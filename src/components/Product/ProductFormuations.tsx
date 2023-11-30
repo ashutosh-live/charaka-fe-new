@@ -65,7 +65,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [kpiResultOpen, setKpiResultOpen] = useState(false)
   const [kpiResult, setKpiResult] = useState<number | null>(null);
   const [faFaIcon, setFaFaIcon] = useState<boolean>(true)
-  const [formulationIcon, setFormulationIcon] = useState<boolean>(true)
+  const [formulationIcon, setFormulationIcon] = useState<boolean>(true);
+  const [workflowStatus,setWorkFlowStatus]= useState<string>('')
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -519,6 +520,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     setFaFaIcon(true)
     setFormulationIcon(true)
     setFormulationResult(null)
+    setWorkFlowStatus('')
     setTagSearch([])
     if (filters && Object.keys(filters).length > 0) {
       await dispatch(startAnimation());
@@ -542,6 +544,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     const { name, value } = e.target;
     setFormulationResult(value)
     setSearchValueFilter({ ...searchValueFilter, formulation_result: value });
+  };
+  const handleWorkFlowStatus = async (e: ProductReactMultiSelectInterface) => {
+    const { name, value } = e.target;
+    const stringValue = String(value);
+    setWorkFlowStatus(stringValue);
+    setSearchValueFilter({ ...searchValueFilter, workflow_status: value });
   };
   const handleKpiFilter = async (e: ReactMultiSelectInterface) => {
     const { value } = e.target;
@@ -747,8 +755,40 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                     />
                   </div> : ''
               }
+               <div className='col-sm-3'>
+                <label>Status
+                </label>
+                <Select
+                  value={workflowStatus}
+                  placeholder={'Select Satus'}
+                  name="workflowStatus"
+                  required={true}
+                  // disabled={state.loading}
+                  onChange={handleWorkFlowStatus}
+                  options={[{
+                    label: 'Draft',
+                    value: 'Draft'
+                  },
+                  {
+                    label: 'Documentation Complete',
+                    value: 'documentation_complete'
+                  },
+                  {
+                    label: 'Trial Complete',
+                    value: 'trial_complete'
+                  },
+                  {
+                    label: 'Approved',
+                    value: 'Approved'
+                  }, {
+                    label: 'Rejected',
+                    value: 'Rejected'
+                  }]}
+                  className={`single-form-select wkSelect`}
+                />
+              </div>
               <div className='col-sm-3 mt-4'>
-                <button className="btn btn-primary" disabled={!startDate && !endDate && !searchValue && !kpiResultOpen && !kpiName.length && !kpiResult && faFaIcon && formulationIcon && !formulationResult && !tagSearch.length} onClick={searchHandle}>Search</button>{' '}
+                <button className="btn btn-primary" disabled={!startDate && !endDate && !searchValue && !kpiResultOpen && !kpiName.length && !kpiResult && faFaIcon && formulationIcon && !formulationResult && !tagSearch.length && !workflowStatus} onClick={searchHandle}>Search</button>{' '}
                 <button className="btn btn-primary" onClick={handleClear}>Clear</button>
 
               </div>

@@ -13,6 +13,9 @@ const generateQueryParams = (params: getProductFormulationFilter) => {
   if (params.formulation_name) {
     queryParams.push(`formulation_name=${params.formulation_name}`);
   }
+  if (params.workflow_status) {
+    queryParams.push(`workflow_status=${params.workflow_status}`);
+  }
 
   if (params.tags) {
     queryParams.push(`tags=${params.tags}`);
