@@ -216,13 +216,11 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
       transformedData.push(variantEntry);
     }
 
-    let kpiStateEntry = variantEntry.kpiState.find(state => state.user_product_variant_id === user_product_variant_id);
+    let kpiStateEntry = variantEntry.kpiState.find(state => state.kpiLevel === kpi_level);
 
     if (!kpiStateEntry) {
       kpiStateEntry = {
         kpiLevel: kpi_level,
-        user_product_variant_id: user_product_variant_id,
-        // id: id,
         kpiListingId: [],
       };
       variantEntry.kpiState.push(kpiStateEntry);
@@ -790,9 +788,22 @@ export const EditProduct = () => {
     childIndex: number
   ) => {
     const { value } = e.target;
-  const updatedKpis = [...kpis];
-  updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiListingId = value;
-  setKPIs(updatedKpis);
+    let requireKPIValue = null;
+    const listed = kpiListing.find((val: any) => val.id === value);
+    requireKPIValue = listed && listed.is_quantify;
+    const updatedKpis = [...kpis];
+
+    updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiListingId = value;
+    if (!requireKPIValue) {
+      updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiValue = '';
+      updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].is_quantify = 0
+    }
+    if(requireKPIValue)
+    {
+      updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiValue = '';
+    }
+
+    setKPIs(updatedKpis);
   };
   const deleteKPI = (index: number) => {
     const cloned = [...kpis];

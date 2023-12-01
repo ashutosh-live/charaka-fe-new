@@ -81,7 +81,7 @@ interface KpiStateType {
 }
 
 interface VariantKpi {
-  varientName: string;
+  variantName: string;
   kpiState: KpiStateType[];
 }
 
@@ -306,7 +306,7 @@ export const AddProduct = () => {
   // };
   const addVariant = () => {
     const newVariant = {
-      varientName: '',
+      variantName: '',
       kpiState: [{
         kpiLevel: null,
         kpiListingId: [
@@ -671,7 +671,7 @@ export const AddProduct = () => {
 
                 const kpiIds: any = [];
                 kpis.forEach((item) => {
-                  const variantName = item.varientName;
+                  const variantName = item.variantName;
                   item.kpiState.forEach((state) => {
                     state.kpiListingId.forEach((listing) => {
                       kpiIds.push({
@@ -1229,11 +1229,11 @@ export const AddProduct = () => {
                                   type="text"
                                   placeholder="Enter Variant Name"
                                   name={`variant_${varientIndex}`}
-                                  value={el.varientName}
+                                  value={el.variantName}
                                   disabled={state.loading}
                                   onChange={(e) => {
                                     const updatedKPIs = [...kpis];
-                                    updatedKPIs[varientIndex].varientName = e.target.value;
+                                    updatedKPIs[varientIndex].variantName = e.target.value;
                                     setKPIs(updatedKPIs);
                                   }}
                                 />
@@ -1425,7 +1425,7 @@ export const AddProduct = () => {
                         type="button"
                         onClick={addVariant}
                       >
-                        <i className="fa-solid fa-plus"></i> Add Varient
+                        <i className="fa-solid fa-plus"></i> Add Variant
                       </button>
                     </div>
                   </div>
