@@ -26,6 +26,7 @@ const AddFormulationLogTest = () => {
     selectedSampleError: '',
     observationError: '',
     commentError: '',
+    sampleError:''
   });
  
 
@@ -46,7 +47,6 @@ useEffect(()=>{
   }
   setTestData()
  },[])
-
  useEffect(() => {
   async function setTestFormData() {
     if (formInputList) {
@@ -54,7 +54,9 @@ useEffect(()=>{
         ...prevState,
         user_name: formInputList.user_name || '',
         email: formInputList.user_email || '',
-        selectedSample:String(formInputList.selected_formulation_id),
+        selectedSample: formInputList.selected_formulation_id !== undefined
+        ? String(formInputList.selected_formulation_id)
+        : '1',
         observation: formInputList.observation || '',
         comment: formInputList.comment || '',
         nameError: '',
@@ -62,6 +64,7 @@ useEffect(()=>{
         selectedSampleError: '',
         observationError: '',
         commentError: '',
+        sampleError:''
       }));
     }
   }
@@ -79,6 +82,10 @@ useEffect(()=>{
       ...formData,
       selectedSample: event.target.value
     })
+    if(event.target.value)
+    {
+      setFormData(prevState => ({...prevState, sampleError: ""}));
+    }
   }
 
 
@@ -106,6 +113,10 @@ useEffect(()=>{
     if(formData.observation.length ===0)
     {
       setFormData(prevState => ({...prevState, observationError: "Observation is required."}));
+    }
+    if(formData.selectedSample === '')
+    {
+      setFormData(prevState => ({...prevState, sampleError: "Sample is required."}));
     }
     // if (formData.comment.length === 0) {
     //   setFormData(prevState => ({ ...prevState, commentError: "Comment is required." }));
@@ -163,7 +174,6 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                   </ul>
                 </>
             }
-
 
             <div className="row mt-4">
               <div className={`form-outline formInput col-sm-12 mb-4`}>
@@ -242,6 +252,14 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                         </label>
                       </div>
                     </div>
+                    {
+                      formData.sampleError &&
+                      <MessageAlertDiv
+                        message={formData.sampleError}
+                        className={`error-text`}
+                        type={'error'}
+                      />
+                    }
                   </div> :
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
@@ -268,6 +286,14 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                         </label>
                       </div>
                     </div>
+                    {
+                      formData.sampleError &&
+                      <MessageAlertDiv
+                        message={formData.sampleError}
+                        className={`error-text`}
+                        type={'error'}
+                      />
+                    }
                   </div>
               }
               {
