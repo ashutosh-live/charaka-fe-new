@@ -21,7 +21,7 @@ export const SensoryTable = (props: { data:Array<{
 
     return <div>
     <h4>Sensory Evaluation Table</h4>
-        <div className="addTables my-4">
+        <div className="addTables table-responsive my-4">
         <table className="table withoutStrips">
             <thead>
                 <tr>

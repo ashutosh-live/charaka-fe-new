@@ -95,6 +95,9 @@ const errors = {
   'inference.length':'Inference is required',
   'ingredient.update': 'Plant preparation cancelled successfully.',
   'comparedFormulation.deleted': 'Compared Formulation deleted successfully',
+  'formulationLog.required': `Name is required`,
+  'name.required': 'Name is required.',
+  'observation.required':'Observation is required'
 };
 
 export const convertError = (value: string) => {

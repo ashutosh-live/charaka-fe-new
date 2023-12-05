@@ -1,6 +1,6 @@
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
-import { PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter } from '../slices';
+import { AddDualTrianglTest, PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter } from '../slices';
 
 
 const generateQueryParams = (params: getProductFormulationFilter) => {
@@ -12,6 +12,9 @@ const generateQueryParams = (params: getProductFormulationFilter) => {
 
   if (params.formulation_name) {
     queryParams.push(`formulation_name=${params.formulation_name}`);
+  }
+  if (params.workflow_status) {
+    queryParams.push(`workflow_status=${params.workflow_status}`);
   }
 
   if (params.tags) {
@@ -368,3 +371,48 @@ export const GetProductFormulationActivityLogs = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
+
+export const AddDualTrailLogTest = async(productId: number,productFormulationId:number, bodyParams: AddDualTrianglTest) => {
+  return API.post(
+    `/products/${productFormulationId}/save-formulation-test`,
+    bodyParams
+  )
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const GetDualTriangleLogTest = async(productId: number,productFormulationId:number) => {
+  return API.get(`/products/${productFormulationId}/test-list`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getDualTriangleDataByid = async(productFormulationId:number,testId:number) => {
+  return API.get(`/products/${productFormulationId}/test/${testId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getFormulationLogFormData = async(productFormulationId:number,testId:number) => {
+  return API.get(`/products/test-Result/${testId}`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const SaveFormulationLogsTest = async (
+  testId:number,
+  formulationId: number,
+  data:any
+) => {
+  return API.post(
+    `/products/${formulationId}/${testId}/save-formulation-test-result`,
+    data
+  ).then((response) => response.data)
+  .then(ReturnData)
+  .catch(ReturnError);
+  
+  }
