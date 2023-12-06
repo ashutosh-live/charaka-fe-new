@@ -66,8 +66,8 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
         },
         yaxis: {
             min: 0,
-            max: 8,
-            tickAmount: 8,
+            max: 9,
+            tickAmount: 9,
         },
         legend: {
             item: {
