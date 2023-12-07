@@ -241,11 +241,11 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                    {`Which Sample is similar to the ${Camelize(formulationTestData.primaryProductFormulation.formulation_name || '')}?`}
+                    {`Which Sample is similar to the ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
-                    {formulationTestData.allFormulations && formulationTestData.allFormulations.length > 0 ? formulationTestData.allFormulations.map((val, index) => {
+                    {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
                         return (
                           <div className="form-check me-3" key={index}>
                             <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
@@ -267,11 +267,11 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                   </div> :
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                      {`Which is the odd Sample ${Camelize(formulationTestData.primaryProductFormulation.formulation_name || '')}?`}
+                      {`Which is the odd Sample ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
-                      {formulationTestData.allFormulations && formulationTestData.allFormulations.length > 0 ? formulationTestData.allFormulations.map((val, index) => {
+                      {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
                         return (
                           <div className="form-check me-3" key={index}>
                             <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
