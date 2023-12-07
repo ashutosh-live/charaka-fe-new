@@ -157,7 +157,7 @@ export const UploadedDocFile = (props: any) => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const handleImageClick = (image: any) => {
-    if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
+    if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType)) {
       setPreviewImage(image);
       setIsImageModalOpen(true);
 
@@ -179,7 +179,7 @@ export const UploadedDocFile = (props: any) => {
               </button>
             )}
             {   // Check if the fileType is one of these image types
-              ['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+              ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
                 <>
                   {type === 'existing' ? (
                     // Render an S3ProductFormulationImage component
@@ -987,7 +987,7 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
-      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
+      if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
         openCropper(files[0]);
       } else {
         setState((prevState) => ({
