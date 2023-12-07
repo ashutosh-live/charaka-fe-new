@@ -1,4 +1,4 @@
-import { ProductCategoryInterface } from '../slices';
+import { ProductCategoryInterface, ProductInterface } from '../slices';
 import _ from 'lodash';
 import { Camelize } from './Common';
 import { FoodCategoryInterface } from '../slices/foodCategory';
@@ -49,6 +49,30 @@ export const GetKpiListing = (
     return _.map(sensoryKpiLists, (category) => ({
       label: Camelize(category.sensory_evaluation_kpi),
       value: category.id,
+    }));
+  }
+  return [];
+};
+
+export const GetProductsOption = (
+  products: ProductInterface[]
+) => {
+  if (products) {
+    return _.map(products, (product) => ({
+      label: Camelize(product.product_name),
+      value: product.id,
+    }));
+  }
+  return [];
+};
+
+export const GetProductFormulationsOption = (
+  productFormulations: any
+) => {
+  if (productFormulations) {
+    return _.map(productFormulations, (formulation) => ({
+      label: Camelize(formulation.formulationName),
+      value: formulation.formulationId,
     }));
   }
   return [];

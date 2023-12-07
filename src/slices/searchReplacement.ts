@@ -509,6 +509,30 @@ export interface AddFormulationLogDualTriangleTest {
   updated_at: string
 }
 
+export interface IPrimaryProductFormulation {
+  formulation_id: number;
+  formulation_name: string;
+}
+
+export interface IAllFormulations{
+  formulation_id: number;
+  formulation_name: string;
+}
+export interface IformulationTestData {
+all_formulation_ids: string;
+created_at: string;
+created_by: number;
+id: number;
+name: string;
+primary_formulation_id: number;
+type: string;
+updated_at: string;
+updated_by: number;
+url: string;
+primaryProductFormulation: IPrimaryProductFormulation;
+allFormulations: IAllFormulations[];
+}
+
 interface searchReplacementStateInterface {
   searchReplacements: SearchReplacementPayloadAction;
   suggestedSearchReplacements: SearchReplacementPayloadAction;
@@ -521,6 +545,7 @@ interface searchReplacementStateInterface {
   productAdditivePicklist: [];
   productAdditives: [],
   productFormulationList: [];
+  secondProductFormulationList: [];
   productFormulationDatas: {
     formulationDataForProduct: any,
     kpis: []
@@ -529,7 +554,7 @@ interface searchReplacementStateInterface {
   searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
   productFormulationActivityLogs:ProductFormulationAcitvityLog[]
   dualTriangleTest:AddFormulationLogDualTriangleTest[],
-  formulationTestData:any,
+  formulationTestData: IformulationTestData,
   formulationTestInputList:any
 }
 export interface formulationWorkflowStatusInterface {
@@ -593,6 +618,9 @@ export const searchReplacementSlice = createSlice({
     },
     setProductFormulationList: (state, action: PayloadAction<any>) => {
       state.productFormulationList = action.payload || [];
+    },
+    setSecondProductFormulationList: (state, action: PayloadAction<any>) => {
+      state.secondProductFormulationList = action.payload || [];
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
@@ -795,6 +823,7 @@ export const {
   SetProductReplacementListData,
   setReplacementGroupList,
   setProductFormulationList,
+  setSecondProductFormulationList,
   setProductAdditivePicklist,
   setProductAdditive,
   setSearchedPlantPreparationData,
@@ -1122,6 +1151,20 @@ export const GetProductFormulations =
       callback && callback();
     } else {
       dispatch(setProductFormulationList(response.data));
+    }
+  };
+
+  export const GetSecondProductFormulations =
+  (productId: number, filters?: getProductFormulationFilter, callback?: Function) => async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.GetProductFormulations(
+      productId,
+      filters
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      callback && callback();
+    } else {
+      dispatch(setSecondProductFormulationList(response.data));
     }
   };
 

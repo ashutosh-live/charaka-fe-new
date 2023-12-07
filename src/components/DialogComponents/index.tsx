@@ -12,7 +12,7 @@ import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
 import AddBaseProductFormulation from './AddBaseProductFormulation';
 import IngredientsConfirmation from './IngrediantsConfirmation';
-import FormulationLogsTestForm from '../Product/FormulationLogsTestForm';
+import AddDualTriangleTrialFormulationLogModel from './AddDualTriangleTrialFormulationLogModel';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -106,7 +106,7 @@ export const LINK_INGREDIENT = {
   className: 'max500',
 };
 
-export const Formulation_Logs_Test = {
-  component: FormulationLogsTestForm,
-  className: 'max500',
+export const ADD_DUAL_TRIANGLE_TRIAL_FORMULATION = {
+  component: AddDualTriangleTrialFormulationLogModel,
+  className: 'max720',
 };

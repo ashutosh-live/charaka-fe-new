@@ -95,8 +95,9 @@ const errors = {
   'inference.length':'Inference is required',
   'ingredient.update': 'Plant preparation cancelled successfully.',
   'comparedFormulation.deleted': 'Compared Formulation deleted successfully',
-  'formulationLog.required': `Name is required`,
   'name.required': 'Name is required.',
+  'product.required': 'Product is required.',
+  'formulation.required': 'Formulation is required.',
   'observation.required':'Observation is required'
 };
 
