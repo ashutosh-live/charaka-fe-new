@@ -201,10 +201,13 @@ let distinctUntilChange = null;
 
 export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
   const transformedData: VariantKpi[] = [];
+  let variant_name = '';
 
   data.forEach(item => {
     const { user_product_variant_id, productKPIVariant, kpi_value, kpi_level, productKPIDetails, id } = item;
-    const { variant_name } = productKPIVariant;
+    if(productKPIVariant){
+       variant_name  = productKPIVariant.variant_name;
+    }
 
     let variantEntry = transformedData.find(entry => entry.variantName === variant_name);
 
