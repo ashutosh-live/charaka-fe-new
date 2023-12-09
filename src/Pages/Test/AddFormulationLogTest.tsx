@@ -5,7 +5,19 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { SaveFormulationLogDualTraingleTest, getDualFormulationLogTestById, getFormulationLogFormData } from "../../slices";
 
-
+interface IFormDataState {
+  user_name: string;
+    email: string;
+    selectedSample: number | null,
+    observation: string;
+    comment: string;
+    nameError: string;
+    emailError: string;
+    selectedSampleError: string;
+    observationError: string;
+    commentError: string;
+    sampleError: string;
+}
 
 const AddFormulationLogTest = () => {
  
@@ -15,10 +27,10 @@ const AddFormulationLogTest = () => {
   const getTestId = +(params.test_id ||0);
   const formualtionId = +(params.formulationId || 0);
   const windowHistory = window.history;
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<IFormDataState>({
     user_name: '',
     email: '',
-    selectedSample: '1',
+    selectedSample: null,
     observation: '',
     comment: '',
     nameError: '',
@@ -55,8 +67,8 @@ useEffect(()=>{
         user_name: formInputList.user_name || '',
         email: formInputList.user_email || '',
         selectedSample: formInputList.selected_formulation_id !== undefined
-        ? String(formInputList.selected_formulation_id)
-        : '1',
+        ? formInputList.selected_formulation_id
+        : null,
         observation: formInputList.observation || '',
         comment: formInputList.comment || '',
         nameError: '',
@@ -80,7 +92,7 @@ useEffect(()=>{
   const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
-      selectedSample: event.target.value
+      selectedSample: +event.target.value || null
     })
     if(event.target.value)
     {
@@ -114,7 +126,7 @@ useEffect(()=>{
     {
       setFormData(prevState => ({...prevState, observationError: "Observation is required."}));
     }
-    if(formData.selectedSample === '')
+    if(!formData.selectedSample)
     {
       setFormData(prevState => ({...prevState, sampleError: "Sample is required."}));
     }
@@ -229,28 +241,20 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                      Which Sample is similar to the Sample 'R'
+                    {`Which Sample is similar to the ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
-                      <div className="form-check me-3">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="1" checked={formData.selectedSample === '1'} onChange={handleRadioChange} id="flexRadioDefault1" />
-                        <label className="form-check-label">
-                          P
-                        </label>
-                      </div>
-                      <div className="form-check me-3">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="2" checked={formData.selectedSample === '2'} onChange={handleRadioChange} id="flexRadioDefault1" />
-                        <label className="form-check-label">
-                          Q
-                        </label>
-                      </div>
-                      <div className="form-check">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="3" checked={formData.selectedSample === '3'} onChange={handleRadioChange} id="flexRadioDefault2" />
-                        <label className="form-check-label">
-                          S
-                        </label>
-                      </div>
+                    {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
+                        return (
+                          <div className="form-check me-3" key={index}>
+                            <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
+                            <label className="form-check-label">
+                              {Camelize(val.formulation_name || '')}
+                            </label>
+                          </div>
+                        )
+                      }): 'No Formulations'}
                     </div>
                     {
                       formData.sampleError &&
@@ -263,28 +267,20 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                   </div> :
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                      Which is the odd Sample?
+                      {`Which is the odd Sample ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
-                      <div className="form-check me-3">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="1" checked={formData.selectedSample === '1'} onChange={handleRadioChange} id="flexRadioDefault1" />
-                        <label className="form-check-label">
-                          Sample V1W
-                        </label>
-                      </div>
-                      <div className="form-check me-3">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="2" checked={formData.selectedSample === '2'} onChange={handleRadioChange} id="flexRadioDefault1" />
-                        <label className="form-check-label">
-                          Sample V1O
-                        </label>
-                      </div>
-                      <div className="form-check">
-                        <input className="form-check-input" type="radio" name="flexRadioDefault" value="3" checked={formData.selectedSample === '3'} onChange={handleRadioChange} id="flexRadioDefault2" />
-                        <label className="form-check-label">
-                          Sample V1E
-                        </label>
-                      </div>
+                      {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
+                        return (
+                          <div className="form-check me-3" key={index}>
+                            <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
+                            <label className="form-check-label">
+                              {Camelize(val.formulation_name || '')}
+                            </label>
+                          </div>
+                        )
+                      }): 'No Formulations'}
                     </div>
                     {
                       formData.sampleError &&

@@ -54,7 +54,7 @@ import ApexChart from '../../components/Product/TrialGraph';
 import { getProductTeamMembersByProductId, getUsers } from '../../slices/productTeamMembers';
 import { ProductKPIs, deleteProductKPI, getKPIByProductId, getProductKpi, getSensoryEvaluationKPIByProductId, getTrialByFormulationId } from '../../slices/productKpis';
 import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
-import { CONFIRMATION_BOX, CROP_IMAGE, Formulation_Logs_Test } from '../../components/DialogComponents';
+import { ADD_DUAL_TRIANGLE_TRIAL_FORMULATION, CONFIRMATION_BOX, CROP_IMAGE } from '../../components/DialogComponents';
 import { EditProductFormulation } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulation';
 import { ViewProductFormulationLogDetails } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails/ViewProductFormulationLogDetails';
 import { ProductFormulationLogTab } from '../../components/Product/ProductFormulationDetail/ProductFormulationLogDetails';
@@ -62,6 +62,8 @@ import { ProductFormulationAcitvityLogs } from '../../components/Product/Product
 import { PRODUCT_FORMULATION_TAB_MENU } from '../../helper/Constants';
 import ReactPlayer from 'react-player';
 import { FormulationLogTestTable } from '../../components/Product/FormulationLogTestsTable';
+import { DualTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/DualTrialFormulationLogTable';
+import { TriangleTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/TriangleTrialFormulationLogTable';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -155,7 +157,7 @@ export const UploadedDocFile = (props: any) => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const handleImageClick = (image: any) => {
-    if (['png', 'jpg', 'jpeg', 'webp'].includes(fileType)) {
+    if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType)) {
       setPreviewImage(image);
       setIsImageModalOpen(true);
 
@@ -177,7 +179,7 @@ export const UploadedDocFile = (props: any) => {
               </button>
             )}
             {   // Check if the fileType is one of these image types
-              ['png', 'jpg', 'jpeg', 'webp'].includes(fileType) ? (
+              ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
                 <>
                   {type === 'existing' ? (
                     // Render an S3ProductFormulationImage component
@@ -985,7 +987,7 @@ export const ProductFormulationLogs = () => {
         );
         return;
       }
-      if (['png', 'jpg', 'jpeg', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
+      if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileExtension) && (files && files.length <= 1)) {
         openCropper(files[0]);
       } else {
         setState((prevState) => ({
@@ -1098,14 +1100,14 @@ export const ProductFormulationLogs = () => {
   const openProductFormualtionTestModal = (type:string) => {
     dispatch(
       openDialog({
-        config: Formulation_Logs_Test,
+        config: ADD_DUAL_TRIANGLE_TRIAL_FORMULATION,
         options: {
            type,
-          submit: async (name: string) => {
+          submit: async (testData: {name: string; formulationIds: string[]}) => {
             const data ={
-              Name:name,
+              Name:testData.name,
               Type:type,
-              formulationIds:[]
+              formulationIds: testData.formulationIds
             }
             await dispatch(startAnimation());
             await dispatch(
@@ -1311,15 +1313,8 @@ export const ProductFormulationLogs = () => {
         <ApexChart productFormulationTrialList={productFormulationTrialList} />
         :
         ''}
-          <div className="addTables  ">
-             <div className='test-logs' >
-             <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openProductFormualtionTestModal('duoTrio')}>Add Dual Test</button>
-             {' '}
-             <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openProductFormualtionTestModal('Trianle')}>Add Triangle Test</button>
-
-             </div>
-          <FormulationLogTestTable getformulationLogsTest={getformulationLogsTest}/>
-      </div>
+          <DualTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest} />
+          <TriangleTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest}/>
       </>
       );
     } else if (activeProductFormulationsTabMenu === 'update-formulation') {

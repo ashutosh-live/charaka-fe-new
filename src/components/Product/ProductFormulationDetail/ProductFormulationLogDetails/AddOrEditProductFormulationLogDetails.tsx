@@ -111,6 +111,7 @@ export const AddOrEditProductFormulationLogDetails = ({
                                             'xlsx',
                                             'jpg',
                                             'jpeg',
+                                            'jfif',
                                             'png',
                                             'webp',
                                             'mp4',
@@ -141,7 +142,7 @@ export const AddOrEditProductFormulationLogDetails = ({
                                                 <div>
                                                     <span className="">
                                                         Extensions allowed are doc, docx, odt,
-                                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, png,
+                                                        pdf, rtf, txt, xls, xlsx, jpg, jpeg, jfif, png,
                                                         webp, mp4, mov, wmv, webm, mpg, mp2, mpge, mpe, and mpv.
                                                     </span>
                                                 </div>
