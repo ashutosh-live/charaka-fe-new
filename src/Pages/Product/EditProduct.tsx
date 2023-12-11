@@ -209,7 +209,7 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
        variant_name  = productKPIVariant?.variant_name;
     }
 
-    let variantEntry = transformedData.find(entry => entry.variantName === variant_name);
+    let variantEntry = transformedData && transformedData.length > 0 ? transformedData.find(entry => entry.variantName === variant_name) : null;
 
     if (!variantEntry) {
       variantEntry = {
@@ -219,7 +219,7 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
       transformedData.push(variantEntry);
     }
 
-    let kpiStateEntry = variantEntry.kpiState.find(state => state.kpiLevel === kpi_level);
+    let kpiStateEntry = variantEntry && variantEntry.kpiState && variantEntry.kpiState.length > 0 ? variantEntry.kpiState.find(state => state.kpiLevel === kpi_level) : null;
 
     if (!kpiStateEntry) {
       kpiStateEntry = {
@@ -437,7 +437,7 @@ export const EditProduct = () => {
   }, [productTeamMemberData]);
 
   useEffect(() => {
-    if (productKPI && productKPI.length) {
+    if (productKPI && productKPI.length > 0) {
       // dispatch(getSensoryKpi())
        const data= kpiDataTransform(productKPI);
        setKPIs(data);

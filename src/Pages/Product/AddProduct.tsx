@@ -671,7 +671,7 @@ export const AddProduct = () => {
 
                 const kpiIds: any = [];
                 kpis.forEach((item) => {
-                  const variantName = item.variantName;
+                  const variantName = item?.variantName;
                   item.kpiState.forEach((state) => {
                     state.kpiListingId.forEach((listing) => {
                       kpiIds.push({

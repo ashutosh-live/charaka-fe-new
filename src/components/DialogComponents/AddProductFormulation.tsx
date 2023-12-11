@@ -399,7 +399,7 @@ const AddProductFormulation = (props: Props) => {
     const selectedKpis = KPIListOptions
                         .filter(o => selecedIds.includes(o.value))
                         .map(k=>{
-                          if(k.user_product_variant_id !== kpiDataProp.kpiVarient){
+                          if(k?.user_product_variant_id !== kpiDataProp.kpiVarient){
                             k.user_product_variant_id = null;
                           }
                           return k;
@@ -413,7 +413,7 @@ const AddProductFormulation = (props: Props) => {
 
   const changeEventKPIVarient = (event: ReactSelectInterface) => {
     const { value } = event.target;
-    const filteredKPIs = value ? KPIListOptions.filter((kpiItem) => kpiItem.user_product_variant_id == value):'';
+    const filteredKPIs = value ? KPIListOptions.filter((kpiItem) => kpiItem?.user_product_variant_id == value):'';
     setkpiDataProp((prevProps: any) => ({
       ...prevProps,
       kpiVarient: value,
@@ -469,7 +469,7 @@ const AddProductFormulation = (props: Props) => {
         preparedByUserId,
       } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData;
-      const kpiWithVariant = kpis.find((val: any)=>val.user_product_variant_id);
+      const kpiWithVariant = kpis.find((val: any)=>val?.user_product_variant_id);
 
       setkpiDataProp({
         ...kpiDataProp,
@@ -486,13 +486,13 @@ const AddProductFormulation = (props: Props) => {
             label: val.name,
             id: val.id,
             value: val.user_product_kpi_lookup_id,
-            user_product_variant_id: val.user_product_variant_id,
+            user_product_variant_id: val?.user_product_variant_id,
             isQuantify: val.is_quantify,
             is_tested_in_external_lab: val.is_tested_in_external_lab,
             lookupValue: val.user_product_kpi_lookup_value,
             observationLog: val.observation_log,
             lookupResult: val.user_product_kpi_lookup_result,
-            variant_name: val.variant_name
+            variant_name: val?.variant_name
           };
         }),
       });
@@ -535,8 +535,8 @@ const AddProductFormulation = (props: Props) => {
       setIsEditTotalWeight(
         Number(currentEditGroup.formulationData[0].total_weight)
       );
-      setToggle(!currentEditGroup.toggle);
-      setSelectedOption(checkToggleValue);
+      // setToggle(!currentEditGroup.toggle);
+      // setSelectedOption(checkToggleValue);
       // if (currentEditGroup.toggle) {
       //   setEdit(currentEditGroup.toggle)
       // }
@@ -1312,7 +1312,7 @@ const AddProductFormulation = (props: Props) => {
           ? kpis.map((val: any) => {
             return {
               id: val.id,
-              user_product_variant_id: val.user_product_variant_id,
+              user_product_variant_id: val?.user_product_variant_id,
               user_product_kpi_lookup_id: val.value,
               user_product_kpi_lookup_value: val.lookupValue,
               observation_log: val.observationLog,
@@ -1568,23 +1568,29 @@ const AddProductFormulation = (props: Props) => {
     const theOne: any = productKPIList.find(
       (innerVal: any) => innerVal.productKPIDetails.id === outerVal
     );
-    return {
-      label: theOne.productKPIDetails.name,
-      value: theOne.productKPIDetails.id,
-      user_product_variant_id: theOne.productKPIVariant.id
-    };
+    if(theOne.productKPIVariant){
+      return {
+        label: theOne.productKPIDetails.name,
+        value: theOne.productKPIDetails.id,
+        user_product_variant_id: theOne.productKPIVariant?.id
+      };
+    }
+      return {
+        label: theOne.productKPIDetails.name,
+        value: theOne.productKPIDetails.id,
+      };
   });
   const varientOptions: any = Array.from(
-    new Set(productKPIList.map((val: any) => val.productKPIVariant.id))
+    new Set(productKPIList.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
   ).map(outerVal => {
     const theOne = productKPIList.find(
-      (innerVal: any) => innerVal.productKPIVariant.id === outerVal && innerVal.productKPIVariant.variant_name !== ""
+      (innerVal: any) => innerVal?.productKPIVariant && innerVal.productKPIVariant.id === outerVal && innerVal.productKPIVariant.variant_name !== ""
     );
   
     if (theOne && theOne.productKPIVariant.variant_name !== "") {
       return {
-        label: theOne.productKPIVariant.variant_name,
-        value: theOne.productKPIVariant.id,
+        label: theOne.productKPIVariant?.variant_name,
+        value: theOne.productKPIVariant?.id,
       };
     }
   }).filter(Boolean);
