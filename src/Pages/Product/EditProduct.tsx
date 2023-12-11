@@ -206,7 +206,7 @@ export const kpiDataTransform = (data: ProductKPI[]): VariantKpi[] => {
   data.forEach(item => {
     const { user_product_variant_id, productKPIVariant, kpi_value, kpi_level, productKPIDetails, id } = item;
     if(productKPIVariant){
-       variant_name  = productKPIVariant.variant_name;
+       variant_name  = productKPIVariant?.variant_name;
     }
 
     let variantEntry = transformedData.find(entry => entry.variantName === variant_name);
@@ -2041,7 +2041,7 @@ export const EditProduct = () => {
                     </div>
                   </div>
                   {
-                    kpis.map((el, varientIndex) => {
+                    kpis && kpis.length > 0 ? kpis.map((el, varientIndex) => {
                       return(
                       <div className="sensory-container p-3 parent-container mb-3" key={varientIndex}>
                         <div className="row">
@@ -2216,7 +2216,6 @@ export const EditProduct = () => {
                                   type="button"
                                   disabled={el.kpiState && el.kpiState.length === 3 ||
                                     isKpiStateEmpty(el.kpiState )}
-                                
                                 >
                                   <i className="fa-solid fa-plus"></i> Add
                                 </button>
@@ -2227,7 +2226,7 @@ export const EditProduct = () => {
                         </div>
                       </div>
                     )})
-                  }
+                  : ""}
                   <div className="row mb-2 ">
                     <div className="col-sm-12">
                       <button
