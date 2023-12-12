@@ -351,6 +351,7 @@ const AddProductFormulation = (props: Props) => {
     approvedByUserIdError: '',
     formulationResultError: '',
     objectiveError: '',
+    inferenceError: '',
     kpis: [],
     kpiVarient: null,
     kpisError: '',
@@ -1238,6 +1239,7 @@ const AddProductFormulation = (props: Props) => {
       formulationResultError: '',
       kpisError: '',
       objectiveError: '',
+      inferenceError: '',
     }));
     if (kpiDataProp.preparedByUserId === 0) {
       setkpiDataProp((prevState: any) => ({
@@ -1271,6 +1273,13 @@ const AddProductFormulation = (props: Props) => {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
+      }));
+      error = true;
+    }
+    if (!kpiDataProp.inference) {
+      setkpiDataProp((prevState: any) => ({
+        ...prevState,
+        inferenceError: 'inference.length',
       }));
       error = true;
     }
@@ -1401,6 +1410,17 @@ const AddProductFormulation = (props: Props) => {
               })
             );
           }
+          if (kpiDataProp.inference && !kpiDataProp.inferenceError) {
+            if (!validate()) return;
+            submit(updatedData);
+          } else if (alertShow) {
+            dispatch(
+              pushAlertMessage({
+                type: 'error',
+                message: 'Inference is required.',
+              })
+            );
+          }
         }
       }
     } else {
@@ -1417,6 +1437,12 @@ const AddProductFormulation = (props: Props) => {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         objectiveError: 'formulationObjective.length',
+      }));
+      error = true;
+    }else if (!kpiDataProp.inference) {
+      setkpiDataProp((prevState: any) => ({
+        ...prevState,
+        inferenceError: 'inference.length',
       }));
       error = true;
     }
@@ -2154,6 +2180,30 @@ const AddProductFormulation = (props: Props) => {
               type={'error'}
             />
           </div>
+          {isEdit ? <div className="form-outline mb-4 formInput col-sm-12 ">
+            <label className="form-label" htmlFor="form2Example1">
+              Inference
+              <b className="text-danger m-lg-1">*</b>
+            </label>
+            <textarea
+              rows={7}
+              // disabled={state.loading}
+              className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''
+                }`}
+              name={'inference'}
+              value={kpiDataProp.inference}
+              onChange={handleSelectProp}
+              onBlur={checkObjectiveValidationError}
+              onFocus={() => resetSelectError('inference')}
+              disabled={['trial_complete'].includes(
+                currentEditGroup.worksFlowStatus
+              )}
+            />
+            <MessageAlertDiv
+              message={kpiDataProp.inferenceError}
+              type={'error'}
+            />
+          </div> : ''}
           {isEdit ? (
             <>
               <label className="form-label fmtBold">Add Log</label>
