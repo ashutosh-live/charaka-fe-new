@@ -576,7 +576,10 @@ const Reports = () => {
 
                                 <td>   {format(formulationCreated, DEFAULT_DATE_TIME_FORMAT) || '-'}</td>
                                 <td>{data?.kpiData?.label}</td>
-                                <td>{data?.formulationResult?.label}</td>
+                                <td><span className={`${data?.formulationResult?.label === "PASS" ? "workflowStatus " : data?.formulationResult?.label === "FAIL" ? "rejectWorkFlow " : ""}`}>
+                                  {data?.formulationResult?.label}
+                                  </span>
+                                  </td>
                               </tr>
                             );
                           }
