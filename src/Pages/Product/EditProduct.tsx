@@ -969,6 +969,7 @@ export const EditProduct = () => {
   };
 
   const UpdateData = async (redirectTo: string) => {
+    
     if (!validate() || !productId) return null;
     const ImageDataChanged = ValidateImageDataChanged(),
       ProductDataChanged = validateChanges(),
@@ -1071,11 +1072,20 @@ export const EditProduct = () => {
           });
         });
         needToUpdate.forEach((ele) => {
+          const { user_product_variant_id } = ele;
+        
+          const findVariantName = productKPI.find(
+            (item:any) => item.productKPIVariant && item.productKPIVariant.variant_name === variantName
+          );
+        
+          const variantId = (findVariantName && Object.keys(findVariantName).length) ? user_product_variant_id : '';
+        
           needToUpdateKpi.push({
-            variantName:variantName,
+            variantName: variantName,
             user_product_kpi_lookup_id: ele.kpiListingId,
             kpi_level: kpiLevel,
             kpi_value: ele.kpiValue,
+            user_product_variant_id: variantId,
             user_product_id: productId,
             id: ele.id,
           });
