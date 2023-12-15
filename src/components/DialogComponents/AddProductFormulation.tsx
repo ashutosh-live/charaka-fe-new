@@ -1276,7 +1276,7 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.inference) {
+    if (!isEdit && !kpiDataProp.inference) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         inferenceError: 'inference.length',
