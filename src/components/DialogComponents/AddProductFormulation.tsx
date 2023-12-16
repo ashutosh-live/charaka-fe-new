@@ -1276,12 +1276,15 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!kpiDataProp.inference) {
+    if (isEdit && !kpiDataProp.inference) {
+
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         inferenceError: 'inference.length',
       }));
       error = true;
+    }else{
+      console.log(isEdit)
     }
     return !error;
   };
@@ -1410,7 +1413,7 @@ const AddProductFormulation = (props: Props) => {
               })
             );
           }
-          if (kpiDataProp.inference && !kpiDataProp.inferenceError) {
+          if (!isEdit || (kpiDataProp.inference && !kpiDataProp.inferenceError)) {
             if (!validate()) return;
             submit(updatedData);
           } else if (alertShow) {
@@ -1439,7 +1442,7 @@ const AddProductFormulation = (props: Props) => {
         objectiveError: 'formulationObjective.length',
       }));
       error = true;
-    }else if (!kpiDataProp.inference) {
+    }else if (isEdit && !kpiDataProp.inference) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
         inferenceError: 'inference.length',
