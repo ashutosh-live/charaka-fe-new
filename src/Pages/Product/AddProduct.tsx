@@ -281,26 +281,23 @@ export const AddProduct = () => {
     }
     event.target.files = null;
   };
-
+  const modifyFiles = (files:any, newRelativePath:any) => {
+    const modifiedFiles = Array.from(files).map((file:any) => {
+      const modifiedFile = new File([file], file.name, { type: file.type });
+      Object.defineProperty(modifiedFile, 'name', {
+        writable: false,
+        value: `${newRelativePath}/${file.name}`, 
+      });
+      return modifiedFile;
+    });
+    return modifiedFiles;
+  };
+  
   const uploadDocument = (files: any,mainFolder:string,subFolder:string) => {
     // const { files } = event.target;
     if (files) {
-      // const fileData = _.map(files, (file) => {
-      //   const fileNameWithPath = `${mainFolder}/${file.name}`;
-      //   return {
-      //     ...file,
-      //     name: fileNameWithPath,
-      //   };
-      // });
-      const filesWithPaths = Array.from(files).map((file: any) => {
-        const fullPath = `${currentFolderName}/${currentSubFolder}/${file.webkitRelativePath}`;
-        return {
-          ...file,
-          fullPath, // Include the full path in the file object
-        };
-      });
-      const fileData = _.map(files, (file) => file);
-   
+      const modifiedFiles = modifyFiles(files, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
+      let fileData = _.map(modifiedFiles, (file) => file );
       const fixSizeExceeded = fileData.find((data) => data.size > 100 * 1024000);
       if (fixSizeExceeded) {
         dispatch(
@@ -334,7 +331,7 @@ export const AddProduct = () => {
     }
     //event.target.files = null;
   };
-  {console.log("statttttt",state)}
+
   const removeFile = (fileId: any) => {
     setState((prevState) => ({
       ...prevState,
@@ -1533,7 +1530,6 @@ export const AddProduct = () => {
                       />
                     </div>
                   </div>
-                 {console.log("currentFolder",currentSubFolder,currentFolder?.name)}
                   {/* //Doc-uploader section*/}
                   <div className='row'>
                     <div className='col-md-12'>
@@ -1566,6 +1562,7 @@ export const AddProduct = () => {
                                  'xls',
                                  'xlsx',
                                ]}
+                               webkitRelativePath={true}
                               >
                                 <div
                                   className="cursor-pointer combineDocument uploadSec d-block w-100"
