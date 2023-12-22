@@ -1753,7 +1753,7 @@ export const EditProduct = () => {
             style={{ width: '100%' }}
             placeholder="KPI value"
             type="text"
-            name="kpiValue"
+            name="productKpiValue"
             onChange={(e) => handleProductKpiChildren(e, index, childIndex)}
             />
       </div>;
