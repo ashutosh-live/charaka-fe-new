@@ -1650,7 +1650,7 @@ export const EditProduct = () => {
     const cloned = [...productKpis];
 
     setKpiError('');
-    if (field === 'productKkpiListingId') {
+    if (field === 'productKpiListingId') {
       const listed = kpiListing.find((val: any) => val.id === value);
 
       if (listed && !listed.is_quantify) {
@@ -1700,13 +1700,16 @@ export const EditProduct = () => {
         cloned[parentIndex].productKpiListingId[childIndex] = {
           ...cloned[parentIndex].productKpiListingId[childIndex],
           [name]: value,
+          productKpiValue: '',
           is_quantify: 1, 
         };
       } else {
         cloned[parentIndex].productKpiListingId[childIndex] = {
           ...cloned[parentIndex].productKpiListingId[childIndex],
           [name]: value,
-          is_quantify: 0, error:''
+          is_quantify: 0, 
+          productKpiValue: '',
+          error:''
         };
         setKpiError('')
       }
