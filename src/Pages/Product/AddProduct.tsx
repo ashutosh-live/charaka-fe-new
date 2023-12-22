@@ -97,7 +97,7 @@ interface KpiState {
   kpiListingId: KpiListing[];
 }
 
-const productFolderStructure =
+export const productFolderStructure =
   [
     {
       id: 1,
@@ -136,7 +136,7 @@ const productFolderStructure =
       folders: ['Back ground Research', 'Supplier List', 'Lab test  reports', 'Packaging Design', 'Sustainablility reports']
     },
   ]
-interface Folder {
+export interface Folder {
   name: string;
   folders: string[];
 }
@@ -893,6 +893,9 @@ export const AddProduct = () => {
 
     return !error;
   };
+  const validateFolderCheck =(folder:Folder)=>{
+   return Object.keys(folder).length
+  }
 
   const { image_files } = state;
   return (
@@ -1529,7 +1532,7 @@ export const AddProduct = () => {
                         Document & Images
                       </label>
                       <div className='files-wrap w-100'>
-                        {(currentSubFolder && currentFolder) ? (
+                        {(currentSubFolder && currentFolder && validateFolderCheck(currentFolder)) ? (
                           <div className='filedoc-uploader'>
                             <div className='d-flex align-items-center pb-3 mb-4'>
                               <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
@@ -1575,23 +1578,27 @@ export const AddProduct = () => {
                               </FileUploader>
                             </div>
                             <div className='files-stack pt-4'>
+                            <ul className='list-inline'>
                               {state.document_files.map((el) => {
                                const valueBeforeSlash = el?.name && el?.name?.split('/')[1];
                                 const changeFileName = valueBeforeSlash.replace(/_/g, ' ')
                                 if ([currentSubFolder].includes(changeFileName)) {
                                   return (
+                                    <li className='list-inline-item me-4'>                               
                                     <UploadedDocumentView
                                       existingDocuments={[]}
                                       newDocuments={[el]}
                                       disabled={state.loading}
                                       // deletedIds={state.existingDocumentDeletedIds}
                                       removeDocument={removeFile}
-                                    />
+                                    /></li>
                                   );
                                 }
 
                                 return null; // Return null if the condition isn't met
                               })}
+
+                           </ul>
                             </div>
                           </div>
                         ) : (currentFolder && (!currentSubFolder && currentFolder.folders.length > 0)) ? (

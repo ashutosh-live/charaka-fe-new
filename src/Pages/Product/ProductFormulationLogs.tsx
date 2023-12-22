@@ -347,8 +347,6 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
         {newDocuments &&
           newDocuments.length > 0 &&
           newDocuments.map((file: File, key: number) => (
-            <ul className='list-inline'>
-              <li className='list-inline-item'>
                 <UploadedDocFile
                   onDelete={(e: any) => {
                     e.preventDefault();
@@ -361,8 +359,6 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
                   disabled={disabled}
                   fileType={file.type}
                 />
-              </li>
-            </ul>
           ))}
       </div>
     </>
