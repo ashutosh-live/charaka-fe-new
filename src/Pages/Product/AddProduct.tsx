@@ -42,6 +42,7 @@ import {
 } from '../../slices/productKpis';
 import { FileUploader } from "react-drag-drop-files";
 import { UploadedDocumentView } from './ProductFormulationLogs';
+import { productFolderStructure } from '../../utils/constant';
 
 interface productStateType {
   image_files: File[];
@@ -68,36 +69,64 @@ interface teamMemberStateType {
   userId: number[];
 }
 
-interface KpiListing {
-  kpiListingId: string | number | null;
-  kpiValue: string;
+interface ProductVariantKpiListing {
+  variantKpiListingId: string | number | null;
+  variantKpiValue: string;
   error?: string;
 }
 
-interface KpiStateType {
-  kpiLevel: string | number | null;
-  kpiListingId: KpiListing[];
+interface ProductVariantKpiStateType {
+  variantKpiLevel: string | number | null;
+  variantKpiListingId: ProductVariantKpiListing[];
   kpiLevelError?: string;
 }
 
-interface VariantKpi {
+interface ProductVariantKpi {
   variantName: string;
-  kpiState: KpiStateType[];
+  variantKpiState: ProductVariantKpiStateType[];
 }
 
 interface SensorykpiStateType {
-  label:string;
-  value:number;
-  id?:number
+  label: string;
+  value: number;
+  id?: number
 }
 
 
-interface KpiState {
-  kpiLevel: number | null;
-  kpiListingId: KpiListing[];
+interface ProductVariantKpiState {
+  variantkpiLevel: number | null;
+  variantkpiListingId: ProductVariantKpiListing[];
+}
+
+interface ProductKpiStateType {
+  productKpiLevel: number | null;
+  productKpiListingId: ProductKpiListingId[];
+  productKpiLevelError?: string;
+}
+
+interface ProductKpiListingId {
+  productKpiListingId: number | null;
+  productKpiValue: string;
+  error?: string;
+}
+
+interface ProductKpiStateType {
+  productKpiLevel: number | null;
+  productKpiListingId: ProductKpiListingId[];
+  productKpiLevelError?: string;
+}
+
+interface ProductKpiListingId {
+  productKpiListingId: number | null;
+  productKpiValue: string;
+  error?: string;
 }
 
 
+export interface Folder {
+  name: string;
+  folders: string[];
+}
 export const AddProduct = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -122,16 +151,20 @@ export const AddProduct = () => {
     is_test: false,
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
-  const [kpis, setKPIs] = useState<VariantKpi[]>([]);
-  const [kpiError, setKpiError] = useState('');
-  const [kpiErrors, setKpiErrors] = useState([]);
+  const [userProductKPIs, setUserProductKPIs] = useState<ProductKpiStateType[]>([]);
+  const [productKpiError, setProductKpiError] = useState('');
+  const [variantKPIs, setVariantKPIs] = useState<ProductVariantKpi[]>([]);
+  const [variantKpiError, setVariantKpiError] = useState('');
+  // const [kpiErrors, setKpiErrors] = useState([]);
   const [filterSensoryKpi, setFilterSensoryKpi] = useState<SensorykpiStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [senSoryError, setSensoryError] = useState('');
   const [sensoryKPI, setSensoryKPIs] = useState<SensorykpiStateType[]>([]);
   const token = useAppSelector((state) => state.auth.userDetails?.token);
-  const [companyIds ,setCompanyIds] = useState<Users[]>([]);
+  const [companyIds, setCompanyIds] = useState<Users[]>([]);
   const [variants, setVariants] = useState([]);
+  const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
+  const [currentSubFolder, setCurrentSubFolder] = useState<string | null>(null);
 
   useEffect(() => {
     async function GetData() {
@@ -157,25 +190,22 @@ export const AddProduct = () => {
   const userCompanyId = useAppSelector(
     (state) => state?.auth?.userDetails);
 
-  useEffect(()=>{
-    if(productTeamMembers && productTeamMembers.length)
-    {
-      if(userCompanyId && userCompanyId.companyId)
-      {
-        const findCompanyIduser:Users[] =[]
-        productTeamMembers.forEach((el:any)=>{
-          if(el.companyId == userCompanyId.companyId)
-          {
+  useEffect(() => {
+    if (productTeamMembers && productTeamMembers.length) {
+      if (userCompanyId && userCompanyId.companyId) {
+        const findCompanyIduser: Users[] = []
+        productTeamMembers.forEach((el: any) => {
+          if (el.companyId == userCompanyId.companyId) {
             findCompanyIduser.push(el)
           }
-          
+
         })
         setCompanyIds(findCompanyIduser)
-      }else{
+      } else {
         setCompanyIds(productTeamMembers)
       }
     }
-  },[productTeamMembers])
+  }, [productTeamMembers])
 
   const productTeamMembersOptions = GetCategoryOption(companyIds);
   const productTeamMemberRolesOptions = GetCategoryOption(teamMemberRoles);
@@ -237,11 +267,23 @@ export const AddProduct = () => {
     }
     event.target.files = null;
   };
+  const modifyFiles = (files: any, newRelativePath: any) => {
+    const modifiedFiles = Array.from(files).map((file: any) => {
+      const modifiedFile = new File([file], file.name, { type: file.type });
+      Object.defineProperty(modifiedFile, 'name', {
+        writable: false,
+        value: `${newRelativePath}/${file.name}`,
+      });
+      return modifiedFile;
+    });
+    return modifiedFiles;
+  };
 
-  const uploadDocument = (files: any) => {
+  const uploadDocument = (files: any, mainFolder: string, subFolder: string) => {
     // const { files } = event.target;
     if (files) {
-      const fileData = _.map(files, (file) => file);
+      const modifiedFiles = modifyFiles(files, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
+      let fileData = _.map(modifiedFiles, (file) => file);
       const fixSizeExceeded = fileData.find((data) => data.size > 100 * 1024000);
       if (fixSizeExceeded) {
         dispatch(
@@ -279,7 +321,7 @@ export const AddProduct = () => {
   const removeFile = (fileId: any) => {
     setState((prevState) => ({
       ...prevState,
-      document_files: prevState.document_files.filter((document_file, fileIndex)=>fileIndex !== fileId),
+      document_files: prevState.document_files.filter((document_file, fileIndex) => fileIndex !== fileId),
       document_files_error: '',
     }));
   };
@@ -288,64 +330,47 @@ export const AddProduct = () => {
     setTeamMembers([...teamMembers, { roleId: 0, userId: [] }]);
   };
 
-
-  // const addKPI = () => {
-  //   setKPIs([
-  //     ...kpis,
-  //     {
-  //       kpiLevel: null,
-  //       kpiListingId: [
-  //         {
-  //           kpiListingId: null,
-  //           kpiValue: '',
-  //           error: '',
-  //         },
-  //       ],
-  //     },
-  //   ]);
-  // };
   const addVariant = () => {
     const newVariant = {
       variantName: '',
-      kpiState: [{
-        kpiLevel: null,
-        kpiListingId: [
+      variantKpiState: [{
+        variantKpiLevel: null,
+        variantKpiListingId: [
           {
-            kpiListingId: null,
-            kpiValue: '',
+            variantKpiListingId: null,
+            variantKpiValue: '',
             error: '',
           },
         ],
       }],
     };
-    setKPIs([...kpis, newVariant]);
+    setVariantKPIs([...variantKPIs, newVariant]);
   };
-  
+
   // Function to handle selecting a KPI level
-  const handleLevelChange = (e, variantIndex) => {
+  const handleLevelChange = (e, variantIndex: number) => {
     const { value } = e.target;
-    const updatedKPIs = [...kpis];
-    updatedKPIs[variantIndex].kpiState.push({ kpiLevel: value, kpiListingId: [] });
-    setKPIs(updatedKPIs);
+    const updatedKPIs = [...variantKPIs];
+    updatedKPIs[variantIndex].variantKpiState.push({ variantKpiLevel: value, variantKpiListingId: [] });
+    // setKPIs(updatedKPIs);
   };
-  
 
   const addKPI = (parentIndex:number) => {
-    const updatedKpis = [...kpis];
-  updatedKpis[parentIndex].kpiState.push({
-    kpiLevel: null,
-    kpiListingId: [
+    const updatedKpis = [...variantKPIs];
+  updatedKpis[parentIndex].variantKpiState.push({
+    variantKpiLevel: null,
+    variantKpiListingId: [
       {
-        kpiListingId: null,
-        kpiValue: '',
+        variantKpiListingId: null,
+        variantKpiValue: '',
         error: '',
       },
     ],
   });
-  setKPIs(updatedKpis);
+  setVariantKPIs(updatedKpis);
   };
-  
-  
+
+
 
   const deleteTeamMember = (index: number) => {
     const cloned = [...teamMembers];
@@ -354,33 +379,32 @@ export const AddProduct = () => {
   };
 
   const deleteKPI = (index: number) => {
-    const cloned = [...kpis];
+    const cloned = [...variantKPIs];
     cloned.splice(index, 1);
-    setKPIs(cloned);
+    setVariantKPIs(cloned);
     // if (!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
     //   setKpiError('')
     // }
-    setKpiError('');
+    setVariantKpiError('');
     
   };
-  
 
   const addKpiChild = (parentIndex:number, index:number) => {
-    const cloned = [...kpis];
+    const cloned = [...variantKPIs];
     const parent = cloned[parentIndex];
     
-    // Ensure kpiState[index].kpiListingId exists
-    if (!parent.kpiState[index].kpiListingId) {
-      parent.kpiState[index].kpiListingId = [];
+    // Ensure variantKpiState[index].kpiListingId exists
+    if (!parent.variantKpiState[index].variantKpiListingId) {
+      parent.variantKpiState[index].variantKpiListingId = [];
     }
     
-    parent.kpiState[index].kpiListingId.push({
-      kpiListingId: null,
-      kpiValue: '',
+    parent.variantKpiState[index].variantKpiListingId.push({
+      variantKpiListingId: null,
+      variantKpiValue: '',
       error: '',
     });
   
-    setKPIs(cloned);
+    setVariantKPIs(cloned);
   };
 
   const removeImage = (key: number) => {
@@ -439,32 +463,32 @@ export const AddProduct = () => {
   const handleSelectKPI = (
     e: ReactSelectInterface,
     kpiIndex: number,
-    variantIndex:number
+    variantIndex: number
   ) => {
     const { value } = e.target;
-    const updatedKpis = [...kpis];
+    const updatedKpis = [...variantKPIs];
     
-    updatedKpis[variantIndex].kpiState[kpiIndex].kpiLevel = value;
-    setKPIs(updatedKpis);
+    updatedKpis[variantIndex].variantKpiState[kpiIndex].variantKpiLevel = value;
+    setVariantKPIs(updatedKpis);
   };
 
   const handleChildren = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     variantIndex: number,
-    kpiIndex:number,
+    kpiIndex: number,
     childIndex: number
   ) => {
     const { value } = e.target;
-  const updatedKpis = [...kpis];
-  updatedKpis[variantIndex].kpiState[kpiIndex].kpiListingId[childIndex].kpiListingId = value;
-  setKPIs(updatedKpis);
+  const updatedKpis = [...variantKPIs];
+  updatedKpis[variantIndex].variantKpiState[kpiIndex].variantKpiListingId[childIndex].variantKpiListingId = value;
+  setVariantKPIs(updatedKpis);
   };
 
   const deleteChildrenKPI = (varientIndex:number,parentIndex: number, childIndex: number) => {
-    const cloned = [...kpis];
-    cloned[varientIndex].kpiState[parentIndex].kpiListingId.splice(childIndex, 1);
-    setKPIs(cloned);
-    setKpiError('');
+    const cloned = [...variantKPIs];
+    cloned[varientIndex].variantKpiState[parentIndex].variantKpiListingId.splice(childIndex, 1);
+    setVariantKPIs(cloned);
+    setVariantKpiError('');
   };
   const deleteSensoryKPI = (index: number) => {
     const cloned = [...sensoryKPI];
@@ -482,23 +506,23 @@ export const AddProduct = () => {
 
   const handleKPIValueChange = (e: React.ChangeEvent<HTMLInputElement>, varientIndex: number, index: number, childIndex: number) => {
     const { value } = e.target;
-    const updatedKPIs = [...kpis];
-    updatedKPIs[varientIndex].kpiState[index].kpiListingId[childIndex].kpiValue = value;
-    setKPIs(updatedKPIs);
+    const updatedKPIs = [...variantKPIs];
+    updatedKPIs[varientIndex].variantKpiState[index].variantKpiListingId[childIndex].variantKpiValue = value;
+    setVariantKPIs(updatedKPIs);
   };
 
   const renderKPIValueField = (
     value: number | null,
     index: number,
     childIndex: number,
-    varientIndex:number
+    varientIndex: number
   ) => {
     const listed = productKPIs.find((val: any) => val.id === value);
     if (listed && listed.is_quantify) {
       return (
         <div className="col-md-5">
           <input
-            value={value?.kpiValue}
+            value={value?.variantKpiValue}
             style={{ width: '100%' }}
             placeholder="KPI value"
             type="text"
@@ -521,8 +545,8 @@ export const AddProduct = () => {
       }));
     }
   };
-  const isKpiStateEmpty = (kpiState:KpiState[]) => {
-    return kpiState.some((val) => val.kpiLevel === null);
+  const isKpiStateEmpty = (variantKpiState:ProductVariantKpiState[]) => {
+    return variantKpiState.some((val) => val.variantkpiLevel === null);
   };
   const handleFocus = (e: any) => {
     const { name, value } = e.target;
@@ -530,17 +554,17 @@ export const AddProduct = () => {
     if (name === 'sensoryEvaluationKPI' && value !== '') {
       setSensoryError('');
     }
-    const clonedKpis = [...kpis];
+    const clonedKpis = [...variantKPIs];
 
-    setKPIs(clonedKpis);
+    setVariantKPIs(clonedKpis);
   };
   const deleteKPIs = (varientIndex:number, index:number) => {
-    const updatedKPIs = [...kpis];
+    const updatedKPIs = [...variantKPIs];
     // Remove the specific KPI at the provided indices
-    updatedKPIs[varientIndex].kpiState.splice(index, 1);
+    updatedKPIs[varientIndex].variantKpiState.splice(index, 1);
     
     // Update state with the modified KPI array
-    setKPIs(updatedKPIs);
+    setVariantKPIs(updatedKPIs);
   };
   // const handleErrorKpis = (
   //   e: React.ChangeEvent<
@@ -594,6 +618,23 @@ export const AddProduct = () => {
         ...prevState,
         [`${name}_error`]: `${name}.required`,
       }));
+    }
+  };
+
+  const handleFolderClick = (folder: Folder) => {
+    setCurrentFolder(folder);
+    setCurrentSubFolder(null);
+  };
+
+  const handleSubFolderClick = (subFolder: string) => {
+    setCurrentSubFolder(subFolder);
+  };
+
+  const navigateBack = () => {
+    if (currentSubFolder) {
+      setCurrentSubFolder(null);
+    } else {
+      setCurrentFolder(null);
     }
   };
 
@@ -669,22 +710,32 @@ export const AddProduct = () => {
                   query: { token: token },
                 });
 
-                const kpiIds: any = [];
-                kpis.forEach((item) => {
+                const variantKpiIds: any = [];
+                variantKPIs.forEach((item) => {
                   const variantName = item?.variantName;
-                  item.kpiState.forEach((state) => {
-                    state.kpiListingId.forEach((listing) => {
-                      kpiIds.push({
+                  item.variantKpiState.forEach((state) => {
+                    state.variantKpiListingId.forEach((listing) => {
+                      variantKpiIds.push({
                         variantName: variantName,
-                        user_product_kpi_lookup_id: listing.kpiListingId,
-                        kpi_level: state.kpiLevel,
-                        kpi_value: listing.kpiValue
+                        user_product_kpi_lookup_id: listing.variantKpiListingId,
+                        kpi_level: state.variantKpiLevel,
+                        kpi_value: listing.variantKpiValue
                       });
                     });
                   });
                 });
+                const userProductKpiIds: any = [];
+                userProductKPIs.forEach((item) => {
+                    item.productKpiListingId.forEach((listing) => {
+                      userProductKpiIds.push({
+                        user_product_kpi_lookup_id: listing.productKpiListingId,
+                        kpi_level: item.productKpiLevel,
+                        kpi_value: listing.productKpiValue
+                      });
+                  });
+                });
                 const kpiData = {
-                  kpi: [...kpiIds],
+                  kpi: [...variantKpiIds, ...userProductKpiIds],
                   user_product_id: response.data.id,
                 };
 
@@ -700,7 +751,7 @@ export const AddProduct = () => {
                   await dispatch(
                     createSensoryKPI(
                       { sensoryEvaluations: sensoryKPIData },
-                      (status, kpiResponse) => {}
+                      (status, kpiResponse) => { }
                     )
                   );
                 }
@@ -708,8 +759,11 @@ export const AddProduct = () => {
                 if (document_files.length) {
                   const productDocFormData = new FormData();
                   _.map(document_files, async (documentFile: File, index: number) => {
-                    productDocFormData.append(`documents${index + 1}`, documentFile);
+                    // Append the file to FormData with the entire path included
+                    productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
                   });
+
+
                   await dispatch(
                     AddProductDocuments({
                       id: response.data.id,
@@ -719,7 +773,7 @@ export const AddProduct = () => {
                   );
                 }
 
-                if(kpiIds.length)
+                if(variantKpiIds.length || userProductKpiIds.length)
                 {
                  await dispatch(
                    createKPI(kpiData, (status, kpiResponse) => {
@@ -758,7 +812,7 @@ export const AddProduct = () => {
       product_team_lead_user_id_error: '',
     }));
     setTeamMemberError('');
-    setKpiError('');
+    setVariantKpiError('');
     setSensoryError('');
     // sensory kpi errors
 
@@ -821,6 +875,172 @@ export const AddProduct = () => {
 
     return !error;
   };
+  const validateFolderCheck = (folder: Folder) => {
+    return Object.keys(folder).length
+  }
+
+
+  const handleErrorProductKpis = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value } = e.target;
+    const clonedKpis = [...userProductKPIs];
+    for (let i = 0; i < clonedKpis.length; i++) {
+      if (clonedKpis[i].productKpiLevel !== null) {
+        clonedKpis[i] = { ...clonedKpis[i], productKpiLevelError: '' };
+      }
+    }
+    setUserProductKPIs(clonedKpis);
+  };
+
+
+  const addProductKPI = () => {
+    setUserProductKPIs([
+      ...userProductKPIs,
+      {
+        productKpiLevel: null,
+        productKpiListingId: [
+          {
+            productKpiListingId: null,
+            productKpiValue: '',
+            error: '',
+          },
+        ],
+      },
+    ]);
+  };
+
+  const deleteProductKPI = (index: number) => {
+    const cloned = [...userProductKPIs];
+    cloned.splice(index, 1);
+    setUserProductKPIs(cloned);
+    // if (!cloned.some(val => (!val.roleId || !val.userId) || (!val.roleId && !val.userId))) {
+    //   setKpiError('')
+    // }
+    setProductKpiError('');
+    
+  };
+
+  const addProductKpiChild = (parentIndex: number) => {
+    const cloned = [...userProductKPIs];
+    const parent = cloned[parentIndex];
+    const child = {
+      productKpiListingId: 0,
+      productKpiValue: '',
+      error: '',
+    };
+    if (!parent.productKpiListingId) {
+      parent.productKpiListingId = [];
+    }
+    parent.productKpiListingId.push(child);
+
+    setUserProductKPIs(cloned);
+  };
+
+  const deleteProductKpiChildrenKPI = (parentIndex: number, childIndex: number) => {
+    const cloned = [...userProductKPIs];
+    cloned[parentIndex].productKpiListingId.splice(childIndex, 1);
+    setUserProductKPIs(cloned);
+    setProductKpiError('');
+  };
+
+  const renderProductKPIValueField = (
+    value: number | null,
+    index: number,
+    childIndex: number
+  ) => {
+    const listed = productKPIs.find((val: any) => val.id === value);
+    if (listed && listed.is_quantify) {
+      return (
+        <div className="col-md-5">
+          <input
+            value={value?.productKpiValue}
+            style={{ width: '100%' }}
+            placeholder="KPI value"
+            type="text"
+            name="productKpiValue"
+            onBlur={handleFocus}
+            onChange={(e) => handleProductKpiChildren(e, index, childIndex)}
+          />
+        </div>
+      );
+    }
+  };
+
+  const handleProductKpiLisitng = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value } = e.target;
+    const clonedKpis = [...userProductKPIs];
+
+    for (let i = 0; i < clonedKpis.length; i++) {
+      for (let j = 0; j < clonedKpis[i].productKpiListingId.length; j++) {
+        if (userProductKPIs[i].productKpiListingId[j].productKpiListingId !== null) {
+          userProductKPIs[i].productKpiListingId[j].error = '';
+        }
+      }
+    }
+
+    setUserProductKPIs(clonedKpis);
+  };
+
+  const handleProductKpiChildren = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    parentIndex: number,
+    childIndex: number
+  ) => {
+    // Extract the 'name' and 'value' from the event target
+    const { name, value } = e.target;
+    // Create a shallow clone of the 'userProductKPIs' array
+    // const cloned: {
+    //   kpiLevel: number;
+    //   kpiListingId: { kpiListingId: number ; kpiValue: string ; error:string }[];
+    // }[] = [...userProductKPIs];
+    const cloned: ProductKpiStateType[] = [...userProductKPIs];
+
+    // Update the specific child element within the cloned array
+    cloned[parentIndex].productKpiListingId[childIndex] = {
+      ...cloned[parentIndex].productKpiListingId[childIndex],
+      [name]: value,
+      error: '',
+    };
+
+    // Update the state with the cloned array
+    setUserProductKPIs(cloned);
+  };
+
+
+  const handleSelectProductKPI = (
+    e: ReactSelectInterface,
+    index: number,
+    field: string
+  ) => {
+    const { value } = e.target;
+    const cloned = [...userProductKPIs];
+    setProductKpiError('');
+    // if (field === 'kpiListingId') {
+    //   const listed = productKPIs.find((val: any) => val.id === value);
+    //   if (listed && !listed.is_quantify) {
+    //     cloned[index] = {
+    //       ...cloned[index],
+    //       kpiValue: '',
+    //     };
+    //   }
+    // }
+
+    // Update the specific kpis index element within the cloned array
+    cloned[index] = {
+      ...cloned[index],
+      [field]: value,
+      productKpiLevelError: '',
+    };
+    // Update the state with the cloned array
+    setUserProductKPIs(cloned);
+  };
 
   const { image_files } = state;
   return (
@@ -845,9 +1065,8 @@ export const AddProduct = () => {
                         <input
                           type="text"
                           placeholder="Enter Product Label Name"
-                          className={`form-control ${
-                            state.product_name_error ? 'error' : ''
-                          }`}
+                          className={`form-control ${state.product_name_error ? 'error' : ''
+                            }`}
                           name="product_name"
                           required={true}
                           maxLength={50}
@@ -883,9 +1102,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('product_category_id')
                           }
-                          className={`single-form-select ${
-                            state.product_category_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.product_category_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.product_category_id_error}
@@ -912,9 +1130,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('food_category_id')
                           }
-                          className={`single-form-select ${
-                            state.food_category_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.food_category_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.food_category_id_error}
@@ -943,9 +1160,8 @@ export const AddProduct = () => {
                           onBlur={() =>
                             checkSelectValidation('product_team_lead_user_id')
                           }
-                          className={`single-form-select ${
-                            state.product_team_lead_user_id_error ? 'error' : ''
-                          }`}
+                          className={`single-form-select ${state.product_team_lead_user_id_error ? 'error' : ''
+                            }`}
                         />
                         <MessageAlertDiv
                           message={state.product_team_lead_user_id_error}
@@ -982,9 +1198,8 @@ export const AddProduct = () => {
                     {!(image_files && image_files.length !== 0) ? (
                       <>
                         <label
-                          className={`multipleUpload uploadSec ${
-                            state.image_files_error ? 'error' : ''
-                          } uploadBtn1 cursor-pointer`}
+                          className={`multipleUpload uploadSec ${state.image_files_error ? 'error' : ''
+                            } uploadBtn1 cursor-pointer`}
                           htmlFor="formFile"
                         >
                           <img className="dummy" src={Images.DummySvg} alt="" />
@@ -1116,13 +1331,12 @@ export const AddProduct = () => {
                                       );
                                       return (
                                         role.value !==
-                                          productTeamMemberLeadRoleId && !theOne
+                                        productTeamMemberLeadRoleId && !theOne
                                       );
                                     }
                                   )}
-                                  className={`single-form-select ${
-                                    state.food_category_id_error ? 'error' : ''
-                                  }`}
+                                  className={`single-form-select ${state.food_category_id_error ? 'error' : ''
+                                    }`}
                                 />
                               </div>
                               <div className="col-md-5">
@@ -1197,12 +1411,11 @@ export const AddProduct = () => {
                           disabled={state.loading}
                           placeholder={'Add Sensory Evaluation'}
                           name={'kpi_Listing'}
-                          className={`multi-select-tag ${
-                            senSoryError ? 'error' : ''
-                          }`}
+                          className={`multi-select-tag ${senSoryError ? 'error' : ''
+                            }`}
                           onChange={handleSensoryKPI}
                           selected={filterSensoryKpi}
-                          // options={filterSensoryKpi}
+                        // options={filterSensoryKpi}
                         />
                       </div>
                       {senSoryError && (
@@ -1213,9 +1426,194 @@ export const AddProduct = () => {
                       )}
                     </div>
                   </div>
+
+                  <div className="col-sm-12">
+                    <div className="form-outline formInput">
+                      <label className="form-label" htmlFor="form2Example1">
+                        Product KPIs
+                      </label>
+
+                      {userProductKPIs.map((val, index) => {
+                        return (
+                          <div className="row mb-2 sensory-container">
+                            <div className="col-md-3">
+                              <Select
+                                value={val.productKpiLevel}
+                                placeholder={'Select KPI'}
+                                name="productKpiLevel"
+                                onChange={(e) =>
+                                  handleSelectProductKPI(e, index, 'productKpiLevel')
+                                }
+                                required={true}
+                                disabled={state.loading}
+                                options={[
+                                  {
+                                    label: 'Primary',
+                                    value: 0,
+                                  },
+                                  {
+                                    label: 'Secondary',
+                                    value: 1,
+                                  },
+                                  {
+                                    label: 'Tertiary',
+                                    value: 2,
+                                  },
+                                ].filter((obj) => {
+                                  const selectedOne = userProductKPIs.find(
+                                    (kpi) =>
+                                      kpi.productKpiLevel === obj.value && kpi !== val
+                                  );
+                                  return !selectedOne || selectedOne === val;
+                                })}
+                                onBlur={handleErrorProductKpis}
+                                onFocus={handleErrorProductKpis}
+                                className={`single-form-select ${
+                                  val.productKpiLevelError ? 'error' : ''
+                                }`}
+                              />
+
+                              {val.productKpiLevelError && (
+                                <MessageAlertDiv
+                                  message={val.productKpiLevelError}
+                                  type={'error'}
+                                />
+                              )}
+                            </div>
+
+                            <div className="col-md-9">
+                              <div
+                                className={`${
+                                  val.productKpiListingId.length ? 'kpibox-outer' : ''
+                                }`}
+                              >
+                                {val.productKpiListingId &&
+                                  val.productKpiListingId.map((el, childIndex) => {
+                                    const prevOptions = val.productKpiListingId.slice(
+                                      0,
+                                      childIndex
+                                    );
+                                    const nextOptions = val.productKpiListingId.slice(
+                                      childIndex + 1
+                                    );
+                                    const options = productKPIOptions.filter(
+                                      (option) => {
+                                        const notSelectedInPrev =
+                                          !prevOptions.some(
+                                            (prevOption) =>
+                                              prevOption.productKpiListingId ===
+                                              option.value
+                                          );
+                                        const notSelectedInNext =
+                                          !nextOptions.some(
+                                            (nextOption) =>
+                                              nextOption.productKpiListingId ===
+                                              option.value
+                                          );
+                                        return (
+                                          notSelectedInPrev && notSelectedInNext
+                                        );
+                                      }
+                                    );
+                                    return (
+                                      <div className="row kpibox">
+                                        <div className="col-md-5">
+                                          <Select
+                                            value={el.productKpiListingId}
+                                            placeholder={'Select KPI'}
+                                            name="productKpiListingId"
+                                            onChange={(e) =>
+                                              handleProductKpiChildren(
+                                                e,
+                                                index,
+                                                childIndex
+                                              )
+                                            }
+                                            required={true}
+                                            disabled={state.loading}
+                                            options={options}
+                                            onBlur={handleProductKpiLisitng}
+                                            className={`single-form-select ${
+                                              el.error ? 'error' : ''
+                                            }`}
+                                          />
+                                          {el.error && (
+                                            <MessageAlertDiv
+                                              message={el.error}
+                                              type={'error'}
+                                            />
+                                          )}
+                                        </div>
+                                        {renderProductKPIValueField(
+                                          el.productKpiListingId,
+                                          index,
+                                          childIndex
+                                        )}
+                                        <div className="col-md-2">
+                                          <i
+                                            className="fa fa-trash mt-3 hand"
+                                            onClick={() =>
+                                              deleteProductKpiChildrenKPI(
+                                                index,
+                                                childIndex
+                                              )
+                                            }
+                                            aria-hidden="true"
+                                          ></i>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                              </div>
+
+                              <div className="row">
+                                <div className="col-md-12 mt-auto d-flex">
+                                  <button
+                                    className="btn btn-primary small-btn me-3 btn-outline"
+                                    onClick={() => addProductKpiChild(index)}
+                                    type="button"
+                                  >
+                                    <i className="fa-solid fa-plus"></i> Add kpi
+                                  </button>
+                                  <i
+                                    className="fa fa-trash mt-3 hand"
+                                    onClick={() => deleteProductKPI(index)}
+                                    aria-hidden="true"
+                                  ></i>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {productKpiError && (
+                      <MessageAlertDiv message={productKpiError} type={'error'} />
+                    )}
+
+                    <div className="row mb-2 ">
+                      <div className="col-sm-12">
+                        <button
+                          className="btn btn-primary small-btn btn-outline"
+                          onClick={addProductKPI}
+                          type="button"
+                          disabled={
+                            userProductKPIs.length === 3 ||
+                            userProductKPIs.some(
+                              (item) =>
+                                item.productKpiLevel === null ||
+                                item.productKpiListingId.some((el) => !el.productKpiListingId)
+                            )
+                          }
+                        >
+                          <i className="fa-solid fa-plus"></i> Add
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                   
                   {
-                    kpis.map((el, varientIndex) => {
+                    variantKPIs.map((el, varientIndex) => {
                       return(
                       <div className="sensory-container p-3 parent-container mb-3" key={varientIndex}>
                         <div className="row">
@@ -1232,9 +1630,9 @@ export const AddProduct = () => {
                                   value={el.variantName}
                                   disabled={state.loading}
                                   onChange={(e) => {
-                                    const updatedKPIs = [...kpis];
+                                    const updatedKPIs = [...variantKPIs];
                                     updatedKPIs[varientIndex].variantName = e.target.value;
-                                    setKPIs(updatedKPIs);
+                                    setVariantKPIs(updatedKPIs);
                                   }}
                                 />
                             </div>
@@ -1246,12 +1644,12 @@ export const AddProduct = () => {
                                 Product KPIs
                               </label>
 
-                             {el.kpiState.map((val, index) => {
+                             {el.variantKpiState.map((val, index) => {
                                 return (
                                   <div className="row mb-2 sub-container">
                                     <div className="col-md-3">
                                       <Select
-                                        value={val.kpiLevel}
+                                        value={val.variantKpiLevel}
                                         placeholder={'Select KPI'}
                                         name="kpi_level"
                                         onChange={(e) =>
@@ -1273,8 +1671,8 @@ export const AddProduct = () => {
                                             value: 2,
                                           },
                                         ].filter((obj) => {
-                                          const selectedOne = kpis[varientIndex].kpiState.find(
-                                            (kpi) => kpi.kpiLevel === obj.value && kpi !== val
+                                          const selectedOne = variantKPIs[varientIndex].variantKpiState.find(
+                                            (kpi) => kpi.variantKpiLevel === obj.value && kpi !== val
                                           );
                                           return !selectedOne || selectedOne === val;
                                         })}
@@ -1293,16 +1691,16 @@ export const AddProduct = () => {
 
                                     <div className="col-md-9">
                                       <div
-                                        className={`${val.kpiListingId.length ? 'kpibox-outer' : ''
+                                        className={`${val.variantKpiListingId.length ? 'kpibox-outer' : ''
                                           }`}
                                       >
-                                        {val.kpiListingId &&
-                                          val.kpiListingId.map((el, childIndex) => {
-                                            const prevOptions = val.kpiListingId.slice(
+                                        {val.variantKpiListingId &&
+                                          val.variantKpiListingId.map((el, childIndex) => {
+                                            const prevOptions = val.variantKpiListingId.slice(
                                               0,
                                               childIndex
                                             );
-                                            const nextOptions = val.kpiListingId.slice(
+                                            const nextOptions = val.variantKpiListingId.slice(
                                               childIndex + 1
                                             );
                                             const options = productKPIOptions.filter(
@@ -1310,13 +1708,13 @@ export const AddProduct = () => {
                                                 const notSelectedInPrev =
                                                   !prevOptions.some(
                                                     (prevOption) =>
-                                                      prevOption.kpiListingId ===
+                                                      prevOption.variantKpiListingId ===
                                                       option.value
                                                   );
                                                 const notSelectedInNext =
                                                   !nextOptions.some(
                                                     (nextOption) =>
-                                                      nextOption.kpiListingId ===
+                                                      nextOption.variantKpiListingId ===
                                                       option.value
                                                   );
                                                 return (
@@ -1328,7 +1726,7 @@ export const AddProduct = () => {
                                               <div className="row kpibox">
                                                 <div className="col-md-5">
                                                   <Select
-                                                    value={el.kpiListingId}
+                                                    value={el.variantKpiListingId}
                                                     placeholder={'Select KPI'}
                                                     name="kpiListingId"
                                                     onChange={(e) =>
@@ -1351,7 +1749,7 @@ export const AddProduct = () => {
                                                   )}
                                                 </div>
                                                 {renderKPIValueField(
-                                                  el.kpiListingId,
+                                                  el.variantKpiListingId,
                                                   index,
                                                   childIndex,
                                                   varientIndex
@@ -1395,8 +1793,8 @@ export const AddProduct = () => {
                                 );
                               })} 
                             </div>
-                            {kpiError && (
-                              <MessageAlertDiv message={kpiError} type={'error'} />
+                            {variantKpiError && (
+                              <MessageAlertDiv message={variantKpiError} type={'error'} />
                             )}
 
                             <div className="row mb-2 ">
@@ -1405,8 +1803,8 @@ export const AddProduct = () => {
                                   className="btn btn-primary small-btn btn-outline"
                                   onClick={()=>addKPI(varientIndex)}
                                   type="button"
-                                  disabled={el.kpiState && el.kpiState.length === 3 ||
-                                    isKpiStateEmpty(el.kpiState)}
+                                  disabled={el.variantKpiState && el.variantKpiState.length === 3 ||
+                                    isKpiStateEmpty(el.variantKpiState)}
                                 >
                                   <i className="fa-solid fa-plus"></i> Add
                                 </button>
@@ -1431,105 +1829,228 @@ export const AddProduct = () => {
                   </div>
             
 
-                  <div className="col-sm-12">
-                    <div className="form-outline mb-4 formInput">
-                      <label className="form-label" htmlFor="form2Example1">
-                        Product Description
-                        <b className="text-danger m-lg-1">*</b>
-                      </label>
-                      <textarea
-                        name="product_description"
-                        className={`form-control ${
-                          state.product_description_error ? 'error' : ''
-                        }`}
-                        placeholder="Add Description"
-                        onChange={handleChange}
-                        disabled={state.loading}
-                        onFocus={resetErrorMessage}
-                        onBlur={checkValidation}
-                        maxLength={5000}
-                        value={state.product_description}
-                        rows={5}
-                      />
-                      <MessageAlertDiv
-                        message={state.product_description_error}
-                        type={'error'}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="row docS">
-                    {state.document_files.length > 0 && (
-                        <div className="col-sm-7">
-                            <label htmlFor="Documents">Documents</label>
-
-                            <UploadedDocumentView
-                                existingDocuments={[]}
-                                newDocuments={state.document_files}
+                          <div className="col-sm-12">
+                            <div className="form-outline mb-4 formInput">
+                              <label className="form-label" htmlFor="form2Example1">
+                                Product Description
+                                <b className="text-danger m-lg-1">*</b>
+                              </label>
+                              <textarea
+                                name="product_description"
+                                className={`form-control ${state.product_description_error ? 'error' : ''
+                                  }`}
+                                placeholder="Add Description"
+                                onChange={handleChange}
                                 disabled={state.loading}
-                                // deletedIds={state.existingDocumentDeletedIds}
-                                removeDocument={removeFile}
-                            />
-
-                        </div>
-                    )}
-                   { <div className="col-sm-5 form-outline mb-4 position-relative">
-                            <label>Documents</label>
-                            <div className="dragAndDrop w-100">
-                              <FileUploader
-                              handleChange={uploadDocument}
-                                name="file"
-                                multiple={true}
-                                className="form-control"
-                                id="formFile"
-                                types={[
-                                  'doc',
-                                  'docx',
-                                  'odt',
-                                  'pdf',
-                                  'rtf',
-                                  'txt',
-                                  'xls',
-                                  'xlsx',
-                                ]}
-                              >
-                                <label
-                                  className="cursor-pointer  combineDocument uploadSec cursor-pointer"
-                                  htmlFor="formFile"
-                                >
-                                  <img
-                                    className="dummy"
-                                    src={Images.DocumentCombo}
-                                    alt=""
-                                  />
-                                  <div>
-                                    <div className="mt-2">
-                                      Drag and drop documents.
-                                    </div>
-                                    <div>
-                                      <span className="">
-                                        Extensions allowed are doc, docx, odt,
-                                        pdf, rtf, txt, xls and xlsx.
+                                onFocus={resetErrorMessage}
+                                onBlur={checkValidation}
+                                maxLength={5000}
+                                value={state.product_description}
+                                rows={5}
+                              />
+                              <MessageAlertDiv
+                                message={state.product_description_error}
+                                type={'error'}
+                              />
+                            </div>
+                          </div>
+                          {/* //Doc-uploader section*/}
+                          <div className='row'>
+                            <div className='col-md-12'>
+                              <label htmlFor='Documents' className='d-block'>
+                                Document & Images
+                              </label>
+                              <div className='files-wrap w-100'>
+                                {(currentSubFolder && currentFolder && validateFolderCheck(currentFolder)) ? (
+                                  <div className='filedoc-uploader'>
+                                    <div className='d-flex align-items-center pb-3 mb-4'>
+                                      <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
+                                        <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
                                       </span>
+                                      <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentSubFolder}</h5>
+                                    </div>
+                                    <div className='uploader-btn text-center'>
+                                      <FileUploader
+                                        handleChange={(files: any) => uploadDocument(files, currentFolder.name, currentSubFolder)}
+                                        name="file"
+                                        multiple={true}
+                                        className="form-control w-100"
+                                        id="formFile"
+                                        types={[
+                                          'doc',
+                                          'docx',
+                                          'odt',
+                                          'pdf',
+                                          'rtf',
+                                          'txt',
+                                          'xls',
+                                          'xlsx',
+                                        ]}
+                                        webkitRelativePath={true}
+                                      >
+                                        <div
+                                          className="cursor-pointer combineDocument uploadSec d-block w-100"
+                                        >
+                                          <img
+                                            className="uploaderfile-img"
+                                            src={Images.DocumentCombo}
+                                            alt=""
+                                          />
+                                          <div>
+                                            <div className="mt-2">
+                                              <p className='mb-0'>Drag and Drop Documents or Image</p>
+                                              <span>Extensions allowed are doc, docx, odt,
+                                                pdf, rtf, txt, xls and xlsx.</span>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </FileUploader>
+                                    </div>
+                                    <div className='files-stack pt-4'>
+                                      <ul className='list-inline'>
+                                        {state.document_files.map((el, index) => {
+                                          const valueBeforeSlash = el?.name?.split('/');
+                                          if (valueBeforeSlash && valueBeforeSlash.length > 1) {
+                                            const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                            if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                              return (
+                                                <li key={index} className='list-inline-item me-4'>
+                                                  <UploadedDocumentView
+                                                    existingDocuments={[]}
+                                                    newDocuments={[el]}
+                                                    disabled={state.loading}
+                                                    // deletedIds={state.existingDocumentDeletedIds}
+                                                    removeDocument={removeFile}
+                                                  />
+                                                </li>
+                                              );
+                                            }
+                                          }
+
+                                          return null; // Return null if the conditions aren't met
+                                        })}
+                                      </ul>
                                     </div>
                                   </div>
-                                </label>
-                              </FileUploader>
+                                ) : (currentFolder && (!currentSubFolder && currentFolder.folders.length > 0)) ? (
+                                  <div className='sub-file-list'>
+                                    <div className='d-flex align-items-center pb-3 mb-4'>
+                                      <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
+                                        <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
+                                      </span>
+                                      <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentFolder.name}</h5>
+                                    </div>
+                                    <ul className='list-inline'>
+                                      {currentFolder.folders.map((subFolder, index) => (
+                                        <li className='list-inline-item' key={index}>
+                                          <div
+                                            className='folder position-relative me-3'
+                                            onClick={() => handleSubFolderClick(subFolder)}
+                                          >
+                                            <p className='mb-0'>{subFolder}</p>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : (
+                                  <div className='main-file-list'>
+                                    <ul className='list-inline'>
+                                      {productFolderStructure.map((mainFolder, index) => (
+                                        <li className='list-inline-item' key={index}>
+                                          <div
+                                            className='folder position-relative me-3'
+                                            onClick={() => handleFolderClick(mainFolder)}
+                                          >
+                                            <p className='mb-0'>{mainFolder.name}</p>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                          </div> }
                           </div>
-                  <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-                    <button
-                      className="btn-primary"
-                      type={'submit'}
-                      disabled={state.loading}
-                      onClick={handleSubmit}
-                    >
-                      Next
-                      <LoaderButtonIcon loading={state.loading} />
-                    </button>
-                  </div>
-                </div>
+                          {/* //Doc-uploader section */}
+
+
+
+
+                          {/* <div className="row docS">
+                    {state.document_files.length > 0 && (
+                      <div className="col-sm-7">
+                        <label htmlFor="Documents">Documents</label>
+
+                        <UploadedDocumentView
+                          existingDocuments={[]}
+                          newDocuments={state.document_files}
+                          disabled={state.loading}
+                          // deletedIds={state.existingDocumentDeletedIds}
+                          removeDocument={removeFile}
+                        />
+
+                      </div>
+                    )}
+                    {<div className="col-sm-5 form-outline mb-4 position-relative">
+                      <label>DocumentsPPP</label>
+                      <div className="dragAndDrop w-100">
+                        <FileUploader
+                          handleChange={uploadDocument}
+                          name="file"
+                          multiple={true}
+                          className="form-control"
+                          id="formFile"
+                          types={[
+                            'doc',
+                            'docx',
+                            'odt',
+                            'pdf',
+                            'rtf',
+                            'txt',
+                            'xls',
+                            'xlsx',
+                          ]}
+                        >
+                          <label
+                            className="cursor-pointer  combineDocument uploadSec cursor-pointer"
+                            htmlFor="formFile"
+                          >
+                            <img
+                              className="dummy"
+                              src={Images.DocumentCombo}
+                              alt=""
+                            />
+                            <div>
+                              <div className="mt-2">
+                                Drag and drop documents.
+                              </div>
+                              <div>
+                                <span className="">
+                                  Extensions allowed are doc, docx, odt,
+                                  pdf, rtf, txt, xls and xlsx.
+                                </span>
+                              </div>
+                            </div>
+                          </label>
+                        </FileUploader>
+                      </div>
+                    </div>}
+                  </div> */}
+
+
+                          <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                            <button
+                              className="btn-primary"
+                              type={'submit'}
+                              disabled={state.loading}
+                              onClick={handleSubmit}
+                            >
+                              Next
+                              <LoaderButtonIcon loading={state.loading} />
+                            </button>
+                          </div>
+                        </div>
               </div>
             </form>
           </div>
