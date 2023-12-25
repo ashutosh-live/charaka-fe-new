@@ -42,6 +42,7 @@ import {
 } from '../../slices/productKpis';
 import { FileUploader } from "react-drag-drop-files";
 import { UploadedDocumentView } from './ProductFormulationLogs';
+import { productFolderStructure } from '../../utils/constant';
 
 interface productStateType {
   image_files: File[];
@@ -121,45 +122,7 @@ interface ProductKpiListingId {
   error?: string;
 }
 
-export const productFolderStructure =
-  [
-    {
-      id: 1,
-      name: 'Product Background Research',
-      folders: [
-        'Product design and Hypothesis',
-        'Competitor Analysis',
-        'Research Papers',
-        'Ingredient and Sample research',
-        'Compliance and regulatory certificates'
-      ]
-    },
-    {
-      id: 2,
-      name: 'Equipment Information',
-      folders: ['Research Papers', 'Suppliers', 'Technical spec Sheets']
-    },
-    {
-      id: 3,
-      name: 'OEMS',
-      folders: ['Vendor Information']
-    },
-    {
-      id: 4,
-      name: 'Task Management',
-      folders: ['Gantt chart to be generated', 'standup call MOMs', 'Task allocations']
-    },
-    {
-      id: 5,
-      name: 'External Lab related Documents',
-      folders: ['Report Formats', 'Vendors & Quotations', 'Accelerated Shelf Life studies']
-    },
-    {
-      id: 6,
-      name: 'Packaging',
-      folders: ['Back ground Research', 'Supplier List', 'Lab test  reports', 'Packaging Design', 'Sustainablility reports']
-    },
-  ]
+
 export interface Folder {
   name: string;
   folders: string[];

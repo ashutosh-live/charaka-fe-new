@@ -69,7 +69,8 @@ import {
 } from '../../slices/productKpis';
 import { FileUploader } from "react-drag-drop-files";
 import { UploadedDocumentView } from './ProductFormulationLogs';
-import { Folder, productFolderStructure } from './AddProduct';
+import { Folder } from './AddProduct';
+import { productFolderStructure } from '../../utils/constant';
 
 interface DefaultImageInterface {
   type: string;
