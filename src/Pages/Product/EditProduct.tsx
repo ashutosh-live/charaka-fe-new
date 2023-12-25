@@ -1628,10 +1628,10 @@ export const EditProduct = () => {
     //   error = true;
     // }
     const cloned = [...kpis];
-    if (!cloned.length) {
-      setKpiError('Please select kpis');
-      error = true;
-    }
+    // if (!cloned.length) {
+    //   setKpiError('Please select kpis');
+    //   error = true;
+    // }
 
     // for (let i = 0; i < kpis.length; i++) {
     //   for (let j = 0; j < kpis[i].kpiListingId.length; j++) {
@@ -2772,38 +2772,43 @@ export const EditProduct = () => {
                             <div className='files-stack pt-4'>
                             <ul className='list-inline'>
                               {state.document_files.map((el) => {
-                               const valueBeforeSlash = el?.name && el?.name?.split('/')[1];
-                                const changeFileName = valueBeforeSlash.replace(/_/g, ' ')
-                                if ([currentSubFolder].includes(changeFileName)) {
-                                  return (
-                                    <li className='list-inline-item me-4'>                               
-                                    <UploadedDocumentView
-                                      existingDocuments={[]}
-                                      newDocuments={[el]}
-                                      disabled={state.loading}
-                                      // deletedIds={state.existingDocumentDeletedIds}
-                                      removeDocument={removeFile}
-                                    /></li>
-                                  );
+                                 const valueBeforeSlash = el?.name?.split('/');
+                                if(valueBeforeSlash && valueBeforeSlash.length > 0)
+                                {
+                                  const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                  if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                    return (
+                                      <li className='list-inline-item me-4'>                               
+                                      <UploadedDocumentView
+                                        existingDocuments={[]}
+                                        newDocuments={[el]}
+                                        disabled={state.loading}
+                                        // deletedIds={state.existingDocumentDeletedIds}
+                                        removeDocument={removeFile}
+                                      /></li>
+                                    );
+                                  }
                                 }
-
                                 return null; // Return null if the condition isn't met
                               })}
                                 { state.existing_documents.length > 0 && state.existing_documents.map((el) => {
-                               const valueBeforeSlash = el?.file_path && el?.file_path?.split('/')[1];
-                                const changeFileName = valueBeforeSlash.replace(/_/g, ' ')
-                                if ([currentSubFolder].includes(changeFileName)) {
-                                  return (
-                                    <li className='list-inline-item me-4'>                               
-                                    <UploadedDocumentView
-                                      existingDocuments={[el]}
-                                      newDocuments={[]}
-                                      disabled={state.loading}
-                                      deletedIds={state.existing_document_deleted_ids}
-                                      // deletedIds={state.existingDocumentDeletedIds}
-                                      removeDocument={removeFile}
-                                    /></li>
-                                  );
+                                  const valueBeforeSlash = el?.file_path?.split('/');
+                                if(valueBeforeSlash && valueBeforeSlash.length > 0)
+                                {
+                                  const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                  if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                    return (
+                                      <li className='list-inline-item me-4'>                               
+                                      <UploadedDocumentView
+                                        existingDocuments={[el]}
+                                        newDocuments={[]}
+                                        disabled={state.loading}
+                                        deletedIds={state.existing_document_deleted_ids}
+                                        // deletedIds={state.existingDocumentDeletedIds}
+                                        removeDocument={removeFile}
+                                      /></li>
+                                    );
+                                  }
                                 }
 
                                 return null; // Return null if the condition isn't met
