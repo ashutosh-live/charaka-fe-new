@@ -69,6 +69,8 @@ import {
 } from '../../slices/productKpis';
 import { FileUploader } from "react-drag-drop-files";
 import { UploadedDocumentView } from './ProductFormulationLogs';
+import { Folder } from './AddProduct';
+import { productFolderStructure } from '../../utils/constant';
 
 interface DefaultImageInterface {
   type: string;
@@ -322,13 +324,14 @@ export const EditProduct = () => {
     is_test: false,
     updateLoader:false
   });
-  
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
   const [kpis, setKPIs] = useState<VariantKpi[]>([]);
   const [productKpis, setProductKpis] = useState<UserProductKpiStateType[]>([]);
   const [sensoryKPI, setSensoryKPIs] = useState<kpiListingInterface[]>([]);
-  const [companyIds ,setCompanyIds] = useState<Users[]>([])
+  const [companyIds ,setCompanyIds] = useState<Users[]>([]);
+  const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
+  const [currentSubFolder, setCurrentSubFolder] = useState<string | null>(null);
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
   const productData = useAppSelector((state) => state.product.product);
@@ -674,10 +677,23 @@ export const EditProduct = () => {
     event.target.files = null;
   };
 
-  const uploadDocument = (files: any) => {
+  const modifyFiles = (files: any, newRelativePath: any) => {
+    const modifiedFiles = Array.from(files).map((file: any) => {
+      const modifiedFile = new File([file], file.name, { type: file.type });
+      Object.defineProperty(modifiedFile, 'name', {
+        writable: false,
+        value: `${newRelativePath}/${file.name}`,
+      });
+      return modifiedFile;
+    });
+    return modifiedFiles;
+  };
+
+  const uploadDocument = (files: any,mainFolder: string, subFolder: string) => {
     // const { files } = event.target;
     if (files) {
-      const fileData = _.map(files, (file) => file);
+      const modifiedFiles = modifyFiles(files, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
+      let fileData = _.map(modifiedFiles, (file) => file);
       const fixSizeExceeded = fileData.find((data) => data.size > 100 * 1024000);
       if (fixSizeExceeded) {
         dispatch(
@@ -1010,6 +1026,23 @@ export const EditProduct = () => {
   ) => {
     event.preventDefault();
     await UpdateData('uploadLabel');
+  };
+
+  const handleFolderClick = (folder: Folder) => {
+    setCurrentFolder(folder);
+    setCurrentSubFolder(null);
+  };
+
+  const handleSubFolderClick = (subFolder: string) => {
+    setCurrentSubFolder(subFolder);
+  };
+
+  const navigateBack = () => {
+    if (currentSubFolder) {
+      setCurrentSubFolder(null);
+    } else {
+      setCurrentFolder(null);
+    }
   };
 
   const deleteChildrenKPI = (varientIndex:number,parentIndex: number, childIndex: number) => {
@@ -1381,7 +1414,7 @@ export const EditProduct = () => {
         startLoading();
         const productDocFormData = new FormData();
         _.map(state.document_files, async (documentFile: File, index: number) => {
-          productDocFormData.append(`documents${index + 1}`, documentFile);
+          productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
         });
         await dispatch(
           AddProductDocuments({
@@ -1596,10 +1629,10 @@ export const EditProduct = () => {
     //   error = true;
     // }
     const cloned = [...kpis];
-    if (!cloned.length) {
-      setKpiError('Please select kpis');
-      error = true;
-    }
+    // if (!cloned.length) {
+    //   setKpiError('Please select kpis');
+    //   error = true;
+    // }
 
     // for (let i = 0; i < kpis.length; i++) {
     //   for (let j = 0; j < kpis[i].kpiListingId.length; j++) {
@@ -2685,8 +2718,148 @@ export const EditProduct = () => {
                       />
                     </div>
                   </div>
+                 
+                  <div className='row'>
+                    <div className='col-md-12'>
+                      <label htmlFor='Documents' className='d-block'>
+                        Document & Images
+                      </label>
+                      <div className='files-wrap w-100'>
+                        {(currentSubFolder && currentFolder) ? (
+                          <div className='filedoc-uploader'>
+                            <div className='d-flex align-items-center pb-3 mb-4'>
+                              <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
+                                <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
+                              </span>
+                              <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentSubFolder}</h5>
+                            </div>
+                            <div className='uploader-btn text-center'>
+                              <FileUploader
+                                handleChange={(files: any) => uploadDocument(files, currentFolder.name,currentSubFolder)}
+                                name="file"
+                                multiple={true}
+                                className="form-control w-100"
+                                id="formFile"
+                                types={[
+                                  'doc',
+                                  'docx',
+                                  'odt',
+                                  'pdf',
+                                  'rtf',
+                                  'txt',
+                                  'xls',
+                                  'xlsx',
+                                ]}
+                                webkitRelativePath={true}
+                              >
+                                <div
+                                  className="cursor-pointer combineDocument uploadSec d-block w-100"
+                                >
+                                  <img
+                                    className="uploaderfile-img"
+                                    src={Images.DocumentCombo}
+                                    alt=""
+                                  />
+                                  <div>
+                                    <div className="mt-2">
+                                      <p className='mb-0'>Drag and Drop Documents or Image</p>
+                                      <span>Extensions allowed are doc, docx, odt,
+                                        pdf, rtf, txt, xls and xlsx.</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </FileUploader>
+                            </div>
+                            <div className='files-stack pt-4'>
+                            <ul className='list-inline'>
+                              {state.document_files.map((el) => {
+                                 const valueBeforeSlash = el?.name?.split('/');
+                                if(valueBeforeSlash && valueBeforeSlash.length > 0)
+                                {
+                                  const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                  if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                    return (
+                                      <li className='list-inline-item me-4'>                               
+                                      <UploadedDocumentView
+                                        existingDocuments={[]}
+                                        newDocuments={[el]}
+                                        disabled={state.loading}
+                                        // deletedIds={state.existingDocumentDeletedIds}
+                                        removeDocument={removeFile}
+                                      /></li>
+                                    );
+                                  }
+                                }
+                                return null; // Return null if the condition isn't met
+                              })}
+                                { state.existing_documents.length > 0 && state.existing_documents.map((el) => {
+                                  const valueBeforeSlash = el?.file_path?.split('/');
+                                if(valueBeforeSlash && valueBeforeSlash.length > 0)
+                                {
+                                  const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                  if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                    return (
+                                      <li className='list-inline-item me-4'>                               
+                                      <UploadedDocumentView
+                                        existingDocuments={[el]}
+                                        newDocuments={[]}
+                                        disabled={state.loading}
+                                        deletedIds={state.existing_document_deleted_ids}
+                                        // deletedIds={state.existingDocumentDeletedIds}
+                                        removeDocument={removeFile}
+                                      /></li>
+                                    );
+                                  }
+                                }
 
-                  <div className="row docS">
+                                return null; // Return null if the condition isn't met
+                              })}
+
+                           </ul>
+                            </div>
+                          </div>
+                        ) : (currentFolder && (!currentSubFolder && currentFolder.folders.length > 0)) ? (
+                          <div className='sub-file-list'>
+                            <div className='d-flex align-items-center pb-3 mb-4'>
+                              <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
+                                <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
+                              </span>
+                              <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentFolder.name}</h5>
+                            </div>
+                            <ul className='list-inline'>
+                              {currentFolder.folders.map((subFolder, index) => (
+                                <li className='list-inline-item' key={index}>
+                                  <div
+                                    className='folder position-relative me-3'
+                                    onClick={() => handleSubFolderClick(subFolder)}
+                                  >
+                                    <p className='mb-0'>{subFolder}</p>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : (
+                          <div className='main-file-list'>
+                            <ul className='list-inline'>
+                              {productFolderStructure.map((mainFolder, index) => (
+                                <li className='list-inline-item' key={index}>
+                                  <div
+                                    className='folder position-relative me-3'
+                                    onClick={() => handleFolderClick(mainFolder)}
+                                  >
+                                    <p className='mb-0'>{mainFolder.name}</p>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* <div className="row docS">
                     {(state.document_files.length > 0 || state.existing_documents.length > 0) && (
                         <div className="col-sm-7">
                             <label htmlFor="Documents">Documents</label>
@@ -2745,7 +2918,7 @@ export const EditProduct = () => {
                               </FileUploader>
                             </div>
                           </div> }
-                          </div>
+                          </div> */}
 
                   <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
                     <button
