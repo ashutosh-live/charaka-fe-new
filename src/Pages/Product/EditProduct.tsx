@@ -1413,7 +1413,7 @@ export const EditProduct = () => {
         startLoading();
         const productDocFormData = new FormData();
         _.map(state.document_files, async (documentFile: File, index: number) => {
-          productDocFormData.append(`documents${index + 1}`, documentFile);
+          productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
         });
         await dispatch(
           AddProductDocuments({
@@ -2790,9 +2790,9 @@ export const EditProduct = () => {
                                 return null; // Return null if the condition isn't met
                               })}
                                 { state.existing_documents.length > 0 && state.existing_documents.map((el) => {
-                              //  const valueBeforeSlash = el?.name && el?.name?.split('/')[1];
-                              //   const changeFileName = valueBeforeSlash.replace(/_/g, ' ')
-                                if (true) {
+                               const valueBeforeSlash = el?.file_path && el?.file_path?.split('/')[1];
+                                const changeFileName = valueBeforeSlash.replace(/_/g, ' ')
+                                if ([currentSubFolder].includes(changeFileName)) {
                                   return (
                                     <li className='list-inline-item me-4'>                               
                                     <UploadedDocumentView
