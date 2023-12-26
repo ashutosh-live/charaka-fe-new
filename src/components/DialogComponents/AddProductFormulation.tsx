@@ -1413,16 +1413,18 @@ const AddProductFormulation = (props: Props) => {
               })
             );
           }
-          if (!isEdit || (kpiDataProp.inference && !kpiDataProp.inferenceError)) {
-            if (!validate()) return;
-            submit(updatedData);
-          } else if (alertShow) {
-            dispatch(
-              pushAlertMessage({
-                type: 'error',
-                message: 'Inference is required.',
-              })
-            );
+          if(isEdit) {
+            if ((kpiDataProp.inference && !kpiDataProp.inferenceError)) {
+              if (!validate()) return;
+              submit(updatedData);
+            } else if (alertShow) {
+              dispatch(
+                pushAlertMessage({
+                  type: 'error',
+                  message: 'Inference is required.',
+                })
+              );
+            }
           }
         }
       }

@@ -2113,6 +2113,8 @@ span.addList:hover {
   padding: 0;
   margin: 0;
   list-style-type: none;
+  max-height: 160px;
+  overflow: auto;
 }
 
 .added-in-list {
