@@ -34,6 +34,13 @@ export interface ReplacementRecordInterface {
   zetaPotentialValue: string;
   whcValue: string;
   ohcValue: string;
+  moisture: string;
+  density: string;
+  boiling_point: string;
+  least_gelation_concentration: string;
+  mic_mlc_microbial: string;
+  foam_ability: string;
+  foam_capacity: string;
   antioxidantActivityValue: string;
   titrableAcidityValue: string;
   relativeSweetnessValue: string;
@@ -496,7 +503,14 @@ export function GetFilteredReplacements(
         product_category_names: string[] = [],
         food_category_names: string[] = [],
         plant_images: PlantImageInterface[] = [],
-        flavour: string = '';
+        flavour: string = '',
+        moisture: string = '',
+        density: string = '',
+        boiling_point: string = '',
+        least_gelation_concentration: string = '',
+        mic_mlc_microbial: string= '',
+        foam_ability: string= '',
+        foam_capacity: string= '';
         
         const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
           
@@ -564,6 +578,13 @@ export function GetFilteredReplacements(
           relativeSweetnessValue = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.relative_sweetness) ?? "";
           glycemixIndexValue = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.glycemic_index) ?? "";
           hlb_score = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.hlb) ?? "";
+          moisture = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.moisture) ?? "";
+          density = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.density) ?? "";
+          boiling_point = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.boiling_point) ?? "";
+          least_gelation_concentration = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.least_gelation_concentration) ?? "";
+          mic_mlc_microbial = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.mic_mlc_microbial) ?? "";
+          foam_ability = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_ability) ?? "";
+          foam_capacity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_capacity) ?? "";
       }
 
 
@@ -763,6 +784,13 @@ export function GetFilteredReplacements(
         foodCategoryValue,
         product_category_names,
         food_category_names,
+        moisture,
+        density,
+        boiling_point,
+        least_gelation_concentration,
+        mic_mlc_microbial,
+        foam_ability,
+        foam_capacity
       };
  
       data.push(recordData);
@@ -819,9 +847,15 @@ export function GetFilteredReplacements(
       foodCategoryValue: "",
       product_category_names: productCategoryfilter.map((el)=> el?.productCategory?.name),
       food_category_names: filterAdditiveValue.map((el)=> el?.foodCategory?.name),
-      productAdditiveReplacementData: record?.productAdditiveReplacements
-       }
-       
+      productAdditiveReplacementData: record?.productAdditiveReplacements,
+      moisture: (plantPhysicochemicalProperties && plantPhysicochemicalProperties?.moisture) ?? "",
+      density: (plantPhysicochemicalProperties && plantPhysicochemicalProperties?.density) ?? "",
+      boiling_point : (plantPhysicochemicalProperties && plantPhysicochemicalProperties.boiling_point) ?? "",
+      least_gelation_concentration: (plantPhysicochemicalProperties && plantPhysicochemicalProperties.least_gelation_concentration) ?? "",
+      mic_mlc_microbial: (plantPhysicochemicalProperties && plantPhysicochemicalProperties.mic_mlc_microbial) ?? "",
+      foam_ability: (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_ability) ?? "",
+      foam_capacity: (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_capacity) ?? "",
+      }
      })
      
 

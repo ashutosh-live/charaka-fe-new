@@ -65,7 +65,9 @@ export interface PlantNewPhysicochemicalPropertyInterface {
   tensile_strength: string;
   shear_resistance: string;
   impact: string;
-  others: string;
+  foam_ability: string;
+  foam_capacity: string;
+  least_gelation_concentration: string;
 }
 
 export interface PlantImagesNewInterface {
