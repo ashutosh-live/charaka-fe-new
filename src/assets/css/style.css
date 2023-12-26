@@ -3192,7 +3192,7 @@ img.document-video {
   min-height: 110px;
 }
 
-.dragAndDrop {
+.dragAndDrop{
   background: #ffffff;
   border: 2px dashed #c5c5c5;
   border-radius: 8px;
@@ -3204,6 +3204,16 @@ img.document-video {
   padding: 10px;
   max-height: 400px;
 }
+.files-wrap{
+  background: #ffffff;
+  border: 2px dashed #c5c5c5;
+  border-radius: 8px;
+  padding: 40px 20px 20px;
+}
+
+.folder{background:#eef3f3; padding:20px 15px;text-align: center;border-radius: 0 8px 8px 8px;height: 120px; width: 150px;font-size: 16px;line-height: 20px;cursor: pointer;display: inline-table;align-items: center;}
+
+.folder::before{content: '';position: absolute;top:-10px;left:0;width: 70px;height: 10px;border-radius: 6px 12px 0 0;background:#d9dfdf;}
 
 .dragAndDrop span {
   font-weight: 400;
@@ -3213,6 +3223,9 @@ img.document-video {
   color: #646969;
   margin-top: 15px;
 }
+.uploaderfile-img{width: 70px;height: 70px;}
+.sub-file-list div{border-bottom: 1px solid #dbdbdb;}
+.sub-file-list a h5, .filedoc-uploader a h5, .sub-file-list a h5, .filedoc-uploader a h5{font-weight: 700;color:#000}
 
 .smallBOx {
   display: flex;
