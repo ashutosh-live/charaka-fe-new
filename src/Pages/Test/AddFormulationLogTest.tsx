@@ -3,44 +3,60 @@ import { convertError, validateEmail } from "../../utils";
 import { Camelize, MessageAlertDiv } from "../../helper";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import { SaveFormulationLogDualTraingleTest, getDualFormulationLogTestById, getFormulationLogFormData } from "../../slices";
+import { SaveFormulationLogDualTraingleTest, getDualFormulationLogTestById, getFormulationLogFormData, pushAlertMessage } from "../../slices";
+import { SensoryTable } from "../../components/Product/SensoryTable";
+import { getSensoryEvaluationKPIByProductId } from "../../slices/productKpis";
+import ReactSelect from "react-select";
+import { sensoryKpiOptions } from "../../helper/Constants";
+import { format } from "date-fns";
+
+interface ISensoryKpiValue {
+  formulation_id: number;
+  kpiValues: {
+    sensory_evaluation_kpi_id: number;
+    sensory_evaluation_kpi_value: number | null;
+    errorMessage: string;
+  }[];
+}
 
 interface IFormDataState {
-  user_name: string;
-    email: string;
-    selectedSample: number | null,
-    observation: string;
-    comment: string;
-    nameError: string;
-    emailError: string;
-    selectedSampleError: string;
-    observationError: string;
-    commentError: string;
-    sampleError: string;
+  userName: string;
+  email: string;
+  selectedSample: number | null;
+  observation: string;
+  comment: string;
+  sensoryKpiValue: ISensoryKpiValue[];
+  userNameError: string;
+  emailError: string;
+  selectedSampleError: string;
+  observationError: string;
+  commentError: string;
+  sampleError: string;
 }
 
 const AddFormulationLogTest = () => {
- 
+
   const navigate = useNavigate();
-   const dispatch = useAppDispatch();
+  const dispatch = useAppDispatch();
   const params = useParams();
-  const getTestId = +(params.test_id ||0);
+  const currentDateTime = new Date();
+  const getTestId = +(params.test_id || 0);
   const formualtionId = +(params.formulationId || 0);
   const windowHistory = window.history;
   const [formData, setFormData] = useState<IFormDataState>({
-    user_name: '',
+    userName: '',
     email: '',
     selectedSample: null,
     observation: '',
     comment: '',
-    nameError: '',
+    sensoryKpiValue: [],
+    userNameError: '',
     emailError: '',
     selectedSampleError: '',
     observationError: '',
     commentError: '',
-    sampleError:''
+    sampleError: ''
   });
- 
 
   const formulationTestData = useAppSelector(
     (state) => state.searchReplacement.formulationTestData
@@ -50,38 +66,50 @@ const AddFormulationLogTest = () => {
     (state) => state.searchReplacement.formulationTestInputList
   );
 
+  const sensoryEvaluationData = useAppSelector((state) => state.productKpis.sensoryKPIData);
 
-useEffect(()=>{
-  async function setTestData(){
-   await (dispatch(getDualFormulationLogTestById(formualtionId,getTestId)))
-   await (dispatch(getFormulationLogFormData(formualtionId,getTestId)))
- 
-  }
-  setTestData()
- },[])
- useEffect(() => {
-  async function setTestFormData() {
-    if (formInputList) {
-      setFormData((prevState) => ({
-        ...prevState,
-        user_name: formInputList.user_name || '',
-        email: formInputList.user_email || '',
-        selectedSample: formInputList.selected_formulation_id !== undefined
-        ? formInputList.selected_formulation_id
-        : null,
-        observation: formInputList.observation || '',
-        comment: formInputList.comment || '',
-        nameError: '',
-        emailError: '',
-        selectedSampleError: '',
-        observationError: '',
-        commentError: '',
-        sampleError:''
-      }));
+  useEffect(()=> {
+    async function fetchSensoryData() {
+    if(formulationTestData?.type === "Hedonic" && sensoryEvaluationData.length === 0){
+        await dispatch(getSensoryEvaluationKPIByProductId(formulationTestData?.primaryProductFormulation?.product_id));
+      }
     }
-  }
-  setTestFormData();
-}, [formInputList]);
+    fetchSensoryData()
+  }, [formulationTestData?.type, sensoryEvaluationData, formulationTestData?.primaryProductFormulation?.product_id])
+
+  useEffect(() => {
+    async function setTestData() {
+      await (dispatch(getDualFormulationLogTestById(formualtionId, getTestId)))
+      await (dispatch(getFormulationLogFormData(formualtionId, getTestId)))
+
+    }
+    setTestData()
+  }, [])
+
+  // useEffect(() => {
+  //   async function setTestFormData() {
+  //     if (formInputList) {
+  //       setFormData((prevState) => ({
+  //         ...prevState,
+  //         user_name: formInputList.user_name || '',
+  //         email: formInputList.user_email || '',
+  //         selectedSample: formInputList.selected_formulation_id !== undefined
+  //           ? formInputList.selected_formulation_id
+  //           : null,
+  //         observation: formInputList.observation || '',
+  //         comment: formInputList.comment || '',
+  //         nameError: '',
+  //         emailError: '',
+  //         selectedSampleError: '',
+  //         observationError: '',
+  //         commentError: '',
+  //         sampleError: ''
+  //       }));
+  //     }
+  //   }
+  //   setTestFormData();
+  // }, [formInputList]);
+
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setFormData({
@@ -94,9 +122,8 @@ useEffect(()=>{
       ...formData,
       selectedSample: +event.target.value || null
     })
-    if(event.target.value)
-    {
-      setFormData(prevState => ({...prevState, sampleError: ""}));
+    if (event.target.value) {
+      setFormData(prevState => ({ ...prevState, sampleError: "" }));
     }
   }
 
@@ -108,44 +135,76 @@ useEffect(()=>{
     });
   };
 
+  // Utility function to check the multiplication result condition
+  const isValidLength = () => {
+    const totalFormulations = formulationTestData?.allFormulations?.length || 0;
+    const totalSensoryEvaluations = formulationTestData?.allSensoryEvaluations?.length || 0;
+  
+    const totalSensoryKpiValues = formData.sensoryKpiValue?.length > 0
+      ? formData.sensoryKpiValue.reduce((acc, val) => {
+          if (val?.kpiValues) {
+            const filteredKpiValues = val.kpiValues.filter(
+              (kpi) => kpi?.sensory_evaluation_kpi_value && kpi?.sensory_evaluation_kpi_value >= 1 && kpi?.sensory_evaluation_kpi_value <= 9
+            );
+            acc += filteredKpiValues.length;
+          }
+          return acc;
+        }, 0)
+      : 0;
+  
+    return totalFormulations * totalSensoryEvaluations === totalSensoryKpiValues;
+  };
+  
+
   const validate = () => {
     let error = false;
     if (formData.email.length === 0) {
-      setFormData(prevState => ({...prevState, emailError: "Email is required"}));
-      setFormData(prevState => ({...prevState, emailError: convertError('email.required')}));
-        error = true;
+      setFormData(prevState => ({ ...prevState, emailError: convertError('email.required') }));
+      error = true;
     } else if (!validateEmail(formData.email)) {
-      setFormData(prevState => ({...prevState, emailError: convertError('email.invalid')}));
+      setFormData(prevState => ({ ...prevState, emailError: convertError('email.invalid') }));
+      error = true;
+    }
+    if (formData.userName.length === 0) {
+      setFormData(prevState => ({ ...prevState, userNameError: "Name is required." }));
+      error = true;
+    }
+    if(formulationTestData?.type === "Hedonic"){
+      if(!isValidLength()){
+        dispatch(
+          pushAlertMessage({
+            type: 'error',
+            message:
+              'Please fill the complete sample table.'
+          })
+        );
         error = true;
-    }
-    if(formData.user_name.length ===0)
-    {
-      setFormData(prevState => ({...prevState, nameError: "Name is required."}));
-    }
-    if(formData.observation.length ===0)
-    {
-      setFormData(prevState => ({...prevState, observationError: "Observation is required."}));
-    }
-    if(!formData.selectedSample)
-    {
-      setFormData(prevState => ({...prevState, sampleError: "Sample is required."}));
+      }
+    }else{
+      if (formData.observation.length === 0) {
+        setFormData(prevState => ({ ...prevState, observationError: "Observation is required." }));
+        error = true;
+      }
+      if (!formData.selectedSample) {
+        setFormData(prevState => ({ ...prevState, sampleError: "Sample is required." }));
+      }
+
     }
     // if (formData.comment.length === 0) {
     //   setFormData(prevState => ({ ...prevState, commentError: "Comment is required." }));
     //   error = true;
     // }
     return !error;
-}
-
-const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
-  const {name, value} = e.target;
-  if (value.length === 0) {
-    setFormData(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.required`)}));
-  } else if (name === "email" && !validateEmail(value)) {
-    setFormData(prevState => ({...prevState, [`${name}Error`]: convertError(`${name}.invalid`)}))
   }
 
-}
+  const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    if (value.length === 0) {
+      setFormData(prevState => ({ ...prevState, [`${name}Error`]: convertError(`${name}.required`) }));
+    } else if (name === "email" && !validateEmail(value)) {
+      setFormData(prevState => ({ ...prevState, [`${name}Error`]: convertError(`${name}.invalid`) }))
+    }
+  }
 
   const resetErrorMessage = (e: React.FocusEvent<HTMLInputElement>) => {
     const { name } = e.target;
@@ -155,19 +214,134 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
   const handleSubmit = async (event: any) => {
     event.preventDefault();
     if (validate()) {
-      const { comment,email,user_name,observation,selectedSample} = formData
-      await dispatch(SaveFormulationLogDualTraingleTest(getTestId,formualtionId,{ comment,user_email:email,user_name,observation,selectedSample}))
-      await (dispatch(getFormulationLogFormData(formualtionId,getTestId)))
-      if(windowHistory.state && windowHistory.state.idx > 0){
-        navigate(-1, { replace: true }); 
+      const { comment, email, userName, observation, selectedSample, sensoryKpiValue } = formData;
+  
+      const dispatchPayload: any = {
+        comment,
+        user_email: email,
+        user_name: userName,
+        observation,
+        selectedSample,
+      };
+  
+      if (formulationTestData?.type === "Hedonic") {
+        let sensoryArray = sensoryKpiValue.flatMap(data => {
+          return data.kpiValues.map(val => {
+            return {
+              assessment_date: format(currentDateTime, 'yyyy-MM-dd HH:mm:ss'), 
+              sensory_evaluation_kpi_value: val.sensory_evaluation_kpi_value, 
+              user_product_sensory_evaluation_kpi_id: val.sensory_evaluation_kpi_id, 
+              sensory_evaluation_kpi_user_id: null,
+              sensory_evaluation_kpi_user_name: userName,
+              user_product_formulation_id: data.formulation_id
+            }
+          })
+        })
+        dispatchPayload["sensoryKpiValue"] = sensoryArray;
       }
-    } 
+      await dispatch(SaveFormulationLogDualTraingleTest(getTestId, formualtionId, dispatchPayload, async (response: any) => {
+        if(response.status) {
+          await dispatch(getFormulationLogFormData(formualtionId, getTestId));
+          navigate(-1, { replace: true });
+        }
+      }));
+    }
   };
+
+  const handleSelectChange = (selectedOption: any, formulationId: number, sensory_evaluation_kpi_id: number) => {
+  
+    const updatedSensoryKpiValues = [...formData.sensoryKpiValue];
+    const formulationIndex = updatedSensoryKpiValues.findIndex(item => item?.formulation_id === formulationId);
+  
+    if (formulationIndex !== -1) {
+      const kpiIndex = updatedSensoryKpiValues[formulationIndex]?.kpiValues.findIndex(item => item?.sensory_evaluation_kpi_id === sensory_evaluation_kpi_id);
+  
+      if (kpiIndex !== -1) {
+        updatedSensoryKpiValues[formulationIndex].kpiValues[kpiIndex].sensory_evaluation_kpi_value = selectedOption.value;
+        updateErrorMessage(formulationId, sensory_evaluation_kpi_id, ''); // Clear error message
+      } else {
+        updatedSensoryKpiValues[formulationIndex].kpiValues.push({
+          sensory_evaluation_kpi_id,
+          sensory_evaluation_kpi_value: selectedOption.value,
+          errorMessage: ""
+        });
+      }
+    } else {
+      updatedSensoryKpiValues.push({
+        formulation_id: formulationId,
+        kpiValues: [{
+          sensory_evaluation_kpi_id,
+          sensory_evaluation_kpi_value: selectedOption.value,
+          errorMessage: ""
+        }],
+      });
+    }
+  
+    setFormData({
+      ...formData,
+      sensoryKpiValue: updatedSensoryKpiValues,
+    });
+  };
+
+  const handleSelectFocus = (selectedOption: any, formulationId: number, sensory_evaluation_kpi_id: number) => {
+    updateErrorMessage(formulationId, sensory_evaluation_kpi_id, ''); // Clear error message if a value is selected
+  };
+  
+  const handleSelectBlur = (selectedOption: any, formulationId: number, sensory_evaluation_kpi_id: number) => {
+    const updatedSensoryKpiValues = [...formData.sensoryKpiValue];
+    const formulationIndex = updatedSensoryKpiValues.findIndex(item => item?.formulation_id === formulationId);
+    const errorMessage = "Please select";
+    if (formulationIndex !== -1) {
+      const kpiIndex = updatedSensoryKpiValues[formulationIndex]?.kpiValues.findIndex(item => item?.sensory_evaluation_kpi_id === sensory_evaluation_kpi_id);
+      if (kpiIndex !== -1 && updatedSensoryKpiValues[formulationIndex].kpiValues[kpiIndex].sensory_evaluation_kpi_value) {
+        updateErrorMessage(formulationId, sensory_evaluation_kpi_id, ''); // Clear error message if a value is selected
+      } else {
+        updateErrorMessage(formulationId, sensory_evaluation_kpi_id, errorMessage);
+      }
+    } else {
+      updateErrorMessage(formulationId, sensory_evaluation_kpi_id, errorMessage);
+
+    }
+  };
+  
+  const updateErrorMessage = (formulationId: number, sensory_evaluation_kpi_id: number, errorMessage: string) => {
+    const updatedSensoryKpiValues = [...formData.sensoryKpiValue];
+    const formulationIndex = updatedSensoryKpiValues.findIndex(item => item?.formulation_id === formulationId);
+  
+    if (formulationIndex !== -1) {
+      const kpiIndex = updatedSensoryKpiValues[formulationIndex]?.kpiValues.findIndex(item => item?.sensory_evaluation_kpi_id === sensory_evaluation_kpi_id);
+  
+      if (kpiIndex !== -1) {
+        updatedSensoryKpiValues[formulationIndex].kpiValues[kpiIndex].errorMessage = errorMessage;
+      } else {
+        updatedSensoryKpiValues[formulationIndex].kpiValues.push({
+          sensory_evaluation_kpi_id,
+          sensory_evaluation_kpi_value: null,
+          errorMessage
+        });
+      }
+    } else {
+      updatedSensoryKpiValues.push({
+        formulation_id: formulationId,
+        kpiValues: [{
+          sensory_evaluation_kpi_id,
+          sensory_evaluation_kpi_value: null,
+          errorMessage
+        }],
+      });
+    }
+
+    setFormData({
+      ...formData,
+      sensoryKpiValue: updatedSensoryKpiValues,
+    });
+  };
+
   return (
     <>
       <section className="main-section">
         <div className="container-fluid">
-          <div className="inner-section inner-test-card">
+          <div className={`inner-section ${formulationTestData?.type === "Hedonic" ? 'inner-hedonic-test-card' : 'inner-test-card'}`}>
             <h2>{Camelize(formulationTestData?.type)} Test : {Camelize(formulationTestData?.name)}</h2>
             {
               formulationTestData?.type === 'duoTrio' ?
@@ -196,18 +370,17 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                 <div className="formulationName">
                   <input
                     type="text"
-                    name="user_name"
-                    className={`form-control ${formData.nameError ? "error" : ""}`}
-                    value={formData.user_name}
+                    name="userName"
+                    className={`form-control ${formData.userNameError ? "error" : ""}`}
+                    value={formData.userName}
                     onChange={handleInputChange}
                     onFocus={resetErrorMessage}
                     onBlur={checkValidation}
                     placeholder={'Enter User Name'}
-                    disabled={formInputList && formInputList.user_name}
                   />
                 </div>
-                {formData.nameError && (
-                  <MessageAlertDiv message={formData.nameError} className={`error-text`} type={'error'} />
+                {formData.userNameError && (
+                  <MessageAlertDiv message={formData.userNameError} className={`error-text`} type={'error'} />
                 )}
               </div>
 
@@ -224,7 +397,6 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                   onFocus={resetErrorMessage}
                   onBlur={checkValidation}
                   onChange={handleInputChange}
-                  disabled={formInputList && formInputList.email}
                 />
 
                 {
@@ -241,33 +413,7 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                    {`Which Sample is similar to the ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
-                      <b className="text-danger m-lg-1">*</b>
-                    </label>
-                    <div className="formulationName d-flex">
-                    {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
-                        return (
-                          <div className="form-check me-3" key={index}>
-                            <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
-                            <label className="form-check-label">
-                              {Camelize(val.formulation_name || '')}
-                            </label>
-                          </div>
-                        )
-                      }): 'No Formulations'}
-                    </div>
-                    {
-                      formData.sampleError &&
-                      <MessageAlertDiv
-                        message={formData.sampleError}
-                        className={`error-text`}
-                        type={'error'}
-                      />
-                    }
-                  </div> :
-                  <div className={`form-outline formInput col-sm-12 mb-4`}>
-                    <label className="form-label" htmlFor="form2Example1">
-                      {`Which is the odd Sample ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
+                      {`Which Sample is similar to the ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
@@ -280,7 +426,7 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                             </label>
                           </div>
                         )
-                      }): 'No Formulations'}
+                      }) : 'No Formulations'}
                     </div>
                     {
                       formData.sampleError &&
@@ -290,7 +436,44 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                         type={'error'}
                       />
                     }
-                  </div>
+                  </div> :
+                  formulationTestData?.type === 'Trianle' ?
+                    <div className={`form-outline formInput col-sm-12 mb-4`}>
+                      <label className="form-label" htmlFor="form2Example1">
+                        {`Which is the odd Sample ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
+                        <b className="text-danger m-lg-1">*</b>
+                      </label>
+                      <div className="formulationName d-flex">
+                        {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
+                          return (
+                            <div className="form-check me-3" key={index}>
+                              <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
+                              <label className="form-check-label">
+                                {Camelize(val.formulation_name || '')}
+                              </label>
+                            </div>
+                          )
+                        }) : 'No Formulations'}
+                      </div>
+                      {
+                        formData.sampleError &&
+                        <MessageAlertDiv
+                          message={formData.sampleError}
+                          className={`error-text`}
+                          type={'error'}
+                        />
+                      }
+                    </div>
+                    :
+                    <div className={`form-outline formInput col-sm-12`}>
+                      {sensoryEvaluationData && sensoryEvaluationData.length > 0
+                        ?
+                        <SensoryTable component={"test"} data={sensoryEvaluationData as any}></SensoryTable>
+                        :
+                        <div className='mx-auto text-center'>
+                          No Sensory Evaluation found!
+                        </div>}
+                    </div>
               }
               {
                 formulationTestData?.type === 'duoTrio' ?
@@ -323,35 +506,99 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
                       />
                     }
                   </div> :
-                  <div className={`form-outline formInput col-sm-12 mb-4`}>
-                    <label className="form-label" htmlFor="form2Example1">
-                      Why is that sample odd according to you?<br /><span className='small'>(Can evaluate parameter like appearance ,texture,taste etc)
-                        <b className="text-danger m-lg-1">*</b>
-                      </span>
-                    </label>
-                    <div className="formulationName">
-                      <input
-                        type="text"
-                        name="observation"
-                        className={`form-control ${formData.observationError ? "error" : ""}`}
-                        value={formData.observation}
-                        onChange={handleInputChange}
-                        onFocus={resetErrorMessage}
-                        onBlur={checkValidation}
-                        disabled={formInputList && formInputList.observation}
-                      />
+                  formulationTestData?.type === 'Trianle' ?
+                    <div className={`form-outline formInput col-sm-12 mb-4`}>
+                      <label className="form-label" htmlFor="form2Example1">
+                        Why is that sample odd according to you?<br /><span className='small'>(Can evaluate parameter like appearance ,texture,taste etc)
+                          <b className="text-danger m-lg-1">*</b>
+                        </span>
+                      </label>
+                      <div className="formulationName">
+                        <input
+                          type="text"
+                          name="observation"
+                          className={`form-control ${formData.observationError ? "error" : ""}`}
+                          value={formData.observation}
+                          onChange={handleInputChange}
+                          onFocus={resetErrorMessage}
+                          onBlur={checkValidation}
+                          disabled={formInputList && formInputList.observation}
+                        />
 
+                      </div>
+
+                      {
+                        formData.observationError &&
+                        <MessageAlertDiv
+                          message={formData.observationError}
+                          className={`error-text`}
+                          type={'error'}
+                        />
+                      }
                     </div>
-
-                    {
-                      formData.observationError &&
-                      <MessageAlertDiv
-                        message={formData.observationError}
-                        className={`error-text`}
-                        type={'error'}
-                      />
-                    }
-                  </div>
+                    :
+                    <div className={`form-outline formInput col-sm-12 my-2`}>
+                      <h5>Sample Table</h5>
+                      <div className="table-responsive">
+                        <table className="table">
+                          <thead>
+                            <tr style={{ backgroundColor: '#F4F5F7' }}>
+                              <th ></th>
+                              {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations.map((formulation) => (
+                                <th style={{minWidth: "150px"}} key={formulation?.formulation_id}>{formulation?.formulation_name}</th>
+                              )) : ''}
+                            </tr>
+                          </thead>
+                          <tbody>
+                          {formulationTestData?.allSensoryEvaluations && formulationTestData?.allSensoryEvaluations.length > 0 ? (
+                            formulationTestData?.allSensoryEvaluations.map((obj, index) => {
+                              return (
+                                <tr key={index}>
+                                  <td>{obj.sensory_evaluation_kpi_name}</td>
+                                  {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? (
+                                    formulationTestData?.allFormulations.map((formulation, fIndex) => {
+                                      const formulationIndex = formData?.sensoryKpiValue && formData?.sensoryKpiValue.findIndex(item => item?.formulation_id === formulation.formulation_id);
+                                      const kpiValueIndex =  formulationIndex !== -1 ? formData?.sensoryKpiValue[formulationIndex].kpiValues.findIndex(item => item?.sensory_evaluation_kpi_id === obj.sensory_evaluation_kpi_id) : -1;
+                                      return (
+                                        <td key={fIndex}>
+                                          <div className="form-outline formInput">
+                                            <div className="formulationName">
+                                              <ReactSelect
+                                                isMulti={false}
+                                                options={sensoryKpiOptions}
+                                                // value={formData.sensoryKpiValue[formulation.formulation_id]}
+                                                onChange={(selectedOption) => handleSelectChange(selectedOption, formulation.formulation_id, obj.sensory_evaluation_kpi_id)}
+                                                className={`single-form-select ${formData?.sensoryKpiValue[formulationIndex]?.kpiValues[kpiValueIndex]?.errorMessage ? 'error' : ''}`}
+                                                onFocus={(selectedOption) => handleSelectFocus(selectedOption, formulation.formulation_id, obj.sensory_evaluation_kpi_id)}
+                                                onBlur={(selectedOption) => handleSelectBlur(selectedOption, formulation.formulation_id, obj.sensory_evaluation_kpi_id)}
+                                              />
+                                            </div>
+                                            {
+                                                formData?.sensoryKpiValue && formData?.sensoryKpiValue[formulationIndex] && formData.sensoryKpiValue[formulationIndex]?.kpiValues[kpiValueIndex]?.errorMessage &&
+                                                <MessageAlertDiv
+                                                  message={formData.sensoryKpiValue[formulationIndex].kpiValues[kpiValueIndex].errorMessage}
+                                                  className={`error-text-sm`}
+                                                  type={'error'}
+                                                />
+                                              }
+                                          </div>
+                                        </td>
+                                      )
+                                    }
+                                    )
+                                  ) : (
+                                    ''
+                                  )}
+                                </tr>
+                              );
+                            })
+                          ) : (
+                            ''
+                          )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
               }
 
               <div className={`form-outline formInput col-sm-12`}>
@@ -375,20 +622,14 @@ const checkValidation = (e: React.FocusEvent<HTMLInputElement>) => {
               </div>
             </div>
 
-
-            {
-              formInputList ===null?
-              <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
-              <button
-                className="btn-primary"
-                onClick={handleSubmit}
-              >
-                Submit
-              </button>
-            </div>:
-               ''
-            }
-
+                <div className="col-sm-12 mt-2 d-flex justify-content-end w-100 align-items-center flex-wrap">
+                  <button
+                    className="btn-primary"
+                    onClick={handleSubmit}
+                  >
+                    Submit
+                  </button>
+                </div> 
           </div>
         </div>
       </section>

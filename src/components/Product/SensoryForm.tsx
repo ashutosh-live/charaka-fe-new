@@ -5,6 +5,7 @@ import ReactSelect from 'react-select';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 import { createTrial, getSensoryTrialForEdit, getTrialByFormulationId, updateTrial } from '../../slices/productKpis';
 import { closeDialog } from '../../slices';
+import { sensoryKpiOptions } from '../../helper/Constants';
 
 interface findSensoryValue {
     value?: number;
@@ -17,18 +18,6 @@ interface SelectedOption {
   
 
 export const SensoryForm = (props: { loading: boolean, formulationId: number }) => {
- 
-    const options = [
-        { value: 1, label: 1 },
-        { value: 2, label: 2},
-        { value: 3, label: 3},
-        { value: 4, label: 4 },
-        { value: 5, label: 5 },
-        { value: 6, label: 6 },
-        { value: 7, label: 7 },
-        { value: 8, label: 8 },
-        { value: 9, label: 9},
-      ];
       
     const { loading, formulationId } = props;
     const dispatch = useAppDispatch();
@@ -96,7 +85,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
             }
             if(sensory_evaluation_kpi_value)
               {
-           const findSensoryValue  = options.find((option:any)=> option.value == sensory_evaluation_kpi_value)
+           const findSensoryValue  = sensoryKpiOptions.find((option:any)=> option.value == sensory_evaluation_kpi_value)
            setSelectedValue(findSensoryValue)
              }
         } else {
@@ -400,7 +389,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                     </label> */}
             <ReactSelect
               isMulti={false}
-              options={options}
+              options={sensoryKpiOptions}
               value={selectedOptions[index] || null}
               onChange={(selectedOption) => handleChange(selectedOption, index)}
               className={`single-form-select ${el.kpiValueError ? 'error' : ''}`}
@@ -447,7 +436,7 @@ export const SensoryForm = (props: { loading: boolean, formulationId: number }) 
                     <div className="formulationName">
                         <ReactSelect
                          isMulti={false}
-                         options={options}
+                         options={sensoryKpiOptions}
                          value={selectedValue}
                          onChange={handleSelectChange}
                          className={`single-form-select `}

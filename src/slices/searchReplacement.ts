@@ -514,11 +514,19 @@ export interface AddFormulationLogDualTriangleTest {
 export interface IPrimaryProductFormulation {
   formulation_id: number;
   formulation_name: string;
+  product_id: number;
 }
 
 export interface IAllFormulations{
   formulation_id: number;
   formulation_name: string;
+}
+
+export interface IAllSensoryEvaluations {
+  id: number;
+  user_product_id: number;
+  sensory_evaluation_kpi_id: number;
+  sensory_evaluation_kpi_name: string;
 }
 export interface IformulationTestData {
 all_formulation_ids: string;
@@ -533,6 +541,12 @@ updated_by: number;
 url: string;
 primaryProductFormulation: IPrimaryProductFormulation;
 allFormulations: IAllFormulations[];
+allSensoryEvaluations: IAllSensoryEvaluations[];
+}
+
+export interface SecondProductFormulationInterface{
+  productId: number | null;
+  formulations: any
 }
 
 interface searchReplacementStateInterface {
@@ -547,7 +561,7 @@ interface searchReplacementStateInterface {
   productAdditivePicklist: [];
   productAdditives: [],
   productFormulationList: [];
-  secondProductFormulationList: [];
+  secondProductFormulationList: SecondProductFormulationInterface[];
   productFormulationDatas: {
     formulationDataForProduct: any,
     kpis: []
@@ -594,6 +608,7 @@ const initialState: searchReplacementStateInterface = {
   replacementDetail: null,
   replacementGroupList: [],
   productFormulationList: [],
+  secondProductFormulationList: [],
   productAdditivePicklist: [],
   productAdditives: [],
   productFormulationDatas: {
@@ -611,6 +626,11 @@ const initialState: searchReplacementStateInterface = {
   formulationTestInputList:null
 };
 
+export interface ProductFormulationData {
+  productId: number;
+  formulations: PlantReplacementInterface[]; // Change the type according to your data structure
+}
+
 export const searchReplacementSlice = createSlice({
   name: 'searchReplacement',
   initialState,
@@ -621,8 +641,22 @@ export const searchReplacementSlice = createSlice({
     setProductFormulationList: (state, action: PayloadAction<any>) => {
       state.productFormulationList = action.payload || [];
     },
-    setSecondProductFormulationList: (state, action: PayloadAction<any>) => {
-      state.secondProductFormulationList = action.payload || [];
+    setSecondProductFormulationList: (state, action: PayloadAction<ProductFormulationData>) => {
+        const { productId, formulations } = action.payload;
+        const existingProductIndex = state.secondProductFormulationList.findIndex(
+          (data) => data?.productId === productId
+        );
+  
+        if (existingProductIndex !== -1) {
+          // If the product data already exists, update it
+          state.secondProductFormulationList[existingProductIndex].formulations = formulations;
+        } else {
+          // If the product data doesn't exist, add a new entry
+          state.secondProductFormulationList.push({
+            productId,
+            formulations,
+          });
+        }
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
@@ -1166,7 +1200,7 @@ export const GetProductFormulations =
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       callback && callback();
     } else {
-      dispatch(setSecondProductFormulationList(response.data));
+      dispatch(setSecondProductFormulationList({ productId, formulations: response.data }));
     }
   };
 
