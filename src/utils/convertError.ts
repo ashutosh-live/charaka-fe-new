@@ -98,7 +98,8 @@ const errors = {
   'name.required': 'Name is required.',
   'product.required': 'Product is required.',
   'formulation.required': 'Formulation is required.',
-  'observation.required':'Observation is required'
+  'observation.required':'Observation is required',
+  "userName.required": "Username is required."
 };
 
 export const convertError = (value: string) => {

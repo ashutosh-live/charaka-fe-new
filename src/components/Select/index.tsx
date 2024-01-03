@@ -24,21 +24,26 @@ type Props = {
   onBlur?: (event: any) => void;
 };
 
-const Select = (props: Props) => {
-  const { options, value, name,disabled, onChange, ...otherProps } = props;
-  const onChangeFunction = (event: any) => {
-    let { value } = event;
-    onChange({ target: { name: name, value: value ?? '' } });
+const Select = (props: Props & { selectedIndex?: number }) => {
+  const { options, value, name, disabled, onChange, selectedIndex, ...otherProps } = props;
+
+  const onChangeFunction = (selectedOption: any) => {
+    onChange({
+      target: {
+        name: name,
+        value: selectedOption ? selectedOption.value : '', // Adjust based on your data structure
+      },
+      selectedIndex: selectedIndex,
+    });
   };
 
   let selected = null;
   if (options) {
-    options &&
-      options.map((pair) => {
-        if (pair.value === value) {
-          selected = pair;
-        }
-      });
+    options.forEach((pair) => {
+      if (pair.value === value) {
+        selected = pair;
+      }
+    });
   }
 
   return (

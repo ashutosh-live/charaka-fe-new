@@ -64,6 +64,7 @@ import ReactPlayer from 'react-player';
 import { FormulationLogTestTable } from '../../components/Product/FormulationLogTestsTable';
 import { DualTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/DualTrialFormulationLogTable';
 import { TriangleTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/TriangleTrialFormulationLogTable';
+import { HedonicFormulationLogTestTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/HedonicFormulationLogTestTable';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -1103,6 +1104,7 @@ export const ProductFormulationLogs = () => {
         config: ADD_DUAL_TRIANGLE_TRIAL_FORMULATION,
         options: {
            type,
+           foodCategoryId: (productData && productData.food_category_id) || null,
           submit: async (testData: {name: string; formulationIds: string[]}) => {
             const data ={
               Name:testData.name,
@@ -1300,7 +1302,7 @@ export const ProductFormulationLogs = () => {
     } else if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
       return (
       <>
-      {sensoryEvaluationData && sensoryEvaluationData.length
+      {sensoryEvaluationData && sensoryEvaluationData.length > 0
         ?
         <SensoryTable data={sensoryEvaluationData as any}></SensoryTable>
         :
@@ -1310,11 +1312,14 @@ export const ProductFormulationLogs = () => {
       <SensoryTrialTable workFlowStatus={kpiDataProp.workFlowStatus} productFormulationTrialList={productFormulationTrialList} formulationId={productFormulationId} />
       {productFormulationTrialList && productFormulationTrialList.length > 0
         ?
+        <>
         <ApexChart productFormulationTrialList={productFormulationTrialList} />
+        </>
         :
         ''}
           <DualTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest} />
           <TriangleTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest}/>
+          <HedonicFormulationLogTestTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest} />
       </>
       );
     } else if (activeProductFormulationsTabMenu === 'update-formulation') {
