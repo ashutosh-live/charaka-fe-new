@@ -492,11 +492,8 @@ const AddFormulationLogTest = () => {
                         onChange={handleInputChange}
                         onFocus={resetErrorMessage}
                         onBlur={checkValidation}
-                        disabled={formInputList && formInputList.observation}
                       />
-
                     </div>
-
                     {
                       formData.observationError &&
                       <MessageAlertDiv
@@ -522,7 +519,6 @@ const AddFormulationLogTest = () => {
                           onChange={handleInputChange}
                           onFocus={resetErrorMessage}
                           onBlur={checkValidation}
-                          disabled={formInputList && formInputList.observation}
                         />
 
                       </div>
@@ -613,10 +609,6 @@ const AddFormulationLogTest = () => {
                     name="comment"
                     value={formData.comment}
                     onChange={handleCommentChange}
-                    // onBlur={checkValidation}
-                    // className={`form-control ${formData.commentError ? "error" : ""}`}
-                    // disabled={formInputList.length > 0} 
-                    disabled={formInputList && formInputList.comment}
                   />
                 </div>
               </div>
