@@ -1,265 +1,324 @@
 import React, { useEffect, useState } from 'react';
 import * as Images from '../../assets/images';
-import { GetProductFormulationsOption, GetProductsOption, MessageAlertDiv } from '../../helper';
+import {
+  GetProductFormulationsOption,
+  GetProductsOption,
+  Loader,
+  MessageAlertDiv,
+} from '../../helper';
 import Select, { ReactSelectInterface } from '../Select';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { GetProductFormulations, GetSecondProductFormulations, getProducts } from '../../slices';
-import _, { first } from 'lodash';
+import {
+  GetProductFormulations,
+  GetSecondProductFormulations,
+  getProducts,
+} from '../../slices';
 import { useNavigate } from 'react-router-dom';
 
 type Props = {
-    submit: (name: string) => void;
-    type: string,
-    close: () => void;
+  submit: (name: string) => void;
+  type: string;
+  close: () => void;
+  foodCategoryId: number | null;
 };
 
 export interface IStateProps {
-    name: string;
-    first_product_id: string;
-    first_formulation_id: string;
-    second_product_id: string;
-    second_formulation_id: string;
+  name: string;
+  first_product_id: string;
+  first_formulation_id: string;
+  second_product_id: string;
+  second_formulation_id: string;
+  product_ids: (string | number | null)[];
+  formulation_ids: (string | number | null)[];
 }
 
 export interface IErrorMessageProps {
-    name_error: string;
-    first_product_id_error: string;
-    first_formulation_id_error: string;
-    second_product_id_error: string;
-    second_formulation_id_error: string;
+  name_error: string;
+  formulation_id_error: string;
 }
 
 const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
-    const { submit, type, close } = props;
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
+  const { submit, type, close, foodCategoryId } = props;
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-    const { rows: products } = useAppSelector((state) => state.product.products);
-    const productFormulationList = useAppSelector(
-        (state) => state.searchReplacement.productFormulationList
-    );
-    const secondProductFormulationList = useAppSelector(
-        (state) => state.searchReplacement.secondProductFormulationList
-    );
-    const productsListOptions = GetProductsOption(products);
-    const productFormulationsListOptions = GetProductFormulationsOption(productFormulationList);
-    const secondProductFormulationsListOptions = GetProductFormulationsOption(secondProductFormulationList);
-    const [state, setState] = useState<IStateProps>({ name: '', first_product_id: '', first_formulation_id: '', second_product_id: '', second_formulation_id: '' });
-    const [errorMessage, setErrorMessage] = useState<IErrorMessageProps>({ name_error: '', first_product_id_error: '', first_formulation_id_error: '', second_product_id_error: '', second_formulation_id_error: '' });
+  const { rows: products } = useAppSelector((state) => state.product.products);
+  const productFormulationList = useAppSelector((state) => state.searchReplacement.productFormulationList);
+  const secondProductFormulationList = useAppSelector(
+    (state) => state.searchReplacement.secondProductFormulationList
+  );
+  const productsListOptions = GetProductsOption(products);
+  const secondProductFormulationsListOptions = GetProductFormulationsOption(secondProductFormulationList);
+  const defaultFormulationsCount = type === "Hedonic" ? 3 : 2;
+  const MAX_FORMULATIONS = 8;
+  const [state, setState] = useState<IStateProps>({
+    name: '',
+    first_product_id: '',
+    first_formulation_id: '',
+    second_product_id: '',
+    second_formulation_id: '',
+    product_ids: Array.from({ length: defaultFormulationsCount }).fill('') as (string | number | null)[],
+    formulation_ids: Array.from({ length: defaultFormulationsCount }).fill('') as (string | number | null)[],
+  });
 
-    useEffect(() => {
-        if (products && products.length === 0) {
-            dispatch(getProducts({}));
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const [errorMessage, setErrorMessage] = useState<IErrorMessageProps>({
+    name_error: '',
+    formulation_id_error: '',
+  });
+
+  useEffect(() => {
+    if (products && products.length === 0) {
+      dispatch(
+        getProducts({
+          ...(foodCategoryId ? { foodCategory: foodCategoryId } : null),
+        })
+      );
+    }
+  }, [products]);
+
+  const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { target: { value } } = event;
+    setState({ ...state, name: value });
+    setErrorMessage({ ...errorMessage, name_error: '' });
+  };
+
+  const handleSelect = (e: ReactSelectInterface) => {
+    const { name, value } = e.target;
+    const [field, index] = name.split('_');
+
+    if (field === 'product') {
+      setState((prevState) => ({
+        ...prevState,
+        product_ids: prevState.product_ids.map(
+          (id, i) => (i === parseInt(index, 10) ? value : id)
+        ),
+        formulation_ids: prevState.formulation_ids.map(
+          (formulation_id, i) => (i === parseInt(index, 10) ? '' : formulation_id)
+        ),
+      }));
+    } else if (field === 'formulation') {
+      setState((prevState) => ({
+        ...prevState,
+        formulation_ids: prevState.formulation_ids.map(
+          (id, i) => (i === parseInt(index, 10) ? value : id)
+        ),
+      }));
+    } else {
+      setState((prevState: any) => ({
+        ...prevState,
+        [name]: value,
+      }));
+    }
+    setErrorMessage({ ...errorMessage, [`${name}_error`]: '' });
+  };
+
+  const fetchFormulationData = async (productId: string, index: number) => {
+    await dispatch(GetSecondProductFormulations(+productId, {}, () =>
+      navigate('/', { replace: true })
+    ));
+  };
+
+  useEffect(() => {
+    if(state.product_ids && state.product_ids.length > 0){
+      const fetchFormulationDataForSelectedProducts = async () => {
+        const nonEmptyProductIds = state.product_ids.filter((id) => id !== '');
+  
+        for (const [index, product_id] of nonEmptyProductIds.entries()) {
+          await setLoading(true);
+          await fetchFormulationData(product_id, index);
+          await setLoading(false);
         }
-    }, [products])
+      };
+      fetchFormulationDataForSelectedProducts();
+    }
+  }, [state.product_ids]);
 
-    useEffect(() => {
-        async function getData() {
-            await dispatch(GetProductFormulations(+state.first_product_id, {}, () => navigate('/', { replace: true })));
-        }
-        getData()
-    }, [state.first_product_id])
+  const validateAndSubmit = (
+    event:
+      | React.MouseEvent<HTMLButtonElement>
+      | React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
 
-    useEffect(() => {
-        async function getData() {
-            await dispatch(GetSecondProductFormulations(+state.second_product_id, {}, () => navigate('/', { replace: true })));
-        }
-        getData()
-    }, [state.second_product_id])
+    if (state.name === '') {
+      setErrorMessage({ ...errorMessage, name_error: 'name.required' });
+    } else {
+      setErrorMessage({ ...errorMessage, name_error: '' });
+    }
 
-    const changeEvent = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const {
-            target: { value },
-        } = event;
-        setState({ ...state, name: value })
-        setErrorMessage({ ...errorMessage, name_error: '' });
-    };
+    const hasEmptyProduct = state.product_ids.slice(0, 3).some((id) => id === '');
+    const hasEmptyFormulation = state.formulation_ids.slice(0, 3).some((id) => id === '');
 
-    const handleSelect = (e: ReactSelectInterface) => {
-        const { name, value } = e.target;
-        setState((prevState: any) => ({
-            ...prevState,
-            [name]: value,
-        }));
-        setErrorMessage({ ...errorMessage, [`${name}_error`]: '', });
-    };
+    if (type === 'Hedonic' && (hasEmptyProduct || hasEmptyFormulation)) {
+      setErrorMessage({
+        ...errorMessage,
+        formulation_id_error: 'formulation.required',
+      });
+    } else if (!hasEmptyProduct || !hasEmptyFormulation) {
+      setErrorMessage({ ...errorMessage, formulation_id_error: '' });
+    }
 
-    const validateAndSubmit = (
-        event:
-            | React.MouseEvent<HTMLButtonElement>
-            | React.FormEvent<HTMLFormElement>
-    ) => {
-        event.preventDefault();
-        if (state.name === '') {
-            setErrorMessage({ ...errorMessage, name_error: 'name.required' });
-        } else if (state.first_product_id === '') {
-            setErrorMessage({ ...errorMessage, first_product_id_error: 'product.required' });
-        } else if (state.first_formulation_id === '') {
-            setErrorMessage({ ...errorMessage, first_formulation_id_error: 'formulation.required' });
-        } else if (state.second_product_id === '') {
-            setErrorMessage({ ...errorMessage, second_product_id_error: 'product.required' });
-        } else if (state.second_formulation_id === '') {
-            setErrorMessage({ ...errorMessage, second_formulation_id_error: 'formulation.required' });
-        } else {
-            submit({name: state.name, formulationIds: [`${state.first_formulation_id}`, `${state.second_formulation_id}`]});
-        }
-    };
+    if (state.name !== '' && (!hasEmptyProduct && !hasEmptyFormulation)) {
+      const formulationIds: (number | string)[] = state.formulation_ids.length > 0 ? state.formulation_ids.filter(obj => obj !== "") : [];
+      submit({
+        name: state.name,
+        formulationIds: [...formulationIds],
+      });
+    }
+  };
 
-    return (
-        <>
-            <h4 className="d-flex align-items-center">
-                <img src={Images.PlusCircleSvg} className="me-3 " alt="" />Add {type === 'duoTrio' ? 'Dual' : 'Triangle'} Test
-            </h4>
+  const handleAddNewFormulation = () => {
+    if (state.product_ids.length < MAX_FORMULATIONS) {
+      setState((prevState) => ({
+        ...prevState,
+        product_ids: [...prevState.product_ids, ''],
+        formulation_ids: [...prevState.formulation_ids, ''],
+      }));
+    }
+  };
 
-            <form className="mt-4" onSubmit={validateAndSubmit}>
-                <div className="form-outline mb-4 formInput">
-                    <label className="form-label" htmlFor="form2Example1">
-                        Name
-                        <b className="text-danger m-lg-1">*</b>
-                    </label>
-                    <input
-                        type="text"
-                        name="name"
-                        className={errorMessage.name_error ? 'form-control error' : 'form-control'}
-                        value={state.name}
-                        maxLength={50}
-                        onChange={changeEvent}
-                        placeholder="Test Name"
-                    />
-                    <MessageAlertDiv message={errorMessage.name_error} type="error" />
-                </div>
-                <div className='row'>
-                    <div className='col-sm-12'>
-                        <label className="form-label" htmlFor="form2Example1">
-                            Select First Formulation
-                            <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <div className='row'>
-                            <div className="col-sm-6">
-                                <div className="form-outline mb-4 formInput">
-                                    <Select
-                                        value={state.first_product_id}
-                                        placeholder={'Select Product'}
-                                        name="first_product_id"
-                                        onChange={handleSelect}
-                                        required={true}
-                                        //   disabled={state.loading}
-                                        options={productsListOptions}
-                                        //   onFocus={() =>
-                                        //     resetSelectError('product_category_id')
-                                        //   }
-                                        //   onBlur={() =>
-                                        //     checkSelectValidation('product_category_id')
-                                        //   }
-                                        className={`single-form-select ${errorMessage.first_product_id_error ? 'error' : ''
-                                            }`}
-                                    />
-                                    <MessageAlertDiv
-                                        message={errorMessage.first_product_id_error}
-                                        type={'error'}
-                                    />
-                                </div>
-                            </div>
-                            <div className="col-sm-6">
-                                <div className="form-outline mb-4 formInput">
-                                    <Select
-                                        value={state.first_formulation_id}
-                                        placeholder={'Select Formulation'}
-                                        name="first_formulation_id"
-                                        onChange={handleSelect}
-                                        required={true}
-                                        disabled={state.first_product_id === ''}
-                                        options={productFormulationsListOptions}
-                                        //   onFocus={() =>
-                                        //     resetSelectError('product_category_id')
-                                        //   }
-                                        //   onBlur={() =>
-                                        //     checkSelectValidation('product_category_id')
-                                        //   }
-                                        className={`single-form-select ${errorMessage.first_formulation_id_error ? 'error' : ''
-                                            }`}
-                                    />
-                                    <MessageAlertDiv
-                                        message={errorMessage.first_formulation_id_error}
-                                        type={'error'}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-sm-12'>
-                        <label className="form-label" htmlFor="form2Example1">
-                            Select Second Formulation
-                            <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <div className='row'>
-                            <div className="col-sm-6">
-                                <div className="form-outline mb-4 formInput">
-                                    <Select
-                                        value={state.second_product_id}
-                                        placeholder={'Select Product'}
-                                        name="second_product_id"
-                                        onChange={handleSelect}
-                                        required={true}
-                                        //   disabled={state.loading}
-                                        options={productsListOptions}
-                                        //   onFocus={() =>
-                                        //     resetSelectError('product_category_id')
-                                        //   }
-                                        //   onBlur={() =>
-                                        //     checkSelectValidation('product_category_id')
-                                        //   }
-                                        className={`single-form-select ${errorMessage.second_product_id_error ? 'error' : ''
-                                            }`}
-                                    />
-                                    <MessageAlertDiv
-                                        message={errorMessage.second_product_id_error}
-                                        type={'error'}
-                                    />
-                                </div>
-                            </div>
-                            <div className="col-sm-6">
-                                <div className="form-outline mb-4 formInput">
-                                    <Select
-                                        value={state.second_formulation_id}
-                                        placeholder={'Select Formulation'}
-                                        name="second_formulation_id"
-                                        onChange={handleSelect}
-                                        required={true}
-                                        options={secondProductFormulationsListOptions}
-                                        disabled={state.second_product_id === ''}
-                                        //   onFocus={() =>
-                                        //     resetSelectError('product_category_id')
-                                        //   }
-                                        //   onBlur={() =>
-                                        //     checkSelectValidation('product_category_id')
-                                        //   }
-                                        className={`single-form-select ${errorMessage.second_formulation_id_error ? 'error' : ''
-                                            }`}
-                                    />
-                                    <MessageAlertDiv
-                                        message={errorMessage.second_formulation_id_error}
-                                        type={'error'}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  const handleDeleteFormulation = (index: number) => {
+    if (index >= 0 && index < state.product_ids.length) {
+      const updatedProducts = [...state.product_ids];
+      const updatedFormulations = [...state.formulation_ids];
 
-            </form>
-            <div className="d-flex flex-wrap justify-content-end mt-4 mb-3">
-                <button
-                    disabled={!state.name || !state.first_product_id || !state.first_formulation_id || !state.second_product_id || !state.second_formulation_id}
-                    type="button"
-                    className="btn btn-primary ms-2"
-                    onClick={validateAndSubmit}
-                >
-                    Submit
-                </button>
+      updatedProducts.splice(index, 1);
+      updatedFormulations.splice(index, 1);
+
+      setState({
+        ...state,
+        product_ids: updatedProducts,
+        formulation_ids: updatedFormulations,
+      });
+    }
+  };
+
+  const renderFormulationDivs = () => {
+    return state.product_ids.map((_, index) => (
+      <div className="col-sm-12" key={index}>
+        <label className="form-label" htmlFor={`formulation_${index}`}>
+          {`Select ${type} Formulation ${index + 1}`}
+          {index < 3 ? <b className="text-danger m-lg-1">*</b> : ''}
+        </label>
+        <div className="row">
+          <div className="col-sm-5">
+            <div className="form-outline mb-4 formInput">
+              <Select
+                value={state.product_ids[index]}
+                placeholder={'Select Product'}
+                name={`product_${index}`}
+                onChange={handleSelect}
+                required={true}
+                options={productsListOptions}
+                selectedIndex={index}
+                className={`single-form-select ${
+                  errorMessage[`product_${index}_error`] ? 'error' : ''
+                }`}
+              />
+              <MessageAlertDiv
+                message={errorMessage[`product_${index}_error`]}
+                type={'error'}
+              />
             </div>
-        </>
-    );
+          </div>
+          <div className="col-sm-6">
+            <div className="form-outline mb-4 formInput">
+              <Select
+                value={state.formulation_ids[index]}
+                placeholder={'Select Formulation'}
+                name={`formulation_${index}`}
+                onChange={handleSelect}
+                required={type === 'Hedonic' && index < 3}
+                disabled={state.product_ids[index] === ''}
+                options={secondProductFormulationsListOptions.filter(
+                  (d) => d.productId === state.product_ids[index]
+                )}
+                className={`single-form-select ${
+                  errorMessage[`formulation_${index}_error`] ? 'error' : ''
+                }`}
+              />
+              <MessageAlertDiv
+                message={errorMessage[`formulation_${index}_error`]}
+                type={'error'}
+              />
+            </div>
+          </div>
+          {index > 2 ? <div className="col-sm-1">
+            <button className="delete-icon delete-icon-test" onClick={() => {handleDeleteFormulation(index)}}>
+              <img src={Images.DeleteSvg} alt="" />
+            </button>
+          </div>: ''}
+        </div>
+      </div>
+    ));
+  };
+
+  return (
+    <>
+    <div className={`${loading ? 'position-relative' : ''}`}>
+    {loading ? <div className='position-absolute d-flex justify-content-center align-items-center w-100 h-100' style={{ zIndex: "999"}}>
+            <Loader loading={loading} />
+        </div>
+    : null}
+      <h4 className="d-flex align-items-center">
+        <img src={Images.PlusCircleSvg} className="me-3 " alt="" />Add{' '}
+        {type === 'duoTrio'
+          ? 'Dual'
+          : type === 'Hedonic'
+          ? 'Hedonic'
+          : 'Triangle'}{' '}
+        Test
+      </h4>
+
+      <form className="mt-4" onSubmit={validateAndSubmit}>
+        <div className="form-outline mb-4 formInput">
+          <label className="form-label" htmlFor="form2Example1">
+            Name
+            <b className="text-danger m-lg-1">*</b>
+          </label>
+          <input
+            type="text"
+            name="name"
+            className={
+              errorMessage.name_error ? 'form-control error' : 'form-control'
+            }
+            value={state.name}
+            maxLength={50}
+            onChange={changeEvent}
+            placeholder="Test Name"
+          />
+          <MessageAlertDiv message={errorMessage.name_error} type="error" />
+        </div>
+        <div className="row overflow-auto" style={{ maxHeight: '600px' }}>
+          {type === "Hedonic" ? <div className='test-logs'>
+                  <button type="button" className="btn btn-primary ms-auto" disabled={state.product_ids.length === MAX_FORMULATIONS} onClick={() => handleAddNewFormulation()}>Add Formulation</button>
+          </div>: ''}
+          {renderFormulationDivs()}
+        </div>
+
+        <div className="d-flex flex-wrap justify-content-end mt-4 mb-3">
+          <button
+            disabled={
+              !state.name ||
+              (type === 'Hedonic' &&
+                state.formulation_ids.slice(0, 3).some((id) => id === '')) ||
+              (type !== 'Hedonic' &&
+                state.product_ids.some((id) => id === '') &&
+                state.formulation_ids.some((id) => id === ''))
+            }
+            type="button"
+            className="btn btn-primary ms-2"
+            onClick={validateAndSubmit}
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+    </>
+  );
 };
 
 export default AddDualTriangleTrialFormulationLogModel;

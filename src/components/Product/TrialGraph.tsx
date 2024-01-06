@@ -9,7 +9,7 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
     const data: any = [];
     const userIdMap: any = {};
     for (const item of productFormulationTrialList) {
-        const userId = item.sensory_evaluation_kpi_user_id;
+        const userId = item?.sensory_evaluation_kpi_user_id;
         if (!userIdMap[userId]) {
             userIdMap[userId] = {
                 name: item.first_name,
@@ -18,8 +18,8 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
             };
 
         }
-        userIdMap[userId].data.push(Number(item.sensory_evaluation_kpi_value));
-        userIdMap[userId].kpi.push(item.sensory_evaluation_kpi);
+        userIdMap[userId].data.push(Number(item?.sensory_evaluation_kpi_value));
+        userIdMap[userId].kpi.push(item?.sensory_evaluation_kpi);
     }
 
     for (const userId in userIdMap) {

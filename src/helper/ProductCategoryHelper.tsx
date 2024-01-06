@@ -66,14 +66,23 @@ export const GetProductsOption = (
   return [];
 };
 
+interface FormulationOption {
+  label: string;
+  value: string;
+  productId: string;
+}
+
 export const GetProductFormulationsOption = (
-  productFormulations: any
-) => {
+  productFormulations: any[]
+): FormulationOption[] => {
   if (productFormulations) {
-    return _.map(productFormulations, (formulation) => ({
-      label: Camelize(formulation.formulationName),
-      value: formulation.formulationId,
-    }));
+    return _.flatMap(productFormulations, ({ productId, formulations }) =>
+      _.map(formulations, ({ formulationName, formulationId }) => ({
+        label: Camelize(formulationName),
+        value: formulationId,
+        productId: productId,
+      }))
+    );
   }
   return [];
 };

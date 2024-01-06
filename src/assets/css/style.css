@@ -637,6 +637,10 @@ input.disabled {
   transition: all ease 0.3s;
 }
 
+.delete-icon-test{
+  position: inherit !important;
+}
+
 p.par-p0 {
   padding: 0 !important;
   margin-bottom: 0 !important;
@@ -8289,11 +8293,23 @@ border-radius: 5px 5px 0px 0px;
   padding: 10px!important ;
 }
 .error-text{margin-bottom: 0px;}
+.error-text-sm{
+  margin-bottom: 0px;
+  font-size: 12px;
+  margin-left: 6px !important;
+}
 .test-modal{
   overflow-y: scroll;
   max-height: 500px;
 }
-.inner-section.inner-test-card{max-width: 600px;margin: 0 auto;}
+.inner-section.inner-test-card{
+  max-width: 600px;
+  margin: 0 auto;
+}
+.inner-section.inner-hedonic-test-card{
+  max-width: 800px;
+  margin: 0 auto;
+}
 .test-logs{
   text-align: right;
     margin-bottom: 20px;
