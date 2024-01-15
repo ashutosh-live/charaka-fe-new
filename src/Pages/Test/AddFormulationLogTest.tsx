@@ -503,36 +503,7 @@ const AddFormulationLogTest = () => {
                         </div>}
                     </div>
               }
-              <div className={`form-outline formInput col-sm-12 mb-4`}>
-                <label className="form-label" htmlFor="form2Example1">
-                  {`Is the odd sample better or worse than the rest of the samples?`}
-                </label>
-                <div className="formulationName d-flex">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="feedbackRadio"
-                    id="feedbackRadioGood"
-                    value="good"
-                    checked={formData.feedback_type === 'good'}
-                    onChange={() => handleFeedbackTypeChange('good')}
-                    style={{ marginLeft: '2px' }}
-                  />
-                  <label htmlFor="feedbackRadioGood" style={{ marginLeft: '4px' }} >Better</label>
-
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="feedbackRadio"
-                    id="feedbackRadioBad"
-                    value="bad"
-                    checked={formData.feedback_type === 'bad'}
-                    onChange={() => handleFeedbackTypeChange('bad')}
-                    style={{ marginLeft: '8px' }}
-                  />
-                  <label htmlFor="feedbackRadioBad" style={{ marginLeft: '3px' }} >Worse</label>
-                </div>
-              </div> 
+              
               {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
@@ -657,6 +628,36 @@ const AddFormulationLogTest = () => {
                       </div>
                     </div>
               }
+              <div className={`form-outline formInput col-sm-12 mb-4`}>
+                <label className="form-label" htmlFor="form2Example1">
+                  {`Is the odd sample better or worse than the rest of the samples?`}
+                </label>
+                <div className="formulationName d-flex">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="feedbackRadio"
+                    id="feedbackRadioGood"
+                    value="good"
+                    checked={formData.feedback_type === 'good'}
+                    onChange={() => handleFeedbackTypeChange('good')}
+                    style={{ marginLeft: '2px' }}
+                  />
+                  <label htmlFor="feedbackRadioGood" style={{ marginLeft: '4px' }} >Better</label>
+
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="feedbackRadio"
+                    id="feedbackRadioBad"
+                    value="bad"
+                    checked={formData.feedback_type === 'bad'}
+                    onChange={() => handleFeedbackTypeChange('bad')}
+                    style={{ marginLeft: '8px' }}
+                  />
+                  <label htmlFor="feedbackRadioBad" style={{ marginLeft: '3px' }} >Worse</label>
+                </div>
+              </div> 
 
               <div className={`form-outline formInput col-sm-12`}>
                 <label className="form-label" htmlFor="form2Example1">
