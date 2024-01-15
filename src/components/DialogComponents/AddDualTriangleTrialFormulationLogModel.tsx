@@ -20,6 +20,7 @@ type Props = {
   type: string;
   close: () => void;
   foodCategoryId: number | null;
+  formulationId:number;
 };
 
 export interface IStateProps {
@@ -38,15 +39,16 @@ export interface IErrorMessageProps {
 }
 
 const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
-  const { submit, type, close, foodCategoryId } = props;
+  const { submit, type,formulationId, close, foodCategoryId } = props;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-
   const { rows: products } = useAppSelector((state) => state.product.products);
   const productFormulationList = useAppSelector((state) => state.searchReplacement.productFormulationList);
   const secondProductFormulationList = useAppSelector(
     (state) => state.searchReplacement.secondProductFormulationList
-  );
+    );
+  const findPrimaryFormulation:any = productFormulationList.length >0 ? productFormulationList.find((el:any)=> el.formulationId ==formulationId) :'';
+
   const productsListOptions = GetProductsOption(products);
   const secondProductFormulationsListOptions = GetProductFormulationsOption(secondProductFormulationList);
   const defaultFormulationsCount = type === "Hedonic" ? 3 : 2;
@@ -194,12 +196,11 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
       });
     }
   };
-
   const renderFormulationDivs = () => {
     return state.product_ids.map((_, index) => (
       <div className="col-sm-12" key={index}>
         <label className="form-label" htmlFor={`formulation_${index}`}>
-          {`Select ${type} Formulation ${index + 1}`}
+          {`Select ${type ==='duoTrio' ? 'Duo Trio' :type} Formulation ${index + 1}`}
           {index < 3 ? <b className="text-danger m-lg-1">*</b> : ''}
         </label>
         <div className="row">
@@ -265,7 +266,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
       <h4 className="d-flex align-items-center">
         <img src={Images.PlusCircleSvg} className="me-3 " alt="" />Add{' '}
         {type === 'duoTrio'
-          ? 'Dual'
+          ? 'Duo Trio'
           : type === 'Hedonic'
           ? 'Hedonic'
           : 'Triangle'}{' '}
@@ -288,6 +289,21 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
             maxLength={50}
             onChange={changeEvent}
             placeholder="Test Name"
+          />
+          <MessageAlertDiv message={errorMessage.name_error} type="error" />
+        </div>
+        <div className="form-outline mb-4 formInput">
+          <label className="form-label" htmlFor="form2Example1">
+             Primary Formulation
+          </label>
+          <input
+            type="text"
+            name="primaryFormulation"
+            value={findPrimaryFormulation?.formulationName}
+            readOnly={true}
+            className={
+              errorMessage.name_error ? 'form-control error' : 'form-control'
+            }
           />
           <MessageAlertDiv message={errorMessage.name_error} type="error" />
         </div>

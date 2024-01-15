@@ -21,7 +21,7 @@ export const DualTrialFormulationLogTable = ({ handleModal, tableData }: DualTri
     return (
         <div className="addTables">
             <div className='test-logs'>
-                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('duoTrio')}>Add Dual Test</button>
+                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('duoTrio')}>Add Duo Trio Test</button>
             </div>
             <div className="table-responsive">
                 <table className="table withoutStrips">

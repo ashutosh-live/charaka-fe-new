@@ -1104,6 +1104,7 @@ export const ProductFormulationLogs = () => {
         config: ADD_DUAL_TRIANGLE_TRIAL_FORMULATION,
         options: {
            type,
+           formulationId:productFormulationId,
            foodCategoryId: (productData && productData.food_category_id) || null,
           submit: async (testData: {name: string; formulationIds: string[]}) => {
             const data ={
