@@ -6,7 +6,7 @@ import EditIngredient from './EditIngredient';
 import ImageCropper from './ImageCropper';
 import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
-import AddProductFormulation from './EditProductFormulation';
+import EditProductFormulation from './EditProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
 import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
@@ -70,7 +70,7 @@ export const EDIT_REPLACEMENT_GROUP = {
 
 export const ADD_PRODUCT_FORMULATION = {
   title: 'Add Product Formulation',
-  component: AddProductFormulation,
+  component: '',
   className: 'addReplacementGroup-container',
 };
 export const ADD_BASE_PRODUCT_FORMULATION = {
@@ -80,7 +80,7 @@ export const ADD_BASE_PRODUCT_FORMULATION = {
 };
 export const EDIT_PRODUCT_FORMULATION = {
   title: 'Edit Product Formulation',
-  component: AddProductFormulation,
+  component: EditProductFormulation,
   className: 'addReplacementGroup-container',
 };
 export const ADD_PRODUCT_SENSORY_TRIAL = {
