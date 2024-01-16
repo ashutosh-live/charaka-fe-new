@@ -32,6 +32,7 @@ import { Button, Tooltip } from '@mui/material';
 import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSelectInterface } from '../Select';
 import { addNotification } from '../../slices/notifications';
 import { FormulationInterface } from '../DialogComponents/AddFormulationStatus';
+import AddProductFormulation, { TotalWeight } from '../DialogComponents/AddProductFormulation';
 
 
 interface ReplacementGroupsProps {
@@ -50,7 +51,7 @@ interface CheckboxState {
 
 export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const dispatch = useAppDispatch();
-   const navigate= useNavigate()
+  const navigate = useNavigate()
   const { productId, encryptedProductId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [filterProductFormulationList, seFilterProductFormulationList] = useState<any>([])
@@ -66,7 +67,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const [kpiResult, setKpiResult] = useState<number | null>(null);
   const [faFaIcon, setFaFaIcon] = useState<boolean>(true)
   const [formulationIcon, setFormulationIcon] = useState<boolean>(true);
-  const [workflowStatus,setWorkFlowStatus]= useState<string>('')
+  const [workflowStatus, setWorkFlowStatus] = useState<string>('')
   const [editFormulation, setEditFormulation] = useState<any>({
     formulationData: {},
     formulationName: '',
@@ -76,14 +77,54 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     productFormuationGroupIds: [],
     loading: false,
   });
+  const [replacementGroupData, setReplacementGroupData] = useState({
+    formulationId: 0,
+    formulationName: '',
+    formulationData: {
+      groupIds: {},
+      additivePlantReplacementIds: {},
+      userProductadditiveIds: {},
+      additiveProductIds: {},
+    },
+  }
+  );
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [activeFilter, setActiveFilter] = useState<boolean>(false)
   const [filters, setFilters] = useState<getProductFormulationFilter>({});
   const [searchValueFilter, setSearchValueFilter] = useState<any>({});
-
+  const [isAddFormulationOpen, setIsAddFormulationOpen] = useState(false);
   const [comparisonFormulation, setComparison] = useState(false);
+  const [groupIdsData, setGroupIdsData] = useState<any>({});
+  const [additivePlantReplacementIds, setAdditivePlantReplacementIds] =
+    useState<any>({});
+  const [nextStep, setNextStep] = useState<boolean>(false);
+  const [userProductadditiveIds, setAdditiveIds] = useState<any>({});
+  const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
+  const [additiveProductIds, setFormulationAdditiveIds] = useState<any>({});
 
+  const [baseProductFormulationIds, setBaseProductFormulationIds] =
+    useState<any>({});
+
+  const [kpiDataProp, setkpiDataProp] = useState<any>({
+    preparedByUserId: 0,
+    conductedByUserId: 0,
+    preparationSteps: '',
+    objective: '',
+    inference: '',
+    approvedByUserId: 0,
+    formulationResult: 0,
+    preparedByUserIdError: '',
+    conductedByUserIdError: '',
+    approvedByUserIdError: '',
+    formulationResultError: '',
+    objectiveError: '',
+    inferenceError: '',
+    kpis: [],
+    kpiVarient: null,
+    kpisError: '',
+  });
+  const [calculate, setTotalWeights] = useState<string | number>('');
   const productTeamLeadId = useAppSelector(
     (state) => state.productTeamMembers.productTeamLeadId
   );
@@ -122,7 +163,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const productTeamMemberList = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
- 
+
   const productKPIList = useAppSelector(
     (state) => state.productKpis.productKpiData
   );
@@ -151,13 +192,13 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const stopLoading = () => {
     setState((prevState) => ({ ...prevState, loading: false }));
   };
-  
-  useEffect(()=>{
-   async function setProductTeamMember(){
-    await (dispatch(getProductTeamMembersByProductId(productId)))
-   }
-   setProductTeamMember()
-  },[])
+
+  useEffect(() => {
+    async function setProductTeamMember() {
+      await (dispatch(getProductTeamMembersByProductId(productId)))
+    }
+    setProductTeamMember()
+  }, [])
 
   useEffect(() => {
     if (productFormulationList) {
@@ -216,31 +257,29 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                 UpdateProductFormulation(
                   productId,
                   editGroup.formulationId,
-                  formulationData,async(response:any)=>{
-                    const { data,status}= response;
-                    if(!!status)
-                    {
+                  formulationData, async (response: any) => {
+                    const { data, status } = response;
+                    if (!!status) {
                       await dispatch(GetProductFormulations(productId));
                     }
                   }
                 )
               )
-              : 
-             dispatch(
-                CreateProductFormulation(productId, formulationData,async(response:any)=>{
-                  const { data,status}= response;
-                  if(!!status)
-                  {
-                  const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
-                  await dispatch(addNotification(
-                    notificationMessages,
-                    [productTeamLeadId]
-                  ));
-                  await dispatch(GetProductFormulations(productId));
-                }
+              :
+              dispatch(
+                CreateProductFormulation(productId, formulationData, async (response: any) => {
+                  const { data, status } = response;
+                  if (!!status) {
+                    const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
+                    await dispatch(addNotification(
+                      notificationMessages,
+                      [productTeamLeadId]
+                    ));
+                    await dispatch(GetProductFormulations(productId));
+                  }
                 })
               )
-          
+
             await dispatch(stopAnimation());
             setEditFormulation({
               formulationData: {},
@@ -331,15 +370,15 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   };
 
   const handleEdit = (formulationData: any) => {
+    setIsAddFormulationOpen(false)
     const clickedGroup = formulationData;
     setEditFormulation(clickedGroup);
     openAddProductFormulationModal(EDIT_PRODUCT_FORMULATION, clickedGroup);
   };
 
   const handleAdd = () => {
-    if((filteredData && filteredData.length >0) || ( productAdditivePicklist && productAdditivePicklist.length>0) || (replacementGroupList && replacementGroupList.length>0) || filterAdditives>0 || (filterBaseFormultion && filterBaseFormultion.length>0)||
-    (filterAdditives && filterAdditives.length >0))
-     {
+    if ((filteredData && filteredData.length > 0) || (productAdditivePicklist && productAdditivePicklist.length > 0) || (replacementGroupList && replacementGroupList.length > 0) || filterAdditives > 0 || (filterBaseFormultion && filterBaseFormultion.length > 0) ||
+      (filterAdditives && filterAdditives.length > 0)) {
       const clickedGroup = {
         formulationData: {},
         formulationName: '',
@@ -347,14 +386,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
       };
       setEditFormulation(clickedGroup);
       openAddProductFormulationModal(ADD_PRODUCT_FORMULATION, clickedGroup);
-     }else{
+    } else {
       dispatch(
         pushAlertMessage({
           type: 'error',
           message: 'Please add any one from Base Formulation /Replacement Groups / Replacements / Non-Replaced Ingredients',
         })
       );
-     }
+    }
   };
   const handleBaseProductFormulation = () => {
     const clickedGroup = {
@@ -408,9 +447,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     );
   };
 
-  const handleDraft = (user_id: number | undefined,productTeamLeadId:number,grp:FormulationInterface) => {
-    
-     const { formulationId ,createdBy,worksFlowStatus} = grp
+  const handleDraft = (user_id: number | undefined, productTeamLeadId: number, grp: FormulationInterface) => {
+
+    const { formulationId, createdBy, worksFlowStatus } = grp
     let disableButton = false;
     if (!findTeamLeadStatus) {
       if (
@@ -422,13 +461,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         disableButton = true;
       }
     }
-    if(findTeamLeadStatus)
-     {
-      if(userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
-      {
+    if (findTeamLeadStatus) {
+      if (userId !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected') {
         disableButton = true;
       }
-     }
+    }
     if (disableButton || worksFlowStatus === 'trial_complete') {
       return;
     }
@@ -445,34 +482,32 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           user_id,
           worksFlowStatus,
           formulationCreatedBy: createdBy,
-          formulationData:grp,
+          formulationData: grp,
           submit: async (data: formulationWorkflowStatusInterface) => {
             try {
-             await dispatch(startAnimation());
+              await dispatch(startAnimation());
               await dispatch(formulationWorkflowStatus(productId, formulationId, data, async (response: any) => {
-                 const {status, data }= response
+                const { status, data } = response
                 if (!!status) {
-                    dispatch(closeDialog());
-                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status ==='trial_complete' ? 'Trial Completed': data.workflow_status;
+                  dispatch(closeDialog());
+                  const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status === 'trial_complete' ? 'Trial Completed' : data.workflow_status;
                   const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
-  
+
                   if (data.workflow_status === 'Rejected') {
                     await dispatch(addNotification(notificationMessage, [createdBy]));
                   } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
                     await dispatch(addNotification(notificationMessage, findTeamMemberIds));
-                  } else if (data.workflow_status === 'documentation_complete' ) {
+                  } else if (data.workflow_status === 'documentation_complete') {
                     await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
-                  }else if(data.workflow_status ==='Draft')
-                  {
+                  } else if (data.workflow_status === 'Draft') {
                     await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
                   }
-                
+
                   await dispatch(GetProductFormulations(productId));
                   await dispatch(stopAnimation());
                 }
-                if(!status)
-                {
-                   dispatch(closeDialog());
+                if (!status) {
+                  dispatch(closeDialog());
                   await dispatch(stopAnimation());
                 }
               }))
@@ -604,9 +639,74 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
   }
   const disableDatePickerAfterToday = new Date().toISOString().split('T')[0];
 
-  const handleCompare =()=>{
- 
-    navigate(`/comparedFormulation`,{ state: {productId:productId, formulation :state.productFormuationGroupIds} })
+  const handleCompare = () => {
+
+    navigate(`/comparedFormulation`, { state: { productId: productId, formulation: state.productFormuationGroupIds } })
+  }
+
+  const handleFormulationClear = () => {
+    setGroupIdsData({});
+    setAdditivePlantReplacementIds({});
+    setAdditiveIds({});
+    setFormulationAdditiveIds({});
+    setBaseProductFormulationIds({});
+    // setNextStep(false)
+    setkpiDataProp({
+      preparedByUserId: 0,
+      conductedByUserId: 0,
+      preparationSteps: '',
+      objective: '',
+      inference: '',
+      approvedByUserId: 0,
+      formulationResult: 0,
+      preparedByUserIdError: '',
+      conductedByUserIdError: '',
+      approvedByUserIdError: '',
+      formulationResultError: '',
+      objectiveError: '',
+      inferenceError: '',
+      kpis: [],
+      kpiVarient: null,
+      kpisError: '',
+    })
+    setTotalWeights('');
+    setTotalWeight([])
+    setNextStep(false)
+    setReplacementGroupData({
+      formulationId: 0,
+      formulationName: '',
+      formulationData: {
+        groupIds: {},
+        additivePlantReplacementIds: {},
+        userProductadditiveIds: {},
+        additiveProductIds: {},
+      },
+    })
+    // setIsAddFormulationOpen(false)
+  }
+  const handleAddFormulationClick = () => {
+    setIsAddFormulationOpen(!isAddFormulationOpen);
+    handleFormulationClear()
+  };
+  const handleCreateFormulation = async (formulationData: any) => {
+    await dispatch(startAnimation())
+    await dispatch(
+      CreateProductFormulation(productId, formulationData, async (response: any) => {
+        const { data, status } = response;
+        if (!!status) {
+          const notificationMessages = `New Formulation <a href='productFormulationLog/${productId}/${data.formulationId}'>${Camelize(data.formulationName)}</a> has been created under <a href='/productDetail/${productId}'>${Camelize(data.productName)}</a> Product.`
+          await dispatch(addNotification(
+            notificationMessages,
+            [productTeamLeadId]
+          ));
+          handleFormulationClear()
+          setIsAddFormulationOpen(false)
+        }
+      })
+    )
+
+    await dispatch(GetProductFormulations(productId));
+    await dispatch(stopAnimation())
   }
 
   return (
@@ -618,15 +718,15 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
             <div className="compare-formulation">
-            {
-                state.productFormuationGroupIds?.length >1?
-                 <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button'  onClick={handleCompare}
-                   >compare formulations
-                    </button>
+              {
+                state.productFormuationGroupIds?.length > 1 ?
+                  <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCompare}
+                  >compare formulations
+                  </button>
                   :
-                  <button className={`btn inactive comparebutton`} type='button' 
-                  disabled={state.productFormuationGroupIds?.length ==1}>compare formulations
-                   </button>
+                  <button className={`btn inactive comparebutton`} type='button'
+                    disabled={state.productFormuationGroupIds?.length == 1}>compare formulations
+                  </button>
               }
             </div>
             <button
@@ -665,7 +765,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               )}
               Add Duplicate Formulation
             </button>
-              <Link
+            {/* <Link
             className="addADDItive cursor-pointer"
             to={''}
             onClick={handleAdd}
@@ -678,7 +778,20 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               onClick={handleAdd}
             />
             Add Formulation
-          </Link>
+          </Link> */}
+
+
+            <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
+
+              <img
+                className="me-2"
+                src={Images.PlusGreenSvg}
+                alt={Images.PlusGreenSvg}
+                aria-hidden={true}
+                onClick={handleAddFormulationClick}
+              /> Add Formulation
+            </button>
+
           </div>
           <div className={`date-picker-tags filterDropdown ${activeFilter ? 'active' : ''}`} >
             <div className='row'>
@@ -755,7 +868,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                     />
                   </div> : ''
               }
-               <div className='col-sm-3'>
+              <div className='col-sm-3'>
                 <label>Status
                 </label>
                 <Select
@@ -797,6 +910,42 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           </div>
 
         </div>
+        <AddProductFormulation
+          isAddFormulationOpen={isAddFormulationOpen}
+          setIsAddFormulationOpen={setIsAddFormulationOpen}
+          filteredData={filteredData}
+          productId={productId}
+          productAdditivePicklist={productAdditivePicklist}
+          productAdditve={filterAdditives}
+          replacementGroupList={replacementGroupList}
+          productTeamMemberList={productTeamMemberList}
+          productKPIList={productKPIList}
+          filterBaseFormultion={filterBaseFormultion}
+          filterPlantBasedIngredients={filterPlantBasedIngredients}
+          setEditFormulation={setEditFormulation}
+          setGroupIdsData={setGroupIdsData}
+          groupIdsData={groupIdsData}
+          setAdditiveIds={setAdditiveIds}
+          userProductadditiveIds={userProductadditiveIds}
+          setFormulationAdditiveIds={setFormulationAdditiveIds}
+          additiveProductIds={additiveProductIds}
+          setBaseProductFormulationIds={setBaseProductFormulationIds}
+          baseProductFormulationIds={baseProductFormulationIds}
+          additivePlantReplacementIds={additivePlantReplacementIds}
+          setAdditivePlantReplacementIds={setAdditivePlantReplacementIds}
+          kpiDataProp={kpiDataProp}
+          setkpiDataProp={setkpiDataProp}
+          handleCreateFormulation={handleCreateFormulation}
+          nextStep={nextStep}
+          setNextStep={setNextStep}
+          calculate={calculate}
+          setTotalWeights={setTotalWeights}
+          totalWeight={totalWeight}
+          setTotalWeight={setTotalWeight}
+          replacementGroupData={replacementGroupData}
+          setReplacementGroupData={setReplacementGroupData}
+          isEdit={false}
+        />
         <div className="table-responsive productFormulationRows">
           {state.loading ? (
             <Loader loading={state.loading} />
@@ -876,7 +1025,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                       <label
                                         className="form-check-label"
                                         htmlFor="productReplacements"
-                                        onClick={() => handleDraft( userId,productTeamLeadId,grp)}
+                                        onClick={() => handleDraft(userId, productTeamLeadId, grp)}
                                       >
                                         <span className="productGroupOne">
                                           {grp?.formulationName}
@@ -888,7 +1037,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                               </Tooltip>
                               {grp?.objective && grp?.objective?.length ? (<>
                                 <Tooltip title={grp?.objective}>
-                                  <td scope="col" onClick={() => handleDraft( userId,productTeamLeadId,grp)}  >
+                                  <td scope="col" onClick={() => handleDraft(userId, productTeamLeadId, grp)}  >
                                     <span className="objective cursor-pointer">
                                       {grp?.objective}
                                     </span>
@@ -901,7 +1050,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
                                   </div>
                                 </td>
                               </>)}
-                              <td onClick={() => handleDraft( userId,productTeamLeadId,grp)}>
+                              <td onClick={() => handleDraft(userId, productTeamLeadId, grp)}>
                                 <button
                                   className={`${grp?.worksFlowStatus === 'Approved'
                                     || grp?.worksFlowStatus === 'documentation_complete' ||
@@ -915,7 +1064,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
                               </td>
 
-                              <td className="tableWorkflow" onClick={() => handleDraft( userId,productTeamLeadId,grp)} >
+                              <td className="tableWorkflow" onClick={() => handleDraft(userId, productTeamLeadId, grp)} >
                                 {new Date(grp.createAt).toISOString().substring(0, 10)}
                               </td>
                               <td className="text-end tableWorkflow">
