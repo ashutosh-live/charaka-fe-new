@@ -12,26 +12,26 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
         const userId = item?.sensory_evaluation_kpi_user_id;
         if (!userIdMap[userId]) {
             userIdMap[userId] = {
-                name: item.first_name,
+                name: item?.first_name || '',
                 data: [],
                 kpi: []
             };
 
         }
-        userIdMap[userId].data.push(Number(item?.sensory_evaluation_kpi_value));
-        userIdMap[userId].kpi.push(item?.sensory_evaluation_kpi);
+        userIdMap[userId]?.data?.push(Number(item?.sensory_evaluation_kpi_value));
+        userIdMap[userId]?.kpi?.push(item?.sensory_evaluation_kpi);
     }
 
     for (const userId in userIdMap) {
         const kpiObj = userIdMap[userId].kpi;
-        for (let index = 0; index < commonKPIs.length; index++) {
-            const findIndex = kpiObj.findIndex((obj1: any) => {
+        for (let index = 0; index < commonKPIs?.length; index++) {
+            const findIndex = kpiObj?.findIndex((obj1: any) => {
                 return obj1 === commonKPIs[index]
             });
 
             if (findIndex == -1) {
 
-                userIdMap[userId].data.splice(index, 0, 0);
+                userIdMap[userId]?.data?.splice(index, 0, 0);
             }
 
         }
@@ -95,7 +95,7 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
             offsetX: 0,
             offsetY: 0,
             rotate: 0,
-            formatter: (value) => { return val },
+            formatter: (value) => { return value },
         }
 
 
@@ -104,7 +104,7 @@ const ApexChart = (props: { productFormulationTrialList: Array<any> }) => {
     return (
         <>
             <div id="chart">
-                <ReactApexChart options={options} series={data} type="radar" height={350} />
+                <ReactApexChart options={options} series={data} type="radar"  width={"100%"} height={350} />
             </div>
         </>
     );
