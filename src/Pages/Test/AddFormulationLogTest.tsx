@@ -32,6 +32,7 @@ interface IFormDataState {
   observationError: string;
   commentError: string;
   sampleError: string;
+  feedback_type:string;
 }
 
 const AddFormulationLogTest = () => {
@@ -55,7 +56,8 @@ const AddFormulationLogTest = () => {
     selectedSampleError: '',
     observationError: '',
     commentError: '',
-    sampleError: ''
+    sampleError: '',
+    feedback_type:''
   });
 
   const formulationTestData = useAppSelector(
@@ -154,7 +156,12 @@ const AddFormulationLogTest = () => {
   
     return totalFormulations * totalSensoryEvaluations === totalSensoryKpiValues;
   };
-  
+  const handleFeedbackTypeChange = (value: string) => {
+    setFormData({
+      ...formData,
+      feedback_type: value,
+    });
+  };
 
   const validate = () => {
     let error = false;
@@ -214,7 +221,7 @@ const AddFormulationLogTest = () => {
   const handleSubmit = async (event: any) => {
     event.preventDefault();
     if (validate()) {
-      const { comment, email, userName, observation, selectedSample, sensoryKpiValue } = formData;
+      const { comment, email, userName, observation, selectedSample, sensoryKpiValue,feedback_type } = formData;
   
       const dispatchPayload: any = {
         comment,
@@ -222,6 +229,7 @@ const AddFormulationLogTest = () => {
         user_name: userName,
         observation,
         selectedSample,
+        feedback_type
       };
   
       if (formulationTestData?.type === "Hedonic") {
@@ -353,7 +361,7 @@ const AddFormulationLogTest = () => {
                 <>
                   Instructions:
                   <ul>
-                    <li>1.Rinse your mouth with water before beginningRinse your mouth with water before beginning</li>
+                    <li>1.Rinse your mouth with water before beginning</li>
                     <li> 2. Taste the samples from left to right</li>
                     <li>3. Two of these are same and one is different, identify the odd sample</li>
                     <li>4. Rinse your mouth with water between each sample</li>
@@ -413,20 +421,30 @@ const AddFormulationLogTest = () => {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                      {`Which Sample is similar to the ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
+                      {`which is odd sample?`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
-                      {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
+                    {formulationTestData?.primaryProductFormulation && Object.keys(formulationTestData?.primaryProductFormulation).length >0  ? [formulationTestData?.primaryProductFormulation].map((val, index) => {
                         return (
                           <div className="form-check me-3" key={index}>
                             <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
                             <label className="form-check-label">
-                              {Camelize(val.formulation_name || '')}
+                              P 
                             </label>
                           </div>
                         )
-                      }) : 'No Formulations'}
+                      }) : ''}
+                      {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations.map((val, index) => (
+                        val.formulation_id !== formulationTestData.primaryProductFormulation.formulation_id ?(
+                          <div className="form-check me-3" key={index}>
+                            <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
+                            <label className="form-check-label">
+                              {String.fromCharCode(81 + index)}
+                            </label>
+                          </div>
+                        ) :''
+                      )) : 'No Formulations'}
                     </div>
                     {
                       formData.sampleError &&
@@ -437,19 +455,29 @@ const AddFormulationLogTest = () => {
                       />
                     }
                   </div> :
-                  formulationTestData?.type === 'Trianle' ?
+                  formulationTestData?.type === 'Triangle' ?
                     <div className={`form-outline formInput col-sm-12 mb-4`}>
                       <label className="form-label" htmlFor="form2Example1">
-                        {`Which is the odd Sample ${Camelize(formulationTestData?.primaryProductFormulation?.formulation_name || '')}?`}
+                        {`Which is the odd Sample?`}
                         <b className="text-danger m-lg-1">*</b>
                       </label>
                       <div className="formulationName d-flex">
+                      {formulationTestData?.primaryProductFormulation && Object.keys(formulationTestData?.primaryProductFormulation).length >0  ? [formulationTestData?.primaryProductFormulation].map((val, index) => {
+                        return (
+                          <div className="form-check me-3" key={index}>
+                            <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
+                            <label className="form-check-label">
+                              P
+                            </label>
+                          </div>
+                        )
+                      }) : ''}
                         {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations?.map((val, index) => {
                           return (
                             <div className="form-check me-3" key={index}>
                               <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
                               <label className="form-check-label">
-                                {Camelize(val.formulation_name || '')}
+                              {String.fromCharCode(81 + index)}
                               </label>
                             </div>
                           )
@@ -475,6 +503,7 @@ const AddFormulationLogTest = () => {
                         </div>}
                     </div>
               }
+              
               {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
@@ -503,7 +532,7 @@ const AddFormulationLogTest = () => {
                       />
                     }
                   </div> :
-                  formulationTestData?.type === 'Trianle' ?
+                  formulationTestData?.type === 'Triangle' ?
                     <div className={`form-outline formInput col-sm-12 mb-4`}>
                       <label className="form-label" htmlFor="form2Example1">
                         Why is that sample odd according to you?<br /><span className='small'>(Can evaluate parameter like appearance ,texture,taste etc)
@@ -540,8 +569,11 @@ const AddFormulationLogTest = () => {
                           <thead>
                             <tr style={{ backgroundColor: '#F4F5F7' }}>
                               <th ></th>
-                              {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations.map((formulation) => (
-                                <th style={{minWidth: "150px"}} key={formulation?.formulation_id}>{formulation?.formulation_name}</th>
+                              {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations.map((formulation,index) => (
+                                formulation.formulation_id === formulationTestData.primaryProductFormulation.formulation_id ?(
+                                  <th style={{minWidth: "150px"}} key={formulation?.formulation_id}>A</th>
+                                ):
+                                <th style={{minWidth: "150px"}} key={formulation?.formulation_id}>{String.fromCharCode(66 + index)}</th>
                               )) : ''}
                             </tr>
                           </thead>
@@ -596,6 +628,36 @@ const AddFormulationLogTest = () => {
                       </div>
                     </div>
               }
+              <div className={`form-outline formInput col-sm-12 mb-4`}>
+                <label className="form-label" htmlFor="form2Example1">
+                  {`Is the odd sample better or worse than the rest of the samples?`}
+                </label>
+                <div className="formulationName d-flex">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="feedbackRadio"
+                    id="feedbackRadioGood"
+                    value="good"
+                    checked={formData.feedback_type === 'good'}
+                    onChange={() => handleFeedbackTypeChange('good')}
+                    style={{ marginLeft: '2px' }}
+                  />
+                  <label htmlFor="feedbackRadioGood" style={{ marginLeft: '4px' }} >Better</label>
+
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="feedbackRadio"
+                    id="feedbackRadioBad"
+                    value="bad"
+                    checked={formData.feedback_type === 'bad'}
+                    onChange={() => handleFeedbackTypeChange('bad')}
+                    style={{ marginLeft: '8px' }}
+                  />
+                  <label htmlFor="feedbackRadioBad" style={{ marginLeft: '3px' }} >Worse</label>
+                </div>
+              </div> 
 
               <div className={`form-outline formInput col-sm-12`}>
                 <label className="form-label" htmlFor="form2Example1">
