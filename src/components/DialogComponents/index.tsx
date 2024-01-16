@@ -6,7 +6,7 @@ import EditIngredient from './EditIngredient';
 import ImageCropper from './ImageCropper';
 import ChatPopUp from './ChatPopUp';
 import AddReplacementGroup from './AddReplacementGroup';
-import AddProductFormulation from './AddProductFormulation';
+import AddProductFormulation from './EditProductFormulation';
 import AddFeedbackModel from './AddFeedbackModel';
 import AddFormulationStatus from './AddFormulationStatus'
 import { SensoryForm } from '../Product/SensoryForm';
