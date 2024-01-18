@@ -11,7 +11,7 @@ export const TriangleTrialFormulationLogTable = ({ handleModal, tableData }: Tri
     return (
         <div className="addTables">
             <div className='test-logs'>
-                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Trianle')}>Add Triangle Test</button>
+                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Triangle')}>Add Triangle Test</button>
             </div>
             <div className="table-responsive">
                 <table className="table withoutStrips">
@@ -27,10 +27,10 @@ export const TriangleTrialFormulationLogTable = ({ handleModal, tableData }: Tri
 
                     <tbody>
                         {tableData &&
-                            tableData.filter(val => val.type === "Trianle").length > 0 ? (
+                            tableData.filter(val => val.type === "Triangle").length > 0 ? (
                             <>
                                 {
-                                    tableData.filter(val => val.type === "Trianle").map((val: TrialFormulationLogTestTableData, index: number) => {
+                                    tableData.filter(val => val.type === "Triangle").map((val: TrialFormulationLogTestTableData, index: number) => {
                                         return (
                                             <tr key={index}>
 

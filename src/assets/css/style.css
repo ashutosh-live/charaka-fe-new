@@ -7358,6 +7358,20 @@ table.withoutStripsSensory {
   display: flex;
   font-weight: 700;
   align-items: center;
+  padding: 12px 10px;
+}
+.wk-button button img {
+    padding: 2px;
+    border-radius: 50%;
+}
+.wk-button button.active {
+  background-color: #5e8e22;
+  color: #fff;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+.wk-button button.active img {
+  background-color: #fff;
 }
 .date-picker-tags {
   display: none;
@@ -7369,7 +7383,7 @@ table.withoutStripsSensory {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 0;
   row-gap: 20px;
 }
 button.filter-icon {
@@ -7381,7 +7395,9 @@ button.filter-icon {
 .date-picker-tags.active {
   display: flex;
 }
-
+.productFormulationRows {
+  margin-top: 20px;
+}
 .detail-approved-workflow{
   height: 35px;
   border-radius: 8px;
@@ -8183,6 +8199,7 @@ label {
 
 button.btn.inactive.comparebutton {
   color: rgba(16, 16, 16, 0.3);
+  padding: 12px 10px;
 }
 .compareButton{
   width: 100%;
@@ -8314,6 +8331,20 @@ border-radius: 5px 5px 0px 0px;
   text-align: right;
     margin-bottom: 20px;
 }
+
+.add--formulation-accordion.accordion-item {
+  border: none;
+}
+.add--formulation-accordion.accordion-item .accordion-body {
+ border: solid 1px #ddd;
+ margin-bottom: 20px;
+ overflow-y: auto;
+ max-height: 400px;
+}
+.add--formulation-accordion.accordion-item .accordion-collapse.show .accordion-body {
+  border-top: solid 2px #5e8e22;
+}
+
 
 @media screen and (max-width: 768px) {
   .inner-section #v-pills-tab.nav{

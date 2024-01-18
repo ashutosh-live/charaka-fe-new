@@ -1104,6 +1104,7 @@ export const ProductFormulationLogs = () => {
         config: ADD_DUAL_TRIANGLE_TRIAL_FORMULATION,
         options: {
            type,
+           formulationId:productFormulationId,
            foodCategoryId: (productData && productData.food_category_id) || null,
           submit: async (testData: {name: string; formulationIds: string[]}) => {
             const data ={
@@ -1233,7 +1234,15 @@ export const ProductFormulationLogs = () => {
           }
         })
     }
-    const data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData, ...baseFormulationData];
+    let data = [...Array.prototype.concat.apply([], data1), ...data2, ...additiveData, ...baseFormulationData];
+      data?.sort((a, b) => {
+      const typeComparison = b?.measurement_type.localeCompare(a?.measurement_type);
+      if (typeComparison === 0) {
+          return parseFloat(b?.weight) - parseFloat(a?.weight);
+      }
+       return typeComparison;
+      });
+  
     const totalWeight = data.reduce((total, item) => {
       if (item.measurement_type === "weight" && item.weight) {
         return total + parseFloat(item.weight);
