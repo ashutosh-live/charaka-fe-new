@@ -2,7 +2,7 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import * as Images from '../assets/images';
 import { convertError } from '../utils';
-import { CharakaSettingsPayload, PlantImageInterface, SearchReplacementListInterface } from '../slices';
+import { CharakaSettingsPayload, ITestResults, PlantImageInterface, SearchReplacementListInterface } from '../slices';
 import imageCompression from 'browser-image-compression';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
@@ -320,7 +320,7 @@ interface ReplacementDataInterface {
   additives_plant_replacement_id: number;
   user_product_additive_replacement_id: number;
   replacement_log_id: null | number;
-  additive_name: string;
+  additive_name?: string;
   extractionSample?:LabSampleInfo[] | null
 }
 
@@ -565,4 +565,38 @@ export const fetchProjectSettings = (arr: CharakaSettingsPayload[]) => {
   } else {
     return false;
   }
+};
+
+export const calculateChartPercentage = (data: ITestResults[]): number[] => {
+  const totalCount = data.length;
+
+  // Count occurrences of each selected_formulation_id
+  const countByFormulation: Record<number, number> = data.reduce(
+    (acc: Record<number, number>, feedback: ITestResults) => {
+      const { selected_formulation_id } = feedback;
+      acc[selected_formulation_id] = (acc[selected_formulation_id] || 0) + 1;
+      return acc;
+    },
+    {}
+  );
+
+  // Calculate percentage for each selected_formulation_id
+  // const percentages = Object.entries(countByFormulation).reduce((acc, [formulationId, count]) => {
+  //   const percentage = (count / totalCount) * 100;
+  //   acc[formulationId] = percentage.toFixed(2) + '%';
+  //   return acc;
+  // }, {});
+
+  // Calculate percentage for each selected_formulation_id
+  const percentages = Object.values(countByFormulation).map(
+    (count) => parseFloat(((count / totalCount) * 100).toFixed(2))
+  );
+
+  return percentages;
+};
+
+export const calculateMinimumCorrectJudgment = (n: number): number => {
+  const z = 1.96;
+  const result = (0.4717) * z * Math.sqrt(n) + ((2 * n + 3) / 6);
+  return Number(result.toFixed(2));
 };
