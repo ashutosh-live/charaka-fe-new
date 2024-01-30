@@ -20,8 +20,11 @@ export interface HedonicFormulationLogTestTableProps {
 export const HedonicFormulationLogTestTable = ({ handleModal, tableData }: HedonicFormulationLogTestTableProps) => {
     return (
         <div className="addTables">
-            <div className='test-logs'>
-                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Hedonic')}>Add Hedonic Test</button>
+            <div className="d-flex flex-wrap align-items-center justify-content-between">
+                <h4 className="">Hedonic Test</h4>
+                <div className='test-logs'>
+                    <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Hedonic')}>Add New</button>
+                </div>
             </div>
             <div className="table-responsive">
                 <table className="table withoutStrips">

@@ -7175,6 +7175,10 @@ label.disabled {
   white-space: nowrap;
   display: inline-block;
 }
+.compareObjInfText{
+  max-width: 200px;
+  white-space: break-spaces;
+}
 .productGroup-new {
   max-width: 550px;
   overflow: hidden;
@@ -8343,6 +8347,14 @@ border-radius: 5px 5px 0px 0px;
 }
 .add--formulation-accordion.accordion-item .accordion-collapse.show .accordion-body {
   border-top: solid 2px #5e8e22;
+}
+.fs-15 p,.fs-15 li {
+font-size: 16px;
+}
+.fs-15 ul{
+  margin-bottom: 20px;
+  list-style: disc;
+  padding-left: 15px;
 }
 
 

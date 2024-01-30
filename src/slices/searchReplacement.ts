@@ -110,37 +110,37 @@ export interface PlantReplacementInterface {
 }
 
 export interface SearchedPlantPreparationInterface {
-  id:                             number;
-  plant_id:                       number;
-  plant_part_id:                  number;
-  form_id:                        number;
-  plant:                          Plant;
-  plantParts:                     PlantFormsClass;
-  plantForms:                     PlantFormsClass;
+  id: number;
+  plant_id: number;
+  plant_part_id: number;
+  form_id: number;
+  plant: Plant;
+  plantParts: PlantFormsClass;
+  plantForms: PlantFormsClass;
   plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
 }
 
 export interface Plant {
-  id:          number;
-  name:        string;
-  status:      number;
+  id: number;
+  name: string;
+  status: number;
   plantImages: PlantImage[];
-  plantsFunctionalities1 : PlantFunctionalityInterface[];
+  plantsFunctionalities1: PlantFunctionalityInterface[];
 }
 
 export interface PlantImage {
-  id:         number;
-  plant_id:   number;
-  file_name:  string;
-  file_path:  string;
-  default:    number;
-  status:     number;
+  id: number;
+  plant_id: number;
+  file_name: string;
+  file_path: string;
+  default: number;
+  status: number;
   created_at: Date;
   updated_at: Date;
 }
 
 export interface PlantFormsClass {
-  id:   number;
+  id: number;
   name: string;
 }
 
@@ -318,8 +318,8 @@ export interface PlantOrganolepticSensoryPropertyInterface {
   color_appearance: string;
 }
 export interface AddDualTrianglTest {
-  Name:string,
-  Type:string
+  Name: string,
+  Type: string
 }
 
 export interface PlantFunctionalityInterface {
@@ -491,12 +491,12 @@ interface SearchedPlantPreparationsPayloadAction {
   rows: SearchedPlantPreparationInterface[];
   count: number;
 }
-export interface ProductFormulationAcitvityLog{
-  id:number,
-  formulationId:number,
-  newStatus:string,
-  oldStatus:string,
-  statusUpdatedBy:string
+export interface ProductFormulationAcitvityLog {
+  id: number,
+  formulationId: number,
+  newStatus: string,
+  oldStatus: string,
+  statusUpdatedBy: string
 }
 export interface AddFormulationLogDualTriangleTest {
   id: number,
@@ -517,7 +517,7 @@ export interface IPrimaryProductFormulation {
   product_id: number;
 }
 
-export interface IAllFormulations{
+export interface IAllFormulations {
   formulation_id: number;
   formulation_name: string;
 }
@@ -529,22 +529,66 @@ export interface IAllSensoryEvaluations {
   sensory_evaluation_kpi_name: string;
 }
 export interface IformulationTestData {
-all_formulation_ids: string;
-created_at: string;
-created_by: number;
-id: number;
-name: string;
-primary_formulation_id: number;
-type: string;
-updated_at: string;
-updated_by: number;
-url: string;
-primaryProductFormulation: IPrimaryProductFormulation;
-allFormulations: IAllFormulations[];
-allSensoryEvaluations: IAllSensoryEvaluations[];
+  all_formulation_ids: string;
+  created_at: string;
+  created_by: number;
+  id: number;
+  name: string;
+  primary_formulation_id: number;
+  type: string;
+  updated_at: string;
+  updated_by: number;
+  url: string;
+  primaryProductFormulation: IPrimaryProductFormulation;
+  allFormulations: IAllFormulations[];
+  allSensoryEvaluations: IAllSensoryEvaluations[];
 }
 
-export interface SecondProductFormulationInterface{
+export interface IformulationData {
+  formulation_id: number;
+  formulation_name: string;
+  product_id: number;
+  product_name: string;
+}
+
+export interface ITestResults {
+  id: number;
+  user_product_formulation_test_id: number;
+  selected_formulation_id: number;
+  feedback_type: string;
+}
+
+export interface IFormulationTestReportData extends IformulationTestData {
+  allPanelists: number;
+  testResults: ITestResults[];
+  formulations: IformulationData[];
+  total_formulations: string[];
+  results: Record<string, number>;
+  observation: string;
+}
+
+export interface IFormulationsResultData {
+  formulationId: string | number;
+  count: number;
+}
+
+export interface IResultData {
+  totalCount: number;
+  totalGood: number;
+  totalBad: number;
+  formulations: IFormulationsResultData[];
+}
+export interface IFormulationTriangleTestReportData extends IformulationTestData {
+  allPanelists: number;
+  testResults: ITestResults[];
+  formulations: IformulationData[];
+  total_formulations: string[];
+  results: IResultData;
+}
+
+
+
+export interface SecondProductFormulationInterface {
   productId: number | null;
   formulations: any
 }
@@ -566,12 +610,14 @@ interface searchReplacementStateInterface {
     formulationDataForProduct: any,
     kpis: []
   },
-  comparedFormulationList:any,
-  searchedPlantPreparationData : SearchedPlantPreparationsPayloadAction;
-  productFormulationActivityLogs:ProductFormulationAcitvityLog[]
-  dualTriangleTest:AddFormulationLogDualTriangleTest[],
+  comparedFormulationList: any,
+  searchedPlantPreparationData: SearchedPlantPreparationsPayloadAction;
+  productFormulationActivityLogs: ProductFormulationAcitvityLog[]
+  dualTriangleTest: AddFormulationLogDualTriangleTest[],
   formulationTestData: IformulationTestData,
-  formulationTestInputList:any
+  formulationTestInputList: any,
+  formulationDuoTrioTestReportData: IFormulationTestReportData | null,
+  formulationTriangleTestReportData: IFormulationTriangleTestReportData | null,
 }
 export interface formulationWorkflowStatusInterface {
   workflowStatus: string;
@@ -586,7 +632,7 @@ export interface getProductFormulationFilter {
   formulation_name?: string;
   kpiName?: string;
   kpiResult?: number;
-  workflow_status?:string;
+  workflow_status?: string;
   sortOrder?: string;
   sortKey?: string
 }
@@ -615,15 +661,17 @@ const initialState: searchReplacementStateInterface = {
     formulationDataForProduct: null,
     kpis: []
   },
-  comparedFormulationList:[],
+  comparedFormulationList: [],
   searchedPlantPreparationData: {
     rows: [],
     count: 0,
   },
-  productFormulationActivityLogs:[],
-  dualTriangleTest:[],
-  formulationTestData:null,
-  formulationTestInputList:null
+  productFormulationActivityLogs: [],
+  dualTriangleTest: [],
+  formulationTestData: null,
+  formulationDuoTrioTestReportData: null,
+  formulationTriangleTestReportData: null,
+  formulationTestInputList: null
 };
 
 export interface ProductFormulationData {
@@ -642,21 +690,21 @@ export const searchReplacementSlice = createSlice({
       state.productFormulationList = action.payload || [];
     },
     setSecondProductFormulationList: (state, action: PayloadAction<ProductFormulationData>) => {
-        const { productId, formulations } = action.payload;
-        const existingProductIndex = state.secondProductFormulationList.findIndex(
-          (data) => data?.productId === productId
-        );
-  
-        if (existingProductIndex !== -1) {
-          // If the product data already exists, update it
-          state.secondProductFormulationList[existingProductIndex].formulations = formulations;
-        } else {
-          // If the product data doesn't exist, add a new entry
-          state.secondProductFormulationList.push({
-            productId,
-            formulations,
-          });
-        }
+      const { productId, formulations } = action.payload;
+      const existingProductIndex = state.secondProductFormulationList.findIndex(
+        (data) => data?.productId === productId
+      );
+
+      if (existingProductIndex !== -1) {
+        // If the product data already exists, update it
+        state.secondProductFormulationList[existingProductIndex].formulations = formulations;
+      } else {
+        // If the product data doesn't exist, add a new entry
+        state.secondProductFormulationList.push({
+          productId,
+          formulations,
+        });
+      }
     },
     setProductAdditivePicklist: (state, action: PayloadAction<any>) => {
       state.productAdditivePicklist = action.payload || [];
@@ -764,16 +812,22 @@ export const searchReplacementSlice = createSlice({
         rows: action.payload.rows || [],
       };
     },
-    setProductFormulationActivityLogsData:(state,action:PayloadAction<ProductFormulationAcitvityLog[]>)=>{
+    setProductFormulationActivityLogsData: (state, action: PayloadAction<ProductFormulationAcitvityLog[]>) => {
       state.productFormulationActivityLogs = action.payload
     },
-    setDualTriangleFromulationTest:(state,action:PayloadAction<any[]>)=>{
+    setDualTriangleFromulationTest: (state, action: PayloadAction<any[]>) => {
       state.dualTriangleTest = action.payload
     },
-    setFormulationFormTestData:(state,action:PayloadAction<any>)=>{
+    setFormulationFormTestData: (state, action: PayloadAction<any>) => {
       state.formulationTestData = action.payload
     },
-    setFormulationDualTestInputList:(state,action:PayloadAction<any>)=>{
+    setFormulationFormDuoTrioTestReportData: (state, action: PayloadAction<IFormulationTestReportData>) => {
+      state.formulationDuoTrioTestReportData = action.payload
+    },
+    setFormulationFormTriangleTestReportData: (state, action: PayloadAction<IFormulationTriangleTestReportData>) => {
+      state.formulationTriangleTestReportData = action.payload
+    },
+    setFormulationDualTestInputList: (state, action: PayloadAction<any>) => {
       state.formulationTestInputList = action.payload
     }
   },
@@ -867,7 +921,9 @@ export const {
   setComparedFormulationList,
   setDualTriangleFromulationTest,
   setFormulationFormTestData,
-  setFormulationDualTestInputList
+  setFormulationDualTestInputList,
+  setFormulationFormDuoTrioTestReportData,
+  setFormulationFormTriangleTestReportData,
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1190,7 +1246,7 @@ export const GetProductFormulations =
     }
   };
 
-  export const GetSecondProductFormulations =
+export const GetSecondProductFormulations =
   (productId: number, filters?: getProductFormulationFilter, callback?: Function) => async (dispatch: AppDispatch) => {
     const response: any = await SearchReplacementService.GetProductFormulations(
       productId,
@@ -1326,51 +1382,51 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
 };
 
 export const getComparedFormulationsData =
-(
-  productId: number,
-  formulationIds: number[],
-  parameters:string[],
-  callback?: Function
-) =>
-async (dispatch: AppDispatch) => {
-  const response: any = await SearchReplacementService.ComparedFormulation(
-    productId,
-    formulationIds,
-    parameters
-  );
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(setComparedFormulationList(response))
-    callback && callback(response);
-  }
-};
+  (
+    productId: number,
+    formulationIds: number[],
+    parameters: string[],
+    callback?: Function
+  ) =>
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.ComparedFormulation(
+        productId,
+        formulationIds,
+        parameters
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setComparedFormulationList(response))
+        callback && callback(response);
+      }
+    };
 
 
 export const SaveComparedformulation =
-(
-  productId: number,
-  formulationIds: number[],
-  comparedFormulations:string[],
-  comparisonName:string,
-  callback?: Function
-) =>
-async (dispatch: AppDispatch) => {
-  const response: any = await SearchReplacementService.SaveComparedFormulations(
-    productId,
-    formulationIds,
-    comparedFormulations,
-    comparisonName
-  );
-  if (!response.status) {
-    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-  } else {
-    dispatch(
-      pushAlertMessage({ type: 'success', message: response.message })
-    );
-    callback && callback(response);
-  }
-};
+  (
+    productId: number,
+    formulationIds: number[],
+    comparedFormulations: string[],
+    comparisonName: string,
+    callback?: Function
+  ) =>
+    async (dispatch: AppDispatch) => {
+      const response: any = await SearchReplacementService.SaveComparedFormulations(
+        productId,
+        formulationIds,
+        comparedFormulations,
+        comparisonName
+      );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(
+          pushAlertMessage({ type: 'success', message: response.message })
+        );
+        callback && callback(response);
+      }
+    };
 export const getSearchedPlantPreparationData =
   (productId: number, queryParams: PlantPreparationQueryInterface, callback?: Function) =>
     async (dispatch: AppDispatch) => {
@@ -1386,8 +1442,8 @@ export const getSearchedPlantPreparationData =
       }
     };
 
- export const GetProductFormulationActivityLogs =
-  (productId:number ,productFormulationId: number) =>
+export const GetProductFormulationActivityLogs =
+  (productId: number, productFormulationId: number) =>
     async (dispatch: AppDispatch) => {
       const response: any =
         await SearchReplacementService.GetProductFormulationActivityLogs(
@@ -1395,8 +1451,8 @@ export const getSearchedPlantPreparationData =
           productFormulationId
         );
       if (!response.status) {
-       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-      }else{
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
         dispatch(setProductFormulationActivityLogsData(response.data));
       }
 
@@ -1425,20 +1481,20 @@ export const AddDualTrailFormulationLogTest =
       callback && callback(response);
     };
 export const GetDualTriangleLogTest =
-    (productId:number ,productFormulationId: number) =>
-      async (dispatch: AppDispatch) => {
-        const response: any =
-          await SearchReplacementService.GetDualTriangleLogTest(
-            productId,
-            productFormulationId
-          );
-        if (!response.status) {
-         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
-        }else{
-          dispatch(setDualTriangleFromulationTest(response.data));
-        }
-  
-      };
+  (productId: number, productFormulationId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.GetDualTriangleLogTest(
+          productId,
+          productFormulationId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setDualTriangleFromulationTest(response.data));
+      }
+
+    };
 export const getDualFormulationLogTestById =
   (productFormulationId: number, testId: number) =>
     async (dispatch: AppDispatch) => {
@@ -1457,7 +1513,7 @@ export const getDualFormulationLogTestById =
 export const getFormulationLogFormData =
   (productFormulationId: number, testId: number) =>
     async (dispatch: AppDispatch) => {
-        dispatch(setFormulationDualTestInputList({}))
+      dispatch(setFormulationDualTestInputList({}))
       const response: any =
         await SearchReplacementService.getFormulationLogFormData(
           productFormulationId,
@@ -1492,5 +1548,34 @@ export const SaveFormulationLogDualTraingleTest =
         callback && callback(response);
       }
     };
-      
+export const getDuoTrioFormulationTestReportById =
+  (productFormulationId: number, testId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.getDuoTrioTestReportDataByTestId(
+          productFormulationId,
+          testId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setFormulationFormDuoTrioTestReportData(response.data));
+      }
+    };
+
+export const getTriangleFormulationTestReportById =
+  (productFormulationId: number, testId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.getTriangleTestReportDataByTestId(
+          productFormulationId,
+          testId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setFormulationFormTriangleTestReportData(response.data));
+      }
+    };
+
 export default searchReplacementSlice.reducer;
