@@ -23,6 +23,18 @@ export interface UserDetailsInterface {
   updated_by: string | number;
 }
 
+export interface SharedProductUserInterface {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  created_at: string;
+  created_by: number;
+  status: number;
+  updated_at: string;
+  updated_by: string | number;
+}
+
 export interface UserDetailInterface {
   companyId: number | null;
   id: number;

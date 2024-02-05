@@ -200,7 +200,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                         const product = sharedProduct.userProducts;
                         let product_photos = product.product_photos;
                         let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
-                        let fullName = ([product.product_users.first_name ?? "", product.product_users.last_name ?? ""].join(" ")) ?? "";
+                        let fullName = ([sharedProduct.shared_product_users.first_name ?? "", sharedProduct.shared_product_users.last_name ?? ""].join(" ")) ?? "";
                         return(
                             <div className="col-sm-6 col-md-3 products" key={index}>
                                 <div className="slider-inner-product slider-inner my-product-screen">
