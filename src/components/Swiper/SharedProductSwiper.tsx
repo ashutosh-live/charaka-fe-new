@@ -21,7 +21,7 @@ export const SharedProductSwiper = (props: Props) => {
                 }
                 let product_photos = product.product_photos? product.product_photos : [];
                 let image = product_photos && (product_photos.find((image: UserProductPhotosInterface) => image.default_image) ?? product_photos[0]);
-                let fullName = ([product.product_users.first_name ?? "", product.product_users.last_name ?? ""].join(" ")) ?? "";
+                let fullName = ([sharedProduct.shared_product_users.first_name ?? "", sharedProduct.shared_product_users.last_name ?? ""].join(" ")) ?? "";
                 return (
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width"
