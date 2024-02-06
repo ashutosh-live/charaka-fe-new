@@ -73,7 +73,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                             {
                                 data.length > 0 ?
                                     data.map((el: EditProductFormulationKPIDataInterface, index: number) => {
-                                        const matchingKPI = productKPIList.find((kpi) => (kpi.user_product_kpi_lookup_id === el.value) && (kpi.user_product_variant_id?kpi.user_product_variant_id==el.user_product_variant_id:true));
+                                        const matchingKPI = productKPIList.find((kpi) => (kpi.user_product_kpi_lookup_id === el.value) && (el.user_product_variant_id?kpi.user_product_variant_id===el.user_product_variant_id:true));
                                         return (
                                             <tr key={index}>
                                                 <td className="text-left">{index + 1}</td>
