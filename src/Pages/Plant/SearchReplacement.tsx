@@ -99,6 +99,10 @@ interface SearchReplacementState extends IObjectKeys {
   product_category: string[];
   food_category: string[];
   foodCategoryOptions: string[];
+  plant_part_name:string[],
+  plants_form_name:string[],
+  plantPartNameOptions:string[],
+  plantFormNameOptions:string[]
 }
 
 export const SearchReplacement = () => {
@@ -173,6 +177,12 @@ export const SearchReplacement = () => {
     product_category: [],
     food_category: [],
     foodCategoryOptions: [],
+    plant_part_name:[],
+    plants_form_name:[],
+    plantPartNameOptions:[],
+    plantFormNameOptions:[],
+    plantScientificName:[],
+    plantScientificNameOptions:[]
   });
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
@@ -349,7 +359,11 @@ export const SearchReplacement = () => {
     const relativeSweetnessOptionsArr = [...(ReplacementOptions(replacementData)).relativeSweetnessOptions, ...SuggestedReplacementOptions(suggestedReplacementData).relativeSweetnessOptions];
     const glycemixIndexOptionsArr = [...(ReplacementOptions(replacementData)).glycemixIndexOptions, ...SuggestedReplacementOptions(suggestedReplacementData).glycemixIndexOptions];
     const productCategoryOptionsArr = [...(ReplacementOptions(replacementData).productCategoryOptions)]
-    const foodCategoryOptionsArr = [...(ReplacementOptions(replacementData).foodCategoryOptions)]
+    const foodCategoryOptionsArr = [...(ReplacementOptions(replacementData).foodCategoryOptions)];
+    const plantPartOptionsArr = [...(ReplacementOptions(replacementData).plantPartOptions)];
+    const plantPartNameOptionsArr = [...(ReplacementOptions(replacementData).plantFormNameOptions)];
+    const plantScientificNameArr = [...(ReplacementOptions(replacementData).plantScientificNameOptions)];
+    
     setState((prevState) => ({
       ...prevState,
       ohcOptions: [...ohcOptionsArr.filter((item, index) => ohcOptionsArr.indexOf(item) === index)],
@@ -369,7 +383,10 @@ export const SearchReplacement = () => {
       flavourOptions: [...flavourOptionsArr.filter((item, index) => flavourOptionsArr.indexOf(item) === index)], 
       phOptions: [...phOptionsArr.filter((item, index) => phOptionsArr.indexOf(item) === index)],
       productCategoryOptions: [...productCategoryOptionsArr.filter((item, index) => productCategoryOptionsArr.indexOf(item) === index)],
-      foodCategoryOptions: [...foodCategoryOptionsArr.filter((item, index) => foodCategoryOptionsArr.indexOf(item) === index)]
+      foodCategoryOptions: [...foodCategoryOptionsArr.filter((item, index) => foodCategoryOptionsArr.indexOf(item) === index)],
+      plantFormNameOptions: [...plantPartNameOptionsArr.filter((item, index) => plantPartNameOptionsArr.indexOf(item) === index)],
+      plantPartNameOptions: [...plantPartOptionsArr.filter((item, index) => plantPartOptionsArr.indexOf(item) === index)],
+      plantScientificNameOptions: [...plantScientificNameArr.filter((item, index) => plantScientificNameArr.indexOf(item) === index)]
     }));
   };
 
@@ -487,6 +504,9 @@ export const SearchReplacement = () => {
     glycemixIndexOptions: state.glycemixIndex,
     productCategoryOptions: state.product_category,
     foodCategoryOptions: state.food_category,
+    plantPartNameOptions: state.plant_part_name,
+    plantFormNameOptions:state.plants_form_name,
+    plantScientificNameOptions:state.plantScientificName
   });
  
 
@@ -768,7 +788,8 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />}
 
-                {state.functionalities.includes("Emulsifier") && <MultiSelectOption
+                {state.functionalities.includes("Emulsifier") &&
+                 <MultiSelectOption
                   selected={state.hlb}
                   title={'HLB'}
                   placeholder={'Select HLB'}
@@ -797,7 +818,6 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   options={state.antioxidantActivityOptions}
                   className="multi-form-select"
                 />}
-                
                 {/* {state.functionalities.includes("Acidity regulator") && <MultiSelectOption
                   selected={state.titrableAcidity}
                   title={'Titrable Acidity'}
@@ -847,6 +867,36 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   options={state.foodCategoryOptions}
                   className="multi-form-select"
                 />
+
+                    <MultiSelectOption
+                  selected={state.plant_part_name}
+                  title={'Plant Part'}
+                  placeholder={'Select Plant Part Name'}
+                  name="plant_part_name"
+                  onChange={handleSelect}
+                  options={state.plantPartNameOptions}
+                  className="multi-form-select"
+                /> 
+             
+
+                 <MultiSelectOption
+                  selected={state.plants_form_name}
+                  title={'Plant Form'}
+                  placeholder={'Select Plant Form Name'}
+                  name="plants_form_name"
+                  onChange={handleSelect}
+                  options={state.plantFormNameOptions}
+                  className="multi-form-select"
+                /> 
+                <MultiSelectOption
+                  selected={state.plantScientificName}
+                  title={'Scientific Name'}
+                  placeholder={'Select Scientific Name'}
+                  name="plantScientificName"
+                  onChange={handleSelect}
+                  options={state.plantScientificNameOptions}
+                  className="multi-form-select"
+                /> 
               </div>
             </div>
       <div className="col searchRight">

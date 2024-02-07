@@ -84,6 +84,7 @@ export interface PlantNewInterface {
   plant_name: string;
   geo_area: string;
   plantImages: PlantImagesNewInterface[];
+  plant_scientific_name:string
 }
 
 export interface PlantExtractionsNewInterface {
