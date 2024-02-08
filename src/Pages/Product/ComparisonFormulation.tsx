@@ -15,7 +15,7 @@ interface kpisComparisonResult {
     kpi_lookup_id: number;
     kpi_name: string,
     kpi_result: string,
-    observation_log: string;
+    observation_log?: string;
     created_at: string;
     kpi_value: string;
 }
@@ -627,6 +627,22 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                                                     );
                                                 })
                                                 :
+                                                label ==='Observation Log' ?
+                                                (
+                                                    kpiNames?.map((kpiName) => {
+                                                        const kpi = item?.formulationResult?.kpi?.kpis?.find((k) => k.kpi_name === kpiName);
+                                                        return (
+                                                            <td key={`${item?.formulationId}-${kpiName}-${label.toLowerCase()}`} className="compareObjInfText">
+                                                                <Tooltip title={kpi?.observation_log  || ''}>
+                                                                    <span className="compareObjInfText">
+                                                                        {kpi?.observation_log || ''}
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </td>
+                                                        );
+                                                    })
+                                                )
+                                                :
                                                 <td colSpan={kpiNames.length} key={`${item.formulationId}-${label.toLowerCase()}`}>
                                                     {label === 'Objective' ? (
                                                         <Tooltip title={item?.formulationResult?.kpi?.objective || ''}>
@@ -634,7 +650,8 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                                                                 {item?.formulationResult?.kpi?.objective || '-'}
                                                             </span>
                                                         </Tooltip>
-                                                    ) : (
+                                                    ) :
+                                                    (
                                                         <Tooltip title={item?.formulationResult?.kpi?.inference || ''}>
                                                             <span className="compareObjInfText">
                                                                 {item?.formulationResult?.kpi?.inference || '-'}

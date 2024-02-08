@@ -7807,6 +7807,7 @@ label {
 }
 
 .compare-formulation{
+  display: flex;
   position: relative;
 }
 
