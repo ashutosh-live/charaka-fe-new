@@ -146,6 +146,12 @@ export const ReplacementOptions = (
       if (plants_form_name && !plantFormNameOptions.includes(plants_form_name)) {
         plantFormNameOptions.push(plants_form_name);
       }
+      if (
+        plant_part_name &&
+        !plantPartOptions.includes(plant_part_name)
+      ) {
+        plantPartOptions.push(plant_part_name);
+      }
       if(plant.plant_scientific_name && !plantScientificNameOptions.includes(plant.plant_scientific_name))
       {
         plantScientificNameOptions.push(plant.plant_scientific_name)
@@ -191,12 +197,7 @@ export const ReplacementOptions = (
           ) {
             phOptions.push(ph_maximum_concentration);
           }
-          if (
-            plant_part_name &&
-            !plantPartOptions.includes(plant_part_name)
-          ) {
-            plantPartOptions.push(plant_part_name);
-          }
+        
           
           if (
             oil_holding_capacity &&
