@@ -207,6 +207,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     </label>
                     <textarea
                         rows={7}
+                        disabled={state.loading || [ 'trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         name={'inference'}
                         value={kpiDataProp.inference}
                         onBlur={handleErrorKpis}
