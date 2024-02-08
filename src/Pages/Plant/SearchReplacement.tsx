@@ -868,6 +868,9 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   className="multi-form-select"
                 />
 
+                 {
+                  !location.pathname.includes('addsearchReplacement') ?
+                  <>
                     <MultiSelectOption
                   selected={state.plant_part_name}
                   title={'Plant Part'}
@@ -897,6 +900,8 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
                   options={state.plantScientificNameOptions}
                   className="multi-form-select"
                 /> 
+                  </>
+                  :''}
               </div>
             </div>
       <div className="col searchRight">
