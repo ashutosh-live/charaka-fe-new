@@ -101,7 +101,7 @@ export const SensoryTrialTable = (props: { productFormulationTrialList: Array<an
     <div>
       <div className="d-flex flex-wrap mb-4 align-items-center">
         <h4 className="m-0">Hedonic Evaluation</h4>
-        <button type="button" disabled={workFlowStatus === 'trial_complete'} style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New</button>
+        <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => openAddTrialModal(ADD_PRODUCT_SENSORY_TRIAL)}>Add New</button>
       </div>
       <div className="addTables my-4">
         <div className="table-responsive">
