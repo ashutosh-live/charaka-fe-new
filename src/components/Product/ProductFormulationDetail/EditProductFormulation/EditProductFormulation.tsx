@@ -226,7 +226,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     type="button"
                     className="btn btn-primary ms-2"
                     onClick={handleUpdate}
-                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                 >
                     Update
                 </button>
