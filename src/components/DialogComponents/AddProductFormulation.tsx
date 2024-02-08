@@ -1088,31 +1088,21 @@ const AddProductFormulation = (props: Props) => {
     };
   });
 
-  const KPIListOptions = Array.from(
-    new Set(productKPIList?.map((val: any) => val?.productKPIDetails.id))
-  ).map((outerVal) => {
-    const theOne: any = productKPIList.find(
-      (innerVal: any) => innerVal.productKPIDetails.id === outerVal
-    );
-    if (theOne.productKPIVariant) {
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-        user_product_variant_id: theOne.productKPIVariant?.id
-      };
-    }
-    return {
+  const KPIListOptions =productKPIList?.filter((x:any) => x.productKPIVariant && x.productKPIVariant.variant_name !== "")
+    .map((theOne: any) => { return {
       label: theOne.productKPIDetails.name,
       value: theOne.productKPIDetails.id,
-    };
-  });
+      user_product_variant_id: theOne.productKPIVariant?.id
+    }}
+  );
+
+
   const varientOptions: any = Array.from(
     new Set(productKPIList?.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
   ).map(outerVal => {
     const theOne = productKPIList.find(
       (innerVal: any) => innerVal?.productKPIVariant && innerVal.productKPIVariant.id === outerVal && innerVal.productKPIVariant.variant_name !== ""
     );
-
     if (theOne && theOne.productKPIVariant.variant_name !== "") {
       return {
         label: theOne.productKPIVariant?.variant_name,
@@ -1207,7 +1197,7 @@ const AddProductFormulation = (props: Props) => {
         total_weight: calculate,
         ...(isEdit ? { formulationResult } : null),
         formulationKPIData: kpis.map((kpi: any) => {
-          const KPIOption = KPIListOptions.find((KPIListOption) => KPIListOption.value === kpi.value);
+          const KPIOption = KPIListOptions.find((KPIListOption) => KPIListOption.value === kpi.value && KPIListOption.user_product_variant_id === kpi.user_product_variant_id);
           if (KPIOption && +KPIOption.user_product_variant_id === +kpiVarient) {
             return KPIOption;
           }
