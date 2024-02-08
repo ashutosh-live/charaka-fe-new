@@ -207,6 +207,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     </label>
                     <textarea
                         rows={7}
+                        disabled={state.loading || [ 'trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         name={'inference'}
                         value={kpiDataProp.inference}
                         onBlur={handleErrorKpis}
@@ -226,6 +227,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     type="button"
                     className="btn btn-primary ms-2"
                     onClick={handleUpdate}
+                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                 >
                     Update
                 </button>
