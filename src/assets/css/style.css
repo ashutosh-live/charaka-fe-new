@@ -7807,6 +7807,7 @@ label {
 }
 
 .compare-formulation{
+  display: flex;
   position: relative;
 }
 
@@ -8214,7 +8215,6 @@ button.btn.inactive.comparebutton {
   color: #fff;
   font-weight: 600;
   box-shadow: none;
-  display: flex;
 }
 
 
