@@ -241,25 +241,16 @@ const AddProductFormulation = (props: Props) => {
   };
   const changeEvent = (event: any) => {
     const kpis = event.target.value;
-    const selectedKPIs1 = kpis.map(x =>{
-      const arr = x.id?.split('-')?.map(x => x == "null" ? null : parseInt(x)) ?? []; 
-      x.user_product_variant_id = arr[0] ?? null;
-      x.value = arr[1] ?? null;
-      return x;
+    const selectedKPIs = kpis.map(kpi =>{
+      const varientIdAndValue = kpi.id?.split('-')?.map(id => id == "null" ? null : parseInt(id)) ?? []; 
+      kpi.user_product_variant_id = varientIdAndValue[0] ?? null;
+      kpi.value = varientIdAndValue[1] ?? null;
+      return kpi;
     })
-    const selecedIds = kpis.map((k: { value: any; }) => k.value);
-    const selectedKpis = KPIListOptions
-      .filter(o => selecedIds.includes(o.value) )
-      // .map(k => {
-      //   if (k?.user_product_variant_id !== kpiDataProp.kpiVarient) {
-      //     k.user_product_variant_id = null;
-      //   }
-      //   return k;
-      // });
     setkpiDataProp({
       ...kpiDataProp,
-      kpis: selectedKPIs1,
-      kpisError: selectedKpis.length ? '' : 'kpi.kpisError',
+      kpis: selectedKPIs,
+      kpisError: selectedKPIs.length ? '' : 'kpi.kpisError',
     });
   }; 
 
