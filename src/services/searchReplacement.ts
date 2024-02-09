@@ -396,6 +396,20 @@ export const getDualTriangleDataByid = async(productFormulationId:number,testId:
     .catch(ReturnError);
 };
 
+export const getDuoTrioTestReportDataByTestId = async(productFormulationId:number, testId:number) => {
+  return API.get(`/products/${productFormulationId}/test/${testId}/duo-trio-report`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
+export const getTriangleTestReportDataByTestId = async(productFormulationId:number, testId:number) => {
+  return API.get(`/products/${productFormulationId}/test/${testId}/triangle-report`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
+
 export const getFormulationLogFormData = async(productFormulationId:number,testId:number) => {
   return API.get(`/products/test-Result/${testId}`)
     .then((response) => response.data)

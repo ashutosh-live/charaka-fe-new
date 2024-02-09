@@ -720,11 +720,11 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
             <div className="compare-formulation">
               {
                 state.productFormuationGroupIds?.length > 1 ?
-                  <button className={`btn ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCompare}
+                  <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCompare}
                   >compare formulations
                   </button>
                   :
-                  <button className={`btn inactive comparebutton`} type='button'
+                  <button className={`btn p-0 inactive comparebutton`} type='button'
                     disabled={state.productFormuationGroupIds?.length == 1}>compare formulations
                   </button>
               }

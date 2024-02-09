@@ -15,7 +15,7 @@ interface kpisComparisonResult {
     kpi_lookup_id: number;
     kpi_name: string,
     kpi_result: string,
-    observation_log: string;
+    observation_log?: string;
     created_at: string;
     kpi_value: string;
 }
@@ -573,13 +573,14 @@ interface AccordianKpiFormulationInterface {
 
 export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const { hide, title, id, defaultOpen, data } = props;
+
     if (hide) return null;
+
     const formulationId = data?.map((item) => item?.formulationId);
-    // const formulationNames = data.map((item) => item.formulationName);
     const kpiNames = Array.from(
         new Set(
             data
-                ?.flatMap((item) => item?.formulationResult?.kpi?.kpis?.map((kpi: any) => kpi?.kpi_name))
+                ?.flatMap((item) => item?.formulationResult?.kpi?.kpis?.map((kpi) => kpi?.kpi_name))
                 .filter((kpiName) => kpiName !== undefined)
         )
     );
@@ -587,127 +588,85 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
     return (
         <div className="accordion-item">
             <h2 className="accordion-header" id="headingOne">
-                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
+                <button
+                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+                    type="button"
                     data-bs-toggle="collapse"
                     data-bs-target={`#${id}`}
                     aria-expanded="true"
-                    aria-controls={id}>
+                    aria-controls={id}
+                >
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                 <div className="accordion-body">
                     <div className="table-responsive">
-                        <div className="table-responsive">
                         <table style={{ width: '100%' }} className="table">
                             <thead>
                                 <tr>
                                     <th></th>
-                                    {/* {data?.map((item) => (
-                                        <th key={item.formulationId} >
-                                            {item.formulationName}
-                                        </th>
-                                    ))} */}
-                                       {formulationId?.map((formulationName,index) => {
-                                            const formulation = data?.find((item) => item.formulationId === formulationName);
-                                            return <th key={index} colSpan={kpiNames.length}>{formulation?.formulationName}</th>;
-                                        })}
+                                    {formulationId?.map((formulationName, index) => {
+                                        const formulation = data?.find((item) => item.formulationId === formulationName);
+                                        return <th key={index} colSpan={kpiNames.length}>{formulation?.formulationName}</th>;
+                                    })}
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>Objective</td>
-                                    {data &&
-                                        data?.map((formulationName, index) => {
-                                            const objective =
-                                                formulationName?.formulationResult?.kpi?.objective || '';
-                                            return (
-                                                <td colSpan={kpiNames.length} key={index}>
-                                                    <Tooltip title={objective}>
-                                                        <span className="productGroupOne">
-                                                            {objective || '-'}
-                                                        </span>
-                                                    </Tooltip>
-                                                </td>
-                                            );
-                                        })}
-                                </tr>
-                                <tr>
-                                    <td>Inference</td>
-                                    {data &&
-                                        data?.map((formulationName, index) => {
-                                            const inference =
-                                                formulationName?.formulationResult?.kpi?.inference || '';
-                                            return (
-                                                <td colSpan={kpiNames.length} key={index}>
-                                                    <Tooltip title={inference}>
-                                                        <span className="productGroupOne">
-                                                            {inference || '-'}
-                                                        </span>
-                                                    </Tooltip>
-                                                </td>
-                                            );
-                                        })}
-                                </tr>
-                                <tr>
-                                    <td>KPI</td>
-                                    {data?.map((item) =>
-                                        kpiNames.map((kpiName) => {
-                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
-                                                (k) => k.kpi_name === kpiName
-                                            );
-                                            return <td key={`${item.formulationId}-${kpiName}-kpi`}>{kpiName}</td>;
-                                        })
-                                    )}
-                                </tr>
-                                <tr>
-                                    <td>KPI Value</td>
-                                    {data?.map((item) =>
-                                        kpiNames.map((kpiName) => {
-                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
-                                                (k) => k.kpi_name === kpiName
-                                            );
-                                            return (
-                                                <td key={`${item.formulationId}-${kpiName}-value`}>
-                                                    {kpi ? kpi.kpi_value : '-'}
-                                                </td>
-                                            );
-                                        })
-                                    )}
-                                </tr>
-                                <tr>
-                                    <td>Observation Log</td>
-                                    {data?.map((item) =>
-                                        kpiNames.map((kpiName) => {
-                                            const kpi = item?.formulationResult?.kpi?.kpis?.find(
-                                                (k) => k.kpi_name === kpiName
-                                            );
-                                            const kpis = kpi ? kpi?.observation_log || '' : '';
-                                            return (
-                                                <td key={`${item.formulationId}-${kpiName}-observation`}>
-                                                    {kpi ? (
-                                                        <Tooltip title={kpis}>
-                                                            <span className="productGroupOne">
-                                                                {kpis || '-'}
+                                {['Objective', 'Inference', 'KPI', 'KPI Value', 'KPI Result', 'Observation Log'].map((label) => (
+                                    <tr key={label}>
+                                        <td>{label}</td>
+                                        {data?.map((item) =>
+                                            (label === 'KPI' || label === 'KPI Value' || label === 'KPI Result') ?
+                                                kpiNames.map((kpiName) => {
+                                                    const kpi = item?.formulationResult?.kpi?.kpis?.find((k) => k.kpi_name === kpiName);
+                                                    return (
+                                                        <td key={`${item.formulationId}-${kpiName}-${label.toLowerCase()}`}>
+                                                            {label === 'KPI' ? kpiName : (kpi ? (label === 'KPI Value' ? kpi.kpi_value : kpi.kpi_result) : '-')}
+                                                        </td>
+                                                    );
+                                                })
+                                                :
+                                                label ==='Observation Log' ?
+                                                (
+                                                    kpiNames?.map((kpiName) => {
+                                                        const kpi = item?.formulationResult?.kpi?.kpis?.find((k) => k.kpi_name === kpiName);
+                                                        return (
+                                                            <td key={`${item?.formulationId}-${kpiName}-${label.toLowerCase()}`} className="compareObjInfText">
+                                                                <Tooltip title={kpi?.observation_log  || ''}>
+                                                                    <span className="compareObjInfText">
+                                                                        {kpi?.observation_log || ''}
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </td>
+                                                        );
+                                                    })
+                                                )
+                                                :
+                                                <td colSpan={kpiNames.length} key={`${item.formulationId}-${label.toLowerCase()}`}>
+                                                    {label === 'Objective' ? (
+                                                        <Tooltip title={item?.formulationResult?.kpi?.objective || ''}>
+                                                            <span className="compareObjInfText">
+                                                                {item?.formulationResult?.kpi?.objective || '-'}
                                                             </span>
                                                         </Tooltip>
-                                                    ) : (
-                                                        '-'
+                                                    ) :
+                                                    (
+                                                        <Tooltip title={item?.formulationResult?.kpi?.inference || ''}>
+                                                            <span className="compareObjInfText">
+                                                                {item?.formulationResult?.kpi?.inference || '-'}
+                                                            </span>
+                                                        </Tooltip>
                                                     )}
                                                 </td>
-                                            );
-                                        })
-                                    )}
-                                </tr>
+                                        )}
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
     );
 };
-
-// export default AccordianKpiFormulation;

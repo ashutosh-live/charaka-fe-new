@@ -9,6 +9,7 @@ export interface ProductKPIs {
     id: number;
     user_product_id: number,
     user_product_kpi_lookup_id: number,
+    user_product_variant_id: number,
     kpi_level: number,
     kpi_value: string,
     created_at: null | string;

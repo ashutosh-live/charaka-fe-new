@@ -31,6 +31,9 @@ import { ComparisonFormulation } from './Pages/Product/ComparisonFormulation';
 import Notification from './Pages/Notifications/Notification'
 import { ViewComparedFormulation } from './components/Product/ComparedFormulations/viewComparedFormulation';
 import AddFormulationLogTest from './Pages/Test/AddFormulationLogTest';
+import DualTrioTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/DuoTrioTestReport';
+import TriangleTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/TriangleTestReport';
+
 const App = () => (
   <Routes>
     <Route element={<BaseLayout />}>
@@ -110,6 +113,8 @@ const App = () => (
       {/* Reports Route Start*/}
       <Route path="/reports" element={<Reports />} />
       {/* Reports Route End*/}
+      <Route path="/test/:formulationId/:test_id/duo-trio-report" element={<DualTrioTestReport />} />
+      <Route path="/test/:formulationId/:test_id/triangle-report" element={<TriangleTestReport />} />
       {/* Compared Formulations Route Start*/}
       <Route path='/viewComparedFormulation/:compared_formulation_id' element={<ViewComparedFormulation />}/>
       {/* Compared Formulations Route End*/}

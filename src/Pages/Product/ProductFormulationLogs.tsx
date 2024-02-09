@@ -549,7 +549,8 @@ export const ProductFormulationLogs = () => {
               lookupValue: val.user_product_kpi_lookup_value === null ? '' : val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result === null ? '' : val.user_product_kpi_lookup_result,
               observationLog: val.observation_log === null ? '' : val.observation_log,
-              is_tested_in_external_lab: val.is_tested_in_external_lab
+              is_tested_in_external_lab: val.is_tested_in_external_lab,
+              user_product_variant_id: val.user_product_variant_id
             };
           }),
       });

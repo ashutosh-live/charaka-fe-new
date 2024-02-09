@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { TrialFormulationLogTestTableData } from "./DualTrialFormulationLogTable";
-
-
+import * as Images from '../../../../assets/images';
 export interface TriangleTrialFormulationLogTableProps {
     handleModal: (type: string) => void;
     tableData: TrialFormulationLogTestTableData[];
@@ -9,9 +8,12 @@ export interface TriangleTrialFormulationLogTableProps {
 
 export const TriangleTrialFormulationLogTable = ({ handleModal, tableData }: TriangleTrialFormulationLogTableProps) => {
     return (
-        <div className="addTables">
-            <div className='test-logs'>
-                <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Triangle')}>Add Triangle Test</button>
+        <div className="addTables mb-4">
+            <div className="d-flex flex-wrap align-items-center justify-content-between">
+                <h4 className="">Triangle Test</h4>
+                <div className='test-logs'>
+                    <button type="button" style={{ padding: '6px 28px' }} className="btn btn-primary ms-auto" onClick={() => handleModal('Triangle')}>Add New</button>
+                </div>
             </div>
             <div className="table-responsive">
                 <table className="table withoutStrips">
@@ -41,7 +43,13 @@ export const TriangleTrialFormulationLogTable = ({ handleModal, tableData }: Tri
                                                     <Link to={`/test/${val.primary_formulation_id}/${val.id}`} style={{ marginRight: '8px' }}>{val.url}</Link>
                                                 </td>
                                                 <td scope="col" className="text-end">
-                                                    {val.type}
+                                                    <Link to={`/test/${val.primary_formulation_id}/${val.id}/triangle-report`}>
+                                                        <img
+                                                            height={"30px"}
+                                                            src={Images.DocFileSvg}
+                                                            alt="report"
+                                                        />
+                                                    </Link>
                                                 </td>
                                             </tr>)
                                     })
