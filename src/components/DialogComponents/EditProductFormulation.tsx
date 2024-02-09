@@ -11,6 +11,7 @@ import Select, {
 } from '../Select';
 import { useSelector } from 'react-redux';
 import _ from 'lodash';
+import ReactSelect from 'react-select';
 type Props = {
   submit: (replacementGroupData: any) => void;
   close: () => void;
@@ -394,34 +395,54 @@ const EditProductFormulation = (props: Props) => {
     useState<any>(setBasedFormulationFun(currentEditGroup));
   const [selectedTab, setSelectedTab] = useState<string>('');  
 
+  // const changeEvent = (event: any) => {
+  //   const kpis = event.target.value;
+  //   const selecedIds = kpis.map((k: { value: any; })=>k.value);
+  //   const selectedKpis = KPIListOptions
+  //                       .filter(o => selecedIds.includes(o.value))
+  //                       .map(k=>{
+  //                         if(k?.user_product_variant_id !== kpiDataProp.kpiVarient){
+  //                           k.user_product_variant_id = null;
+  //                         }
+  //                         return k;
+  //                       });
+  //   setkpiDataProp((prevProps: any) => ({
+  //     ...prevProps,
+  //     kpis: selectedKpis,
+  //     kpisError: selectedKpis.length ? '' : 'kpi.kpisError',
+  //   }));
+  // };
   const changeEvent = (event: any) => {
-    const kpis = event.target.value;
-    const selecedIds = kpis.map((k: { value: any; })=>k.value);
-    const selectedKpis = KPIListOptions
-                        .filter(o => selecedIds.includes(o.value))
-                        .map(k=>{
-                          if(k?.user_product_variant_id !== kpiDataProp.kpiVarient){
-                            k.user_product_variant_id = null;
-                          }
-                          return k;
-                        });
+    const kpis = event;
+
     setkpiDataProp((prevProps: any) => ({
       ...prevProps,
-      kpis: selectedKpis,
-      kpisError: selectedKpis.length ? '' : 'kpi.kpisError',
+      kpis: kpis,
+      kpisError: kpis.length ? '' : 'kpi.kpisError',
     }));
   };
 
-  const changeEventKPIVarient = (event: ReactSelectInterface) => {
-    const { value } = event.target;
-    const filteredKPIs = value ? KPIListOptions.filter((kpiItem) => kpiItem?.user_product_variant_id == value):'';
+  const changeEventKPIVarient = (event: any) => {
+    const { value } = event;
+    const filteredKPIs = value ? KPIListOptions.filter((kpiItem:any) => kpiItem?.user_product_variant_id == value) : '';
+    const findVarientOptions = varientOptions.filter((el:any)=> el.value === value)
     setkpiDataProp((prevProps: any) => ({
       ...prevProps,
-      kpiVarient: value,
+      kpiVarient: findVarientOptions,
       kpis: filteredKPIs,
       kpisError: value ? '' : 'kpi.kpisError',
     }));
   };
+  // const changeEventKPIVarient = (event: ReactSelectInterface) => {
+  //   const { value } = event.target;
+  //   const filteredKPIs = value ? KPIListOptions.filter((kpiItem) => kpiItem?.user_product_variant_id == value):'';
+  //   setkpiDataProp((prevProps: any) => ({
+  //     ...prevProps,
+  //     kpiVarient: value,
+  //     kpis: filteredKPIs,
+  //     kpisError: value ? '' : 'kpi.kpisError',
+  //   }));
+  // };
 
   const formulationData = {
     groupIds: groupIdsData,
@@ -1306,6 +1327,8 @@ const EditProductFormulation = (props: Props) => {
         kpis,
         kpiVarient,
       } = kpiDataProp;
+      console.log("loggggggggg",kpis,kpiVarient);
+      debugger
       
       const update = isEdit ? true : false;
       const updatedData = {
@@ -1593,31 +1616,19 @@ const EditProductFormulation = (props: Props) => {
     };
   });
  
-  const KPIListOptions = Array.from(
-    new Set(productKPIList.map((val: any) => val.productKPIDetails.id))
-  ).map((outerVal) => {
-    const theOne: any = productKPIList.find(
-      (innerVal: any) => innerVal.productKPIDetails.id === outerVal
-    );
-    if(theOne.productKPIVariant){
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-        user_product_variant_id: theOne.productKPIVariant?.id
-      };
-    }
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-      };
-  });
+  const KPIListOptions =productKPIList?.map((theOne: any) => { return {
+    label: theOne.productKPIDetails.name,
+    value: theOne.productKPIDetails.id,
+    user_product_variant_id: theOne.productKPIVariant?.id ===undefined ? null: theOne.productKPIVariant?.id
+  }});
+
   const varientOptions: any = Array.from(
-    new Set(productKPIList.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
+    new Set(productKPIList?.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
   ).map(outerVal => {
     const theOne = productKPIList.find(
       (innerVal: any) => innerVal?.productKPIVariant && innerVal.productKPIVariant.id === outerVal && innerVal.productKPIVariant.variant_name !== ""
     );
-  
+
     if (theOne && theOne.productKPIVariant.variant_name !== "") {
       return {
         label: theOne.productKPIVariant?.variant_name,
@@ -1625,6 +1636,8 @@ const EditProductFormulation = (props: Props) => {
       };
     }
   }).filter(Boolean);
+
+
   const onChangeRadioButton = (id: number, labSampleId: number,ingredientName:string) => {
   if(ingredientName ==='replacementIngredients') {
     const cloned = { ...additivePlantReplacementIds };
@@ -1946,7 +1959,7 @@ const EditProductFormulation = (props: Props) => {
               KPI Varient
                 {/* {isEdit ? '' : <b className="text-danger m-lg-1">*</b>} */}
               </label>
-              <Select
+              {/* <Select
                   // disabled={state.loading}
                   placeholder={'Add varient'}
                   name={'varients'}
@@ -1955,7 +1968,16 @@ const EditProductFormulation = (props: Props) => {
                   value={kpiDataProp.kpiVarient}
                   options={varientOptions}
                   // disabled={isEdit}
-                />
+                /> */}
+                <ReactSelect
+                         isMulti={false}
+                         placeholder={'Add varient'}
+                         name={'varients'}
+                         value={kpiDataProp.kpiVarient}
+                         options={varientOptions}
+                         onChange={changeEventKPIVarient}
+                         className={`single-form-select `}
+                          />
             </div>
             <div className="form-outline mb-4 formInput col-sm-6">
               <label className="form-label" htmlFor="form2Example1">
@@ -2012,17 +2034,18 @@ const EditProductFormulation = (props: Props) => {
                 )
               ) : 
               */
-              (
-                <MultipleSelect
-                  // disabled={state.loading}
-                  placeholder={'Add KPIs'}
-                  name={'kpis'}
-                  className={'multi-select-tag'}
-                  onChange={changeEvent}
-                  selected={kpiDataProp.kpis}
-                  options={KPIListOptions}
-                />
-              )}
+              <ReactSelect
+              isMulti={true}
+              placeholder={'Add KPIs'}
+              name={'kpis'}
+              value={kpiDataProp.kpis}
+              options={KPIListOptions}
+              onChange={changeEvent}
+              className={`multi-select-tag`}
+               />
+            }
+                
+
               {isEdit ? (
                 <></>
               ) : (

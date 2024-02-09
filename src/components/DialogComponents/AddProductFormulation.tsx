@@ -12,6 +12,8 @@ import Select, {
 import { useSelector } from 'react-redux';
 import _ from 'lodash';
 import {  setReplacementGroupDataFunc } from './EditProductFormulation';
+import ReactSelect from 'react-select';
+
 type Props = {
   filteredData: any;
   productId: number;
@@ -241,29 +243,23 @@ const AddProductFormulation = (props: Props) => {
     }
   };
   const changeEvent = (event: any) => {
-    const kpis = event.target.value;
-    const selecedIds = kpis.map((k: { value: any; }) => k.value);
-    const selectedKpis = KPIListOptions
-      .filter(o => selecedIds.includes(o.value))
-      .map(k => {
-        if (k?.user_product_variant_id !== kpiDataProp.kpiVarient) {
-          k.user_product_variant_id = null;
-        }
-        return k;
-      });
+    const kpis = event;
+
     setkpiDataProp((prevProps: any) => ({
       ...prevProps,
-      kpis: selectedKpis,
-      kpisError: selectedKpis.length ? '' : 'kpi.kpisError',
+      kpis: kpis,
+      kpisError: kpis.length ? '' : 'kpi.kpisError',
     }));
   };
 
-  const changeEventKPIVarient = (event: ReactSelectInterface) => {
-    const { value } = event.target;
-    const filteredKPIs = value ? KPIListOptions.filter((kpiItem) => kpiItem?.user_product_variant_id == value) : '';
+  const changeEventKPIVarient = (event: any) => {
+    const { value } = event;
+    const filteredKPIs = value ? KPIListOptions.filter((kpiItem:any) => kpiItem?.user_product_variant_id == value) : '';
+    const findVarientOptions = varientOptions.filter((el:any)=> el.value === value)
     setkpiDataProp((prevProps: any) => ({
       ...prevProps,
       kpiVarient: value,
+      varientKpis: findVarientOptions,
       kpis: filteredKPIs,
       kpisError: value ? '' : 'kpi.kpisError',
     }));
@@ -1088,24 +1084,32 @@ const AddProductFormulation = (props: Props) => {
     };
   });
 
-  const KPIListOptions = Array.from(
-    new Set(productKPIList?.map((val: any) => val?.productKPIDetails.id))
-  ).map((outerVal) => {
-    const theOne: any = productKPIList.find(
-      (innerVal: any) => innerVal.productKPIDetails.id === outerVal
-    );
-    if (theOne.productKPIVariant) {
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-        user_product_variant_id: theOne.productKPIVariant?.id
-      };
-    }
-    return {
-      label: theOne.productKPIDetails.name,
-      value: theOne.productKPIDetails.id,
-    };
-  });
+  // const KPIListOptions = Array.from(
+  //   new Set(productKPIList?.map((val: any) => val?.productKPIDetails.id))
+  // ).map((outerVal) => {
+  //   const theOne: any = productKPIList.find(
+  //     (innerVal: any) => innerVal.productKPIDetails.id === outerVal
+  //   );
+  //   if (theOne.productKPIVariant) {
+  //     return {
+  //       label: theOne.productKPIDetails.name,
+  //       value: theOne.productKPIDetails.id,
+  //       user_product_variant_id: theOne.productKPIVariant?.id
+  //     };
+  //   }
+  //   return {
+  //     label: theOne.productKPIDetails.name,
+  //     value: theOne.productKPIDetails.id,
+  //   };
+  // });
+
+
+  const KPIListOptions =productKPIList?.map((theOne: any) => { return {
+    label: theOne.productKPIDetails.name,
+    value: theOne.productKPIDetails.id,
+    user_product_variant_id: theOne.productKPIVariant?.id ===undefined ? null: theOne.productKPIVariant?.id
+  }});
+
   const varientOptions: any = Array.from(
     new Set(productKPIList?.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
   ).map(outerVal => {
@@ -1120,6 +1124,7 @@ const AddProductFormulation = (props: Props) => {
       };
     }
   }).filter(Boolean);
+
   const onChangeRadioButton = (id: number, labSampleId: number, ingredientName: string) => {
     if (ingredientName === 'replacementIngredients') {
       const cloned = { ...additivePlantReplacementIds };
@@ -1191,6 +1196,7 @@ const AddProductFormulation = (props: Props) => {
         preparedByUserId,
         kpis,
         kpiVarient,
+        varientKpis
       } = kpiDataProp;
 
       const update = isEdit ? true : false;
@@ -1207,7 +1213,7 @@ const AddProductFormulation = (props: Props) => {
         total_weight: calculate,
         ...(isEdit ? { formulationResult } : null),
         formulationKPIData: kpis.map((kpi: any) => {
-          const KPIOption = KPIListOptions.find((KPIListOption) => KPIListOption.value === kpi.value);
+          const KPIOption = KPIListOptions.find((KPIListOption) => KPIListOption.value === kpi.value && KPIListOption.user_product_variant_id === kpi.user_product_variant_id);
           if (KPIOption && +KPIOption.user_product_variant_id === +kpiVarient) {
             return KPIOption;
           }
@@ -1307,7 +1313,7 @@ const AddProductFormulation = (props: Props) => {
                     <label className="form-label" htmlFor="form2Example1">
                       KPI Varient
                     </label>
-                    <Select
+                    {/* <Select
                       // disabled={state.loading}
                       placeholder={'Add varient'}
                       name={'varients'}
@@ -1315,24 +1321,30 @@ const AddProductFormulation = (props: Props) => {
                       onChange={changeEventKPIVarient}
                       value={kpiDataProp.kpiVarient}
                       options={varientOptions}
-                    />
+                    /> */}
+                     <ReactSelect
+                         isMulti={false}
+                         placeholder={'Add varient'}
+                         name={'varients'}
+                         value={kpiDataProp.varientKpis}
+                         options={varientOptions}
+                         onChange={changeEventKPIVarient}
+                         className={`single-form-select `}
+                          />
                   </div>
                   <div className="form-outline mb-4 formInput col-sm-6">
                     <label className="form-label" htmlFor="form2Example1">
                       KPI
                     </label>
-                    {
-                      (
-                        <MultipleSelect
-                          // disabled={state.loading}
-                          placeholder={'Add KPIs'}
-                          name={'kpis'}
-                          className={'multi-select-tag'}
-                          onChange={changeEvent}
-                          selected={kpiDataProp.kpis}
-                          options={KPIListOptions}
-                        />
-                      )}
+                       <ReactSelect
+                         isMulti={true}
+                         placeholder={'Add KPIs'}
+                         name={'kpis'}
+                         value={kpiDataProp.kpis}
+                         options={KPIListOptions}
+                         onChange={changeEvent}
+                         className={`multi-select-tag`}
+                          />
 
                   </div>
 

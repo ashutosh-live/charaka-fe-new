@@ -123,6 +123,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     kpis: [],
     kpiVarient: null,
     kpisError: '',
+    varientKpis:[]
   });
   const [calculate, setTotalWeights] = useState<string | number>('');
   const productTeamLeadId = useAppSelector(
