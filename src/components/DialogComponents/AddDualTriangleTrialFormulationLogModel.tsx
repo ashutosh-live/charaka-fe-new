@@ -302,8 +302,10 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
             value={findPrimaryFormulation?.formulationName}
             readOnly={true}
             className={
-              errorMessage.name_error ? 'form-control error' : 'form-control'
+              'form-control '
             }
+            style={{backgroundColor:'#f1f1f1'}}
+            disabled
           />
           <MessageAlertDiv message={errorMessage.name_error} type="error" />
         </div>
