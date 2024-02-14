@@ -70,7 +70,9 @@ if(formulationHedonicTestReportData && formulationHedonicTestReportData?.average
     });
 }
 
-
+const formulationNames = Array.from(new Set((formulationHedonicTestReportData?.averageKpiDetails ?? []).map(item => {
+    return item.formulation_name;
+})));
 
     return (
         <section className="main-section">
@@ -156,9 +158,9 @@ if(formulationHedonicTestReportData && formulationHedonicTestReportData?.average
                                             <thead>
                                                 <tr style={{ backgroundColor: '#F4F5F7' }}>
                                                     <th >Attributes</th>
-                                                    {uniqueFormulations.map((el:any,index:number) => 
+                                                    {formulationNames.map((el:any,index:number) => 
                                                     {
-                                                        return <th key={el.user_product_formulation_id}>   {el.user_product_formulation_id === formulationHedonicTestReportData?.primary_formulation_id ? "A" : String.fromCharCode(66 + index)}</th>
+                                                        return <th key={el}> {el}</th>
                                                     }
                                                     )}
                                                     

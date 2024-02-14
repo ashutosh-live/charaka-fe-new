@@ -23,7 +23,7 @@ const TestReportCircleChart: React.FC<TestReportCircleChartProps> = (props) => {
                 };
             }
     
-            result[item.formulation_name].data.push(item.averageKpiValue);
+            result[item.formulation_name].data.push(item.averageKpiValue.toFixed(2));
     
             if (!result[item.formulation_name].kpi.includes(item.kpi_name)) {
                 result[item.formulation_name].kpi.push(item.kpi_name);
