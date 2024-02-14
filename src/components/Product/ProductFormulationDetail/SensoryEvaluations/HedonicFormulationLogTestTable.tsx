@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-
+import { Link, useParams } from "react-router-dom";
+import * as Images from '../../../../assets/images';
 export interface TrialFormulationLogTestTableData {
     id: number;
     name: string;
@@ -15,9 +15,10 @@ export interface TrialFormulationLogTestTableData {
 export interface HedonicFormulationLogTestTableProps {
     handleModal: (type: string) => void;
     tableData: TrialFormulationLogTestTableData[];
+    productId:number
 }
 
-export const HedonicFormulationLogTestTable = ({ handleModal, tableData }: HedonicFormulationLogTestTableProps) => {
+export const HedonicFormulationLogTestTable = ({ handleModal, tableData ,productId}: HedonicFormulationLogTestTableProps) => {
     return (
         <div className="addTables">
             <div className="d-flex flex-wrap align-items-center justify-content-between">
@@ -52,7 +53,13 @@ export const HedonicFormulationLogTestTable = ({ handleModal, tableData }: Hedon
                                                     <Link to={`/test/${val.primary_formulation_id}/${val.id}`} style={{ marginRight: '8px' }}>{val.url}</Link>
                                                 </td>
                                                 <td scope="col" className="text-end">
-                                                    {val.type}
+                                                <Link to={`/test/${val.primary_formulation_id}/${val.id}/${productId}/hedonic-test`}>
+                                                        <img
+                                                            height={"30px"}
+                                                            src={Images.DocFileSvg}
+                                                            alt="report"
+                                                        />
+                                                    </Link>
                                                 </td>
                                             </tr>)
                                     })
