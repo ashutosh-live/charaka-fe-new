@@ -340,6 +340,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           productAdditivePicklist: productAdditivePicklist,
           replacementGroupList: replacementGroupList,
           productAdditve: filterAdditives,
+          filterBaseFormultion: filterBaseFormultion,
+          filterPlantBasedIngredients,
         },
       })
     );
