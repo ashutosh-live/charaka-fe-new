@@ -396,21 +396,18 @@ const EditProductFormulation = (props: Props) => {
 
   const changeEvent = (event: any) => {
     const kpis = event.target.value;
-    const selecedIds = kpis.map((k: { value: any; })=>k.value);
-    const selectedKpis = KPIListOptions
-                        .filter(o => selecedIds.includes(o.value))
-                        .map(k=>{
-                          if(k?.user_product_variant_id !== kpiDataProp.kpiVarient){
-                            k.user_product_variant_id = null;
-                          }
-                          return k;
-                        });
-    setkpiDataProp((prevProps: any) => ({
-      ...prevProps,
-      kpis: selectedKpis,
-      kpisError: selectedKpis.length ? '' : 'kpi.kpisError',
-    }));
-  };
+    const selectedKPIs = kpis.map(kpi =>{
+      const varientIdAndValue = kpi.id?.split('-')?.map(id => id == "null" ? null : parseInt(id)) ?? []; 
+      kpi.user_product_variant_id = varientIdAndValue[0] ?? null;
+      kpi.value = varientIdAndValue[1] ?? null;
+      return kpi;
+    })
+    setkpiDataProp({
+      ...kpiDataProp,
+      kpis: selectedKPIs,
+      kpisError: selectedKPIs.length ? '' : 'kpi.kpisError',
+    });
+  }; 
 
   const changeEventKPIVarient = (event: ReactSelectInterface) => {
     const { value } = event.target;
@@ -1593,24 +1590,15 @@ const EditProductFormulation = (props: Props) => {
     };
   });
  
-  const KPIListOptions = Array.from(
-    new Set(productKPIList.map((val: any) => val.productKPIDetails.id))
-  ).map((outerVal) => {
-    const theOne: any = productKPIList.find(
-      (innerVal: any) => innerVal.productKPIDetails.id === outerVal
-    );
-    if(theOne.productKPIVariant){
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-        user_product_variant_id: theOne.productKPIVariant?.id
-      };
-    }
-      return {
-        label: theOne.productKPIDetails.name,
-        value: theOne.productKPIDetails.id,
-      };
-  });
+  const KPIListOptions = 
+  // productKPIList?.filter((x:any) => x.productKPIVariant && x.productKPIVariant.variant_name !== "")
+  productKPIList?.map((theOne: any) => { return {
+      label: theOne.productKPIDetails.name,
+      value: theOne.productKPIDetails.id,
+      user_product_variant_id: theOne.productKPIVariant?.id ?? null
+    }}
+  );
+
   const varientOptions: any = Array.from(
     new Set(productKPIList.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
   ).map(outerVal => {
@@ -2019,8 +2007,14 @@ const EditProductFormulation = (props: Props) => {
                   name={'kpis'}
                   className={'multi-select-tag'}
                   onChange={changeEvent}
-                  selected={kpiDataProp.kpis}
-                  options={KPIListOptions}
+                  selected={kpiDataProp.kpis.map(x =>{
+                            x.id = `${x.user_product_variant_id}-${x.value}`;
+                            return x;
+                          })}
+                  options={KPIListOptions.map(x =>{
+                    x.id = `${x.user_product_variant_id}-${x.value}`;
+                    return x;
+                  })}
                 />
               )}
               {isEdit ? (
