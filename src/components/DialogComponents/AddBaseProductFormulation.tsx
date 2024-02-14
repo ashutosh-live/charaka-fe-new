@@ -17,6 +17,8 @@ type Props = {
   replacementGroupList: [];
   productTeamMemberList: [],
   productKPIList: [] | any,
+  filterBaseFormultion: [] | any;
+  filterPlantBasedIngredients: [] | any;
   formulationDataForKPI: any,
   isEdit: boolean
 };
@@ -222,7 +224,9 @@ const AddBaseProductFormulation = (props: Props) => {
     productAdditivePicklist,
     replacementGroupList,
     isEdit,
-    productAdditve
+    productAdditve,
+    filterBaseFormultion,
+    filterPlantBasedIngredients
   } = props;
 
   const [groupIdsData, setGroupIdsData] = useState<any>(
@@ -932,7 +936,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="groupId"
-                              className={`groupField-Input ${toggle ? '' : 'active'}`}
+                              className={`groupField-Input ${toggle ? 'active' : ''}`}
                               name={replacement.groupId}
                               value={
                                 groupIdsData[replacement.groupId]?.percent
@@ -946,7 +950,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="weight"
-                              className={`groupField-Input ${toggle ? 'active' : ''}`}
+                              className={`groupField-Input ${toggle ? '' : 'active'}`} 
                               name={replacement.groupId}
                               value={
                                 groupIdsData[replacement.groupId]?.weight ? groupIdsData[replacement.groupId].weight : ''
@@ -1021,7 +1025,7 @@ const AddBaseProductFormulation = (props: Props) => {
                           <input
                             type="text"
                             id="additivesPlantReplacementId"
-                            className={`groupField-Input ${toggle ? '' : 'active'}`}
+                            className={`groupField-Input ${toggle ? 'active' : ''}`}
                             name={replacement.additives_plant_replacement_id}
                             value={
                               additivePlantReplacementIds[
@@ -1038,7 +1042,7 @@ const AddBaseProductFormulation = (props: Props) => {
                           <input
                             type="text"
                             id="additivesPlantReplacementIdweight"
-                            className={`groupField-Input ${toggle ? 'active' : ''}`}
+                            className={`groupField-Input ${toggle ?  '' : 'active'}`}
                             name={replacement.additives_plant_replacement_id}
                             value={
                               additivePlantReplacementIds[
@@ -1096,7 +1100,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="userProductadditiveId"
-                              className={`groupField-Input ${toggle ? '' : 'active'}`}
+                              className={`groupField-Input ${toggle ? 'active' : ''}`}
                               name={replacement.value}
                               value={
                                 userProductadditiveIds[replacement.value]?.percent
@@ -1110,7 +1114,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="userProductadditiveIdWeight"
-                              className={`groupField-Input ${toggle ? 'active' : ''}`}
+                              className={`groupField-Input ${toggle ? '' : 'active'}`}
                               name={replacement.value}
                               value={
                                 userProductadditiveIds[replacement.value]?.weight
@@ -1171,7 +1175,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="additivePercentageIds"
-                              className={`groupField-Input ${toggle ? '' : 'active'}`}
+                              className={`groupField-Input ${toggle ? 'active' : ''}`}
                               name={productAdditve.id}
                               value={
                                 additiveIds[productAdditve?.id]?.percent
@@ -1186,7 +1190,7 @@ const AddBaseProductFormulation = (props: Props) => {
                             <input
                               type="text"
                               id="additiveWeightIds"
-                              className={`groupField-Input ${toggle ? 'active' : ''}`}
+                              className={`groupField-Input ${toggle ? '' : 'active'}`}
                               name={productAdditve.id}
                               value={
                                 additiveIds[productAdditve?.id]?.weight
@@ -1204,6 +1208,134 @@ const AddBaseProductFormulation = (props: Props) => {
                 )}
               </>
             )}
+              {filterPlantBasedIngredients && filterPlantBasedIngredients.length > 0
+                        && (
+                          <>
+                            <tr>
+                              <td colSpan={3}>
+                                <div className="firstDiv">
+                                  <label htmlFor="test">
+                                    Plant Based Ingredients
+                                  </label>
+                                </div>
+                              </td>
+                            </tr>
+                            {filterPlantBasedIngredients.map((replacement: any, index: number) => {
+                              return (
+                                <tr key={index}>
+                                  <td>
+                                    <input
+                                      type="checkbox"
+                                      id="user_product_additives_ids"
+                                      name="user_product_additives_ids"
+                                      value={replacement.value}
+                                      checked={
+                                        !!userProductadditiveIds[replacement.value]
+                                      }
+                                      onChange={onChangeCheckBox}
+                                    />
+                                  </td>
+                                  <td>
+                                    <div className="d-flex align-items-center">
+                                      <span>{replacement.label}</span>
+                                    </div>
+                                    {replacement &&
+                                      replacement?.extractionSample &&
+                                      replacement?.extractionSample.length
+                                      ? replacement?.extractionSample?.map(
+                                        (el: LabSample, sampleIndex: number) => (
+                                          <div key={sampleIndex}>
+                                            {el.labSamples.map(
+                                              (
+                                                labSample: any,
+                                                labSampleIndex: number
+                                              ) => (
+                                                <div
+                                                  className="d-flex align-items-center"
+                                                  key={labSampleIndex}
+                                                >
+                                                  <input
+                                                    type="radio"
+                                                    name={`labSample_${index}`}
+                                                    value={labSample.lab_sample_id}
+                                                    checked={
+                                                      userProductadditiveIds[
+                                                        replacement.value
+                                                      ]?.sample_id == el.lab_sample_id
+                                                    }
+                                                    onChange={() =>
+                                                      onChangeRadioButton(
+                                                        replacement.value,
+                                                        el.lab_sample_id, 'plantBasedIngredients'
+                                                      )
+                                                    }
+                                                  />
+                                                  <label
+                                                    className="ms-2"
+                                                    htmlFor={`labSample_${index}`}
+                                                  >
+                                                    {labSample.sample_name},
+                                                    {labSample.sample_no}
+                                                  </label>
+                                                </div>
+                                              )
+                                            )}
+                                          </div>
+                                        )
+                                      )
+                                      : ''}
+                                  </td>
+                                  <td>
+                                    <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="userProductadditiveId"
+                                        name={replacement.value}
+                                        className={`groupField-Input ${toggle ? 'active' : ''
+                                          }`}
+                                        value={
+                                          userProductadditiveIds[replacement.value]
+                                            ?.percent
+                                            ? userProductadditiveIds[
+                                              replacement.value
+                                            ].percent
+                                            : ''
+                                        }
+                                        onFocus={(event) =>
+                                          handleFocus(event, replacement.value)
+                                        }
+                                        onChange={(event) =>
+                                          onPercentChange(event, replacement.value)
+                                        }
+                                      />
+                                      <input
+                                        type="text"
+                                        id="userProductadditiveIdWeight"
+                                        className={`groupField-Input ${toggle ? '' : 'active'
+                                          }`}
+                                        name={replacement.value}
+                                        value={
+                                          userProductadditiveIds[replacement.value]
+                                            ?.weight
+                                            ? userProductadditiveIds[
+                                              replacement.value
+                                            ].weight
+                                            : ''
+                                        }
+                                        onFocus={(event) =>
+                                          handleFocus(event, replacement.value)
+                                        }
+                                        onChange={(event) =>
+                                          onWeightChange(event, replacement.value)
+                                        }
+                                      />
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </>
+                        )}
             {!replacementGroupList &&
               !filteredData &&
               !productAdditivePicklist && (
