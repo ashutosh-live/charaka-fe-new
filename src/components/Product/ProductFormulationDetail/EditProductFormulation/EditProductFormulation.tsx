@@ -101,7 +101,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         name="preparedByUserId"
                         onChange={handleSelectProp}
                         required={true}
-                        disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         options={prepardListOption}
                         onFocus={() => resetSelectError('preparedByUserId')}
                         onBlur={() => checkValidation('preparedByUserId')}
@@ -122,7 +121,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         value={kpiDataProp.conductedByUserId}
                         placeholder={'Select Conducted By'}
                         name="conductedByUserId"
-                        disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         onChange={handleSelectProp}
                         required={true}
                         options={prepardListOption}
@@ -146,7 +144,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         placeholder={'Select Approved By'}
                         name="approvedByUserId"
                         onChange={handleSelectProp}
-                        disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         required={true}
                         options={prepardListOption}
                         onFocus={() => resetSelectError('approvedByUserId')}
@@ -186,7 +183,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     </label>
                     <textarea
                         rows={7}
-                        disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         name={'objective'}
                         value={kpiDataProp.objective}
                         onChange={handleSelectProp}
@@ -227,7 +223,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     type="button"
                     className="btn btn-primary ms-2"
                     onClick={handleUpdate}
-                    disabled={state.loading || ['trial_complete'].includes(kpiDataProp.workFlowStatus)}
                 >
                     Update
                 </button>
