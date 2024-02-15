@@ -2687,7 +2687,7 @@ export const EditProduct = () => {
                         type="button"
                         onClick={addVariant}
                       >
-                        <i className="fa-solid fa-plus"></i> Add Variant
+                        <i className="fa-solid fa-plus"></i> Add Flavour/ Functionality
                       </button>
                     </div>
                   </div>
