@@ -17,7 +17,7 @@ const TestReportCircleChart: React.FC<TestReportCircleChartProps> = (props) => {
         averageData?.forEach((item) => {
             if (!result[item.formulation_name]) {
                 result[item.formulation_name] = {
-                    name: item.formulation_name,
+                    name: item.code,
                     data: [],
                     kpi: [],
                 };

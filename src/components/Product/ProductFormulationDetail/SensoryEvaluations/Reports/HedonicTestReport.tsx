@@ -72,7 +72,7 @@ if(formulationHedonicTestReportData && formulationHedonicTestReportData?.average
 }
 
 const formulationNames = Array.from(new Set((formulationHedonicTestReportData?.averageKpiDetails ?? []).map(item => {
-    return item.formulation_name;
+    return item.code;
 })));
 
 const handlePdfDownload = async () => {
@@ -156,12 +156,12 @@ const createDownloadLink = (blob: Blob) => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {formulationHedonicTestReportData?.formulations.map(({ formulation_id, formulation_name, product_name }, index) => {
+                                                {formulationHedonicTestReportData?.formulations.map(({ formulation_id, formulation_name, product_name,code }, index) => {
                                                     return (
                                                         <tr key={formulation_id}>
                                                             <td>{product_name || ""}</td>
                                                             <td>{formulation_name || ""}</td>
-                                                            <td>{formulation_id === formulationHedonicTestReportData?.primary_formulation_id ? "A" :  String.fromCharCode(66 + index)}</td>
+                                                            <td>{code}</td>
                                                         </tr>
                                                     )
                                                 })

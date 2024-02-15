@@ -550,6 +550,7 @@ export interface IformulationData {
   formulation_name: string;
   product_id: number;
   product_name: string;
+  code?:string
 }
 
 export interface ITestResults {
@@ -563,7 +564,8 @@ export interface AverageKpiDetails {
   user_product_formulation_id: number,
   formulation_name: string,
   kpi_name: string,
-  averageKpiValue: number
+  averageKpiValue: number,
+  code?:string
 }
 
 export interface IFormulationTestReportData extends IformulationTestData {
