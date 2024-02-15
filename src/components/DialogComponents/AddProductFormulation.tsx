@@ -161,6 +161,26 @@ const AddProductFormulation = (props: Props) => {
 
   const [state, setState] = useState({ comment: '', commentError: '' });
 
+  const [searchValue, setSearchValue] = useState<string>('');
+  const [selectedTab, setSelectedTab] = useState<string>('');
+
+  const handleSearchInputChange = (e:ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value);
+  };
+
+  const filterValues =(selectedTab:string ,labelName:string,idsData:any,searchInput:string,id:number)=>{
+    return(
+     selectedTab === 'selected' ?(labelName.toLowerCase().includes(searchInput) && idsData[id]?.checked === true) :
+     labelName.toLowerCase().includes(searchInput)
+    )
+   }
+   const filterNonReplaceValues = (plant_extraction_id: number, selectedTab: string, labelName: string, idsData: any, searchInput: string, id: number) => {
+
+    return (
+      selectedTab === 'selected' ?
+        (!(plant_extraction_id) && labelName.toLowerCase().includes(searchInput) && idsData[id]?.checked === true) :
+        !(plant_extraction_id) && labelName.toLowerCase().includes(searchInput));
+  }
 
   const formulationData = {
     groupIds: groupIdsData,
@@ -1284,7 +1304,7 @@ const AddProductFormulation = (props: Props) => {
           aria-labelledby="headingOne"
         >
 
-          <div className="accordion-body">
+          <div className="accordion-body pb-0">
             <div>
             </div>
             {nextStep ? (
@@ -1437,28 +1457,45 @@ const AddProductFormulation = (props: Props) => {
             ) : (
               <>
                 <div className="row">
-                  <div className="col-md-6 col-sm-12">
-                    <div className="form-outline formInput">
-                      <label className="form-label fmtBold" htmlFor="form2Example1">
-                        Formulation Name
-                      </label>
-                      <div className="formulationName searchBoxNEw">
-                        <input
-                          type="text"
-                          id="formulationName"
-                          name="formulationName"
-                          className={
-                            errorMessage
-                              ? ' groupField-Input error'
-                              : 'groupField-Input'
-                          }
-                          value={replacementGroupData.formulationName}
-                          onChange={(e) => handleGroup(e)}
-                        />
-                        <MessageAlertDiv message={errorMessage} type="error" />
+                    <div className="col-md-6 col-sm-12">
+                      <div className="form-outline formInput">
+                        <label className="form-label fmtBold" htmlFor="form2Example1">
+                          Formulation Name
+                        </label>
+                        <div className="formulationName searchBoxNEw">
+                          <input
+                            type="text"
+                            id="formulationName"
+                            name="formulationName"
+                            className={
+                              errorMessage
+                                ? ' groupField-Input error'
+                                : 'groupField-Input'
+                            }
+                            value={replacementGroupData.formulationName}
+                            onChange={(e) => handleGroup(e)}
+                          />
+                          <MessageAlertDiv message={errorMessage} type="error" />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                    <div className='col-md-6'>
+                      <div className='position-relative'>
+                        <div className="searchBoxNEw mt-4 float-right">
+                          <div className="search-replacement-form position-relative"> 
+                            <input
+                              className='formulation-search'
+                              type="text"
+                              name="search"
+                              value={searchValue}
+                              onChange={handleSearchInputChange}
+                              placeholder="Type here to search by Ingredient name..."
+                            />
+                            <img src={Images.SearchGreenSvg} className="" alt="" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                 </div>
 
                 <div className="table-responsive addGroupTable tableSticky-hideScroll">
@@ -1506,7 +1543,11 @@ const AddProductFormulation = (props: Props) => {
                     </thead>
                     <tbody>
 
-                      {filterBaseFormultion && filterBaseFormultion.length > 0 && (
+                      {filterBaseFormultion && (filterBaseFormultion.length > 0 &&  filterBaseFormultion.filter((el: any) => {
+                      const searchInput = searchValue.toLowerCase();
+                    return filterValues(selectedTab,el.formulationName,baseProductFormulationIds,searchInput,el.formulationId)
+
+                    }).length > 0) && (
                         <>
                           <tr>
                             <td colSpan={3}>
@@ -1516,7 +1557,10 @@ const AddProductFormulation = (props: Props) => {
                             </td>
                           </tr>
 
-                          {filterBaseFormultion.map(
+                          {filterBaseFormultion.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return filterValues(selectedTab,el.formulationName,baseProductFormulationIds,searchInput,el.formulationId)
+                      }).map(
                             (baseFormulation: any, index: number) => {
                               return (
                                 <tr key={index}>
@@ -1612,7 +1656,10 @@ const AddProductFormulation = (props: Props) => {
                         </>
                       )}
 
-                      {replacementGroupList && replacementGroupList.length > 0 && (
+                        {replacementGroupList && (replacementGroupList.length > 0 && replacementGroupList.filter((el: any) => {
+                          const searchInput = searchValue.toLowerCase();
+                          return filterValues(selectedTab,el.groupName,groupIdsData,searchInput,el.groupId)
+                        }).length > 0) && (
                         <>
                           <tr>
                             <td colSpan={3}>
@@ -1622,7 +1669,10 @@ const AddProductFormulation = (props: Props) => {
                             </td>
                           </tr>
 
-                          {replacementGroupList.map(
+                          {replacementGroupList.filter((el: any) => {
+                            const searchInput = searchValue.toLowerCase();
+                            return filterValues(selectedTab,el.groupName,groupIdsData,searchInput,el.groupId)
+                          }).map(
                             (replacement: any, index: number) => {
                               return (
                                 <tr key={index}>
@@ -1694,7 +1744,11 @@ const AddProductFormulation = (props: Props) => {
                           )}
                         </>
                       )}
-                      {filteredData && filteredData.length > 0 && (
+                      {filteredData && (filteredData.length > 0 &&
+                      filteredData.filter((el: any) => {
+                        const searchInput = searchValue.toLowerCase();
+                        return filterValues(selectedTab,el.plantName,additivePlantReplacementIds,searchInput,el.additives_plant_replacement_id)
+                      }).length > 0) && (
                         <>
                           <tr>
                             <td colSpan={3}>
@@ -1705,7 +1759,10 @@ const AddProductFormulation = (props: Props) => {
                               </div>
                             </td>
                           </tr>
-                          {filteredData.map((replacement: any, index: number) => {
+                          {filteredData.filter((el: any) => {
+                            const searchInput = searchValue.toLowerCase();
+                            return filterValues(selectedTab,el.plantName,additivePlantReplacementIds,searchInput,el.additives_plant_replacement_id)
+                          }).map((replacement: any, index: number) => {
                             return (
                               <tr key={index}>
                                 <td>
@@ -1845,7 +1902,13 @@ const AddProductFormulation = (props: Props) => {
                         </>
                       )}
 
-                      {productAdditivePicklist && productAdditivePicklist.length > 0 && (
+                      {productAdditivePicklist &&
+                      (productAdditivePicklist.length > 0 && productAdditivePicklist.filter((obj: any) => {
+                      const searchInput = searchValue.toLowerCase();
+                        return (
+                          filterNonReplaceValues(obj?.plant_extraction_id, selectedTab, obj?.label, userProductadditiveIds, searchInput, obj.value)
+                        );
+                        }).length > 0) && (
                         <>
                           <tr>
                             <td colSpan={3}>
@@ -1854,7 +1917,13 @@ const AddProductFormulation = (props: Props) => {
                               </div>
                             </td>
                           </tr>
-                          {productAdditivePicklist.map((replacement: any, index: number) => {
+                          {productAdditivePicklist
+                            .filter((obj: any) => {
+                              const searchInput = searchValue.toLowerCase();
+                              return (
+                                filterNonReplaceValues(obj?.plant_extraction_id, selectedTab, obj?.label, userProductadditiveIds, searchInput, obj.value)
+                              );
+                            }).map((replacement: any, index: number) => {
                             return (
                               <tr key={index}>
                                 <td>
@@ -1926,7 +1995,9 @@ const AddProductFormulation = (props: Props) => {
                         </>
                       )}
 
-                      {productAdditve && productAdditve.length > 0 && (
+                      {productAdditve && (productAdditve.length > 0 && productAdditve.filter((el: any) => {
+                        return filterValues(selectedTab,el?.additive_name,additiveProductIds,searchValue.toLowerCase(),el.id)
+                      }).length > 0) && productAdditve.length > 0 && (
                         <>
                           <tr>
                             <td colSpan={3}>
@@ -1935,7 +2006,10 @@ const AddProductFormulation = (props: Props) => {
                               </div>
                             </td>
                           </tr>
-                          {productAdditve.map(
+                          {productAdditve.filter((el: any) => {
+                            const searchInput = searchValue.toLowerCase();
+                            return filterValues(selectedTab,el?.additive_name,additiveProductIds,searchInput,el.id)
+                          }).map(
                             (productAdditve: any, index: number) => {
                               return (
                                 <tr key={index}>
@@ -2043,8 +2117,11 @@ const AddProductFormulation = (props: Props) => {
                           )}
                         </>
                       )}
-                      {filterPlantBasedIngredients && filterPlantBasedIngredients.length > 0
-                        && (
+                      {filterPlantBasedIngredients &&
+                      (filterPlantBasedIngredients.length > 0 &&
+                      filterPlantBasedIngredients.filter((el: any) => {
+                        return filterValues(selectedTab, el.label,userProductadditiveIds,searchValue.toLowerCase(),el.value)
+                        }).length > 0) && (
                           <>
                             <tr>
                               <td colSpan={3}>
@@ -2055,7 +2132,9 @@ const AddProductFormulation = (props: Props) => {
                                 </div>
                               </td>
                             </tr>
-                            {filterPlantBasedIngredients.map((replacement: any, index: number) => {
+                            {filterPlantBasedIngredients.filter((el: any) => {
+                              return filterValues(selectedTab, el.label,userProductadditiveIds,searchValue.toLowerCase(),el.value)
+                            }).map((replacement: any, index: number) => {
                               return (
                                 <tr key={index}>
                                   <td>
@@ -2195,7 +2274,7 @@ const AddProductFormulation = (props: Props) => {
             )}
 
 
-            <div className="align-items-center d-flex flex-wrap justify-content-end pt-3">
+            <div className="align-items-center d-flex flex-wrap justify-content-end pt-3 position-sticky bottom-0 bg-white pb-3">
               {nextStep ? (
                 <>
                   <button
