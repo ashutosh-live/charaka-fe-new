@@ -74,7 +74,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         name="formulationResult"
                         onChange={handleSelectProp}
                         required={true}
-                        disabled={state.loading || kpiDataProp.workFlowStatus === 'trial_complete'}
                         options={[
                             { label: 'Pass', value: 1 },
                             { label: 'Fail', value: 0 },
@@ -163,7 +162,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     </label>
                     <textarea
                         rows={7}
-                        disabled={state.loading || [ 'trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         name={'preparationSteps'}
                         value={kpiDataProp.preparationSteps}
                         onChange={handleSelectProp}
@@ -203,7 +201,6 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     </label>
                     <textarea
                         rows={7}
-                        disabled={state.loading || [ 'trial_complete'].includes(kpiDataProp.workFlowStatus)}
                         name={'inference'}
                         value={kpiDataProp.inference}
                         onBlur={handleErrorKpis}
