@@ -10,6 +10,7 @@ import {
 
 import { getSensoryEvaluationKPIByProductId } from '../../../../../slices/productKpis';
 import TestReportCircleChart from '../../../../Charts/TestReportCircleChart';
+import { generatePDF } from '../../../../../helper';
 
 interface duplicateItem{
     formulationName:string,
@@ -74,14 +75,31 @@ const formulationNames = Array.from(new Set((formulationHedonicTestReportData?.a
     return item.formulation_name;
 })));
 
+const handlePdfDownload = async () => {
+    const element: any = downloadRef?.current;
+    const generatedPDF = await generatePDF([element], 20);
+    const blobPDF = new Blob([generatedPDF], { type: 'application/pdf' });
+
+    createDownloadLink(blobPDF);
+};
+
+const createDownloadLink = (blob: Blob) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'hedonic-evaluation-report.pdf';
+    document.documentElement.appendChild(link);
+    link.click();
+    document.documentElement.removeChild(link);
+};
+
     return (
         <section className="main-section">
             <div className="container-fluid">
                 <div className="inner-section fs-15">
                     <div className="text-end">
-                        {/* <button className="btn btn-primary" onClick={handlePdfDownload}>
+                        <button className="btn btn-primary" onClick={handlePdfDownload}>
                             Download Report
-                        </button> */}
+                        </button>
                     </div>
                     <div ref={downloadRef}>
                         <h2 className="mb-4">Hedonic Evaluation Report</h2>
