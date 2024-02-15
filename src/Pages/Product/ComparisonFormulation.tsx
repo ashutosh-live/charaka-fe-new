@@ -622,7 +622,7 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                                                     const kpi = item?.formulationResult?.kpi?.kpis?.find((k) => k.kpi_name === kpiName);
                                                     return (
                                                         <td key={`${item.formulationId}-${kpiName}-${label.toLowerCase()}`}>
-                                                            {label === 'KPI' ? kpiName : (kpi ? (label === 'KPI Value' ? kpi.kpi_value : kpi.kpi_result) : '-')}
+                                                            {label === 'KPI' ? kpiName : (kpi ? (label === 'KPI Value' ? kpi.kpi_value : kpi.kpi_result?'Pass':'Fail') : '-')}
                                                         </td>
                                                     );
                                                 })
