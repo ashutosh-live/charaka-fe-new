@@ -189,7 +189,7 @@ const createDownloadLink = (blob: Blob) => {
                                            <tr key={index}>
                                              <td>{kpiName}</td>
                                      {groupedData[kpiName].map((averageValue:any, avgIndex:number) => (
-                                          <td key={avgIndex}>{averageValue}</td>
+                                          <td key={avgIndex}>{averageValue.toFixed(2)}</td>
                                          ))}
                                           </tr>
                                                     ))}
