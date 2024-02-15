@@ -2501,7 +2501,7 @@ export const EditProduct = () => {
                           <div className='col-md-4 mb-3'>
                             <div className="form-outline formInput">
                               <label className="form-label" htmlFor="form2Example1">
-                                Product Varient Name
+                              Flavour/ Functionality
                               </label>
                                 <input
                                   className='d-block form-control'
