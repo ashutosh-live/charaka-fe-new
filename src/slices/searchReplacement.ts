@@ -550,6 +550,7 @@ export interface IformulationData {
   formulation_name: string;
   product_id: number;
   product_name: string;
+  code?:string
 }
 
 export interface ITestResults {
@@ -557,6 +558,14 @@ export interface ITestResults {
   user_product_formulation_test_id: number;
   selected_formulation_id: number;
   feedback_type: string;
+}
+export interface AverageKpiDetails {
+  sensory_evaluation_kpi_value: number;
+  user_product_formulation_id: number,
+  formulation_name: string,
+  kpi_name: string,
+  averageKpiValue: number,
+  code?:string
 }
 
 export interface IFormulationTestReportData extends IformulationTestData {
@@ -566,6 +575,7 @@ export interface IFormulationTestReportData extends IformulationTestData {
   total_formulations: string[];
   results: Record<string, number>;
   observation: string;
+  averageKpiDetails?:AverageKpiDetails[]
 }
 
 export interface IFormulationsResultData {
@@ -619,6 +629,7 @@ interface searchReplacementStateInterface {
   formulationTestInputList: any,
   formulationDuoTrioTestReportData: IFormulationTestReportData | null,
   formulationTriangleTestReportData: IFormulationTriangleTestReportData | null,
+  formulationHedonicTestReportData:  IFormulationTestReportData | null
 }
 export interface formulationWorkflowStatusInterface {
   workflowStatus: string;
@@ -672,7 +683,8 @@ const initialState: searchReplacementStateInterface = {
   formulationTestData: null,
   formulationDuoTrioTestReportData: null,
   formulationTriangleTestReportData: null,
-  formulationTestInputList: null
+  formulationTestInputList: null,
+  formulationHedonicTestReportData:null
 };
 
 export interface ProductFormulationData {
@@ -825,6 +837,9 @@ export const searchReplacementSlice = createSlice({
     setFormulationFormDuoTrioTestReportData: (state, action: PayloadAction<IFormulationTestReportData>) => {
       state.formulationDuoTrioTestReportData = action.payload
     },
+    setFormulationFormHedonicTestReportData: (state, action: PayloadAction<IFormulationTestReportData>) => {
+      state.formulationHedonicTestReportData = action.payload
+    },
     setFormulationFormTriangleTestReportData: (state, action: PayloadAction<IFormulationTriangleTestReportData>) => {
       state.formulationTriangleTestReportData = action.payload
     },
@@ -925,6 +940,7 @@ export const {
   setFormulationDualTestInputList,
   setFormulationFormDuoTrioTestReportData,
   setFormulationFormTriangleTestReportData,
+  setFormulationFormHedonicTestReportData
 } = searchReplacementSlice.actions;
 
 export const getSearchReplacementData =
@@ -1561,6 +1577,20 @@ export const getDuoTrioFormulationTestReportById =
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
       } else {
         dispatch(setFormulationFormDuoTrioTestReportData(response.data));
+      }
+    };
+    export const getHedonicFormulationTestReportById =
+  (productFormulationId: number, testId: number) =>
+    async (dispatch: AppDispatch) => {
+      const response: any =
+        await SearchReplacementService.getHedonicTestReportDataByTestId(
+          productFormulationId,
+          testId
+        );
+      if (!response.status) {
+        dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+      } else {
+        dispatch(setFormulationFormHedonicTestReportData(response.data));
       }
     };
 

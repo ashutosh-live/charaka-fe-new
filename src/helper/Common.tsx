@@ -4,6 +4,8 @@ import * as Images from '../assets/images';
 import { convertError } from '../utils';
 import { CharakaSettingsPayload, ITestResults, PlantImageInterface, SearchReplacementListInterface } from '../slices';
 import imageCompression from 'browser-image-compression';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 type MessageType = 'error' | 'success' | 'info' | 'primary' | 'warning';
 type ErrorDivType = {
@@ -600,3 +602,27 @@ export const calculateMinimumCorrectJudgment = (n: number): number => {
   const result = (0.4717) * z * Math.sqrt(n) + ((2 * n + 3) / 6);
   return Number(result.toFixed(2));
 };
+
+export async function generatePDF(divs: any, margin = 5) {
+  const pdf = new jsPDF('p', 'px', 'a4', true);
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  for (let i = 0; i < divs.length; i++) {
+      const canvas = await html2canvas(divs[i], { scale: 1 });
+      const imgData = canvas.toDataURL('image/jpeg');
+      const imageWidth = pageWidth - 2 * margin;
+      const aspectRatio = canvas.width / canvas.height;
+      const imageHeight = imageWidth / aspectRatio;
+
+      const xPosition = margin;
+      const yPosition = margin;
+
+      pdf.addImage(imgData, 'JPEG', xPosition, yPosition, imageWidth, imageHeight);
+
+      if (i !== divs.length - 1) {
+          pdf.addPage();
+      }
+  }
+  return pdf.output('arraybuffer');
+}
