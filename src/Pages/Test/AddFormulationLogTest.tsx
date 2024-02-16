@@ -358,6 +358,28 @@ const AddFormulationLogTest = () => {
                   your reference sample and Kindly evaluate which sample is more similar from the provided
                   other two samples, (Evaluation can be done in terms of appearance, texture, taste etc)
                 </> :
+                 formulationTestData?.type === 'Hedonic' ?
+                 <>
+                 Instructions:
+                 <ol>
+                   <li>Rinse your mouth with water before beginning</li>
+                   <li>Taste the samples from left to right</li>
+                   <li>Please rate the samples given on a scale of 1 to 9 for the corresponding attributes(The score description are given in detail below)
+                        <ul>
+                            <li>9- Like extremely</li>
+                            <li>8- Like very much</li>
+                            <li>7- Like moderately</li>
+                            <li>6- Like slightly</li>
+                            <li>5- Neither like nor dislike</li>
+                            <li>4- Dislike slightly</li>
+                            <li>3- Dislike moderately</li>
+                            <li>2- Dislike very much</li>
+                            <li>1- Dislike extremely</li>
+                        </ul>
+                   </li>
+                   <li>Rinse your mouth with water between each sample</li>
+                 </ol>
+               </>:
                 <>
                   Instructions:
                   <ul>
@@ -628,6 +650,8 @@ const AddFormulationLogTest = () => {
                       </div>
                     </div>
               }
+              {
+                formulationTestData?.type !== 'Hedonic' && 
               <div className={`form-outline formInput col-sm-12 mb-4`}>
                 <label className="form-label" htmlFor="form2Example1">
                   {`Is the odd sample better or worse than the rest of the samples?`}
@@ -658,7 +682,7 @@ const AddFormulationLogTest = () => {
                   <label htmlFor="feedbackRadioBad" style={{ marginLeft: '3px' }} >Worse</label>
                 </div>
               </div> 
-
+                }
               <div className={`form-outline formInput col-sm-12`}>
                 <label className="form-label" htmlFor="form2Example1">
                   Any Comment or Suggestion
