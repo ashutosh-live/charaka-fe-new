@@ -2,8 +2,7 @@ import React, { Fragment, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../../../hooks';
 import { getTriangleFormulationTestReportById, startAnimation, stopAnimation } from '../../../../../slices';
-import { calculateMinimumCorrectJudgment } from '../../../../../helper';
-import { generatePDF } from './DuoTrioTestReport';
+import { calculateMinimumCorrectJudgment, generatePDF } from '../../../../../helper';
 
 const TriangleTestReport = () => {
     const downloadRef = useRef(null);

@@ -402,6 +402,12 @@ export const getDuoTrioTestReportDataByTestId = async(productFormulationId:numbe
     .then(ReturnData)
     .catch(ReturnError);
 };
+export const getHedonicTestReportDataByTestId = async(productFormulationId:number, testId:number) => {
+  return API.get(`/products/${productFormulationId}/test/${testId}/hedonic-report`)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 
 export const getTriangleTestReportDataByTestId = async(productFormulationId:number, testId:number) => {
   return API.get(`/products/${productFormulationId}/test/${testId}/triangle-report`)

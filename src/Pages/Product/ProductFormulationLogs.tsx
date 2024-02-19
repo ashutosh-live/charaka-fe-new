@@ -1329,7 +1329,7 @@ export const ProductFormulationLogs = () => {
         ''}
           <DualTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest} />
           <TriangleTrialFormulationLogTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest}/>
-          <HedonicFormulationLogTestTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest} />
+          <HedonicFormulationLogTestTable handleModal={openProductFormualtionTestModal} tableData={getformulationLogsTest}  productId={productId}/>
       </>
       );
     } else if (activeProductFormulationsTabMenu === 'update-formulation') {
