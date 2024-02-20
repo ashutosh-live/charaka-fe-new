@@ -22,10 +22,11 @@ type Props = {
   onChange: (event: any) => void;
   onFocus?: (event: any) => void;
   onBlur?: (event: any) => void;
+  menuPosition:boolean
 };
 
 const Select = (props: Props & { selectedIndex?: number }) => {
-  const { options, value, name, disabled, onChange, selectedIndex, ...otherProps } = props;
+  const { options, value, name, disabled, onChange, menuPosition,selectedIndex, ...otherProps } = props;
 
   const onChangeFunction = (selectedOption: any) => {
     onChange({
@@ -56,6 +57,7 @@ const Select = (props: Props & { selectedIndex?: number }) => {
         value={selected}
         onChange={onChangeFunction}
         isDisabled={disabled}
+        menuPosition ={menuPosition ? 'fixed':undefined}
       />
     </>
   );

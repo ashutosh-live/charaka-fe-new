@@ -8358,6 +8358,16 @@ font-size: 16px;
   padding-left: 15px;
 }
 
+@media screen and (max-width: 1440px) {
+  .adonic-test-form{
+    height:400px;
+    overflow:auto;
+    overflow-x:hidden; 
+    padding-right:20px;
+    padding-left:5px;
+  }
+}
+
 
 @media screen and (max-width: 768px) {
   .inner-section #v-pills-tab.nav{
