@@ -8344,7 +8344,7 @@ border-radius: 5px 5px 0px 0px;
  border: solid 1px #ddd;
  margin-bottom: 20px;
  overflow-y: auto;
- max-height: 400px;
+ max-height: 550px;
 }
 .add--formulation-accordion.accordion-item .accordion-collapse.show .accordion-body {
   border-top: solid 2px #5e8e22;

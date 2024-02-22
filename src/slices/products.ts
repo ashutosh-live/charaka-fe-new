@@ -422,12 +422,15 @@ export const getProduct =
     return response.data;
   };
 export const getProducts =
-  (query: GetProductsPayload) => async (dispatch: AppDispatch) => {
+  (query: GetProductsPayload,checkAddDualTriangleModel?:number|null) => async (dispatch: AppDispatch) => {
     const response = await ProductService.getProducts(query);
     if (!response.status) {
       dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {
-     dispatch(setProductFormulationList([]))
+      if(checkAddDualTriangleModel !== null)
+      {
+       dispatch(setProductFormulationList([]))
+      } 
       dispatch(
         ListProductsData({
           rows: response.data.rows,

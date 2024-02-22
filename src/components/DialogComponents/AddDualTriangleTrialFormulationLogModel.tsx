@@ -36,6 +36,7 @@ export interface IStateProps {
 export interface IErrorMessageProps {
   name_error: string;
   formulation_id_error: string;
+  [key: string]: string;
 }
 
 const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
@@ -75,7 +76,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
       dispatch(
         getProducts({
           ...(foodCategoryId ? { foodCategory: foodCategoryId } : null),
-        })
+        },null)
       );
     }
   }, [products]);
