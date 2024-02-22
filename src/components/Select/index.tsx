@@ -22,7 +22,7 @@ type Props = {
   onChange: (event: any) => void;
   onFocus?: (event: any) => void;
   onBlur?: (event: any) => void;
-  menuPosition:boolean
+  menuPosition?:boolean
 };
 
 const Select = (props: Props & { selectedIndex?: number }) => {
