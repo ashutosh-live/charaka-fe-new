@@ -1325,6 +1325,7 @@ const EditProductFormulation = (props: Props) => {
               id: val.id,
               user_product_variant_id: val?.user_product_variant_id,
               user_product_kpi_id: val.user_product_kpi_id,
+              user_product_kpi_lookup_id: val.value,
               user_product_kpi_lookup_value: val.lookupValue,
               observation_log: val.observationLog,
               is_tested_in_external_lab: val.is_tested_in_external_lab,
