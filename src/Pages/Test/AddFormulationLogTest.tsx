@@ -443,7 +443,7 @@ const AddFormulationLogTest = () => {
                 formulationTestData?.type === 'duoTrio' ?
                   <div className={`form-outline formInput col-sm-12 mb-4`}>
                     <label className="form-label" htmlFor="form2Example1">
-                      {`which is odd sample?`}
+                      {`Which sample is similar to the Sample 'R'`}
                       <b className="text-danger m-lg-1">*</b>
                     </label>
                     <div className="formulationName d-flex">
