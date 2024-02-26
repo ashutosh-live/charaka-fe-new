@@ -8344,7 +8344,7 @@ border-radius: 5px 5px 0px 0px;
  border: solid 1px #ddd;
  margin-bottom: 20px;
  overflow-y: auto;
- max-height: 400px;
+ max-height: 550px;
 }
 .add--formulation-accordion.accordion-item .accordion-collapse.show .accordion-body {
   border-top: solid 2px #5e8e22;
@@ -8356,6 +8356,16 @@ font-size: 16px;
   margin-bottom: 20px;
   list-style: disc;
   padding-left: 15px;
+}
+
+@media screen and (max-width: 1440px) {
+  .adonic-test-form{
+    height:400px;
+    overflow:auto;
+    overflow-x:hidden; 
+    padding-right:20px;
+    padding-left:5px;
+  }
 }
 
 

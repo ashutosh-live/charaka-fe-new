@@ -621,6 +621,8 @@ const AddFormulationLogTest = () => {
                                                 className={`single-form-select ${formData?.sensoryKpiValue[formulationIndex]?.kpiValues[kpiValueIndex]?.errorMessage ? 'error' : ''}`}
                                                 onFocus={(selectedOption) => handleSelectFocus(selectedOption, formulation.formulation_id, obj.sensory_evaluation_kpi_id)}
                                                 onBlur={(selectedOption) => handleSelectBlur(selectedOption, formulation.formulation_id, obj.sensory_evaluation_kpi_id)}
+                                                menuPosition={'fixed'}
+                                                menuShouldBlockScroll={true}
                                               />
                                             </div>
                                             {
