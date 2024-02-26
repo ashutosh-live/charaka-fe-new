@@ -93,7 +93,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                     }
                                                 </td>
                                                 <td className="text-center">
-                                                    <div className=''>
+                                                    <div className={`${workFlowStatus === 'trial_complete' ? 'disabled-popover' : ''} `}>
                                                         <SelectWithPopover
                                                             // className="select-container cursor-pointer"
                                                             activeIndexValue={index}
@@ -121,6 +121,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                                     value={el.observationLog || ''}
                                                                     style={{ width: '100%', height: '100%', borderRadius: '5px', maxWidth: "180px" }}
                                                                     placeholder={"observation Log"}
+                                                                    disabled={loading || workFlowStatus === 'trial_complete'}
                                                                     type="text"
                                                                     name="observationLog"
                                                                     onChange={(e) => handleSelectKPI(e, index)}
@@ -139,6 +140,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         <input
                                                             className="form-check-input cursor-pointer"
                                                             value={el.is_tested_in_external_lab}
+                                                            disabled={loading || workFlowStatus === 'trial_complete'}
                                                             type="checkbox"
                                                             checked={el.is_tested_in_external_lab === "y"}
                                                             name="is_tested_in_external_lab"
@@ -147,7 +149,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                         />
                                                     </div>
                                                 }</td>
-                                                <td className='' style={{ width: "auto" }} >
+                                                <td className={`text-end ${workFlowStatus === 'trial_complete' ? 'disabled-popover' : ''}`}  style={{ width: "auto" }} >
                                                     <div className="form-check">
                                                         {data.length === 1 ? "-" :
                                                             <i
