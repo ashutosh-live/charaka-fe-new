@@ -10,6 +10,7 @@ import { useAppDispatch } from '../../hooks';
 export interface KpiData {
   id: number;
   user_product_formulation_id: number;
+  user_product_kpi_id: number;
   user_product_kpi_lookup_id: number;
   user_product_kpi_lookup_value: string;
   observation_log: string;
