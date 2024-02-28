@@ -1324,7 +1324,7 @@ const EditProductFormulation = (props: Props) => {
             return {
               id: val.id,
               user_product_variant_id: val?.user_product_variant_id,
-              user_product_kpi_id: val.user_product_kpi_id,
+              user_product_kpi_id: val.user_product_kpi_id?val.user_product_kpi_id:val.productkpiId,
               user_product_kpi_lookup_id: val.value,
               user_product_kpi_lookup_value: val.lookupValue,
               observation_log: val.observationLog,
@@ -2012,7 +2012,7 @@ const EditProductFormulation = (props: Props) => {
                   className={'multi-select-tag'}
                   onChange={changeEvent}
                   selected={kpiDataProp.kpis.map(x =>{
-                            x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
+                            x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id?x.user_product_kpi_id:x.productkpiId}`;
                             return x;
                           })}
                   options={KPIListOptions.map(x =>{
