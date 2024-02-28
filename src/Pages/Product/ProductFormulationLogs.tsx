@@ -544,6 +544,7 @@ export const ProductFormulationLogs = () => {
             return {
               label: val.name,
               id: val.id,
+              user_product_kpi_id: val.user_product_kpi_id,
               value: val.user_product_kpi_lookup_id,
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value === null ? '' : val.user_product_kpi_lookup_value,
@@ -1076,6 +1077,7 @@ export const ProductFormulationLogs = () => {
           return {
             id: val.id,
             user_product_kpi_lookup_id: val.value,
+            user_product_kpi_id: val.user_product_kpi_id,
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,

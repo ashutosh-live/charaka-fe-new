@@ -400,6 +400,7 @@ const EditProductFormulation = (props: Props) => {
       const varientIdAndValue = kpi.id?.split('-')?.map(id => id == "null" ? null : parseInt(id)) ?? []; 
       kpi.user_product_variant_id = varientIdAndValue[0] ?? null;
       kpi.value = varientIdAndValue[1] ?? null;
+      kpi.productkpiId = varientIdAndValue[2] ?? null;
       return kpi;
     })
     setkpiDataProp({
@@ -484,6 +485,7 @@ const EditProductFormulation = (props: Props) => {
             label: val.name,
             id: val.id,
             value: val.user_product_kpi_lookup_id,
+            user_product_kpi_id: val.user_product_kpi_id,
             user_product_variant_id: val?.user_product_variant_id,
             isQuantify: val.is_quantify,
             is_tested_in_external_lab: val.is_tested_in_external_lab,
@@ -1322,6 +1324,7 @@ const EditProductFormulation = (props: Props) => {
             return {
               id: val.id,
               user_product_variant_id: val?.user_product_variant_id,
+              user_product_kpi_id: val.user_product_kpi_id,
               user_product_kpi_lookup_id: val.value,
               user_product_kpi_lookup_value: val.lookupValue,
               observation_log: val.observationLog,
@@ -1595,7 +1598,8 @@ const EditProductFormulation = (props: Props) => {
   productKPIList?.map((theOne: any) => { return {
       label: theOne.productKPIDetails.name,
       value: theOne.productKPIDetails.id,
-      user_product_variant_id: theOne.productKPIVariant?.id ?? null
+      user_product_variant_id: theOne.productKPIVariant?.id ?? null,
+      productkpiId: theOne.id,
     }}
   );
 
@@ -2008,11 +2012,11 @@ const EditProductFormulation = (props: Props) => {
                   className={'multi-select-tag'}
                   onChange={changeEvent}
                   selected={kpiDataProp.kpis.map(x =>{
-                            x.id = `${x.user_product_variant_id}-${x.value}`;
+                            x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
                           })}
                   options={KPIListOptions.map(x =>{
-                    x.id = `${x.user_product_variant_id}-${x.value}`;
+                    x.id = `${x.user_product_variant_id}-${x.value}-${x.productkpiId}`;
                     return x;
                   })}
                 />

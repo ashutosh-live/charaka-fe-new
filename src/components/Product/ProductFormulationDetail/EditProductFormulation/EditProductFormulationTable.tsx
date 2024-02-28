@@ -22,6 +22,7 @@ export enum IsTestedInExternalLabEnum {
 }
 export interface EditProductFormulationKPIDataInterface {
     id: number;
+    user_product_kpi_id: number,
     isQuantify: number;
     label: string;
     lookupResult: any;

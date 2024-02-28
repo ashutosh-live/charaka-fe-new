@@ -199,12 +199,41 @@ const createDownloadLink = (blob: Blob) => {
                                     </div>
                                 </div>
                             }
+                         
                         </div>
                         <div className="mt-4">
                         <h4><strong>Data Presentation:</strong></h4>
                         <TestReportCircleChart averageData={formulationHedonicTestReportData?.averageKpiDetails || []}
                          primaryFormulation={formulationHedonicTestReportData?.primary_formulation_id || 0}/>
                         </div>
+                        <h4><strong>Result:</strong></h4>
+                                    {/* Add your result section here */}
+                                    <div className="table-responsive">
+                                        <table className="table">
+                                            <thead>
+                                            <tr style={{ backgroundColor: '#F4F5F7' }}>
+                                                    <th style={{ minWidth: "150px" }}>Product</th>
+                                                    <th style={{ minWidth: "150px" }}>Formulation Name</th>
+                                                    <th style={{ minWidth: "150px" }}>Sample Code</th>
+                                                    <th style={{ minWidth: "150px" }}>Overall Acceptability</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {formulationHedonicTestReportData?.formulations && formulationHedonicTestReportData?.formulations.length > 0 ?
+                                                    formulationHedonicTestReportData?.formulations.map(({ formulation_id, formulation_name, product_name,code }, index) => {
+                                                        return (
+                                                            <tr key={formulation_id}>
+                                                            <td>{product_name || ""}</td>
+                                                            <td>{formulation_name || ""}</td>
+                                                            <td>{code}</td>
+                                                            <td>-</td>
+                                                            </tr>
+                                                        )
+                                                    })
+                                                    : null}
+                                            </tbody>
+                                        </table>
+                                    </div>
                     </div>
                 </div>
             </div>

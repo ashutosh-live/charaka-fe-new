@@ -36,6 +36,7 @@ export interface IStateProps {
 export interface IErrorMessageProps {
   name_error: string;
   formulation_id_error: string;
+  [key: string]: string;
 }
 
 const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
@@ -75,7 +76,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
       dispatch(
         getProducts({
           ...(foodCategoryId ? { foodCategory: foodCategoryId } : null),
-        })
+        },null)
       );
     }
   }, [products]);
@@ -204,7 +205,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
           {index < 3 ? <b className="text-danger m-lg-1">*</b> : ''}
         </label>
         <div className="row">
-          <div className="col-sm-5">
+          <div className="col-sm-6">
             <div className="form-outline mb-4 formInput">
               <Select
                 value={state.product_ids[index]}
@@ -217,6 +218,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
                 className={`single-form-select ${
                   errorMessage[`product_${index}_error`] ? 'error' : ''
                 }`}
+                menuPosition={true}
               />
               <MessageAlertDiv
                 message={errorMessage[`product_${index}_error`]}
@@ -273,7 +275,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
         Test
       </h4>
 
-      <form className="mt-4" onSubmit={validateAndSubmit}>
+      <form className="adonic-test-form mt-4" onSubmit={validateAndSubmit}>
         <div className="form-outline mb-4 formInput">
           <label className="form-label" htmlFor="form2Example1">
             Name

@@ -948,7 +948,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
           setReplacementGroupData={setReplacementGroupData}
           isEdit={false}
         />
-        <div className="table-responsive productFormulationRows">
+        {
+          !isAddFormulationOpen ?
+          <div className="table-responsive productFormulationRows">
           {state.loading ? (
             <Loader loading={state.loading} />
           ) : (
@@ -1135,7 +1137,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
               )}
             </>
           )}
-        </div>
+        </div>:''
+        }
+       
       </div>
     </>
   );
