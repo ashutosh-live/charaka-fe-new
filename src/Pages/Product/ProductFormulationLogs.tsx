@@ -1081,6 +1081,7 @@ export const ProductFormulationLogs = () => {
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,
+            user_product_variant_id: val.user_product_variant_id,
             is_tested_in_external_lab: val.is_tested_in_external_lab
           };
         })
