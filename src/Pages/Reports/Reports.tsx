@@ -384,6 +384,7 @@ const Reports = () => {
                         <th>Formulation Created By
                         </th>*/}
                         <th>Number of Formulation</th>
+                        <th>MVP Achieved </th>
                         <th>Primary KPIs Acheived</th>
                         <th>Secondary KPIs Acheived</th>
                         <th>Last Updated Date
@@ -437,8 +438,9 @@ const Reports = () => {
                                   {data.numberOfFormulation?.label || '-'}
                                 </td>
                                 </Tooltip>
+                                <td>{data.mvpCount?.label || '-'}</td>
                                 <td>{data.PrimaryKpiAcheived?.label || '-'}</td>
-                                <td>{data.SecondaryKpiAcheived?.label || '-'}</td>
+                                <td>{data.SecondaryKpiAcheived?.label || '-'}</td>                                
                                 <td>
                                   {format(LastUpdatedTime, DEFAULT_DATE_TIME_FORMAT) || '-'}
                                 </td>
