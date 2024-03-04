@@ -219,18 +219,20 @@ const createDownloadLink = (blob: Blob) => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {formulationHedonicTestReportData?.formulations && formulationHedonicTestReportData?.formulations.length > 0 ?
-                                                    formulationHedonicTestReportData?.formulations.map(({ formulation_id, formulation_name, product_name,code }, index) => {
-                                                        return (
-                                                            <tr key={formulation_id}>
-                                                            <td>{product_name || ""}</td>
-                                                            <td>{formulation_name || ""}</td>
-                                                            <td>{code}</td>
-                                                            <td>-</td>
-                                                            </tr>
-                                                        )
+                                            {formulationHedonicTestReportData?.averageKpiDetails?.map((entry:any) => {
+                                                        if(entry.kpi_name.toLowerCase() =="overall acceptability"){
+                                                            return (
+                                                                <tr >
+                                                                <td>{entry.product_name || ""}</td>
+                                                                <td>{entry.formulation_name || ""}</td>
+                                                                <td>{entry.code}</td>
+                                                                <td>{entry.averageKpiValue.toFixed(2) || ""}</td>
+                                                                </tr>
+                                                            )
+                                                        }
+                                                        
                                                     })
-                                                    : null}
+                                                    }
                                             </tbody>
                                         </table>
                                     </div>
