@@ -28,6 +28,10 @@ export type TabMenuInterface = {
 
   export const PRODUCT_FORMULATION_TAB_MENU: TabMenuInterface = [
     {
+      ID: 'project-report',
+      LABEL: 'Project Report',
+    },
+    {
       ID: 'formulation-ingredients',
       LABEL: 'Ingredients',
     },
