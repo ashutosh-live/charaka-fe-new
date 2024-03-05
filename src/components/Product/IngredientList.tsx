@@ -495,7 +495,7 @@ const RenderIngredient = (props: IngredientProps) => {
     <tr>
       <td >
         <div className="form-check">
-          {currentUserProduct && isExistInDB  && (
+          {currentUserProduct && isExistInDB  && functionalities && functionalities.map((func) => func.name).toString().toLowerCase()!="vitamins" && (
             <input
               className="form-check-input cursor-pointer"
               type="checkbox"
