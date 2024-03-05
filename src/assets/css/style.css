@@ -1685,6 +1685,64 @@ hr {
   background: transparent !important;
 }
 
+.withoutStrips_new.table tr:nth-child(odd) td {
+  background: transparent !important;
+}
+.withoutStrips_new.table tr td {
+  padding-left: 5px !important;
+  padding-right: 5px !important;
+  border: solid 1px #ddd !important
+}
+/* .withoutStrips_new.table tr td:nth-child(2) {
+  border-left: solid 1px #000 !important;
+} */
+
+.table>:not(caption)>*>*
+{
+  box-shadow: none !important;
+}
+.withoutStrips_new.table tr td:first-child 
+{
+  border-right: none !important;
+}
+/* .withoutStrips_new.table tr td:nth-child(2) {
+  border-left: none !important;
+} */
+.withoutStrips_new.table tr td p {
+  width: 73px;
+}
+.withoutStrips_new.table tr td:first-child {
+  border-left: none !important;
+  border-top: none !important;
+  border-bottom: solid 1px #ddd !important;
+  border-right:1px solid black !important;;
+}
+.withoutStrips_new.table tr td:last-child {
+  border-right: none !important;
+}
+.withoutStrips_new.table tr:last-child td {
+  border-bottom:solid 1px #000 !important;
+}
+.withoutStrips_new.table tr:nth-child(1) td {
+  border-top: none !important;
+}
+
+.withoutStrips_new.table tfoot tr th:first-child {
+  border-top: none !important;
+}
+.withoutStrips_new.table tfoot tr th:first-child  {
+  border-left: none !important;
+  border-bottom: none !important;
+}
+.withoutStrips_new.table tfoot tr th:first-child {
+  border-left: none !important;
+  border-bottom: none !important;
+}
+.withoutStrips_new.table tfoot tr th {
+  border-left: solid 1px #ddd  !important;
+  border-bottom: none !important;
+}
+
 .search-banner {
   background: #93c020;
   padding: 35px 0;
@@ -7397,7 +7455,7 @@ button.filter-icon {
   padding: 7px 19px;
 }
 .date-picker-tags.active {
-  display: flex;
+  display: block!important;
 }
 .productFormulationRows {
   margin-top: 20px;
@@ -8438,3 +8496,17 @@ input[type=number]::-webkit-outer-spin-button {
     padding: 0 20px;
   }
 }
+
+.charttable.table{background-color: transparent!important;background: transparent;border:transparent!important}
+.charttable.table tr:nth-child(even) td{background: transparent!important;}
+.vr-border, .chart-check{border-right: 1px solid #000;}
+.hr-border{border-top: 1px solid #000;}
+/* .green-state{
+  font-size: '22px';
+  border-radius: '8px';
+  color: '#ff0000';
+  font-weight: 'bold';
+  text-align: 'center';
+  padding: '0 10px';
+} */
+.grapgh-table{overflow-x: scroll;}
