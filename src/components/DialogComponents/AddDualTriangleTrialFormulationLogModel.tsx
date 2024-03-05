@@ -241,6 +241,7 @@ const AddDualTriangleTrialFormulationLogModel = (props: Props) => {
                 className={`single-form-select ${
                   errorMessage[`formulation_${index}_error`] ? 'error' : ''
                 }`}
+                menuPosition={true}
               />
               <MessageAlertDiv
                 message={errorMessage[`formulation_${index}_error`]}
