@@ -292,7 +292,7 @@ export const SearchReplacement = () => {
       !_.isEqual(state.searchedIds.sort(), additivesIds.sort())
     ) {
       if (additivesIds.length > 0) {
-        if(projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) {
+        if((projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) || !location.pathname.includes('addsearchReplacement')) {
           await dispatch(
             getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'})
           );
@@ -306,8 +306,6 @@ export const SearchReplacement = () => {
             keyword: state.search,
             }));
         }else{
-          await dispatch(
-            getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'}));
           await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
         }
       } else {
