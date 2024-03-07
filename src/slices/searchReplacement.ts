@@ -67,6 +67,8 @@ export interface PlantNewPhysicochemicalPropertyInterface {
   impact: string;
   foam_ability: string;
   foam_capacity: string;
+  titrable_acidity: string;
+  chelating_activity: string;
   least_gelation_concentration: string;
 }
 
@@ -301,6 +303,8 @@ export interface PlantPhysicochemicalPropertyInterface {
   compressive_strength: string;
   tensile_strength: string;
   shear_resistance: string;
+  titrable_acidity: string;
+  chelating_activity: string;
   impact: string;
   others: string;
 }

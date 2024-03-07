@@ -361,6 +361,8 @@ export const SearchReplacement = () => {
     const plantPartOptionsArr = [...(ReplacementOptions(replacementData).plantPartOptions)];
     const plantPartNameOptionsArr = [...(ReplacementOptions(replacementData).plantFormNameOptions)];
     const plantScientificNameArr = [...(ReplacementOptions(replacementData).plantScientificNameOptions)];
+    const titrableAcidityArr = [...(ReplacementOptions(replacementData).titrableAcidityArr)];
+    const chelatingActivityArr = [...(ReplacementOptions(replacementData).chelatingActivityArr)];
     
     setState((prevState) => ({
       ...prevState,
@@ -384,6 +386,8 @@ export const SearchReplacement = () => {
       foodCategoryOptions: [...foodCategoryOptionsArr.filter((item, index) => foodCategoryOptionsArr.indexOf(item) === index)],
       plantFormNameOptions: [...plantPartNameOptionsArr.filter((item, index) => plantPartNameOptionsArr.indexOf(item) === index)],
       plantPartNameOptions: [...plantPartOptionsArr.filter((item, index) => plantPartOptionsArr.indexOf(item) === index)],
+      titrableAcidityVal: [...titrableAcidityArr.filter((item, index) => titrableAcidityArr.indexOf(item) === index)],
+      chelatingActivityVal: [...chelatingActivityArr.filter((item, index) => chelatingActivityArr.indexOf(item) === index)],
       plantScientificNameOptions: [...plantScientificNameArr.filter((item, index) => plantScientificNameArr.indexOf(item) === index)]
     }));
   };
@@ -504,6 +508,8 @@ export const SearchReplacement = () => {
     foodCategoryOptions: state.food_category,
     plantPartNameOptions: state.plant_part_name,
     plantFormNameOptions:state.plants_form_name,
+    titrableAcidityVal:state.titrableAcidity,
+    chelatingActivityVal:state.chelatingAcidity,
     plantScientificNameOptions:state.plantScientificName
   });
  
