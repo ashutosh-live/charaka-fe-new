@@ -23,6 +23,8 @@ export interface PlantPreparationRecordInterface {
     relativeSweetnessValue: string;
     glycemixIndexValue: string;
     plant_images: PlantImage[];
+    titrable_acidity: string;
+    chelating_activity: string;
     plant_functionalities: PlantFunctionalityInterface[];
 }
 
@@ -272,6 +274,8 @@ export function GetFilteredPlantPreparations(
                 freezingPointValue: string = '',
                 zetaPotentialValue: string = '',
                 ph_value: string = '',
+                titrable_acidity: string = '',
+                chelating_activity: string = '',
                 viscosityValue: string = '';
 
             const { plant, plantPhysicochemicalProperties, plantParts, plantForms, } = record;
@@ -305,6 +309,8 @@ export function GetFilteredPlantPreparations(
                 relativeSweetnessValue = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.relative_sweetness) ?? "";
                 glycemixIndexValue = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.glycemic_index) ?? "";
                 hlb_score = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.hlb) ?? "";
+                titrable_acidity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.titrable_acidity) ?? "";
+                chelating_activity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.chelating_activity) ?? "";
             };
 
             if (search.length > 0  ) {
@@ -335,6 +341,8 @@ export function GetFilteredPlantPreparations(
                 freezingPointValue,
                 zetaPotentialValue,
                 ph_value,
+                titrable_acidity,
+                chelating_activity,
                 viscosity: viscosityValue,
             };
             data.push(recordData);

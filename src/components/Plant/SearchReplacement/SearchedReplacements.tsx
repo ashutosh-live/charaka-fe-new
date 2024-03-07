@@ -278,6 +278,8 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
     least_gelation_concentration,
     mic_mlc_microbial,
     foam_ability,
+    titrable_acidity,
+    chelating_activity,
     foam_capacity
   } = props;
 
@@ -518,6 +520,18 @@ const ReplacementSearchedBox = (props: ReplacementSearchedBoxProps) => {
             params={'foam_capacity'}
             functionalities={["Foaming Agent"]}
             functionality={functionalities} />
+
+          <CommonView value={titrable_acidity}
+            title={'Titrable Acidity'}
+            params={'titrable_acidity'}
+            functionalities={["Acidity regulator", "Sequestrant",]}
+            functionality={functionalities} />      
+
+          <CommonView value={chelating_activity}
+            title={'Chelating Acidity'}
+            params={'chelating_activity'}
+            functionalities={["Acidity regulator", "Sequestrant",]}
+            functionality={functionalities} />   
         </ul>
       </div>
     </div>
