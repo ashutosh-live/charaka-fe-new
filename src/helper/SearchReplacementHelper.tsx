@@ -510,7 +510,7 @@ export function GetFilteredReplacements(
     plantScientificNameOptions
   } = filters;
   
-
+  
   let data: ReplacementRecordInterface[] = [];
   const recordSortedData = records && records.slice().sort(sortByProductOrFoodCategory);
   recordSortedData &&
@@ -559,7 +559,7 @@ export function GetFilteredReplacements(
         titrable_acidity: string='',
         chelating_activity: string='',
         foam_capacity: string= '';
-
+        
         const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
           
       if (functionality_name) {
@@ -704,13 +704,24 @@ export function GetFilteredReplacements(
           return;
         }
       }
+      // if (plantPartNameOptions && plantPartNameOptions.length > 0) {
+      //   if (!plantPartNameOptions.includes(plant_part_name)) {
+      //     return;
+      //   }
+      // }
       if (plantPartNameOptions && plantPartNameOptions.length > 0) {
-        if (!plantPartNameOptions.includes(plant_part_name)) {
+        if (plantPartNameOptions?.filter((ele:any)=>ele?.value.toLowerCase() == plant_part_name.toLowerCase()).length == 0) {
           return;
         }
       }
+
+      // if (plantFormNameOptions && plantFormNameOptions.length > 0) {
+      //   if (!plantFormNameOptions.includes(plants_form_name)) {
+      //     return;
+      //   }
+      // }
       if (plantFormNameOptions && plantFormNameOptions.length > 0) {
-        if (!plantFormNameOptions.includes(plants_form_name)) {
+        if (plantFormNameOptions?.filter((ele:any)=>ele?.value.toLowerCase() == plants_form_name.toLowerCase()).length == 0) {
           return;
         }
       }
@@ -926,11 +937,20 @@ export function GetFilteredReplacements(
         foam_capacity: (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_capacity) ?? "",
       }
     })
-    
 
-    data.push(...mappData)
- 
-       
+
+    const cloneData = data;
+    if (cloneData?.length){
+      const {additives_plant_replacement_id} = mappData[0] || {additives_plant_replacement_id : null};
+      console.log("mappData?.additives_plant_replacement_id::::",additives_plant_replacement_id);
+      const filteredDetails = cloneData?.filter((ele:any)=>ele?.additives_plant_replacement_id == additives_plant_replacement_id)
+      if(filteredDetails?.length == 0){
+        data.push(...mappData)
+        }
+      }else {
+        data.push(...mappData)
+      }
+
       }
 
  
