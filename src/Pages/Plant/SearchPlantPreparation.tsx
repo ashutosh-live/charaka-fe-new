@@ -270,7 +270,11 @@ export const SearchPlantPreparation = () => {
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
-              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
+              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); 
+              // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
+              dispatch(setProductFormulationsTabMenu('project-report'));
+            
+            }}
             >
               <i className="fa-solid fa-angle-left me-2" /> Back
             </Link>

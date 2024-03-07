@@ -162,6 +162,8 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
         food_category_names,
         ingredientsList,
         searched_data,
+        titrable_acidity,
+        chelating_activity,
         handleLinkToIngredient
     } = props;
 
@@ -299,6 +301,18 @@ const PlantPreparationSearchedCard = (props: PlantPreparationSearchedCardProps) 
                         params={'glycemixIndex'}
                         functionalities={["Sweetener"]}
                         functionality={functionalities} />
+
+                    <CommonView value={titrable_acidity}
+                        title={'Titrable Acidity'}
+                        params={'titrable_acidity'}
+                        functionalities={["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Acidity regulator", "Sweetener"]}
+                        functionality={functionalities} />    
+
+                    <CommonView value={chelating_activity}
+                        title={'Chelating Acidity'}
+                        params={'chelating_activity'}
+                        functionalities={["Emulsifier", "Stabilizer", "Stabiliser", "Antioxidant", "Acidity regulator", "Sweetener"]}
+                        functionality={functionalities} />      
 
                 </ul>
             </div>

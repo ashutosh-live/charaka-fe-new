@@ -65,6 +65,8 @@ import { FormulationLogTestTable } from '../../components/Product/FormulationLog
 import { DualTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/DualTrialFormulationLogTable';
 import { TriangleTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/TriangleTrialFormulationLogTable';
 import { HedonicFormulationLogTestTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/HedonicFormulationLogTestTable';
+import { ProjectReport } from '../../components/Product/ProjectReport';
+
 
 interface IObjectKeys {
   [key: string]: any;
@@ -465,7 +467,7 @@ export const ProductFormulationLogs = () => {
   const replacementTags = useAppSelector(
     (state) => state.product.productFormulationTags
   );
-
+  const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
   const replacementData: any = FilterReplacementListData(searchReplacementList);
 
   useEffect(() => {
@@ -473,6 +475,7 @@ export const ProductFormulationLogs = () => {
       await dispatch(startAnimation());
       await dispatch(getProductCategories());
       await handleGetFormulationIngredientDetailsByProductId();
+      await dispatch(getProductKpi());
        if (activeProductFormulationsTabMenu === 'sensory-evaluations') {
         await handleGetSensoryEvaluationsProductId();
       } else if (activeProductFormulationsTabMenu === 'update-formulation') {
@@ -544,13 +547,13 @@ export const ProductFormulationLogs = () => {
             return {
               label: val.name,
               id: val.id,
-              user_product_kpi_id: val.user_product_kpi_id,
               value: val.user_product_kpi_lookup_id,
               isQuantify: val.is_quantify,
               lookupValue: val.user_product_kpi_lookup_value === null ? '' : val.user_product_kpi_lookup_value,
               lookupResult: val.user_product_kpi_lookup_result === null ? '' : val.user_product_kpi_lookup_result,
               observationLog: val.observation_log === null ? '' : val.observation_log,
               is_tested_in_external_lab: val.is_tested_in_external_lab,
+              user_product_kpi_id: val.productkpiId,
               user_product_variant_id: val.user_product_variant_id
             };
           }),
@@ -1077,11 +1080,10 @@ export const ProductFormulationLogs = () => {
           return {
             id: val.id,
             user_product_kpi_lookup_id: val.value,
-            user_product_kpi_id: val.user_product_kpi_id,
+            user_product_kpi_id: val.productkpiId,
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,
-            user_product_variant_id: val.user_product_variant_id,
             is_tested_in_external_lab: val.is_tested_in_external_lab
           };
         })
@@ -1368,6 +1370,10 @@ export const ProductFormulationLogs = () => {
     } else if (activeProductFormulationsTabMenu === 'activity-logs') {
       return <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />;
     }
+    else if (activeProductFormulationsTabMenu ==='project-report')
+    {
+      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKPIs={productKPIs}/>
+    }
   };
 
   return (
@@ -1375,7 +1381,11 @@ export const ProductFormulationLogs = () => {
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients')); }}>
+            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); dispatch(setProductTabMenu('product-ingredients')); 
+            // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
+            dispatch(setProductFormulationsTabMenu('project-report'));
+             
+             }}>
             <i className="fa-solid fa-angle-left me-2" />
               Back
             </div>

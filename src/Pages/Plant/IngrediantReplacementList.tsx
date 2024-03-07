@@ -310,7 +310,7 @@ export const IngredientReplacementList = () => {
       !_.isEqual(state.searchedIds.sort(), additivesIds.sort())
     ) {
       if (additivesIds.length > 0) {
-        if(projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) {
+        if((projectSettings && projectSettings.length && fetchProjectSettings(projectSettings)) || !(location.pathname.includes('ingredientReplacementlist'))) {
           await dispatch(
             getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'})
           );
@@ -324,8 +324,6 @@ export const IngredientReplacementList = () => {
             keyword: state.search,
             }));
         }else{
-          await dispatch(
-            getSearchReplacementTagsData(productId, { additivesId: additivesIds ,orderBy:'plant_extraction_id'}));
           await dispatch(getSuggestedSearchReplacementData(productId,{additivesId: additivesIds}));
         }
       } else {
@@ -662,7 +660,11 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
-              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients'));}}
+              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); 
+              // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
+              dispatch(setProductFormulationsTabMenu('project-report'));
+            
+            }}
             >
               <i className="fa-solid fa-angle-left me-2" /> Back
             </Link>

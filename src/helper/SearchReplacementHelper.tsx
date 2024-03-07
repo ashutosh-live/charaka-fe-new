@@ -47,6 +47,8 @@ export interface ReplacementRecordInterface {
   glycemixIndexValue: string;
   shelf_life_score: string;
   sustainability_score: string;
+  titrable_acidity: string;
+  chelating_activity: string;
   flavour: string;
   additive_names: string[];
   plant_images: PlantImageInterface[];
@@ -133,6 +135,8 @@ export const ReplacementOptions = (
     foodCategoryOptions: string[] = [],
     plantPartOptions:string[]=[],
     plantFormNameOptions:string[]=[],
+    titrableAcidityArr: string[] = [],
+    chelatingActivityArr: string[] = [],
     plantScientificNameOptions:string[]=[];
 
   if (replacementData) {
@@ -186,7 +190,7 @@ export const ReplacementOptions = (
         }
 
         if (plantPhysicochemicalProperties) {
-          const { viscosity, ph_maximum_concentration, oil_holding_capacity, water_holding_capacity, emulsion_ability, emulsion_stability, hlb, relative_sweetness, glycemic_index, zeta_potential, melting_freezing_point, antioxidant_acitivity } =
+          const { viscosity, ph_maximum_concentration, oil_holding_capacity, water_holding_capacity, emulsion_ability, emulsion_stability, hlb, relative_sweetness, glycemic_index, zeta_potential, melting_freezing_point, antioxidant_acitivity, titrable_acidity, chelating_activity } =
             plantPhysicochemicalProperties;
           if (viscosity && !viscosityOptions.includes(viscosity)) {
             viscosityOptions.push(viscosity);
@@ -247,12 +251,15 @@ export const ReplacementOptions = (
           ) {
             glycemixIndexOptions.push(glycemic_index);
           }
-          if (
-            melting_freezing_point &&
-            !freezingPointOptions.includes(melting_freezing_point)
-          ) {
+          if (melting_freezing_point && !freezingPointOptions.includes(melting_freezing_point)) {
             freezingPointOptions.push(melting_freezing_point);
           }
+          if (titrable_acidity && !titrableAcidityArr.includes(titrable_acidity)) {
+            titrableAcidityArr.push(titrable_acidity);
+          }  
+          if (chelating_activity && !chelatingActivityArr.includes(chelating_activity)) {
+            chelatingActivityArr.push(chelating_activity);
+          }                   
           if (
             antioxidant_acitivity &&
             !antioxidantActivityOptions.includes(antioxidant_acitivity)
@@ -292,6 +299,8 @@ export const ReplacementOptions = (
     glycemixIndexOptions,
     productCategoryOptions,
     foodCategoryOptions,
+    titrableAcidityArr,
+    chelatingActivityArr,
     plantFormNameOptions,
     plantPartOptions,
     plantScientificNameOptions
@@ -547,6 +556,8 @@ export function GetFilteredReplacements(
         least_gelation_concentration: string = '',
         mic_mlc_microbial: string= '',
         foam_ability: string= '',
+        titrable_acidity: string='',
+        chelating_activity: string='',
         foam_capacity: string= '';
 
         const { functionality_name,plantOrganolepticSensoryProperties, plantExtractions, plant, plantPhysicochemicalProperties, plants_form_name, plant_part_name, productAdditive, additiveReplacementTags } = record;
@@ -623,6 +634,8 @@ export function GetFilteredReplacements(
           mic_mlc_microbial = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.mic_mlc_microbial) ?? "";
           foam_ability = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_ability) ?? "";
           foam_capacity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.foam_capacity) ?? "";
+          titrable_acidity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.titrable_acidity) ?? "";
+          chelating_activity = (plantPhysicochemicalProperties && plantPhysicochemicalProperties.chelating_activity) ?? "";
       }
 
 
@@ -845,6 +858,8 @@ export function GetFilteredReplacements(
         least_gelation_concentration,
         mic_mlc_microbial,
         foam_ability,
+        titrable_acidity,
+        chelating_activity,
         foam_capacity
       };
  
@@ -941,6 +956,7 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
     ohcOptions,
     antioxidantActivityOptions,
     titrableAcidityOptions,
+    chelatingAcidityOptions,
     relativeSweetnessOptions,
     glycemixIndexOptions
   } = filters;
@@ -974,6 +990,8 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
         nutritional_score: string = '',
         match_score: string = '',
         hlb_score: string = '',
+        titrable_acidity: string = '',
+        chelating_activity: string = '',
         shelf_life_score: string = '',
         sustainability_score: string = '',
         additive_names: string[] = [],
@@ -1181,6 +1199,17 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
         }
       }
 
+      if (titrableAcidityOptions && titrableAcidityOptions.length > 0) {
+        if (!titrableAcidityOptions.includes(titrable_acidity)) {
+          return;
+        }
+      }
+
+      if (chelatingAcidityOptions && chelatingAcidityOptions.length > 0) {
+        if (!chelatingAcidityOptions.includes(chelating_activity)) {
+          return;
+        }
+      }
       const recordData: ReplacementRecordInterface = {
         additives_plant_replacement_id,
         plant_extraction_id: plant_extraction_id,
@@ -1205,6 +1234,8 @@ export function GetSuggestedFilteredReplacementsData(records: PlantReplacementIn
         relativeSweetnessValue,
         glycemixIndexValue,
         shelf_life_score,
+        titrable_acidity,
+        chelating_activity,
         sustainability_score,
         functionalities: functionalityName,
         additive_names,

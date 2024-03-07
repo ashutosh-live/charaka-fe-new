@@ -25,7 +25,11 @@ export const ProductSwiper = (props: Props) => {
                 return (
                     <SwiperSlide key={index}>
                         <Link className="slider-inner-product slider-inner full-width"
-                              to={`/productDetail/${product.id}`} onClick={() => {dispatch(setProductTabMenu('product-ingredients')); dispatch(setProductFormulationsTabMenu('formulation-ingredients')); }}>
+                              to={`/productDetail/${product.id}`} onClick={() => {dispatch(setProductTabMenu('product-ingredients')); 
+                            //   dispatch(setProductFormulationsTabMenu('formulation-ingredients')); 
+                            dispatch(setProductFormulationsTabMenu('project-report')); 
+                              
+                              }}>
                             <S3ProductImage image={image}  src={Images.DefaultProduct} alt=""/>
                             <div className={`overlay-text`}>
                                 {showDelete &&
