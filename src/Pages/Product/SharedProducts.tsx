@@ -210,10 +210,7 @@ const ProductItems = (props: ProductItemsProps) =>{
                                     </Link>
                                     <div className={`overlay-text`}>
                                         <p className="text-capitalize">{product.product_name.toLowerCase()}</p>
-                                        <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
-                                        <div className="shared">
-                                            
-                                        </div>
+   
                                     </div>
                                 </div>
                             </div>
