@@ -30,12 +30,7 @@ export const SharedProductSwiper = (props: Props) => {
                             <div className={`overlay-text shared-overlay-text`}>
                                 <p>{product.product_name.toLowerCase()}</p>
                                 <span>{GetCategoryName(product.product_category_id, productCategories)}</span>
-                                <div className="shared">
-                                    <div className="share-by">Shared By</div>
-                                    <div className="share-Name">
-                                        {fullName}
-                                    </div>
-                                </div>
+
                             </div>
                         </Link>
                     </SwiperSlide>

@@ -32,6 +32,12 @@ interface LabSample {
   labSamples: {
     sample_name: string;
     sample_no: string;
+    forms:{
+      name: string;
+    };
+    labSamplesSuppliers:{
+      supplier_name: string;
+    }
   }[];
 }
 export const setGroupIdsFunc = (currentEditGroup: any) => {
