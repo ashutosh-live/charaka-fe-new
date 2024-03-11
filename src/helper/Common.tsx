@@ -305,7 +305,6 @@ interface LabSample {
   sample_no: string;
 }
 
-
 interface LabSampleInfo {
   lab_sample_id: number;
   status?: number;

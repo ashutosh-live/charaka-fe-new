@@ -1821,8 +1821,8 @@ const AddProductFormulation = (props: Props) => {
                                                   className="ms-2"
                                                   htmlFor={`labSample_${index}`}
                                                 >
-                                                  {labSample.sample_name},
-                                                  {labSample.sample_no}
+                                                 
+                                                  {labSample.sample_no}[ {labSample.forms.name},{labSample.labSamplesSuppliers.supplier_name}]                                                                                                    
                                                 </label>
                                               </div>
                                             )
