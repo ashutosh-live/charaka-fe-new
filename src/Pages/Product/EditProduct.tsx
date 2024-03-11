@@ -2748,7 +2748,6 @@ export const EditProduct = () => {
                     <tbody>
                     {
                     state.existing_documents.length > 0 && [...state.document_files,...state.existing_documents].map((el) => {
-                      console.log(el,"::::el");
                       let userName = "";
                       if (el?.created_by){
                         userName = `${el?.user?.first_name} ${el?.user?.last_name}`
@@ -2813,12 +2812,10 @@ export const EditProduct = () => {
                     </table>
                       {
                         state.existing_documents.length > 0 && [...state.document_files,...state.existing_documents].map((el) => {
-                          console.log(el,"::::el");
                           let userName = "";
                           if (el?.created_by){
                             userName = `${el?.user?.first_name} ${el?.user?.last_name}`
                           } else {
-                            debugger
                             userName = `${authDetails?.firstName} ${authDetails?.lastName}`
                           }
                           

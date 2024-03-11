@@ -374,7 +374,6 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
 
 
 export const UploadedDocFile_table = (props: any) => {
-  debugger
   let { onDelete, fileName, fileType, disabled, image, type, isName, file_name, userName, createdAt } = props;
   fileName = fileName;
   disabled = disabled;
@@ -383,7 +382,6 @@ export const UploadedDocFile_table = (props: any) => {
   type = type;
   fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
   fileType = fileType[fileType.length - 1]; 
-  console.log(":::name", file_name);
   
   const fileExtension = fileName.split('.').pop();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -559,7 +557,6 @@ export const UploadedDocumentView_table = (props: UploadedDocumentViewPropInterf
     isName,
     userName
   } = props;
-  debugger
   
   const FormatDate = (date:string|null)=>{
     return moment(date).format("l")
