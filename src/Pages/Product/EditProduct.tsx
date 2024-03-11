@@ -72,6 +72,7 @@ import { UploadedDocumentView, UploadedDocumentView_table } from './ProductFormu
 import { Folder } from './AddProduct';
 import { productFolderStructure } from '../../utils/constant';
 import moment from 'moment';
+import ReactPaginate from 'react-paginate';
 
 interface DefaultImageInterface {
   type: string;
@@ -366,6 +367,22 @@ export const EditProduct = () => {
   const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKpiListing);
   const userCompanyId = useAppSelector(
     (state) => state?.auth?.userDetails);
+
+  
+  // Number of items per page
+  const itemsPerPage = 5; 
+
+  const [currentPage, setCurrentPage] = useState(0);
+  
+  // Calculate the offset based on the current page and items per page
+  const offset = currentPage * itemsPerPage;
+
+  const displayedDocuments = [...state.document_files, ...state.existing_documents].slice(offset, offset + itemsPerPage);
+
+  // Handle page change
+  const handlePageChange = ({ selected }:any) => {
+    setCurrentPage(selected);
+  };
 
   useEffect(()=>{
     if(productTeamMembers && productTeamMembers.length)
@@ -2738,7 +2755,7 @@ export const EditProduct = () => {
                     <tr>
                       <th>File</th>
                       <th>File Name</th>
-                      <th>Create By</th>
+                      <th>Created By</th>
                       <th>Created Date</th>
 
 
@@ -2747,7 +2764,7 @@ export const EditProduct = () => {
                     </thead>
                     <tbody>
                     {
-                    state.existing_documents.length > 0 && [...state.document_files,...state.existing_documents].map((el) => {
+                    state.existing_documents.length > 0 && displayedDocuments.map((el) => {
                       let userName = "";
                       if (el?.created_by){
                         userName = `${el?.user?.first_name} ${el?.user?.last_name}`
@@ -2759,7 +2776,7 @@ export const EditProduct = () => {
                         return moment(date).format("l")
                       }
                       const valueBeforeSlash = el?.file_name;
-                      if (valueBeforeSlash && valueBeforeSlash.length > 0) {
+                      // if (valueBeforeSlash && valueBeforeSlash.length > 0) {
                         let date;
                         if(el?.id){
                         date = FormatDate(el?.updated_at);
@@ -2790,7 +2807,7 @@ export const EditProduct = () => {
                         
                             
                          
-                            <td><span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name : el?.name}</span></td>
+                            <td><span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span></td>
                             <td>{userName}</td>
                             <td>{date}</td>
                             
@@ -2802,7 +2819,7 @@ export const EditProduct = () => {
                             </>
                             
                           );
-                        }
+                        // }
                       
                       return null; // Return null if the condition isn't met
                     })}
@@ -2810,6 +2827,28 @@ export const EditProduct = () => {
 
                     </tbody>
                     </table>
+                    {
+                      displayedDocuments && displayedDocuments?.length > 0 ? (
+                        <ReactPaginate
+                          previousLabel={'Previous'}
+                          nextLabel={'Next'}
+                          pageCount={Math.ceil((state.document_files.length + state.existing_documents.length) / itemsPerPage)}
+                          onPageChange={handlePageChange}
+                          containerClassName={'pagination'}
+                          activeClassName={'active'}
+                          pageClassName="page-item"
+                          pageLinkClassName="page-link"
+                          previousClassName="page-item"
+                          previousLinkClassName="page-link"
+                          nextClassName="page-item"
+                          nextLinkClassName="page-link"
+                          breakLabel="..."
+                          breakClassName="page-item"
+                          breakLinkClassName="page-link"  
+                        />
+
+                      ) : null
+                    }
                       {
                         state.existing_documents.length > 0 && [...state.document_files,...state.existing_documents].map((el) => {
                           let userName = "";
