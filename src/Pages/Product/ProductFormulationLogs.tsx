@@ -404,11 +404,11 @@ export const UploadedDocFile_table = (props: any) => {
       {<div className="doc_wrap">
         <div className= {`${isName ? "docUploadInner_new" : "docUploadInner" } `}>
           <div className="table_docImg docImg">
-            {/* {!disabled && (
-              <button className="removeBox" onClick={onDelete}>
+            {!disabled && (
+              <button className="removeBox removeBox-table" onClick={onDelete}>
                 <img src={Images.CrossGraySvg} alt="" />
               </button>
-            )} */}
+            )}
             {   // Check if the fileType is one of these image types
               ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
                 <>
@@ -537,9 +537,9 @@ export const UploadedDocFile_table = (props: any) => {
               className="document-image-new"
 
             />
-            {/* <button
+            <button
               onClick={closeImageModal}
-            > <img src={Images.CloseWhiteIcon} alt="" /></button> */}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
           </div>
         </div>
       )}

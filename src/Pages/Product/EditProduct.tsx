@@ -368,7 +368,9 @@ export const EditProduct = () => {
   const userCompanyId = useAppSelector(
     (state) => state?.auth?.userDetails);
 
-  
+
+  const [openCurrentFolder, setOpenCurrentFolder] = useState(false);
+
   // Number of items per page
   const itemsPerPage = 5; 
 
@@ -2748,147 +2750,14 @@ export const EditProduct = () => {
                       <label htmlFor='Documents' className='d-block'>
                         Document & Images
                       </label>
-                      <div className='' style={{paddingTop:"10px", paddingBottom:"10px"}}>
-
-                    <table className='show-docs table table withoutStrips'>
-                    <thead>
-                    <tr>
-                      <th>File</th>
-                      <th>File Name</th>
-                      <th>Created By</th>
-                      <th>Created Date</th>
-
-
-
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {
-                    state.existing_documents.length > 0 && displayedDocuments.map((el) => {
-                      let userName = "";
-                      if (el?.created_by){
-                        userName = `${el?.user?.first_name} ${el?.user?.last_name}`
-                      } else {
-                        userName = `${authDetails?.firstName} ${authDetails?.lastName}`
-                      }
-                      
-                      const FormatDate = (date:string|null)=>{
-                        return moment(date).format("l")
-                      }
-                      const valueBeforeSlash = el?.file_name;
-                      // if (valueBeforeSlash && valueBeforeSlash.length > 0) {
-                        let date;
-                        if(el?.id){
-                        date = FormatDate(el?.updated_at);
-
-                        } else {
-                        date = FormatDate(el?.lastModifiedDate);
-                        }
-
-                          return (
-                            <>
-                            {
-                          state.existing_document_deleted_ids && state.existing_document_deleted_ids.includes(el?.id) ? (
-                            null
-                          ): (
-                                <tr>
-                      <td>
-                        <UploadedDocumentView_table
-                          existingDocuments={el.id ? [el] : []}
-                          newDocuments={el.id ? [] : [el]}
-                          disabled={state.loading}
-                          deletedIds={el.id ? state.existing_document_deleted_ids : []}
-                          // deletedIds={state.existingDocumentDeletedIds}
-                          removeDocument={removeFile}
-                          isName={true}
-                          userName={userName}
-                        />
-                        </td>
-                        
-                            
-                         
-                            <td><span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span></td>
-                            <td>{userName}</td>
-                            <td>{date}</td>
-                            
-                    </tr>
-
-                          )
-                            
-                      }
-                            </>
-                            
-                          );
-                        // }
-                      
-                      return null; // Return null if the condition isn't met
-                    })}
-
-
-                    </tbody>
-                    </table>
-                    {
-                      displayedDocuments && displayedDocuments?.length > 0 ? (
-                        <ReactPaginate
-                          previousLabel={'Previous'}
-                          nextLabel={'Next'}
-                          pageCount={Math.ceil((state.document_files.length + state.existing_documents.length) / itemsPerPage)}
-                          onPageChange={handlePageChange}
-                          containerClassName={'pagination'}
-                          activeClassName={'active'}
-                          pageClassName="page-item"
-                          pageLinkClassName="page-link"
-                          previousClassName="page-item"
-                          previousLinkClassName="page-link"
-                          nextClassName="page-item"
-                          nextLinkClassName="page-link"
-                          breakLabel="..."
-                          breakClassName="page-item"
-                          breakLinkClassName="page-link"  
-                        />
-
-                      ) : null
-                    }
-                      {
-                        state.existing_documents.length > 0 && [...state.document_files,...state.existing_documents].map((el) => {
-                          let userName = "";
-                          if (el?.created_by){
-                            userName = `${el?.user?.first_name} ${el?.user?.last_name}`
-                          } else {
-                            userName = `${authDetails?.firstName} ${authDetails?.lastName}`
-                          }
-                          
-                          const valueBeforeSlash = el?.file_name;
-                          if (valueBeforeSlash && valueBeforeSlash.length > 0) {
-                           
-                              return (
-                                <></>
-                                // <SwiperSlide>
-                                //   <UploadedDocumentView
-                                //     existingDocuments={el.id ? [el] : []}
-                                //     newDocuments={el.id ? [] : [el]}
-                                //     disabled={state.loading}
-                                //     deletedIds={el.id ? state.existing_document_deleted_ids : []}
-                                //     // deletedIds={state.existingDocumentDeletedIds}
-                                //     removeDocument={removeFile}
-                                //     isName={true}
-                                //     userName={userName}
-                                //   />
-                                // </SwiperSlide>
-                              );
-                            }
-                          
-                          return null; // Return null if the condition isn't met
-                        })}
-
-
-                    
-                  </div>
                       <div className='files-wrap w-100'>
                         {(currentSubFolder && currentFolder) ? (
                           <div className='filedoc-uploader'>
                             <div className='d-flex align-items-center pb-3 mb-4'>
-                              <span className="cursor-pointer" onClick={navigateBack} aria-hidden="true">
+                              <span className="cursor-pointer" onClick={()=>{
+                                navigateBack()
+                                setOpenCurrentFolder(false)
+                                }} aria-hidden="true">
                                 <img src={Images.ChevronLeftSvg} className="me-3" alt="" />
                               </span>
                               <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentSubFolder}</h5>
@@ -2934,7 +2803,109 @@ export const EditProduct = () => {
                               </FileUploader>
                             </div>
                             <div className='files-stack pt-4'>
-                              <ul className='list-inline image-line'>
+                              {
+                                [...state.document_files, ...state.existing_documents]?.filter((ele:any)=>{
+                                  const valueBeforeSlash = ele?.id ? ele?.file_path?.split('/') : ele?.name?.split('/');
+                                      
+                                  const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                  if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                    if (!openCurrentFolder){
+                                      setOpenCurrentFolder(true)
+                                    }
+                                  }
+                                })
+                              }
+                              
+                              {
+                                openCurrentFolder ? (
+                                  <>
+                                    <table className='show-docs table table withoutStrips'>
+                                      <thead>
+                                      <tr>
+                                        <th>File</th>
+                                        <th>File Name</th>
+                                        <th>Upload By</th>
+                                        <th>Created Date</th>
+
+                                      </tr>
+                                      </thead>
+                                      <tbody>
+                                      {
+                                      state.existing_documents.length > 0 && [...state.document_files, ...state.existing_documents].map((el) => {
+                                        let userName = "";
+                                        if (el?.created_by){
+                                          userName = `${el?.user?.first_name} ${el?.user?.last_name}`
+                                        } else {
+                                          userName = `${authDetails?.firstName} ${authDetails?.lastName}`
+                                        }
+                                        
+                                        const FormatDate = (date:string|null)=>{
+                                          return moment(date).format("l")
+                                        }
+                                        
+                                        const valueBeforeSlash = el?.id ? el?.file_path?.split('/') : el?.name?.split('/');
+                                        // const valueBeforeSlash = el?.name?.split('/');
+                                        if(valueBeforeSlash && valueBeforeSlash.length > 0)
+                                        {
+                                            const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                            if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                        
+                                          
+                                              let date;
+                                              if(el?.id){
+                                                date = FormatDate(el?.updated_at);
+                                                
+                                              } else {
+                                                date = FormatDate(el?.lastModifiedDate);
+                                              }
+                                              
+                                              return (
+                                                <>
+                                                  {
+                                                    state.existing_document_deleted_ids && state.existing_document_deleted_ids.includes(el?.id) ? (
+                                                      null
+                                                      ): (
+                                                        <tr>
+                                                        <td>
+                                                          <UploadedDocumentView_table
+                                                            existingDocuments={el.id ? [el] : []}
+                                                            newDocuments={el.id ? [] : [el]}
+                                                            disabled={state.loading}
+                                                            deletedIds={el.id ? state.existing_document_deleted_ids : []}
+                                                            // deletedIds={state.existingDocumentDeletedIds}
+                                                            removeDocument={removeFile}
+                                                            isName={true}
+                                                            userName={userName}
+                                                            />
+                                                          </td>
+
+                                                          <td><span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span></td>
+                                                          <td>{userName}</td>
+                                                          <td>{date}</td>
+                                                          
+                                                      </tr>
+
+                                                )
+                                                  
+                                              }
+                                                  </>
+                                                  
+                                                  );
+                                            }
+                                          }
+                                          
+                                          return null; // Return null if the condition isn't met
+                                        })}
+
+
+                                      </tbody>
+                                    </table>
+                                  </>
+                                ) : null
+                              }
+
+
+                              {/* <ul className='list-inline image-line'>
                                 {state.document_files.map((el) => {
                                   const valueBeforeSlash = el?.name?.split('/');
                                   if(valueBeforeSlash && valueBeforeSlash.length > 0)
@@ -2970,7 +2941,8 @@ export const EditProduct = () => {
                                             deletedIds={state.existing_document_deleted_ids}
                                             // deletedIds={state.existingDocumentDeletedIds}
                                             removeDocument={removeFile}
-                                          /></li>
+                                          />
+                                          </li>
                                       );
                                     }
                                   }
@@ -2978,7 +2950,7 @@ export const EditProduct = () => {
                                   return null; // Return null if the condition isn't met
                                 })}
 
-                              </ul>
+                              </ul> */}
                             </div>
                           </div>
                         ) : (currentFolder && (!currentSubFolder && currentFolder.folders.length > 0)) ? (
