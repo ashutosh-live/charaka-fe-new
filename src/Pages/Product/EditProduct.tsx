@@ -2934,7 +2934,7 @@ export const EditProduct = () => {
                               </FileUploader>
                             </div>
                             <div className='files-stack pt-4'>
-                              <ul className='list-inline'>
+                              <ul className='list-inline image-line'>
                                 {state.document_files.map((el) => {
                                   const valueBeforeSlash = el?.name?.split('/');
                                   if(valueBeforeSlash && valueBeforeSlash.length > 0)
@@ -2989,7 +2989,7 @@ export const EditProduct = () => {
                               </span>
                               <h5 className='mb-0' style={{ fontWeight: 'bold' }}>{currentFolder.name}</h5>
                             </div>
-                            <ul className='list-inline'>
+                            <ul className='list-inline image-line'>
                               {currentFolder.folders.map((subFolder, index) => (
                                 <li className='list-inline-item' key={index}>
                                   <div
@@ -3004,7 +3004,7 @@ export const EditProduct = () => {
                           </div>
                         ) : (
                           <div className='main-file-list'>
-                            <ul className='list-inline'>
+                            <ul className='list-inline image-line'>
                               {productFolderStructure.map((mainFolder, index) => (
                                 <li className='list-inline-item' key={index}>
                                   <div
