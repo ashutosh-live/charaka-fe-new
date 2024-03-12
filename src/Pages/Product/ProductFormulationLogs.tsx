@@ -397,7 +397,7 @@ export const UploadedDocFile_table = (props: any) => {
   const closeImageModal = () => {
     setIsImageModalOpen(false);
     setPreviewImage(null);
-
+    
   };
   return (
     <>
@@ -527,6 +527,7 @@ export const UploadedDocFile_table = (props: any) => {
             alignItems: 'center',
             zIndex: 999,
           }}
+          onClick={closeImageModal}
 
         >
           <div className='document-img-modal position-relative'>

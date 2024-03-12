@@ -3206,7 +3206,7 @@ img.document-video {
     display: inline-block;
     width: 100%;
 
-    max-width: 120px;
+    max-width: 160px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -8562,3 +8562,23 @@ input[type=number]::-webkit-outer-spin-button {
   width: 300px;
   height: 100px;
 }
+
+.pagination {
+  justify-content: end;
+}
+
+.pagination .page-item{
+ color: #5e8e22;
+}
+
+
+.pagination .page-link{
+  color: #5e8e22;
+ }
+
+.pagination .active  > .page-link {
+  color: #ffffff;
+  background-color: #5e8e22;
+  border-color: #5e8e22;
+ }
+

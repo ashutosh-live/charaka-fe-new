@@ -57,6 +57,7 @@
     "react-helmet": "^6.1.0",
     "react-infinite-scroll-component": "^6.1.0",
     "react-input-emoji": "^4.2.0",
+    "react-paginate": "^8.2.0",
     "react-phone-number-input": "^3.2.3",
     "react-player": "^2.13.0",
     "react-popper": "^2.3.0",
