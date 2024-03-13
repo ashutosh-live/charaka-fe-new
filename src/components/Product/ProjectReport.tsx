@@ -19,7 +19,6 @@ import { addNotification } from '../../slices/notifications';
 import { Camelize } from '../../helper';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import React from 'react';
 
 interface IObjectKeys {
     [key: string]: any;
@@ -33,7 +32,7 @@ interface ProductFormationInterface extends IObjectKeys {
 export const ProjectReport = (props: {
     productId: number;
     searchProductFormulationList: Array<any>;
-    productKPIs: Array<any>;
+    productKpiData: Array<any>;
 }) => {
     const dispatch = useAppDispatch();
     const [activeFilter, setActiveFilter] = useState<boolean>(false);
@@ -45,7 +44,6 @@ export const ProjectReport = (props: {
     const [filters, setFilters] = useState<getProductFormulationFilter>({});
     const [filterProductFormulationList, seFilterProductFormulationList] =
         useState<any>([]);
-    const [tagSearch, setTagSearch] = useState<any>([]);
     const [showAll, toggleShowAll] = useState<boolean>(false);
     const [KPICreationDate, setKPICreationDate] = useState<Array<any>>([]);
     const [graphDetails, setGraphDetails] = useState<any>({});
@@ -70,13 +68,9 @@ export const ProjectReport = (props: {
         (state) => state.productTeamMembers.teamMemberData
     );
 
-
     const [comparisonFormulation, setComparison] = useState(false);
-
-    const { productId, searchProductFormulationList, productKPIs } = props;
-
-    const kpiNames = productKPIs.map((kpi: any) => kpi.name);
-
+    const { productId, searchProductFormulationList,productKpiData } = props;
+    const productKpiNames = productKpiData.map((kpi: any) => kpi.productKPIDetails.name);
     const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
 
     useEffect(() => {
@@ -490,7 +484,7 @@ export const ProjectReport = (props: {
                                                         </div>
                                                     </td>
                                                 </Tooltip>
-                                                {kpiNames.map((kpiName: any) => {
+                                                {productKpiNames.map((kpiName: any) => {
                                                     const value = formulationDataMap
                                                         .get(formulation.formulationName)
                                                         ?.get(kpiName);
@@ -529,6 +523,22 @@ export const ProjectReport = (props: {
                                                             whiteSpace: 'nowrap',
                                                         };
                                                         asterisk = '*';
+                                                     } else if (value === null) {
+                                                        style = {
+                                                            fontSize: '22px',
+                                                            height: '28px',
+                                                            borderRadius: '8px',
+                                                            color: '#808080', // Grey color
+                                                            fontWeight: 'bold',
+                                                            letterSpacing: '0',
+                                                            lineHeight: '28px',
+                                                            textAlign: 'center',
+                                                            padding: '0 10px',
+                                                            maxWidth: '100%',
+                                                            border: 'none',
+                                                            whiteSpace: 'nowrap',
+                                                        };
+                                                        asterisk = '*';
                                                     }
 
                                                     return (
@@ -543,7 +553,7 @@ export const ProjectReport = (props: {
                                 )
                             ) : (
                                 <tr>
-                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
                                 </tr>
                             )}
                             {/* sssssssssssssssssssssssssssssssssssss
@@ -618,8 +628,8 @@ export const ProjectReport = (props: {
                                         {""}
                                     </div>
                                 </th>
-                                {productKPIs.map((kpi: any) => (
-                                    <th className='hr-border text-center' key={kpi.id}>{kpi.name}</th>
+                                {productKpiNames.map((kpi: any) => (
+                                    <th className='hr-border text-center' key={kpi.id}>{kpi}</th>
                                 ))}
                             </tr>
                         </tfoot>
@@ -632,16 +642,16 @@ export const ProjectReport = (props: {
                 <div className='grapgh-table mt-5'>
                     <table className="table withoutStrips_new charttable">
                         <tbody>
-                            {productKPIs && productKPIs.length > 0 ? (
-                                productKPIs.map((kpi: any, index: number) => {
+                            {productKpiData && productKpiData.length > 0 ? (
+                                productKpiData.map((kpi: any, index: number) => {
 
                                     // let graphData: any = {};
 
 
 
                                     return (
-                                        <tr key={kpi?.name}>
-                                            <Tooltip title={kpi?.name}>
+                                        <tr key={kpi.productKPIDetails?.name}>
+                                            <Tooltip title={kpi.productKPIDetails?.name}>
                                                 <td className="vr-border" style={{
                                                     width: "224px"
                                                 }}>
@@ -653,7 +663,7 @@ export const ProjectReport = (props: {
                                                                 htmlFor="productReplacements"
                                                             >
                                                                 <span className="productGroupOne">
-                                                                    {kpi?.name}
+                                                                    {kpi.productKPIDetails?.name}
                                                                 </span>
                                                             </label>
                                                         </div>
@@ -688,7 +698,7 @@ export const ProjectReport = (props: {
 
                                                                         graphDetails[ele]?.map((formulation: any) => {
                                                                             return (
-                                                                                formulation?.kpi_names?.includes(kpi?.name) ? (
+                                                                                formulation?.kpi_names?.includes(kpi.productKPIDetails?.name) ? (
                                                                                     <Tooltip title={formulation?.formulationName}>
                                                                                         <p className='mb-0 pt-2'>{asterisk}</p>
 
@@ -734,7 +744,7 @@ export const ProjectReport = (props: {
                                         }
                                     )
                                 ) : <tr>
-                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
                                 </tr>}
                             </tr>
                         </tfoot>
