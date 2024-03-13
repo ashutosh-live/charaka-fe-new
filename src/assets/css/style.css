@@ -8592,3 +8592,28 @@ input[type=number]::-webkit-outer-spin-button {
   top: -4px !important;
  }
 
+.docs-modal {
+  width: 80% !important;
+
+}
+.docs-close {
+  top: -60px !important;
+  right: -50px !important;
+  background: transparent !important;
+}
+
+.docs-close button {
+  background-color: #fff;
+}
+.docs-close button img {
+  filter: brightness(1) invert(1);
+}
+.docs-close button:hover {
+  background-color: #c50505;
+
+}
+
+.docs-close button:hover img {
+  /* color: #000; */
+  filter: brightness(0) invert(1);
+}
