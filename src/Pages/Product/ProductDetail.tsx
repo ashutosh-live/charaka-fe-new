@@ -94,14 +94,14 @@ export const ProductDetail = () => {
   const searchProductFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
+  const productKpiData = useAppSelector((state) => state.productKpis.productKpiData);
   
   useEffect(() => {
     async function GetData() {
       async function GetReportDetails() {
         await dispatch(getProduct(productId))
         await dispatch(GetProductFormulations(productId));
-        await dispatch(getProductKpi());
+        await dispatch(getKPIByProductId(productId));
       }
       await dispatch(startAnimation());
       if (activeProductTabMenu === 'product-ingredients') {
@@ -289,7 +289,7 @@ export const ProductDetail = () => {
         handleViewComparison={viewComparedFormulations}
       />;
     } else if (activeProductTabMenu ==='project-report'){
-      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKPIs={productKPIs}/>
+      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKpiData={productKpiData} />
     }
   };
 
