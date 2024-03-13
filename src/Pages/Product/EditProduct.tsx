@@ -2802,7 +2802,7 @@ export const EditProduct = () => {
                                 </div>
                               </FileUploader>
                             </div>
-                            <div className='files-stack pt-4'>
+                            <div className='files-stack pt-4 table-responsive'>
                               {
                                 [...state.document_files, ...state.existing_documents]?.filter((ele:any)=>{
                                   const valueBeforeSlash = ele?.id ? ele?.file_path?.split('/') : ele?.name?.split('/');
