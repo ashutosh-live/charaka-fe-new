@@ -274,6 +274,10 @@ export const AddProduct = () => {
         writable: false,
         value: `${newRelativePath}/${file.name}`,
       });
+      Object.defineProperty(modifiedFile, 'file_name', {
+        writable: false,
+        value: `${file.name}`,
+      });
       return modifiedFile;
     });
     return modifiedFiles;
@@ -1885,6 +1889,17 @@ export const AddProduct = () => {
                                           'txt',
                                           'xls',
                                           'xlsx',
+                                          'png',
+                                          'jpeg',
+                                          'jfif'
+                                          // 'doc',
+                                          // 'docx',
+                                          // 'odt',
+                                          // 'pdf',
+                                          // 'rtf',
+                                          // 'txt',
+                                          // 'xls',
+                                          // 'xlsx',
                                         ]}
                                         webkitRelativePath={true}
                                       >
@@ -1900,7 +1915,7 @@ export const AddProduct = () => {
                                             <div className="mt-2">
                                               <p className='mb-0'>Drag and Drop Documents or Image</p>
                                               <span>Extensions allowed are doc, docx, odt,
-                                                pdf, rtf, txt, xls and xlsx.</span>
+                                                pdf, rtf, txt, xls, xlsx, png, jpeg, jfif.</span>
                                             </div>
                                           </div>
                                         </div>

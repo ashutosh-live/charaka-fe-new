@@ -65,7 +65,7 @@ import { FormulationLogTestTable } from '../../components/Product/FormulationLog
 import { DualTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/DualTrialFormulationLogTable';
 import { TriangleTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/TriangleTrialFormulationLogTable';
 import { HedonicFormulationLogTestTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/HedonicFormulationLogTestTable';
-import { ProjectReport } from '../../components/Product/ProjectReport';
+import moment from 'moment';
 
 
 interface IObjectKeys {
@@ -267,7 +267,7 @@ export const UploadedDocFile = (props: any) => {
             )}
           </div>
           <span className="file-name">{fileName}</span>
-        </div>
+                  </div>
       </div>
       }
       {isImageModalOpen && previewImage && (
@@ -313,6 +313,8 @@ export interface UploadedDocumentViewPropInterface {
   removeDocument: Function;
   disabled: boolean;
   deletedIds?: number[];
+  isName?:boolean;
+  userName?:string
 }
 
 export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
@@ -322,8 +324,8 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
     removeDocument,
     disabled,
     deletedIds,
-  } = props;
-  return (
+      } = props;
+    return (
     <>
       <div className="docUpload">
         {existingDocuments &&
@@ -332,7 +334,7 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
             if (deletedIds && deletedIds.includes(file.id)) {
               return null;
             }
-            return (
+                        return (
               <UploadedDocFile
                 onDelete={(e: any) => {
                   e.preventDefault();
@@ -344,25 +346,346 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
                 key={key}
                 disabled={disabled}
                 fileType={file.file}
-              />
+                              />
             );
           })}
         {newDocuments &&
           newDocuments.length > 0 &&
           newDocuments.map((file: File, key: number) => (
-                <UploadedDocFile
-                  onDelete={(e: any) => {
-                    e.preventDefault();
-                    removeDocument(key, true);
-                  }}
-                  fileName={file.name}
-                  type={'new'}
-                  image={file}
-                  key={key}
-                  disabled={disabled}
-                  fileType={file.type}
-                />
-          ))}
+              <UploadedDocFile
+                onDelete={(e: any) => {
+                  e.preventDefault();
+                  removeDocument(key, true);
+                }}
+                fileName={file.name}
+                type={'new'}
+                image={file}
+                key={key}
+                disabled={disabled}
+                fileType={file.type}
+                              />
+))}
+      </div>
+    </>
+  );
+};
+
+
+
+export const UploadedDocFile_table = (props: any) => {
+  let { onDelete, fileName, fileType, disabled, image, type, isName, file_name, userName, createdAt } = props;
+  fileName = fileName;
+  disabled = disabled;
+  onDelete = onDelete;
+  image = image;
+  type = type;
+  fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
+  fileType = fileType[fileType.length - 1]; 
+  
+  const fileExtension = fileName.split('.').pop();
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
+  const [previewDocs, setPreviewDocs] = useState<string | null>(null);
+
+  const handleImageClick = (image: any) => {
+    if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType)) {
+      setPreviewImage(image);
+      setIsImageModalOpen(true);
+
+    }
+  };
+
+  const handleDocsClick = (doc: any) => {  
+    if (['doc', 'odt', 'docx', 'pdf', 'rtf', 'txt', 'xls', 'xlsx'].includes(fileType)) {
+      setPreviewDocs(doc);
+      setIsDocsModalOpen(true);
+    }
+  };
+
+  const closeImageModal = () => {
+    setIsImageModalOpen(false);
+    setPreviewImage(null);
+    setIsDocsModalOpen(false);
+    setPreviewDocs(null);
+    
+  };
+  return (
+    <>
+      {<div className="doc_wrap">
+        <div className= {`${isName ? "docUploadInner_new" : "docUploadInner" } `}>
+          <div className="table_docImg docImg">
+            {!disabled && (
+              <button className="removeBox removeBox-table" onClick={onDelete}>
+                <img src={Images.CrossGraySvg} alt="" />
+              </button>
+            )}
+            {   // Check if the fileType is one of these image types
+              ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
+                <>
+                  {type === 'existing' ? (
+                    // Render an S3ProductFormulationImage component
+                    <S3ProductFormulationImage
+                      image={image}
+                      src={Images.ImageFile}
+                      className="table_image document-image cursor-pointer"
+                      onClick={() => {
+                        handleImageClick(image);
+                      }}
+                    />
+                  ) : (
+                    // Otherwise, render a ProductFormulationImage component
+                    <ProductFormulationImage
+                      src={image ? URL.createObjectURL(image) : ''}
+                      className="table_image document-image "
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {
+                    // If it's not an image type
+                    type === 'existing' ?
+                      (
+                        <>
+                            { // Check if it's a video type
+                              ['mp4', 'mov', 'webm', 'quicktime'].includes(fileType) ? (
+                                <ReactPlayer
+                                  url={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                                    : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                                    image.user_product_formulation_log_id + '/' + image.file}`}
+                                  controls={true}
+                                  width={'100%'}
+                                  height={'auto'}
+                                />
+                              ) :
+                                // implement  download link for other file types
+                                // <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                                //   : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                                //   image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
+                                //   target="">
+                                  <img
+                                    src={['wmv', 'mpg', 'mp2', 'mpe', 'mpv'].includes(fileType) ?
+                                      Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                                    className="table_image document-image"
+                                    alt=""
+                                    onClick={()=>handleDocsClick(image)}
+                                  />
+                                // </a>
+                            }
+
+                        </>
+                      )
+                      :
+                      (
+                        <>
+                          { // Check if it's a video type on upload document
+                            ['mp4', 'mov', 'webm', 'quicktime'].includes(fileExtension) ? (
+                              <ReactPlayer
+                                url={image ? URL.createObjectURL(image) : ''}
+                                controls={true}
+                                width={'100%'}
+                                height={'auto'}
+                              />
+                            ) :
+                              // implement  download link for other file types on upload document
+                              <a href={image ? URL.createObjectURL(image) : ''} download={fileName}
+                                target="">
+                                <img
+                                  src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', '', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) ?
+                                    Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
+                                  className="table_image document-image"
+                                  alt=""
+                                />
+                              </a>
+                          }
+
+                        </>
+                      )
+                  }
+               </>
+            )}
+          </div>
+          {/* <span className={`${isName ? "" : "file-name" }`}>{isName ? `` : fileName}</span>
+          {
+            isName ? (
+              <>
+              <div className='docsName'>
+                <span className={`${type !== "existing" ? "spna_new" : ""}`}>{file_name ? file_name : type == "new" ? fileName : ""}</span>
+                <span>{userName ? userName : ""}</span>
+                <span>{createdAt? createdAt : ""}</span>
+              </div>
+              </>
+            ): null
+          } */}
+        </div>
+      </div>
+      }
+      {isImageModalOpen && previewImage && (
+        <div
+          className="image-modal"
+          style={{
+            width: '100%',
+            height: '100vh',
+            padding: '30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            right: '0',
+            bottom: '0',
+            background: 'rgba(0, 0, 0, 0.8)',
+            display: isImageModalOpen ? 'flex' : 'none',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+          onClick={closeImageModal}
+
+        >
+          <div className='document-img-modal position-relative'>
+            <S3ProductFormulationImage
+              image={image}
+              src={Images.ImageFile}
+              className="document-image-new"
+
+            />
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div>
+        </div>
+      )}
+
+      {isDocsModalOpen && previewDocs && (
+        <div
+          className="image-modal"
+          style={{
+            width: '100%',
+            height: '100vh',
+            padding: '30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            right: '0',
+            bottom: '0',
+            background: 'rgba(0, 0, 0, 0.8)',
+            display: isDocsModalOpen ? 'flex' : 'none',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+          // onClick={closeImageModal}
+        >
+
+
+          <div className='docs-modal' style={{position:"relative"}}>
+            <iframe className={fileType}  width="100%" height="700" frameBorder="0" src={`https://docs.google.com/gview?url=${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                    : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                  image.user_product_formulation_log_id + '/' + image.file}&embedded=true`}>
+            </iframe>
+            <button style={{position:"absolute", zIndex:99, border:"1px solid", top: '8px', left: '8px', borderRadius: '4px'}}>
+              <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
+                target="">
+                  Download
+              </a>
+
+            </button>
+            <div className='document-img-modal docs-close'>
+              <button
+                onClick={closeImageModal}
+              > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div>
+
+          </div>
+
+          {/* <div className='document-img-modal position-relative'>
+            <S3ProductFormulationImage
+              image={image}
+              src={Images.ImageFile}
+              className="document-image-new"
+
+            />
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div> */}
+        </div>
+      )}
+
+    </>
+  );
+};
+
+
+export const UploadedDocumentView_table = (props: UploadedDocumentViewPropInterface) => {
+  const {
+    existingDocuments,
+    newDocuments,
+    removeDocument,
+    disabled,
+    deletedIds,
+    isName,
+    userName
+  } = props;
+  
+  const FormatDate = (date:string|null)=>{
+    return moment(date).format("l")
+  }
+  return (
+    <>
+      <div className="docUpload_table docUpload ">
+        {existingDocuments &&
+          existingDocuments.length > 0 &&
+          existingDocuments.map((file: any, key: number) => {
+            if (deletedIds && deletedIds.includes(file.id)) {
+              return null;
+            }
+            const date = FormatDate(file?.updated_at);
+            return (
+              <UploadedDocFile_table
+                onDelete={(e: any) => {
+                  e.preventDefault();
+                  removeDocument(file.id)
+                }}
+                fileName={file.file}
+                image={file}
+                type={'existing'}
+                key={key}
+                disabled={disabled}
+                fileType={file.file}
+                file_name={file?.file_name}
+                isName={isName}
+                userName={userName}
+                createdAt={date}
+              />
+            );
+          })}
+        {newDocuments &&
+          newDocuments.length > 0 &&
+          newDocuments.map((file: File, key: number) =>{
+            const date = FormatDate(file?.lastModifiedDate);
+            return (
+              <UploadedDocFile_table
+                onDelete={(e: any) => {
+                  e.preventDefault();
+                  removeDocument(key, true);
+                }}
+                fileName={file.name}
+                type={'new'}
+                image={file}
+                key={key}
+                disabled={disabled}
+                fileType={file.type}
+                userName={userName}
+                isName={isName}
+                createdAt={date}
+              />
+
+            )
+          } 
+          )}
       </div>
     </>
   );
@@ -1370,10 +1693,7 @@ export const ProductFormulationLogs = () => {
     } else if (activeProductFormulationsTabMenu === 'activity-logs') {
       return <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />;
     }
-    else if (activeProductFormulationsTabMenu ==='project-report')
-    {
-      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKPIs={productKPIs}/>
-    }
+
   };
 
   return (
@@ -1381,9 +1701,10 @@ export const ProductFormulationLogs = () => {
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); dispatch(setProductTabMenu('product-ingredients')); 
-            // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-            dispatch(setProductFormulationsTabMenu('project-report'));
+            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); 
+            // dispatch(setProductTabMenu('product-ingredients')); 
+            dispatch(setProductTabMenu('project-report')); 
+            dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
              
              }}>
             <i className="fa-solid fa-angle-left me-2" />

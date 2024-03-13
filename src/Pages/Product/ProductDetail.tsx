@@ -34,8 +34,9 @@ import {
 import * as Images from '../../assets/images';
 import { CONFIRMATION_BOX } from '../../components/DialogComponents';
 import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
-import { getKPIByProductId } from '../../slices/productKpis';
+import { getKPIByProductId, getProductKpi } from '../../slices/productKpis';
 import { PRODUCT_TAB_MENU } from '../../helper/Constants';
+import { ProjectReport } from '../../components/Product/ProjectReport';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -90,9 +91,18 @@ export const ProductDetail = () => {
 
   const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
   const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
+  const searchProductFormulationList = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
+  const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
   
   useEffect(() => {
     async function GetData() {
+      async function GetReportDetails() {
+        await dispatch(getProduct(productId))
+        await dispatch(GetProductFormulations(productId));
+        await dispatch(getProductKpi());
+      }
       await dispatch(startAnimation());
       if (activeProductTabMenu === 'product-ingredients') {
         await dispatch(getProductCategories());
@@ -103,6 +113,9 @@ export const ProductDetail = () => {
         await handleReplacementGroupsAction();
       } else if (activeProductTabMenu === 'compared-formulations') {
         await handleComparedFormulationsAction();
+      }
+      else if (activeProductTabMenu === 'project-report'){
+        await GetReportDetails()
       }
       if (activeProductTabMenu === 'product-formulations' && (productFormulationList && productFormulationList.length === 0)) {
         await handleProductDetailsAction("");
@@ -275,6 +288,8 @@ export const ProductDetail = () => {
         handleDeleteModal={openDeleteComparedFormulationModal}
         handleViewComparison={viewComparedFormulations}
       />;
+    } else if (activeProductTabMenu ==='project-report'){
+      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKPIs={productKPIs}/>
     }
   };
 
