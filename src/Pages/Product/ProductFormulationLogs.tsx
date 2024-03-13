@@ -65,7 +65,6 @@ import { FormulationLogTestTable } from '../../components/Product/FormulationLog
 import { DualTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/DualTrialFormulationLogTable';
 import { TriangleTrialFormulationLogTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/TriangleTrialFormulationLogTable';
 import { HedonicFormulationLogTestTable } from '../../components/Product/ProductFormulationDetail/SensoryEvaluations/HedonicFormulationLogTestTable';
-import { ProjectReport } from '../../components/Product/ProjectReport';
 import moment from 'moment';
 
 
@@ -1694,10 +1693,7 @@ export const ProductFormulationLogs = () => {
     } else if (activeProductFormulationsTabMenu === 'activity-logs') {
       return <ProductFormulationAcitvityLogs productFormulationActivityLogsData={productFormulationActivityLogsData} />;
     }
-    else if (activeProductFormulationsTabMenu ==='project-report')
-    {
-      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKPIs={productKPIs}/>
-    }
+
   };
 
   return (
@@ -1705,9 +1701,10 @@ export const ProductFormulationLogs = () => {
       <section className="main-section">
         <div className="container-fluid">
           <div className="d-flex mb-4">
-            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); dispatch(setProductTabMenu('product-ingredients')); 
-            // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-            dispatch(setProductFormulationsTabMenu('project-report'));
+            <div  className="backBtn hover-effect" onClick={() => { navigateBack(); 
+            // dispatch(setProductTabMenu('product-ingredients')); 
+            dispatch(setProductTabMenu('project-report')); 
+            dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
              
              }}>
             <i className="fa-solid fa-angle-left me-2" />
