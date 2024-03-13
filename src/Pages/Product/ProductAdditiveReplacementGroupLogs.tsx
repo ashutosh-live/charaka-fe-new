@@ -506,9 +506,10 @@ export const ProductAdditiveReplacementGroupLogs = () => {
             <Link
               to="#"
               className="backBtn hover-effect"
-              onClick={() => {navigateBack(); dispatch(setProductTabMenu('product-ingredients')); 
-              // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-              dispatch(setProductFormulationsTabMenu('project-report'));
+              onClick={() => {navigateBack(); 
+                // dispatch(setProductTabMenu('product-ingredients')); 
+                dispatch(setProductTabMenu('project-report')); 
+                dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
             
             }}
             >

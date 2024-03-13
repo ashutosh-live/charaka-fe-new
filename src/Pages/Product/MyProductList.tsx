@@ -244,9 +244,10 @@ const ProductItems = (props: ProductItemsProps) => {
                     let product_photos = product.product_photos;
                     let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
                     return (
-                        <div className="col-sm-6 col-md-3 products" key={index} onClick={() => {dispatch(setProductTabMenu('product-ingredients')); 
-                        // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-                        dispatch(setProductFormulationsTabMenu('project-report'));
+                        <div className="col-sm-6 col-md-3 products" key={index} onClick={() => {
+                            // dispatch(setProductTabMenu('product-ingredients'));
+                            dispatch(setProductTabMenu('project-report')); 
+                        dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
                          
                          }}>
                             <div className="slider-inner-product slider-inner my-product-screen">

@@ -660,9 +660,10 @@ const suggestedReplacementRecords = GetSuggestedFilteredReplacementsData(suggest
             <Link
               to={`/productDetail/${params.product_id}`}
               className="backBtn"
-              onClick={() => {dispatch(setProductTabMenu('product-ingredients')); 
-              // dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-              dispatch(setProductFormulationsTabMenu('project-report'));
+              onClick={() => {
+                // dispatch(setProductTabMenu('product-ingredients')); 
+                dispatch(setProductTabMenu('project-report')); 
+                dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
             
             }}
             >

@@ -8,8 +8,8 @@ interface InitialState {
 
 // Define the initial state using that type
 const initialState: InitialState = {
-    activeProductTabMenu: 'product-ingredients',
-    activeProductFormulationsTabMenu: "project-report" //'formulation-ingredients',
+    activeProductTabMenu: 'project-report', //'product-ingredients',
+    activeProductFormulationsTabMenu: 'formulation-ingredients',
 };
 
 export const tabMenuSlice = createSlice({
