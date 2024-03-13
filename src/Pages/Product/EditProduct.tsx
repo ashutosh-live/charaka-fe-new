@@ -1867,9 +1867,9 @@ export const EditProduct = () => {
   };
 
   function goBack() {
-    dispatch(setProductTabMenu('product-ingredients'));
-    //dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
-    dispatch(setProductFormulationsTabMenu('project-report'));
+    // dispatch(setProductTabMenu('product-ingredients'));
+    dispatch(setProductTabMenu('project-report'));
+    dispatch(setProductFormulationsTabMenu('formulation-ingredients'));
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1);
     } else {
