@@ -580,7 +580,7 @@ export const UploadedDocFile_table = (props: any) => {
 
 
           <div className='docs-modal' style={{position:"relative"}}>
-            <iframe className={fileType}  width="100%" height="800" frameBorder="0" src={`https://docs.google.com/gview?url=${image.file.includes('https://') || image.file.includes('http://') ? image.file
+            <iframe className={fileType}  width="100%" height="700" frameBorder="0" src={`https://docs.google.com/gview?url=${image.file.includes('https://') || image.file.includes('http://') ? image.file
                     : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
                   image.user_product_formulation_log_id + '/' + image.file}&embedded=true`}>
             </iframe>
