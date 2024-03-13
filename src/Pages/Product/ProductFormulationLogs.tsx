@@ -877,7 +877,7 @@ export const ProductFormulationLogs = () => {
               lookupResult: val.user_product_kpi_lookup_result === null ? '' : val.user_product_kpi_lookup_result,
               observationLog: val.observation_log === null ? '' : val.observation_log,
               is_tested_in_external_lab: val.is_tested_in_external_lab,
-              user_product_kpi_id: val.productkpiId,
+              user_product_kpi_id: val.user_product_kpi_id?val.user_product_kpi_id : val.productkpiId,
               user_product_variant_id: val.user_product_variant_id
             };
           }),
@@ -1404,7 +1404,7 @@ export const ProductFormulationLogs = () => {
           return {
             id: val.id,
             user_product_kpi_lookup_id: val.value,
-            user_product_kpi_id: val.productkpiId,
+            user_product_kpi_id: val.user_product_kpi_id?val.user_product_kpi_id : val.productkpiId,
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,

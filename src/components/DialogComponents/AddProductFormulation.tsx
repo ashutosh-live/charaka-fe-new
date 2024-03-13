@@ -265,7 +265,7 @@ const AddProductFormulation = (props: Props) => {
       const varientIdAndValue = kpi.id?.split('-')?.map(id => id == "null" ? null : parseInt(id)) ?? []; 
       kpi.user_product_variant_id = varientIdAndValue[0] ?? null;
       kpi.value = varientIdAndValue[1] ?? null;
-      kpi.productkpiId = varientIdAndValue[2] ?? null;
+      kpi.user_product_kpi_id = varientIdAndValue[2] ?? null;
       return kpi;
     })
     setkpiDataProp({
@@ -1111,7 +1111,7 @@ const AddProductFormulation = (props: Props) => {
       label: theOne.productKPIDetails.name,
       value: theOne.productKPIDetails.id,
       user_product_variant_id: theOne.productKPIVariant?.id ?? null,
-      productkpiId: theOne.id,
+      user_product_kpi_id: theOne.id,
     }}
   );
 
@@ -1339,11 +1339,11 @@ const AddProductFormulation = (props: Props) => {
                           className={'multi-select-tag'}
                           onChange={changeEvent}
                           selected={kpiDataProp.kpis.map(x =>{
-                            x.id = `${x.user_product_variant_id}-${x.value}-${x.productkpiId}`;
+                            x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
                           })}
                           options={KPIListOptions.map(x =>{
-                            x.id = `${x.user_product_variant_id}-${x.value}-${x.productkpiId}`;
+                            x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
                           })}
                         />
