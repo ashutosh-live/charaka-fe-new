@@ -386,6 +386,8 @@ export const UploadedDocFile_table = (props: any) => {
   const fileExtension = fileName.split('.').pop();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
+  const [previewDocs, setPreviewDocs] = useState<string | null>(null);
 
   const handleImageClick = (image: any) => {
     if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType)) {
@@ -394,9 +396,19 @@ export const UploadedDocFile_table = (props: any) => {
 
     }
   };
+
+  const handleDocsClick = (doc: any) => {  
+    if (['doc', 'odt', 'docx', 'pdf', 'rtf', 'txt', 'xls', 'xlsx'].includes(fileType)) {
+      setPreviewDocs(doc);
+      setIsDocsModalOpen(true);
+    }
+  };
+
   const closeImageModal = () => {
     setIsImageModalOpen(false);
     setPreviewImage(null);
+    setIsDocsModalOpen(false);
+    setPreviewDocs(null);
     
   };
   return (
@@ -404,11 +416,11 @@ export const UploadedDocFile_table = (props: any) => {
       {<div className="doc_wrap">
         <div className= {`${isName ? "docUploadInner_new" : "docUploadInner" } `}>
           <div className="table_docImg docImg">
-            {/* {!disabled && (
-              <button className="removeBox" onClick={onDelete}>
+            {!disabled && (
+              <button className="removeBox removeBox-table" onClick={onDelete}>
                 <img src={Images.CrossGraySvg} alt="" />
               </button>
-            )} */}
+            )}
             {   // Check if the fileType is one of these image types
               ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
                 <>
@@ -449,17 +461,18 @@ export const UploadedDocFile_table = (props: any) => {
                                 />
                               ) :
                                 // implement  download link for other file types
-                                <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
-                                  : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
-                                  image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
-                                  target="_blank">
+                                // <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                                //   : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                                //   image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
+                                //   target="">
                                   <img
                                     src={['wmv', 'mpg', 'mp2', 'mpe', 'mpv'].includes(fileType) ?
                                       Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
                                     className="table_image document-image"
                                     alt=""
+                                    onClick={()=>handleDocsClick(image)}
                                   />
-                                </a>
+                                // </a>
                             }
 
                         </>
@@ -478,7 +491,7 @@ export const UploadedDocFile_table = (props: any) => {
                             ) :
                               // implement  download link for other file types on upload document
                               <a href={image ? URL.createObjectURL(image) : ''} download={fileName}
-                                target="_blank">
+                                target="">
                                 <img
                                   src={['mp4', 'mov', 'quicktime', 'wmv', 'webm', '', 'mpg', 'mp2', 'mpge', 'mpe', 'mpv'].includes(fileExtension) ?
                                     Images.VideoFileSvg : fileType === 'pdf' ? Images.PdfFileSvg : Images.DocFileSvg}
@@ -537,12 +550,71 @@ export const UploadedDocFile_table = (props: any) => {
               className="document-image-new"
 
             />
-            {/* <button
+            <button
               onClick={closeImageModal}
-            > <img src={Images.CloseWhiteIcon} alt="" /></button> */}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
           </div>
         </div>
       )}
+
+      {isDocsModalOpen && previewDocs && (
+        <div
+          className="image-modal"
+          style={{
+            width: '100%',
+            height: '100vh',
+            padding: '30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            right: '0',
+            bottom: '0',
+            background: 'rgba(0, 0, 0, 0.8)',
+            display: isDocsModalOpen ? 'flex' : 'none',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+          // onClick={closeImageModal}
+        >
+
+
+          <div className='docs-modal' style={{position:"relative"}}>
+            <iframe className={fileType}  width="100%" height="800" frameBorder="0" src={`https://docs.google.com/gview?url=${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                    : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                  image.user_product_formulation_log_id + '/' + image.file}&embedded=true`}>
+            </iframe>
+            <button style={{position:"absolute", zIndex:99, border:"1px solid", top: '8px', left: '8px', borderRadius: '4px'}}>
+              <a href={`${image.file.includes('https://') || image.file.includes('http://') ? image.file
+                : process.env.S3_BASE_URL + '/productFormulationLog/files/' +
+                image.user_product_formulation_log_id + '/' + image.file}`} download={fileName}
+                target="">
+                  Download
+              </a>
+
+            </button>
+            <div className='document-img-modal docs-close'>
+              <button
+                onClick={closeImageModal}
+              > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div>
+
+          </div>
+
+          {/* <div className='document-img-modal position-relative'>
+            <S3ProductFormulationImage
+              image={image}
+              src={Images.ImageFile}
+              className="document-image-new"
+
+            />
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+          </div> */}
+        </div>
+      )}
+
     </>
   );
 };
