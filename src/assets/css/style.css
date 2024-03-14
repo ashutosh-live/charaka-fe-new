@@ -8638,3 +8638,7 @@ input[type=number]::-webkit-outer-spin-button {
 .filter-selector {
   width: 70vw;
 }
+
+.project-report-input{
+  height: 55px!important;
+}
