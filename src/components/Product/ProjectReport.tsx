@@ -35,7 +35,7 @@ interface ProductFormationInterface extends IObjectKeys {
 export const ProjectReport = (props: {
     productId: number;
     searchProductFormulationList: Array<any>;
-    productKPIs: Array<any>;
+    productKpiData: Array<any>;
 }) => {
     const dispatch = useAppDispatch();
     const [activeFilter, setActiveFilter] = useState<boolean>(false);
@@ -47,7 +47,6 @@ export const ProjectReport = (props: {
     const [filters, setFilters] = useState<getProductFormulationFilter>({});
     const [filterProductFormulationList, seFilterProductFormulationList] =
         useState<any>([]);
-    const [tagSearch, setTagSearch] = useState<any>([]);
     const [showAll, toggleShowAll] = useState<boolean>(false);
     const [KPICreationDate, setKPICreationDate] = useState<Array<any>>([]);
     const [graphDetails, setGraphDetails] = useState<any>({});
@@ -78,10 +77,9 @@ export const ProjectReport = (props: {
         (state) => state.productTeamMembers.teamMemberData
     );
 
-
     const [comparisonFormulation, setComparison] = useState(false);
-
-    const { productId, searchProductFormulationList, productKPIs } = props;
+   
+    const { productId, searchProductFormulationList, productKpiData } = props;
 
     // const kpiNames = productKPIs.map((kpi: any) => kpi.name);
     
@@ -91,11 +89,11 @@ export const ProjectReport = (props: {
         
         getkpisNames(AllsensoryKpis)
 
-    },[productKPIs, sensoryKpiLisitng])
+    },[productKpiData, sensoryKpiLisitng])
 
     function getkpisNames (AllsensoryKpis:any){
         const AllkpiNames:any[] = [];
-        for(let kpi of productKPIs){
+        for(let kpi of productKpiData){
             if(!AllsensoryKpis?.includes(kpi?.name)){
                 AllkpiNames.push(kpi?.name)
             }
@@ -609,6 +607,22 @@ export const ProjectReport = (props: {
                                                             height: '28px',
                                                             borderRadius: '8px',
                                                             color: '#008000', // Green color
+                                                            fontWeight: 'bold',
+                                                            letterSpacing: '0',
+                                                            lineHeight: '28px',
+                                                            textAlign: 'center',
+                                                            padding: '0 10px',
+                                                            maxWidth: '100%',
+                                                            border: 'none',
+                                                            whiteSpace: 'nowrap',
+                                                        };
+                                                        asterisk = '*';
+                                                     } else if (value === null) {
+                                                        style = {
+                                                            fontSize: '22px',
+                                                            height: '28px',
+                                                            borderRadius: '8px',
+                                                            color: '#808080', // Grey color
                                                             fontWeight: 'bold',
                                                             letterSpacing: '0',
                                                             lineHeight: '28px',
