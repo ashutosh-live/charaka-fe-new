@@ -427,7 +427,7 @@ export const ProjectReport = (props: {
                         className={`date-picker-tags pb-5 filterDropdown ${activeFilter ? 'active' : ''
                             }`}
                     >
-                        <div className="row">
+                        <div className="row mb-4">
                             <div className="col-sm-3">
                                 <label>From</label>
                                 <input
@@ -435,6 +435,7 @@ export const ProjectReport = (props: {
                                     name="startDate"
                                     max={disableDatePickerAfterToday}
                                     value={startDate}
+                                    className='project-report-input'
                                     onChange={handleDateChangeValue}
                                 ></input>
                             </div>
@@ -444,10 +445,25 @@ export const ProjectReport = (props: {
                                     type="date"
                                     name="endDate"
                                     value={endDate}
+                                    className='project-report-input'
                                     max={disableDatePickerAfterToday}
                                     onChange={handleDateChangeValue}
                                 ></input>
                             </div>
+                            <div className="col-sm-3">
+                            <label>Kpis</label>
+                            <MultipleSelect
+                            // disabled={state.loading}
+                            placeholder={'Select KPIs'}
+                            name={'kpis'}
+                            className={'multi-select-tag'}
+                            customClass='kpi-select'
+                            onChange={HandleSelector}
+                            selected={selectedKpis}
+                            options={kpiOptions}
+                            />
+                            </div>
+                            
 
                             {/* <div className='col-sm-3'>
                 <label>KPI Name</label>
@@ -462,7 +478,7 @@ export const ProjectReport = (props: {
                 />
               </div> */}
 
-                            <div className="col-sm-3 mt-4">
+                            {/* <div className="col-sm-3 mt-4">
                                 <button
                                     className="btn btn-primary"
                                     disabled={
@@ -485,24 +501,18 @@ export const ProjectReport = (props: {
                                 <button className="btn btn-primary" onClick={handleClear}>
                                     Clear
                                 </button>
-                            </div>
+                            </div> */}
                         </div>
 
                         <div className='filter-kpis-container'>
-
-                            <MultipleSelect
-                            // disabled={state.loading}
-                            placeholder={'Select KPIs'}
-                            name={'kpis'}
-                            className={'multi-select-tag '}
-                            customClass='filter-selector '
-                            onChange={HandleSelector}
-                            selected={selectedKpis}
-                            options={kpiOptions}
-                            />
                             <button
                                 className="btn btn-primary"
-                                onClick={handleSelectorSubmit}
+                                onClick={()=>{
+                                    if (startDate && endDate){
+                                        searchHandle()
+                                    }
+                                    handleSelectorSubmit()
+                                }}
                             >
 
                                 Submit
@@ -510,13 +520,10 @@ export const ProjectReport = (props: {
                             <button
                                 className="btn btn-primary"
                                 onClick={()=>{
-
+                                    handleClear()
                                     setSelectedKpis([])
                                     getkpisNames(sensoryKpis)
                                 }}
-                                disabled={
-                                    !selectedKpis?.length
-                                }
                             >
                                 Clear
                             </button>
