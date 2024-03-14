@@ -41,4 +41,9 @@ export const productFolderStructure =
       name: 'Packaging',
       folders: ['Back ground Research', 'Supplier List', 'Lab test  reports', 'Packaging Design', 'Sustainablility reports']
     },
+    {
+      id: 7,
+      name: 'Internal documentation',
+      folders: ['Tech Spec', 'One Pager', 'Sign off']
+    },
   ]
