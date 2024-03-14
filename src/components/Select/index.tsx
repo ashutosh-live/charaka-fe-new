@@ -87,6 +87,7 @@ type MultiSelectProps = {
   isClearable?:boolean;
   classManage?:boolean;
   onChange: (event: ReactMultiSelectInterface) => void;
+  customClass?:string
 };
 
 type MultiSelectTagProps = {
@@ -102,7 +103,7 @@ type MultiSelectTagProps = {
 };
 
 export const MultipleSelect = (props: MultiSelectProps) => {
-  const { options, name, selected,isClearable,classManage, onChange, ...otherProps } = props;
+  const { options, name, selected,isClearable,classManage, customClass, onChange, ...otherProps } = props;
   const onChangeFunction = (event: any) => {
     let value = (event && event.map((option) => option.label ? {...option}: option.value)) ?? [];
     onChange({ target: { name: name, value: value } });
@@ -115,7 +116,7 @@ export const MultipleSelect = (props: MultiSelectProps) => {
   
         {...otherProps}
         // className={`${!isClearable ? 'multi-select-tag addproduct': 'multi-select-tag'}`}
-        className={` multi-select-tag ${!isClearable && isClearable !== undefined ? ' addproduct': classManage ?'wkSelect':''}`}
+        className={` multi-select-tag ${!isClearable && isClearable !== undefined ? ' addproduct': classManage ?'wkSelect':''} ${customClass ? customClass :''}`}
         isMulti={true}
       value={
           selected &&

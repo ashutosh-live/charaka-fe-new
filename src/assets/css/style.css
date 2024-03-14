@@ -8626,3 +8626,15 @@ input[type=number]::-webkit-outer-spin-button {
   /* color: #000; */
   filter: brightness(0) invert(1);
 }
+
+.filter-kpis-container {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.filter-selector {
+  width: 70vw;
+}

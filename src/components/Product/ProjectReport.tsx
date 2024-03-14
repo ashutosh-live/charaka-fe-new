@@ -19,6 +19,9 @@ import { addNotification } from '../../slices/notifications';
 import { Camelize } from '../../helper';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import React from 'react';
+import { getSensoryEvaluationKPIByProductId } from '../../slices/productKpis';
+import { MultipleSelect } from '../Select';
 
 interface IObjectKeys {
     [key: string]: any;
@@ -47,6 +50,12 @@ export const ProjectReport = (props: {
     const [showAll, toggleShowAll] = useState<boolean>(false);
     const [KPICreationDate, setKPICreationDate] = useState<Array<any>>([]);
     const [graphDetails, setGraphDetails] = useState<any>({});
+    const [kpiNames, setKpiNames] =  useState<any>([]);
+    const [sensoryKpis, setSensoryKpis] = useState<any>([]);
+    const [selectedKpis, setSelectedKpis] = useState<any>([]);
+    const [kpiOptions, setKpiOptions] = useState<any>([]);
+    const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKPIData);
+
 
 
     //   -----------
@@ -69,9 +78,39 @@ export const ProjectReport = (props: {
     );
 
     const [comparisonFormulation, setComparison] = useState(false);
-    const { productId, searchProductFormulationList,productKpiData } = props;
-    const productKpiNames = productKpiData.map((kpi: any) => kpi.productKPIDetails.name);
+   
+    const { productId, searchProductFormulationList, productKpiData } = props;
+
+    // const kpiNames = productKPIs.map((kpi: any) => kpi.name);
+    
+    useEffect(()=>{
+        const AllsensoryKpis = sensoryKpiLisitng?.map((ele:any)=> ele?.sensory_evaluation_kpi)
+        setSensoryKpis([...AllsensoryKpis]);
+        
+        getkpisNames(AllsensoryKpis)
+
+    },[productKpiData, sensoryKpiLisitng])
+
+    function getkpisNames (AllsensoryKpis:any){
+        const AllkpiNames:any[] = [];
+        for(let kpi of productKpiData){
+            if(!AllsensoryKpis?.includes(kpi?.name)){
+                AllkpiNames.push(kpi?.name)
+            }
+        }
+        if (AllkpiNames?.length){
+            setKpiNames(AllkpiNames);
+            setKpiOptions(AllkpiNames);
+        }
+    }
+
     const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
+    useEffect(()=>{
+        async function GetData(){
+            await dispatch(getSensoryEvaluationKPIByProductId(productId));
+        }
+        GetData()
+    },[])
 
     useEffect(() => {
         if (searchProductFormulationList) {
@@ -313,6 +352,9 @@ export const ProjectReport = (props: {
                         if (AllDatesFilterArray.includes(date)) {
                             null
                         } else {
+                            if (formulation?.kpi_names == null || formulation?.kpi_names?.length == 1 && sensoryKpis?.includes(formulation?.kpi_names?.[0])){
+                                return null
+                            }
                             AllDatesFilterArray.push(date)
                         }
                     }
@@ -347,6 +389,24 @@ export const ProjectReport = (props: {
 
     }
 
+    const HandleSelector = (kpi:any)=>{
+        setSelectedKpis(kpi?.target?.value)
+    }
+
+    const handleSelectorSubmit = ()=>{
+        if (selectedKpis.length){
+            const selectedKpiNames = selectedKpis?.map((kpi:any)=>kpi?.value);
+            const kpis = kpiOptions?.filter((ele:any)=>{
+                if (selectedKpiNames?.includes(ele)){
+                    return ele;
+                }
+            })   
+            setKpiNames(kpis);
+        } else {
+            setKpiNames(kpiOptions)
+        }
+        
+    }
 
 
 
@@ -427,6 +487,40 @@ export const ProjectReport = (props: {
                                 </button>
                             </div>
                         </div>
+
+                        <div className='filter-kpis-container'>
+
+                            <MultipleSelect
+                            // disabled={state.loading}
+                            placeholder={'Select KPIs'}
+                            name={'kpis'}
+                            className={'multi-select-tag '}
+                            customClass='filter-selector '
+                            onChange={HandleSelector}
+                            selected={selectedKpis}
+                            options={kpiOptions}
+                            />
+                            <button
+                                className="btn btn-primary"
+                                onClick={handleSelectorSubmit}
+                            >
+
+                                Submit
+                            </button>
+                            <button
+                                className="btn btn-primary"
+                                onClick={()=>{
+
+                                    setSelectedKpis([])
+                                    getkpisNames(sensoryKpis)
+                                }}
+                                disabled={
+                                    !selectedKpis?.length
+                                }
+                            >
+                                Clear
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div className="compare-formulation" style={{ marginBottom: "30px", marginTop: "10px" }}>
@@ -484,7 +578,7 @@ export const ProjectReport = (props: {
                                                         </div>
                                                     </td>
                                                 </Tooltip>
-                                                {productKpiNames.map((kpiName: any) => {
+                                                {kpiNames.map((kpiName: any) => {
                                                     const value = formulationDataMap
                                                         .get(formulation.formulationName)
                                                         ?.get(kpiName);
@@ -553,7 +647,7 @@ export const ProjectReport = (props: {
                                 )
                             ) : (
                                 <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>
                             )}
                             {/* sssssssssssssssssssssssssssssssssssss
@@ -628,8 +722,8 @@ export const ProjectReport = (props: {
                                         {""}
                                     </div>
                                 </th>
-                                {productKpiNames.map((kpi: any) => (
-                                    <th className='hr-border text-center' key={kpi.id}>{kpi}</th>
+                                {kpiNames.map((kpi: any,index:number) => (
+                                    <th className='hr-border text-center' key={index}>{kpi}</th>
                                 ))}
                             </tr>
                         </tfoot>
@@ -642,16 +736,16 @@ export const ProjectReport = (props: {
                 <div className='grapgh-table mt-5'>
                     <table className="table withoutStrips_new charttable">
                         <tbody>
-                            {productKpiData && productKpiData.length > 0 ? (
-                                productKpiData.map((kpi: any, index: number) => {
+                            {kpiNames && kpiNames.length > 0 ? (
+                                kpiNames.map((kpi: any, index: number) => {
 
                                     // let graphData: any = {};
 
 
 
                                     return (
-                                        <tr key={kpi.productKPIDetails?.name}>
-                                            <Tooltip title={kpi.productKPIDetails?.name}>
+                                        <tr key={kpi}>
+                                            <Tooltip title={kpi}>
                                                 <td className="vr-border" style={{
                                                     width: "224px"
                                                 }}>
@@ -663,7 +757,7 @@ export const ProjectReport = (props: {
                                                                 htmlFor="productReplacements"
                                                             >
                                                                 <span className="productGroupOne">
-                                                                    {kpi.productKPIDetails?.name}
+                                                                    {kpi}
                                                                 </span>
                                                             </label>
                                                         </div>
@@ -698,7 +792,7 @@ export const ProjectReport = (props: {
 
                                                                         graphDetails[ele]?.map((formulation: any) => {
                                                                             return (
-                                                                                formulation?.kpi_names?.includes(kpi.productKPIDetails?.name) ? (
+                                                                                formulation?.kpi_names?.includes(kpi) ? (
                                                                                     <Tooltip title={formulation?.formulationName}>
                                                                                         <p className='mb-0 pt-2'>{asterisk}</p>
 
@@ -744,7 +838,7 @@ export const ProjectReport = (props: {
                                         }
                                     )
                                 ) : <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>}
                             </tr>
                         </tfoot>
