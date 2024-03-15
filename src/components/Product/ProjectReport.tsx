@@ -523,6 +523,7 @@ export const ProjectReport = (props: {
                                     handleClear()
                                     setSelectedKpis([])
                                     getkpisNames(sensoryKpis)
+                                    getKPICreationDate()
                                 }}
                             >
                                 Clear
