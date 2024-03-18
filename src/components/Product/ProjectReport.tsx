@@ -19,6 +19,9 @@ import { addNotification } from '../../slices/notifications';
 import { Camelize } from '../../helper';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import React from 'react';
+import { getSensoryEvaluationKPIByProductId } from '../../slices/productKpis';
+import { MultipleSelect } from '../Select';
 
 interface IObjectKeys {
     [key: string]: any;
@@ -47,6 +50,12 @@ export const ProjectReport = (props: {
     const [showAll, toggleShowAll] = useState<boolean>(false);
     const [KPICreationDate, setKPICreationDate] = useState<Array<any>>([]);
     const [graphDetails, setGraphDetails] = useState<any>({});
+    const [kpiNames, setKpiNames] =  useState<any>([]);
+    const [sensoryKpis, setSensoryKpis] = useState<any>([]);
+    const [selectedKpis, setSelectedKpis] = useState<any>([]);
+    const [kpiOptions, setKpiOptions] = useState<any>([]);
+    const sensoryKpiLisitng = useAppSelector((state) => state.productKpis.sensoryKPIData);
+
 
 
     //   -----------
@@ -69,9 +78,39 @@ export const ProjectReport = (props: {
     );
 
     const [comparisonFormulation, setComparison] = useState(false);
-    const { productId, searchProductFormulationList,productKpiData } = props;
-    const productKpiNames = productKpiData.map((kpi: any) => kpi.productKPIDetails.name);
+   
+    const { productId, searchProductFormulationList, productKpiData } = props;
+
+    // const kpiNames = productKPIs.map((kpi: any) => kpi.name);
+    
+    useEffect(()=>{
+        const AllsensoryKpis = sensoryKpiLisitng?.map((ele:any)=> ele?.sensory_evaluation_kpi)
+        setSensoryKpis([...AllsensoryKpis]);
+        
+        getkpisNames(AllsensoryKpis)
+
+    },[productKpiData, sensoryKpiLisitng])
+
+    function getkpisNames (AllsensoryKpis:any){
+        const AllkpiNames:any[] = [];
+        for(let kpi of productKpiData){
+            if(!AllsensoryKpis?.includes(kpi?.name)){
+                AllkpiNames.push(kpi?.name)
+            }
+        }
+        if (AllkpiNames?.length){
+            setKpiNames(AllkpiNames);
+            setKpiOptions(AllkpiNames);
+        }
+    }
+
     const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
+    useEffect(()=>{
+        async function GetData(){
+            await dispatch(getSensoryEvaluationKPIByProductId(productId));
+        }
+        GetData()
+    },[])
 
     useEffect(() => {
         if (searchProductFormulationList) {
@@ -304,6 +343,7 @@ export const ProjectReport = (props: {
 
     const getKPICreationDate = () => {
         // setKPICreationDate([])
+        const allSelectedKpiList = selectedKpis?.map((ele:any)=>ele?.value);
         let AllDatesFilterArray: any[] = []
         filterProductFormulationList &&
             filterProductFormulationList.length > 0 && (
@@ -313,7 +353,25 @@ export const ProjectReport = (props: {
                         if (AllDatesFilterArray.includes(date)) {
                             null
                         } else {
-                            AllDatesFilterArray.push(date)
+                            if (formulation?.kpi_names == null || formulation?.kpi_names?.length == 1 && sensoryKpis?.includes(formulation?.kpi_names?.[0])){
+                                return null
+                            }
+
+                            if (selectedKpis?.length){
+                                let flag = false;
+                                formulation?.kpi_names?.map((ele:any)=>{
+                                    if(selectedKpis?.length && allSelectedKpiList?.includes(ele) && !flag){
+                                        flag = true
+                                    }
+                                })
+                                if (flag){
+                                     AllDatesFilterArray.push(date)
+                                }
+
+                            } else {
+                                AllDatesFilterArray.push(date)
+                            }
+                            
                         }
                     }
                 )
@@ -347,6 +405,24 @@ export const ProjectReport = (props: {
 
     }
 
+    const HandleSelector = (kpi:any)=>{
+        setSelectedKpis(kpi?.target?.value)
+    }
+
+    const handleSelectorSubmit = ()=>{
+        if (selectedKpis.length){
+            const selectedKpiNames = selectedKpis?.map((kpi:any)=>kpi?.value);
+            const kpis = kpiOptions?.filter((ele:any)=>{
+                if (selectedKpiNames?.includes(ele)){
+                    return ele;
+                }
+            })   
+            setKpiNames(kpis);
+        } else {
+            setKpiNames(kpiOptions)
+        }
+        
+    }
 
 
 
@@ -367,7 +443,7 @@ export const ProjectReport = (props: {
                         className={`date-picker-tags pb-5 filterDropdown ${activeFilter ? 'active' : ''
                             }`}
                     >
-                        <div className="row">
+                        <div className="row mb-4">
                             <div className="col-sm-3">
                                 <label>From</label>
                                 <input
@@ -375,6 +451,7 @@ export const ProjectReport = (props: {
                                     name="startDate"
                                     max={disableDatePickerAfterToday}
                                     value={startDate}
+                                    className='project-report-input'
                                     onChange={handleDateChangeValue}
                                 ></input>
                             </div>
@@ -384,10 +461,25 @@ export const ProjectReport = (props: {
                                     type="date"
                                     name="endDate"
                                     value={endDate}
+                                    className='project-report-input'
                                     max={disableDatePickerAfterToday}
                                     onChange={handleDateChangeValue}
                                 ></input>
                             </div>
+                            <div className="col-sm-3">
+                            <label>Kpis</label>
+                            <MultipleSelect
+                            // disabled={state.loading}
+                            placeholder={'Select KPIs'}
+                            name={'kpis'}
+                            className={'multi-select-tag'}
+                            customClass='kpi-select'
+                            onChange={HandleSelector}
+                            selected={selectedKpis}
+                            options={kpiOptions}
+                            />
+                            </div>
+                            
 
                             {/* <div className='col-sm-3'>
                 <label>KPI Name</label>
@@ -402,7 +494,7 @@ export const ProjectReport = (props: {
                 />
               </div> */}
 
-                            <div className="col-sm-3 mt-4">
+                            {/* <div className="col-sm-3 mt-4">
                                 <button
                                     className="btn btn-primary"
                                     disabled={
@@ -425,7 +517,34 @@ export const ProjectReport = (props: {
                                 <button className="btn btn-primary" onClick={handleClear}>
                                     Clear
                                 </button>
-                            </div>
+                            </div> */}
+                        </div>
+
+                        <div className='filter-kpis-container'>
+                            <button
+                                className="btn btn-primary"
+                                onClick={()=>{
+                                    if (startDate && endDate){
+                                        searchHandle()
+                                    }
+                                    handleSelectorSubmit()
+                                    getKPICreationDate()
+                                }}
+                            >
+
+                                Submit
+                            </button>
+                            <button
+                                className="btn btn-primary"
+                                onClick={()=>{
+                                    handleClear()
+                                    setSelectedKpis([])
+                                    getkpisNames(sensoryKpis)
+                                    getKPICreationDate()
+                                }}
+                            >
+                                Clear
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -484,7 +603,7 @@ export const ProjectReport = (props: {
                                                         </div>
                                                     </td>
                                                 </Tooltip>
-                                                {productKpiNames.map((kpiName: any) => {
+                                                {kpiNames.map((kpiName: any) => {
                                                     const value = formulationDataMap
                                                         .get(formulation.formulationName)
                                                         ?.get(kpiName);
@@ -553,7 +672,7 @@ export const ProjectReport = (props: {
                                 )
                             ) : (
                                 <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>
                             )}
                             {/* sssssssssssssssssssssssssssssssssssss
@@ -628,8 +747,8 @@ export const ProjectReport = (props: {
                                         {""}
                                     </div>
                                 </th>
-                                {productKpiNames.map((kpi: any) => (
-                                    <th className='hr-border text-center' key={kpi.id}>{kpi}</th>
+                                {kpiNames.map((kpi: any,index:number) => (
+                                    <th className='hr-border text-center' key={index}>{kpi}</th>
                                 ))}
                             </tr>
                         </tfoot>
@@ -642,16 +761,16 @@ export const ProjectReport = (props: {
                 <div className='grapgh-table mt-5'>
                     <table className="table withoutStrips_new charttable">
                         <tbody>
-                            {productKpiData && productKpiData.length > 0 ? (
-                                productKpiData.map((kpi: any, index: number) => {
+                            {kpiNames && kpiNames.length > 0 ? (
+                                kpiNames.map((kpi: any, index: number) => {
 
                                     // let graphData: any = {};
 
 
 
                                     return (
-                                        <tr key={kpi.productKPIDetails?.name}>
-                                            <Tooltip title={kpi.productKPIDetails?.name}>
+                                        <tr key={kpi}>
+                                            <Tooltip title={kpi}>
                                                 <td className="vr-border" style={{
                                                     width: "224px"
                                                 }}>
@@ -663,7 +782,7 @@ export const ProjectReport = (props: {
                                                                 htmlFor="productReplacements"
                                                             >
                                                                 <span className="productGroupOne">
-                                                                    {kpi.productKPIDetails?.name}
+                                                                    {kpi}
                                                                 </span>
                                                             </label>
                                                         </div>
@@ -698,7 +817,7 @@ export const ProjectReport = (props: {
 
                                                                         graphDetails[ele]?.map((formulation: any) => {
                                                                             return (
-                                                                                formulation?.kpi_names?.includes(kpi.productKPIDetails?.name) ? (
+                                                                                formulation?.kpi_names?.includes(kpi) ? (
                                                                                     <Tooltip title={formulation?.formulationName}>
                                                                                         <p className='mb-0 pt-2'>{asterisk}</p>
 
@@ -744,7 +863,7 @@ export const ProjectReport = (props: {
                                         }
                                     )
                                 ) : <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>}
                             </tr>
                         </tfoot>
