@@ -343,6 +343,7 @@ export const ProjectReport = (props: {
 
     const getKPICreationDate = () => {
         // setKPICreationDate([])
+        const allSelectedKpiList = selectedKpis?.map((ele:any)=>ele?.value);
         let AllDatesFilterArray: any[] = []
         filterProductFormulationList &&
             filterProductFormulationList.length > 0 && (
@@ -355,7 +356,22 @@ export const ProjectReport = (props: {
                             if (formulation?.kpi_names == null || formulation?.kpi_names?.length == 1 && sensoryKpis?.includes(formulation?.kpi_names?.[0])){
                                 return null
                             }
-                            AllDatesFilterArray.push(date)
+
+                            if (selectedKpis?.length){
+                                let flag = false;
+                                formulation?.kpi_names?.map((ele:any)=>{
+                                    if(selectedKpis?.length && allSelectedKpiList?.includes(ele) && !flag){
+                                        flag = true
+                                    }
+                                })
+                                if (flag){
+                                     AllDatesFilterArray.push(date)
+                                }
+
+                            } else {
+                                AllDatesFilterArray.push(date)
+                            }
+                            
                         }
                     }
                 )
@@ -512,6 +528,7 @@ export const ProjectReport = (props: {
                                         searchHandle()
                                     }
                                     handleSelectorSubmit()
+                                    getKPICreationDate()
                                 }}
                             >
 
@@ -523,6 +540,7 @@ export const ProjectReport = (props: {
                                     handleClear()
                                     setSelectedKpis([])
                                     getkpisNames(sensoryKpis)
+                                    getKPICreationDate()
                                 }}
                             >
                                 Clear
