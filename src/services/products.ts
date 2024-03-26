@@ -259,6 +259,22 @@ export const updateProductFormulation = async (
     .catch(ReturnError);
 };
 
+export const updateProductFormulationStatus = async (
+  productId: number | string,
+  formulationId: number | string,
+  formulationData: object
+) => {
+  console.log(productId,"::::",formulationId,"::::",formulationData);
+  
+  return API.put(
+    `/products/${productId}/${formulationId}/update-product-formulation-status`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+
 export const getProductTeamMembers = () => {
   return API.get(`/products/team-members`)
     .then((response) => response.data)
