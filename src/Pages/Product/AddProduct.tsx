@@ -252,11 +252,11 @@ export const AddProduct = () => {
     }
   }, [state.food_category_id]);
 
-  const getProductVarients = (categoryId:number)=>{
-    if (productVersions?.length && Number.isInteger(categoryId) && Number.isInteger(state?.product_category_id)){
+  const getProductVarients = (categoryId:number, productCategoryId?:number)=>{
+    if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(state?.product_category_id))){
       let varientList:any = []
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == categoryId && version?.product_category_id == state?.product_category_id){
+        if (version?.food_category_id == categoryId && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  state?.product_category_id))){
            const data = {
             "label": version?.varient_name,
             "value": version?.varient_id,
@@ -508,8 +508,18 @@ export const AddProduct = () => {
       [`${name}_error`]: '',
     }));
 
+    if (name == "product_category_id"){
+      setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
+      setVarientList([]);
+      setFlavorsList([]);
+      if (state?.food_category_id){
+        getProductVarients(+state?.food_category_id, +value);
+      }
+    }
     if (name == "food_category_id"){
-      getProductVarients(Number(value))
+      setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
+      getProductVarients(Number(value));
+      setFlavorsList([]);
     }
     if (name == "product_varient") {
       getProductFlavors(Number(value))
