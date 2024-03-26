@@ -25,6 +25,8 @@ const errors = {
   'product_category_id.required': 'Product Category is required.',
   'food_category_id.required': 'Food Category is required.',
   'product_description.required': 'Product Description is required.',
+  'product_varient.required': 'Product Varient is required.',
+  'product_flavors.required': 'Product Flavors is required.',
   'imageFile.required': 'Image is required.',
   'imageFiles.required': 'Images are required.',
   'ingredient.deleted': 'Ingredient deleted successfully.',

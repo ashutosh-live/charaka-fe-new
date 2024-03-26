@@ -49,7 +49,8 @@ export interface ProductInterface {
   product_photos: UserProductPhotosInterface[];
   product_files: UserProductDocumentsInterface[];
   product_users?: UserDetailsInterface;
-  is_test:number
+  is_test:number;
+  product_versions?:any;
 }
 
 export interface SharedProductInterface {
@@ -115,7 +116,9 @@ export interface UpdateProductInterface {
   product_category_id?: number | string | undefined;
   food_category_id?: number | string | undefined;
   product_description: string;
-  is_test: boolean
+  is_test: boolean;
+  product_varient_id?: number | string|undefined;
+  product_flavor_id?: number | string|undefined;
 }
 
 const defaultProducts: ProductsDataInterface = {
