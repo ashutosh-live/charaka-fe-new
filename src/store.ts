@@ -23,6 +23,7 @@ import reportReducer from './slices/reports';
 import notificationReducer from './slices/notifications'
 import tabMenu from './slices/tabMenu';
 import comparedFormulations from './slices/comparedFormulations';
+import productVersion from './slices/productVersion';
 
 
 const persistConfig = {
@@ -37,6 +38,7 @@ const appReducer = combineReducers({
   dashboard: dashboardReducer,
   dialog: dialogReducer,
   product: productReducer,
+  productVersion: productVersion,
   productCategories: productCategoryReducer,
   foodCategories: foodCategoryReducer,
   ingredients: ingredientsReducer,

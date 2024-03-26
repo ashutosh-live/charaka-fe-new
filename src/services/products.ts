@@ -68,6 +68,13 @@ export const getProductCategories = () => {
     .catch(ReturnError);
 };
 
+export const getProductVersion =async ()=> {
+  return API.get(`/versionCode/get-version-codes`)
+    .then((response)=> response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+}
+
 export const deleteProduct = async ({ id }: ProductIdPayload) => {
   return API.delete(`/products/delete/${id}`)
     .then((response) => response.data)
