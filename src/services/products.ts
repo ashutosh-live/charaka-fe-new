@@ -264,10 +264,21 @@ export const updateProductFormulationStatus = async (
   formulationId: number | string,
   formulationData: object
 ) => {
-  console.log(productId,"::::",formulationId,"::::",formulationData);
-  
   return API.put(
     `/products/${productId}/${formulationId}/update-product-formulation-status`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+
+export const updateBulkProductFormulations = async (
+  productId: number | string,
+  formulationData: object
+) => {
+  return API.put(
+    `/products/${productId}/update-product-formulations`,
     formulationData
   )
     .then((response) => response.data)

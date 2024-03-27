@@ -795,6 +795,28 @@ export const UpdateProductFormulation =
     callback && callback(response);
   };
 
+  export const UpdateBulkProductFormulations =
+  (
+    productId: number,
+    formulationData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateBulkProductFormulations(
+      productId,
+      formulationData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
   export const AddDuplicateReplacementGroups =
   (productId: number,groupIds: number[],  callback?: Function) =>
   async (dispatch: AppDispatch) => {

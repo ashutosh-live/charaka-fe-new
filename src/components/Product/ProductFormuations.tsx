@@ -711,6 +711,10 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     await dispatch(stopAnimation())
   }
 
+  const handleBulkUpdate = () => {
+    navigate(`/updateFormulation`, { state: { productId: productId, formulation: state.productFormuationGroupIds } })
+  }
+
   return (
     <>
       <h4 className="mt-0">Product Formulations
@@ -719,6 +723,19 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
+
+          <div className="compare-formulation">
+              {
+                state.productFormuationGroupIds?.length > 1 && state.productFormuationGroupIds?.length < 6 ?
+                  <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleBulkUpdate}
+                  >Update Bulk Formulations
+                  </button>
+                  :
+                  <button className={`btn p-0 inactive comparebutton`} type='button'
+                    disabled={state.productFormuationGroupIds?.length == 1}>Update Bulk Formulations
+                  </button>
+              }
+            </div> 
             <div className="compare-formulation">
               {
                 state.productFormuationGroupIds?.length > 1 ?

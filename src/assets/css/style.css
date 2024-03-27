@@ -7277,6 +7277,15 @@ label.disabled {
   max-width: 200px;
   white-space: break-spaces;
 }
+
+.compareObjInfTextUpdate{
+  /* max-width: 200px; */
+  white-space: normal;
+  width: 100%;
+  display: block;
+}
+
+
 .productGroup-new {
   max-width: 550px;
   overflow: hidden;
@@ -8644,3 +8653,29 @@ input[type=number]::-webkit-outer-spin-button {
 }
 .formulation-select{width: 300px;}
 .formulation-action-wrap{width: 650px}
+
+
+
+
+
+
+
+
+
+
+
+table.formulation-table-update tbody tr td {
+  width: 500px;
+}
+
+table.formulation-table-update tbody tr td:first-child {
+  width: auto;
+}
+
+table.formulation-table-update textarea {
+  padding: 5px 15px;
+  border-radius: 8px;
+  border-color: #c7c7c7;
+  height: 150px;
+  width: 100%;
+}
