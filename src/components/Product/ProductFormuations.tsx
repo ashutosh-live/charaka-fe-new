@@ -715,6 +715,12 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     navigate(`/updateFormulation`, { state: { productId: productId, formulation: state.productFormuationGroupIds } })
   }
 
+  useEffect(()=>{
+    if (state.productFormuationGroupIds && state.productFormuationGroupIds?.length > 5){
+      dispatch(pushAlertMessage({ type: 'error', message: "A maximum of 5 formulations can be updated at once." }))
+    }
+  },[state.productFormuationGroupIds])
+
   return (
     <>
       <h4 className="mt-0">Product Formulations
