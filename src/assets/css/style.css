@@ -8652,18 +8652,7 @@ input[type=number]::-webkit-outer-spin-button {
   height: 55px!important;
 }
 .formulation-select{width: 300px;}
-.formulation-action-wrap{width: 650px}
-
-
-
-
-
-
-
-
-
-
-
+/* .formulation-action-wrap{width: 650px} */
 table.formulation-table-update tbody tr td {
   width: 500px;
 }
@@ -8679,3 +8668,4 @@ table.formulation-table-update textarea {
   height: 150px;
   width: 100%;
 }
+.formulation-action-wrap{width: 550px}
