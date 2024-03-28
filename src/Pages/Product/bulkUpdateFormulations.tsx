@@ -311,7 +311,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                                             <div className='' onClick={()=>HandleClick(item?.formulationId, 'Objective')}>
                                                                 {
                                                                     isEdit?.formulationId == item?.formulationId && isEdit?.type == 'Objective' ? (
-                                                                        <textarea onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId,'Objective')} style={{width:'100%', height: '150px'}} value={item?.formulationResult?.kpi?.objective ||'-' } />
+                                                                        <textarea onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId,'Objective')} style={{width:'100%', height: '150px'}} value={isEdit?.formulationId == item?.formulationId && isEdit?.type == 'Objective' ? item?.formulationResult?.kpi?.objective :item?.formulationResult?.kpi?.objective ||'-' } />
                                                                     ) : (
                                                                         <Tooltip title={item?.formulationResult?.kpi?.objective || ''}>
                                                                                 <span className="compareObjInfTextUpdate">
@@ -326,7 +326,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                                             <div onClick={()=>HandleClick(item?.formulationId, 'Inference')}>
                                                                 {
                                                                     isEdit?.formulationId == item?.formulationId && isEdit?.type == 'Inference' ? (
-                                                                        <textarea onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId, 'Inference')} style={{width:'100%'}} value={item?.formulationResult?.kpi?.inference ||'-' } />
+                                                                        <textarea onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId, 'Inference')} style={{width:'100%'}} value={isEdit?.formulationId == item?.formulationId && isEdit?.type == 'Inference' ? item?.formulationResult?.kpi?.inference : item?.formulationResult?.kpi?.inference ||'-' } />
                                                                     ) : (
                                                                         <Tooltip title={item?.formulationResult?.kpi?.inference || ''}>
                                                                             <span className="compareObjInfTextUpdate">
