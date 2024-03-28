@@ -25,7 +25,8 @@ import {
   stopAnimation,
   getProductFormulationFilter,
   pushAlertMessage,
-  formulationWorkflowStatusInterface
+  formulationWorkflowStatusInterface,
+  SetSelectedProductFormulationIds
 } from '../../slices';
 import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -124,6 +125,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     kpiVarient: null,
     kpisError: '',
   });
+const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   const [calculate, setTotalWeights] = useState<string | number>('');
   const productTeamLeadId = useAppSelector(
     (state) => state.productTeamMembers.productTeamLeadId
@@ -687,6 +689,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     // setIsAddFormulationOpen(false)
   }
   const handleAddFormulationClick = () => {
+    const formulationsData = filterProductFormulationList?.filter((formulation:any)=> state?.productFormuationGroupIds?.includes(formulation?.formulationId))
+    dispatch(SetSelectedProductFormulationIds(formulationsData)) 
     setIsAddFormulationOpen(!isAddFormulationOpen);
     handleFormulationClear()
   };
