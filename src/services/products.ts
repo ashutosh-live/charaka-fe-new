@@ -68,6 +68,13 @@ export const getProductCategories = () => {
     .catch(ReturnError);
 };
 
+export const getProductVersion =async ()=> {
+  return API.get(`/versionCode/get-version-codes`)
+    .then((response)=> response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+}
+
 export const deleteProduct = async ({ id }: ProductIdPayload) => {
   return API.delete(`/products/delete/${id}`)
     .then((response) => response.data)
@@ -245,6 +252,33 @@ export const updateProductFormulation = async (
 ) => {
   return API.put(
     `/products/${productId}/${formulationId}/update-product-formulation`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+
+export const updateProductFormulationStatus = async (
+  productId: number | string,
+  formulationId: number | string,
+  formulationData: object
+) => {
+  return API.put(
+    `/products/${productId}/${formulationId}/update-product-formulation-status`,
+    formulationData
+  )
+    .then((response) => response.data)
+    .then(ReturnSuccess)
+    .catch(ReturnError);
+};
+
+export const updateBulkProductFormulations = async (
+  productId: number | string,
+  formulationData: object
+) => {
+  return API.put(
+    `/products/${productId}/update-product-formulations`,
     formulationData
   )
     .then((response) => response.data)

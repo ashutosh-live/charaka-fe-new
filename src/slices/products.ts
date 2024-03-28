@@ -49,7 +49,8 @@ export interface ProductInterface {
   product_photos: UserProductPhotosInterface[];
   product_files: UserProductDocumentsInterface[];
   product_users?: UserDetailsInterface;
-  is_test:number
+  is_test:number;
+  product_versions?:any;
 }
 
 export interface SharedProductInterface {
@@ -93,6 +94,7 @@ interface ProductState {
   replacementTags: string[];
   replacementGroupTags: string[];
   productFormulationTags: string[];
+  SelectedProductFormulationsIds: number[];
 }
 
 interface ProductCommentInterface {
@@ -115,7 +117,9 @@ export interface UpdateProductInterface {
   product_category_id?: number | string | undefined;
   food_category_id?: number | string | undefined;
   product_description: string;
-  is_test: boolean
+  is_test: boolean;
+  product_varient_id?: number | string|undefined;
+  product_flavor_id?: number | string|undefined;
 }
 
 const defaultProducts: ProductsDataInterface = {
@@ -142,6 +146,7 @@ const initialState: ProductState = {
   replacementTags: [],
   replacementGroupTags: [],
   productFormulationTags: [],
+  SelectedProductFormulationsIds: [],
 };
 
 interface ProductsDataInterface {
@@ -281,6 +286,9 @@ export const productSlice = createSlice({
     SaveProductFormulationLogTags: (state, action: PayloadAction<string[]>) => {
       state.productFormulationTags = action.payload;
     },
+    SaveSelectedFormulationIds: (state, action)=>{
+      state.SelectedProductFormulationsIds = [...action.payload];
+    }
   },
 });
 
@@ -322,6 +330,7 @@ const {
   SaveReplacementLogTags,
   SaveReplacementGroupLogTags,
   SaveProductFormulationLogTags,
+  SaveSelectedFormulationIds,
 } = productSlice.actions;
 
 export const createProduct =
@@ -666,6 +675,11 @@ export const GetProductFormulationLogTags =
     callback && callback(response);
   };
 
+export const SetSelectedProductFormulationIds =
+(formulationIdsList:number[], callback?: Function) => async (dispatch: AppDispatch) => {
+  dispatch(SaveSelectedFormulationIds(formulationIdsList));
+};
+
 export const CreateReplacementGroup =
   (productId: number, replacementData: any, callback?: Function) =>
   async (dispatch: AppDispatch) => {
@@ -767,6 +781,53 @@ export const UpdateProductFormulation =
     }
     callback && callback(response);
   };
+
+  export const UpdateProductFormulationStatus =
+  (
+    productId: number,
+    formulationId: number,
+    formulationData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateProductFormulationStatus(
+      productId,
+      formulationId,
+      formulationData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
+  export const UpdateBulkProductFormulations =
+  (
+    productId: number,
+    formulationData: any,
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await ProductService.updateBulkProductFormulations(
+      productId,
+      formulationData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+      dispatch(closeDialog());
+    }
+    callback && callback(response);
+  };
+
   export const AddDuplicateReplacementGroups =
   (productId: number,groupIds: number[],  callback?: Function) =>
   async (dispatch: AppDispatch) => {

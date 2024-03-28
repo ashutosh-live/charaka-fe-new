@@ -73,6 +73,7 @@ import { Folder } from './AddProduct';
 import { productFolderStructure } from '../../utils/constant';
 import moment from 'moment';
 import ReactPaginate from 'react-paginate';
+import { getProductVersion } from '../../slices/productVersion';
 
 interface DefaultImageInterface {
   type: string;
@@ -88,6 +89,9 @@ interface productDataInterfaceType {
   image_files: File[];
   defaultImage: DefaultImageInterface;
   is_test: boolean;
+  product_flavors?:string | number | undefined;
+  product_varient?:string | number | undefined;
+
 }
 
 interface productStateType extends productDataInterfaceType {
@@ -109,6 +113,10 @@ interface productStateType extends productDataInterfaceType {
   product_team_lead_id: number;
   is_test: boolean;
   updateLoader:boolean;
+  product_varient: any;
+  product_varient_error: string;
+  product_flavors : any
+  product_flavors_error : string;
 }
 
 interface teamMemberStateType {
@@ -325,7 +333,11 @@ export const EditProduct = () => {
     product_team_lead_user_id_error: '',
     product_team_lead_id: 0,
     is_test: false,
-    updateLoader:false
+    updateLoader:false,
+    product_varient: '',
+    product_varient_error: '',
+    product_flavors : '',
+    product_flavors_error : '',
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
   const [teamMemberError, setTeamMemberError] = useState('');
@@ -335,9 +347,12 @@ export const EditProduct = () => {
   const [companyIds ,setCompanyIds] = useState<Users[]>([]);
   const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
   const [currentSubFolder, setCurrentSubFolder] = useState<string | null>(null);
+  const [varientsList, setVarientList] = useState<any>([]);
+  const [flavorsList, setFlavorsList] = useState<any>([]);
+  const [productVersions, setProductVersionsData] = useState<any>([]);
 
   const currentUser = useAppSelector((state) => state.auth.userDetails);
-  const productData = useAppSelector((state) => state.product.product);
+  const productData:any = useAppSelector((state) => state.product.product); 
   const productCategories = useAppSelector(
     (state) => state.productCategories.data
   );
@@ -385,6 +400,26 @@ export const EditProduct = () => {
   const handlePageChange = ({ selected }:any) => {
     setCurrentPage(selected);
   };
+
+  const productVersionsData = useAppSelector((state) => state.productVersion);
+  useEffect(()=>{
+    if (productVersionsData?.data?.length){
+      setProductVersionsData(productVersionsData?.data)
+    }
+  },[productVersionsData])
+
+  useEffect(()=>{
+    if (productData?.id){
+      setState({...state , product_varient : productData?.product_versions?.lookup_product_varient_id , product_flavors : productData?.product_versions?.lookup_product_flavor_id})
+    }
+  }, [productData])
+
+  useEffect(()=>{
+      getProductVarients(Number(state?.food_category_id))
+    
+      getProductFlavors(Number(state?.product_varient))
+    
+  }, [productVersions])
 
   useEffect(()=>{
     if(productTeamMembers && productTeamMembers.length)
@@ -438,6 +473,7 @@ export const EditProduct = () => {
       await dispatch(getProductKpi());
       await dispatch(getSensoryEvaluationKPIByProductId(productId));
       await dispatch(getSensoryKpi())
+      await dispatch(getProductVersion())
       await dispatch(stopAnimation());
 
     }
@@ -544,6 +580,51 @@ export const EditProduct = () => {
     );
   }
 
+  const getProductVarients = (categoryId:number, productCategoryId?:number)=>{
+
+    if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(state?.product_category_id))){
+      let varientList:any = []
+      productVersions?.forEach((version:any)=>{
+        if (version?.food_category_id == categoryId && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  state?.product_category_id))){
+           const data = {
+            "label": version?.varient_name,
+            "value": version?.varient_id,
+           }
+           let flag = false;
+           varientList?.forEach((ele:any)=>{
+            if (ele?.value == version?.varient_id){
+              flag = true
+            }
+           })
+
+           if (flag == false){
+             varientList.push(data);
+           }
+        }
+      })
+
+      setVarientList(varientList)
+    }
+  }
+
+  const getProductFlavors = (varient:number)=>{
+    if (productVersions.length && Number.isInteger(state.food_category_id) &&  Number.isInteger(varient)){
+      let flavorList:any = []
+      productVersions?.forEach((version:any)=>{
+        if (version?.food_category_id == state.food_category_id && version?.product_category_id == state?.product_category_id && version?.varient_id == varient){
+           const data = {
+            "label": version?.flavor_name,
+            "value": version?.flavor_id,
+          }
+
+          flavorList.push(data);
+        }
+      })
+      
+      setFlavorsList(flavorList)
+    }
+  }
+
 
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
@@ -626,6 +707,7 @@ export const EditProduct = () => {
       product_photos,
       product_files,
       is_test,
+      product_versions
     } = productData;
     const existing_images = [] as UserProductPhotosInterface[];
     const existing_documents = [] as UserProductDocumentsInterface[];
@@ -656,7 +738,13 @@ export const EditProduct = () => {
       existing_documents: existing_documents,
       document_files: [],
       is_test: !!is_test,
+      product_varient : product_versions?.lookup_product_varient_id,
+      product_flavors : product_versions?.lookup_product_flavor_id,
     };
+  };
+
+  const resetSelectError = (name: string) => {
+    setState((prevState) => ({ ...prevState, [`${name}_error`]: `` }));
   };
 
   const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -998,7 +1086,30 @@ export const EditProduct = () => {
       [name]: value,
       [`${name}_error`]: '',
     }));
+
+    if (name == "product_category_id"){
+      setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
+      setVarientList([]);
+      setFlavorsList([]);
+      if (state?.food_category_id){
+        getProductVarients(+state?.food_category_id, +value);
+      }
+    }
+    if (name == "food_category_id"){
+      setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
+      getProductVarients(Number(value));
+      setFlavorsList([]);
+    }
+    if (name == "product_varient") {
+      getProductFlavors(Number(value))
+    }
   };
+
+  const handleChangeFlavors = (flavors:any) => {
+    setState({...state,product_flavors:flavors?.target?.value})
+    debugger
+  }
+
 
   const checkValidation = (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -1403,6 +1514,8 @@ export const EditProduct = () => {
           food_category_id,
           product_description,
           is_test,
+          product_varient,
+          product_flavors
         } = state;
         startLoading();
         const paramsData: UpdateProductInterface = {
@@ -1411,6 +1524,8 @@ export const EditProduct = () => {
           food_category_id: food_category_id,
           is_test,
           product_description: product_description.trim(),
+          product_varient_id : product_varient,
+          product_flavor_id : product_flavors,
         };
         await dispatch(
           updateProduct(
@@ -1552,6 +1667,8 @@ export const EditProduct = () => {
       food_category_id,
       product_description,
       is_test,
+      product_varient,
+      product_flavors,
     } = state;
     const productStateData: productDataInterfaceType =
       getProductStateData(productData);
@@ -1572,6 +1689,13 @@ export const EditProduct = () => {
     if (is_test !== productStateData.is_test) {
       return true;
     }
+    if(product_varient !== productStateData?.product_varient) {
+       return true
+    }
+    if (product_flavors !== productStateData?.product_flavors) {
+       return true
+    }
+
     return false;
   };
 
@@ -1585,6 +1709,8 @@ export const EditProduct = () => {
       product_description_error: '',
       image_files_error: '',
       product_team_lead_user_id_error: '',
+      product_flavors_error: '',
+      product_varient_error:''
     }));
     setTeamMemberError('');
     setKpiError('');
@@ -1646,6 +1772,22 @@ export const EditProduct = () => {
       setTeamMemberError('Please select team members');
       error = true;
     }
+    if (!state.product_varient) {
+      setState((prevState) => ({
+        ...prevState,
+        product_varient_error: 'product_varient.required',
+      }));
+      error = true;
+    }
+    if (!state.product_flavors) {
+      setState((prevState) => ({
+        ...prevState,
+        product_flavors_error: 'product_flavors.required',
+      }));
+      error = true;
+    }
+
+
     // const primary = kpis.find(
     //   (val: kpiStateType) => val.kpiLevel === productPrimaryKPIID
     // );
@@ -2007,6 +2149,79 @@ export const EditProduct = () => {
                           message={state.product_team_lead_user_id_error}
                           type={'error'}
                         />
+                      </div>
+                    </div>
+
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                        Varient
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_varient}
+                          placeholder={'Select Product varient'}
+                          name="product_varient"
+                          onChange={handleSelect}
+                          required={true}
+                          disabled={state.loading}
+                          options={varientsList}
+                          onFocus={() =>
+                            resetSelectError('product_varient')
+                          }
+                          onBlur={() =>
+                            checkSelectValidation('product_varient')
+                          }
+                          className={`single-form-select ${state.product_varient_error ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_varient_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                        Flavors
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_flavors}
+                          placeholder={'Select Product Flavors'}
+                          name="product_flavors"
+                          onChange={handleSelect}
+                          required={true}
+                          disabled={state.loading}
+                          options={flavorsList}
+                          onFocus={() =>
+                            resetSelectError('product_flavors')
+                          }
+                          onBlur={() =>
+                            checkSelectValidation('product_flavors')
+                          }
+                          className={`single-form-select ${state.product_flavors_error ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_flavors_error}
+                          type={'error'}
+                        />
+                        {/* <MultipleSelect
+                            // disabled={state.loading}
+                            placeholder={'Select Flavors'}
+                            name={'product_flavors'}
+                            className={'multi-select-tag'}
+                            customClass={`${state.product_varient_error ? 'error' : ''}`}
+                            onChange={handleChangeFlavors}
+                            selected={state.product_flavors}
+                            options={flavorsList}
+                            />
+                        <MessageAlertDiv
+                          message={state.product_flavors_error}
+                          type={'error'}
+                        /> */}
                       </div>
                     </div>
 

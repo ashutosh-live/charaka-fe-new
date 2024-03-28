@@ -814,14 +814,17 @@ footer a {
 }
 
 .inner-section input[type='text'] {
+  /* padding: 10px 40px 10px 18px; */
   background: #ffffff;
   border: 1px solid #bdbdbd;
   border-radius: 250px;
-  padding: 10px 40px 10px 18px;
+  padding: 10px 10px;
   font-weight: 400;
   font-size: 14px;
   line-height: 22px;
   color: #4f4f4f;
+  text-overflow: ellipsis;
+  min-width: 90px;
 }
 
 .inner-section .report-datepicker input[type='text'] {
@@ -7277,6 +7280,15 @@ label.disabled {
   max-width: 200px;
   white-space: break-spaces;
 }
+
+.compareObjInfTextUpdate{
+  /* max-width: 200px; */
+  white-space: normal;
+  width: 100%;
+  display: block;
+}
+
+
 .productGroup-new {
   max-width: 550px;
   overflow: hidden;
@@ -8642,3 +8654,21 @@ input[type=number]::-webkit-outer-spin-button {
 .project-report-input{
   height: 55px!important;
 }
+.formulation-select{width: 300px;}
+/* .formulation-action-wrap{width: 650px} */
+table.formulation-table-update tbody tr td {
+  width: 500px;
+}
+
+table.formulation-table-update tbody tr td:first-child {
+  width: auto;
+}
+
+table.formulation-table-update textarea {
+  padding: 5px 15px;
+  border-radius: 8px;
+  border-color: #c7c7c7;
+  height: 150px;
+  width: 100%;
+}
+.formulation-action-wrap{width: 550px}

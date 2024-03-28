@@ -1,13 +1,15 @@
 import * as Images from '../../assets/images';
-import _ from 'lodash';
+import _, { set } from 'lodash';
 
 import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation } from '../../slices';
+import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
 import { Tooltip } from '@mui/material';
+import Select from '../../components/Select';
+import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
 
 
 interface kpisComparisonResult {
@@ -84,9 +86,60 @@ export const ComparisonFormulation = () => {
 
     const [checkboxes, setCheckboxes] = useState<CheckboxState>(initialCheckboxes);
 
+    const [productFormulationList, setProductFormulationList] = useState<Array<any>>([])
+
+    const [isTeamMemberUser, setIsTeamMemberUser] = useState<boolean>(false);
+
     const { data } = useAppSelector(
         (state) => state.searchReplacement.comparedFormulationList
     );
+
+    const productFormulationListData = useAppSelector(
+        (state) => state.searchReplacement.productFormulationList
+    );
+
+    const productTeamMemberData = useAppSelector(
+        (state) => state.productTeamMembers.teamMemberData
+      );
+
+    const currentUser = useAppSelector((state) => state.auth.userDetails);
+    
+    useEffect(()=>{
+        if (productTeamMemberData?.length){
+            productTeamMemberData?.forEach((memberData:any)=>{
+                if(memberData?.user_id == currentUser?.id) {
+                    setIsTeamMemberUser(true)
+                }
+            })
+        }
+    },[productTeamMemberData])
+
+    useEffect(()=>{
+        async function getData(){
+            await dispatch(startAnimation());
+            await dispatch(getProductTeamMembersByProductId(productId));
+            if (productFormulationListData?.length == 0){
+                await dispatch(GetProductFormulations(productId));
+            }
+            await dispatch(stopAnimation())
+        }
+        getData()
+    }, [])
+
+    useEffect(()=>{
+        // if (productFormulationListData?.length && !productFormulationList?.length){
+            const FormulationsData = productFormulationListData?.filter((formulation:any)=>{
+                if(formulationIds?.includes(formulation?.formulationId)){
+                    return formulation;
+                }
+            })
+            console.log("FormulationsData:::::", FormulationsData);
+            
+            setProductFormulationList(FormulationsData)
+        // }
+    },[productFormulationListData])
+    
+    
     useEffect(() => {
         async function GetComparedFormulationData() {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
@@ -207,6 +260,22 @@ export const ComparisonFormulation = () => {
                                 <div className="row">
                                     <div className="col-sm-12">
                                         <div className="accordion" id="accordionExample">
+                                        
+                                        {
+                                            isTeamMemberUser ? (
+                                                <FormulationUpdate
+                                                    title={"Update Fromulation"}
+                                                    hide={false}
+                                                    defaultOpen={true}
+                                                    id={"accordion-item-0"}
+                                                    productId={productId}
+                                                    setFunctionComponent={() => { }}
+                                                    active_function={null}
+                                                    data={productFormulationList}
+                                                    
+                                                />
+                                            ) : ""
+                                        }
 
                                             {
                                                 checkboxes?.weight == 'weight' || checkboxes?.percentage == 'percentage'
@@ -670,3 +739,131 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
         </div>
     );
 };
+
+
+export const FormulationUpdate = (props: any) => {
+    const { hide, title, id, defaultOpen, data, productId } = props;
+
+    const FormulationStatus = [
+        {
+            label: 'Trial Complete',
+            value: 'trial_complete'
+        }, 
+        {
+            label: 'Rejected',
+            value: 'Rejected'
+        },
+        {
+            label: 'Draft',
+            value: 'Draft' 
+        },
+        {
+            label: 'Documentation Complete',
+            value: 'documentation_complete' 
+        },
+        {
+            label: 'Approved',
+            value: 'Approved' 
+        }
+    ];
+
+
+    if (hide) return null;
+
+    return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button
+                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}
+                >
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div className="accordion-body">
+                    <div className="table-responsive">
+                        <table style={{ width: '100%' }} className="table">
+                            <thead>
+                                <tr>
+                                    <th>Formulation Name</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                   
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    data?.map((formulation:any)=>{
+                                        return (
+                                            <>
+                                                <tr>
+                                                    <td>{formulation?.formulationName}</td>
+                                                    <td className='formulation-action-wrap'>
+                                                        {formulation?.worksFlowStatus}
+                                                    </td>
+                                                    <td className='formulation-action-wrap'>
+                                                    <UpdateFormulationButton productId={productId} formulationId={formulation?.formulationId} FormulationStatusList={FormulationStatus} formulationStatus={formulation?.worksFlowStatus} />
+                                                    </td>
+
+                                                </tr>
+                                            </>
+                                        )
+                                    })
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+
+export const UpdateFormulationButton = (props:any)=>{
+    const {FormulationStatusList, formulationStatus, productId, formulationId } = props;
+    const dispatch = useAppDispatch();
+    
+    const [status, setStatus] = useState<string>(formulationStatus);
+
+    const handleSelect = async(e:any)=>{
+        setStatus(e.target.value);
+        const update = {
+            workflow_status : e.target.value
+        }
+        await dispatch(startAnimation());
+        await dispatch(
+            UpdateProductFormulationStatus(
+              productId,
+              formulationId,
+              update,
+              async (response:any)=>{
+                if(response?.status) {
+                    await dispatch(GetProductFormulations(productId));
+                }
+              }
+            )
+          )
+        await dispatch(stopAnimation())
+    }
+
+    return (
+        <Select
+            value={status}
+            name="formulation_status"
+            onChange={handleSelect}
+            required={true}
+            disabled={false}
+            options = {FormulationStatusList}
+            className={`single-form-select formulation-select`}
+            menuPosition={true}
+            />
+
+    )
+}

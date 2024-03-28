@@ -2,7 +2,7 @@ import {  MessageAlertDiv } from '../../helper';
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import * as Images from '../../assets/images';
 import {  pushAlertMessage } from '../../slices';
-import { useAppDispatch } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import TinyMCEEditor from '../Editor';
 import Select, {
   MultipleSelect,
@@ -12,6 +12,7 @@ import Select, {
 import { useSelector } from 'react-redux';
 import _ from 'lodash';
 import {  setReplacementGroupDataFunc } from './EditProductFormulation';
+import { textAlign } from 'html2canvas/dist/types/css/property-descriptors/text-align';
 type Props = {
   filteredData: any;
   productId: number;
@@ -191,6 +192,7 @@ const AddProductFormulation = (props: Props) => {
   };
 
   
+  const selectedProductFormulationIds = useAppSelector((state)=>state.product.SelectedProductFormulationsIds);
 
   useEffect(() => {
     if (totalWeight) {
@@ -1509,6 +1511,11 @@ const AddProductFormulation = (props: Props) => {
                           Base Formulation/Replacement Groups / Replacements /
                           Non-Replaced Ingredients
                         </th>
+                        {
+                          selectedProductFormulationIds?.map((formulation:any)=>(
+                            <th>{formulation?.formulationName}</th>
+                          ))
+                        }
 
                         <th scope="col">
                           <div className="custom_formulation_radio">
@@ -1552,7 +1559,7 @@ const AddProductFormulation = (props: Props) => {
                     }).length > 0) && (
                         <>
                           <tr>
-                            <td colSpan={3}>
+                            <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                               <div className="firstDiv">
                                 <label htmlFor="test">Base Formulation</label>
                               </div>
@@ -1589,6 +1596,48 @@ const AddProductFormulation = (props: Props) => {
                                       </span>
                                     </div>
                                   </td>
+                                  {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let baseFormulationData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                          if (ele?.baseFormulationName !== null) {
+                                            baseFormulationData = {
+                                              baseFormulationName : ele?.baseFormulationName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                          }
+                                      }
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={baseFormulation.formulationName == baseFormulationData?.baseFormulationName ? `${Number(baseFormulationData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                        
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={baseFormulation.formulationName == baseFormulationData?.baseFormulationName ? Number(baseFormulationData?.weight)?.toFixed(2) || '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                    : null
+                                  }
                                   <td>
                                     <div className="input-box">
                                       <input
@@ -1664,7 +1713,7 @@ const AddProductFormulation = (props: Props) => {
                         }).length > 0) && (
                         <>
                           <tr>
-                            <td colSpan={3}>
+                            <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                               <div className="firstDiv">
                                 <label htmlFor="test">Replacement Groups</label>
                               </div>
@@ -1697,6 +1746,50 @@ const AddProductFormulation = (props: Props) => {
                                       </span>
                                     </div>
                                   </td>
+                                  {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let replacementGroupData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                          if (ele?.replacementGroupName !== null) {
+                                            replacementGroupData = {
+                                              replacementGroupName : ele?.replacementGroupName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                          }
+                                      }
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={replacement.groupName == replacementGroupData?.replacementGroupName ? `${Number(replacementGroupData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                        
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={replacement.groupName == replacementGroupData?.replacementGroupName ? Number(replacementGroupData?.weight)?.toFixed(2) || '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                  : null
+                                  }
+                                  
+
                                   <td>
                                     <div className="input-box">
                                       <input
@@ -1753,7 +1846,7 @@ const AddProductFormulation = (props: Props) => {
                       }).length > 0) && (
                         <>
                           <tr>
-                            <td colSpan={3}>
+                            <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                               <div className="firstDiv">
                                 <label htmlFor="test">
                                   Replacements / Lab Samples
@@ -1832,6 +1925,50 @@ const AddProductFormulation = (props: Props) => {
                                     )
                                     : ''}
                                 </td>
+
+                                {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let plantReplacementData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                          if (ele?.plantReplacementName !== null) {
+                                            plantReplacementData = {
+                                              plantReplacementName : ele?.plantReplacementName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                          }
+                                      }
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={replacement.plantName == plantReplacementData?.plantReplacementName ? `${Number(plantReplacementData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                        
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={replacement.plantName == plantReplacementData?.plantReplacementName ? Number(plantReplacementData?.weight)?.toFixed(2) || '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                    : null
+                                  }
+
                                 <td>
                                   <div className="input-box">
                                     <input
@@ -1913,7 +2050,7 @@ const AddProductFormulation = (props: Props) => {
                         }).length > 0) && (
                         <>
                           <tr>
-                            <td colSpan={3}>
+                            <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                               <div className="firstDiv">
                                 <label htmlFor="test">Non-Replaced Ingredients</label>
                               </div>
@@ -1945,6 +2082,53 @@ const AddProductFormulation = (props: Props) => {
                                     <span>{replacement.label}</span>
                                   </div>
                                 </td>
+
+                                {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let NonReplacedIngredientData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                        
+                                          if (ele?.user_product_additives_id && ele?.productAdditives?.plant_extraction_id == null ) {
+                                            NonReplacedIngredientData = {
+                                              additiveName : ele?.additiveName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                                         
+                                          }
+                                      }
+                                      
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={NonReplacedIngredientData['additiveName'] ? String(replacement?.label) == String(NonReplacedIngredientData?.additiveName) ? `${Number(NonReplacedIngredientData?.percentage)?.toFixed(2)}%` || '-' : '-':'-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={NonReplacedIngredientData['additiveName'] ?  replacement?.label?.toLowerCase() == NonReplacedIngredientData?.additiveName?.toLowerCase() ? Number(NonReplacedIngredientData?.weight)?.toFixed(2) || '-' : '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                  : null
+                                  }
+                                  
+
                                 <td>
                                   <div className="input-box">
                                     <input
@@ -2002,7 +2186,7 @@ const AddProductFormulation = (props: Props) => {
                       }).length > 0) && productAdditve.length > 0 && (
                         <>
                           <tr>
-                            <td colSpan={3}>
+                            <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                               <div className="firstDiv">
                                 <label htmlFor="test">Additives</label>
                               </div>
@@ -2052,6 +2236,50 @@ const AddProductFormulation = (props: Props) => {
                                     </div>
                                     <div className="d-flex align-items-center"></div>
                                   </td>
+
+                                  {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let additiveData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                          if (ele?.additiveName !== null) {
+                                            additiveData = {
+                                              additiveName : ele?.additiveName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                          }
+                                      }
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={productAdditve.additive_name == additiveData?.additiveName ? `${Number(additiveData?.percentage).toFixed(2)}%` || '-' : '-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                        
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={productAdditve.additive_name == additiveData?.additiveName ? Number(additiveData?.weight).toFixed(2) || '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                      : null
+                                  }
+
                                   <td>
                                     <div className="input-box">
                                       <input
@@ -2126,7 +2354,7 @@ const AddProductFormulation = (props: Props) => {
                         }).length > 0) && (
                           <>
                             <tr>
-                              <td colSpan={3}>
+                              <td colSpan={selectedProductFormulationIds?.length ? selectedProductFormulationIds?.length+3 : 3}>
                                 <div className="firstDiv">
                                   <label htmlFor="test">
                                     Plant Based Ingredients
@@ -2201,6 +2429,52 @@ const AddProductFormulation = (props: Props) => {
                                       )
                                       : ''}
                                   </td>
+
+                                  {
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                      let additiveData:any = {};
+                                      for (const ele of formulation?.formulationData) {
+                                          if (ele?.productAdditives && ele?.additiveName && ele?.productAdditives?.plant_extraction_id) {
+                                            additiveData = {
+                                              additiveName : ele?.additiveName,
+                                              percentage : ele?.percentage,
+                                              weight : ele?.weight
+                                            } ;
+                                              break; // Break out of the loop once a non-null plantReplacementName is found
+                                          }
+                                      }
+                                      
+                                      return (
+                                      <td>
+                                      <div className="input-box">
+                                      <input
+                                        type="text"
+                                        id="baseProductFormulationIds"
+                                        className={`groupField-Input`}
+                                        name={formulation.formulationId}
+                                        value={replacement.label == additiveData?.additiveName ? `${Number(additiveData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        readOnly={true}
+                                        style={{textAlign:'center'}}
+                                        
+                                      />
+
+                                      <input
+                                        type="text"
+                                        id="weightBaseProductIds"
+                                        name={formulation.formulationId}
+                                        className={`groupField-Input`}
+                                        readOnly={true}
+                                        value={replacement.label == additiveData?.additiveName ? Number(additiveData?.weight)?.toFixed(2) || '-' : '-'}
+                                        style={{textAlign:'center'}}
+                                      />
+                                    </div>
+                                      </td>
+                                    )
+                                      })
+                                      : null
+                                  }
+
+
                                   <td>
                                     <div className="input-box">
                                       <input
