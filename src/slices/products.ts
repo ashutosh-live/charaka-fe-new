@@ -94,6 +94,7 @@ interface ProductState {
   replacementTags: string[];
   replacementGroupTags: string[];
   productFormulationTags: string[];
+  SelectedProductFormulationsIds: number[];
 }
 
 interface ProductCommentInterface {
@@ -145,6 +146,7 @@ const initialState: ProductState = {
   replacementTags: [],
   replacementGroupTags: [],
   productFormulationTags: [],
+  SelectedProductFormulationsIds: [],
 };
 
 interface ProductsDataInterface {
@@ -284,6 +286,9 @@ export const productSlice = createSlice({
     SaveProductFormulationLogTags: (state, action: PayloadAction<string[]>) => {
       state.productFormulationTags = action.payload;
     },
+    SaveSelectedFormulationIds: (state, action)=>{
+      state.SelectedProductFormulationsIds = [...action.payload];
+    }
   },
 });
 
@@ -325,6 +330,7 @@ const {
   SaveReplacementLogTags,
   SaveReplacementGroupLogTags,
   SaveProductFormulationLogTags,
+  SaveSelectedFormulationIds,
 } = productSlice.actions;
 
 export const createProduct =
@@ -668,6 +674,11 @@ export const GetProductFormulationLogTags =
     }
     callback && callback(response);
   };
+
+export const SetSelectedProductFormulationIds =
+(formulationIdsList:number[], callback?: Function) => async (dispatch: AppDispatch) => {
+  dispatch(SaveSelectedFormulationIds(formulationIdsList));
+};
 
 export const CreateReplacementGroup =
   (productId: number, replacementData: any, callback?: Function) =>
