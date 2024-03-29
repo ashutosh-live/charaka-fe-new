@@ -3,7 +3,7 @@ import { MessageAlertDiv } from "../../../../helper"
 import { ProductKPIs } from "../../../../slices/productKpis";
 import Select, { ReactSelectInterface } from "../../../Select";
 import { EditProductFormulationTable } from "./EditProductFormulationTable";
-const  trialCompleteStatus = "trial_complete_not";
+const  trialCompleteStatus = "trial_complete";
 
 interface EditProductFormulationProps {
     state : ProductFormulationStateInterface;
