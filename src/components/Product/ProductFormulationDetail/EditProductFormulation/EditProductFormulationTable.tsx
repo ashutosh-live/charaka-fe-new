@@ -4,7 +4,7 @@ import SelectWithPopover from "../../../Popover/SelectWithPopover";
 import { ProductKPIs } from "../../../../slices/productKpis";
 import { constant } from "lodash";
 
-const  trialCompleteStatus = "trial_complete_not";
+const  trialCompleteStatus = "trial_complete";
 interface EditProductFormulationTableProps {
     loading: boolean;
     kpisData: EditProductFormulationKPIDataInterface[];
