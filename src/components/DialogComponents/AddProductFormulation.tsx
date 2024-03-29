@@ -1600,7 +1600,8 @@ const AddProductFormulation = (props: Props) => {
                                     selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
                                       let baseFormulationData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                          if (ele?.baseFormulationName !== null) {
+                                        // trim label it has blank space
+                                          if (baseFormulation?.formulationName?.trim() == String(ele?.baseFormulationName)?.trim() && ele?.baseFormulationName !== null) {
                                             baseFormulationData = {
                                               baseFormulationName : ele?.baseFormulationName,
                                               percentage : ele?.percentage,
@@ -1617,7 +1618,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={baseFormulation.formulationName == baseFormulationData?.baseFormulationName ? `${Number(baseFormulationData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        value={baseFormulation?.formulationName?.trim() == String(baseFormulationData?.baseFormulationName)?.trim() ? `${Number(baseFormulationData?.percentage)?.toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                         
@@ -1629,7 +1630,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={baseFormulation.formulationName == baseFormulationData?.baseFormulationName ? Number(baseFormulationData?.weight)?.toFixed(2) || '-' : '-'}
+                                        value={baseFormulation?.formulationName?.trim() == String(baseFormulationData?.baseFormulationName)?.trim() ? Number(baseFormulationData?.weight)?.toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
@@ -1750,7 +1751,8 @@ const AddProductFormulation = (props: Props) => {
                                     selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
                                       let replacementGroupData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                          if (ele?.replacementGroupName !== null) {
+                                        // trim groupName it has blank space
+                                          if (replacement?.groupName?.trim() == String(ele?.replacementGroupName)?.trim() && ele?.replacementGroupName !== null) {
                                             replacementGroupData = {
                                               replacementGroupName : ele?.replacementGroupName,
                                               percentage : ele?.percentage,
@@ -1767,7 +1769,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={replacement.groupName == replacementGroupData?.replacementGroupName ? `${Number(replacementGroupData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        value={replacement?.groupName?.trim() == String(replacementGroupData?.replacementGroupName)?.trim() ? `${Number(replacementGroupData?.percentage)?.toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                         
@@ -1779,7 +1781,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={replacement.groupName == replacementGroupData?.replacementGroupName ? Number(replacementGroupData?.weight)?.toFixed(2) || '-' : '-'}
+                                        value={replacement?.groupName?.trim() == String(replacementGroupData?.replacementGroupName)?.trim() ? Number(replacementGroupData?.weight)?.toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
@@ -1930,7 +1932,8 @@ const AddProductFormulation = (props: Props) => {
                                     selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
                                       let plantReplacementData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                          if (ele?.plantReplacementName !== null) {
+                                        // trim plantName it has blank space
+                                          if (replacement?.plantName?.trim() == String(ele?.plantReplacementName)?.trim() && ele?.plantReplacementName !== null) {
                                             plantReplacementData = {
                                               plantReplacementName : ele?.plantReplacementName,
                                               percentage : ele?.percentage,
@@ -1947,7 +1950,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={replacement.plantName == plantReplacementData?.plantReplacementName ? `${Number(plantReplacementData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        value={replacement?.plantName?.trim() == String(plantReplacementData?.plantReplacementName)?.trim() ? `${Number(plantReplacementData?.percentage)?.toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                         
@@ -1959,7 +1962,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={replacement.plantName == plantReplacementData?.plantReplacementName ? Number(plantReplacementData?.weight)?.toFixed(2) || '-' : '-'}
+                                        value={replacement?.plantName?.trim() == String(plantReplacementData?.plantReplacementName)?.trim() ? Number(plantReplacementData?.weight)?.toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
@@ -2084,11 +2087,12 @@ const AddProductFormulation = (props: Props) => {
                                 </td>
 
                                 {
-                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
+                                    selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any,index:number)=>{
                                       let NonReplacedIngredientData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                        
-                                          if (ele?.user_product_additives_id && ele?.productAdditives?.plant_extraction_id == null ) {
+                                        // trim label it has blank space
+                                          if (replacement?.label?.trim() === String(ele?.additiveName)?.trim() && ele?.user_product_additives_id && ele?.productAdditives?.plant_extraction_id == null ) {
+                                            
                                             NonReplacedIngredientData = {
                                               additiveName : ele?.additiveName,
                                               percentage : ele?.percentage,
@@ -2098,7 +2102,7 @@ const AddProductFormulation = (props: Props) => {
                                                          
                                           }
                                       }
-                                      
+                                                                 
                                       return (
                                       <td>
                                       <div className="input-box">
@@ -2107,7 +2111,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={NonReplacedIngredientData['additiveName'] ? String(replacement?.label) == String(NonReplacedIngredientData?.additiveName) ? `${Number(NonReplacedIngredientData?.percentage)?.toFixed(2)}%` || '-' : '-':'-'}
+                                        value={replacement?.label?.trim() === String(NonReplacedIngredientData?.additiveName)?.trim() ? `${Number(NonReplacedIngredientData?.percentage)?.toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                       />
@@ -2118,7 +2122,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={NonReplacedIngredientData['additiveName'] ?  replacement?.label?.toLowerCase() == NonReplacedIngredientData?.additiveName?.toLowerCase() ? Number(NonReplacedIngredientData?.weight)?.toFixed(2) || '-' : '-' : '-'}
+                                        value={replacement?.label?.trim() === NonReplacedIngredientData?.additiveName?.trim() ?  Number(NonReplacedIngredientData?.weight)?.toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
@@ -2241,7 +2245,8 @@ const AddProductFormulation = (props: Props) => {
                                     selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
                                       let additiveData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                          if (ele?.additiveName !== null) {
+                                        // trim additive_name it has blank space
+                                          if (productAdditve?.additive_name?.trim() == String(ele?.additiveName)?.trim() && ele?.additiveName !== null) {
                                             additiveData = {
                                               additiveName : ele?.additiveName,
                                               percentage : ele?.percentage,
@@ -2258,7 +2263,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={productAdditve.additive_name == additiveData?.additiveName ? `${Number(additiveData?.percentage).toFixed(2)}%` || '-' : '-'}
+                                        value={productAdditve?.additive_name?.trim() == String(additiveData?.additiveName)?.trim() ? `${Number(additiveData?.percentage).toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                         
@@ -2270,7 +2275,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={productAdditve.additive_name == additiveData?.additiveName ? Number(additiveData?.weight).toFixed(2) || '-' : '-'}
+                                        value={productAdditve?.additive_name?.trim() == String(additiveData?.additiveName)?.trim() ? Number(additiveData?.weight).toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
@@ -2434,7 +2439,8 @@ const AddProductFormulation = (props: Props) => {
                                     selectedProductFormulationIds?.length ? selectedProductFormulationIds?.map((formulation:any)=>{
                                       let additiveData:any = {};
                                       for (const ele of formulation?.formulationData) {
-                                          if (ele?.productAdditives && ele?.additiveName && ele?.productAdditives?.plant_extraction_id) {
+                                        // trim label it has blank space
+                                          if (ele?.productAdditives && ele?.additiveName && replacement?.label?.trim() == String(ele?.additiveName)?.trim() && ele?.productAdditives?.plant_extraction_id) {
                                             additiveData = {
                                               additiveName : ele?.additiveName,
                                               percentage : ele?.percentage,
@@ -2452,7 +2458,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={replacement.label == additiveData?.additiveName ? `${Number(additiveData?.percentage)?.toFixed(2)}%` || '-' : '-'}
+                                        value={replacement?.label?.trim() == String(additiveData?.additiveName)?.trim() ? `${Number(additiveData?.percentage)?.toFixed(2)}%` || '-' : '-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                         
@@ -2464,7 +2470,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={replacement.label == additiveData?.additiveName ? Number(additiveData?.weight)?.toFixed(2) || '-' : '-'}
+                                        value={replacement?.label?.trim() == String(additiveData?.additiveName)?.trim() ? Number(additiveData?.weight)?.toFixed(2) || '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
