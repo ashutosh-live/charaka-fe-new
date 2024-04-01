@@ -8672,3 +8672,8 @@ table.formulation-table-update textarea {
   width: 100%;
 }
 .formulation-action-wrap{width: 550px}
+
+
+.bulk-formulation-input {
+  width: 45% !important;
+}
