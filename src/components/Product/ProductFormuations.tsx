@@ -25,7 +25,8 @@ import {
   stopAnimation,
   getProductFormulationFilter,
   pushAlertMessage,
-  formulationWorkflowStatusInterface
+  formulationWorkflowStatusInterface,
+  SetSelectedProductFormulationIds
 } from '../../slices';
 import { getProductTeamMembersByProductId, productTeamMemberLeadRoleId } from '../../slices/productTeamMembers';
 import { Button, Tooltip } from '@mui/material';
@@ -124,6 +125,7 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     kpiVarient: null,
     kpisError: '',
   });
+const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   const [calculate, setTotalWeights] = useState<string | number>('');
   const productTeamLeadId = useAppSelector(
     (state) => state.productTeamMembers.productTeamLeadId
@@ -687,6 +689,8 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     // setIsAddFormulationOpen(false)
   }
   const handleAddFormulationClick = () => {
+    const formulationsData = filterProductFormulationList?.filter((formulation:any)=> state?.productFormuationGroupIds?.includes(formulation?.formulationId))
+    dispatch(SetSelectedProductFormulationIds(formulationsData)) 
     setIsAddFormulationOpen(!isAddFormulationOpen);
     handleFormulationClear()
   };
@@ -711,6 +715,16 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     await dispatch(stopAnimation())
   }
 
+  const handleBulkUpdate = () => {
+    navigate(`/updateFormulation`, { state: { productId: productId, formulation: state.productFormuationGroupIds } })
+  }
+
+  useEffect(()=>{
+    if (state.productFormuationGroupIds && state.productFormuationGroupIds?.length > 5){
+      dispatch(pushAlertMessage({ type: 'error', message: "A maximum of 5 formulations can be updated at once." }))
+    }
+  },[state.productFormuationGroupIds])
+
   return (
     <>
       <h4 className="mt-0">Product Formulations
@@ -719,6 +733,19 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
           <div className='wk-button'>
+
+          <div className="compare-formulation">
+              {
+                state.productFormuationGroupIds?.length > 1 && state.productFormuationGroupIds?.length < 6 ?
+                  <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleBulkUpdate}
+                  >Update Bulk Formulations
+                  </button>
+                  :
+                  <button className={`btn p-0 inactive comparebutton`} type='button'
+                    disabled={state.productFormuationGroupIds?.length == 1}>Update Bulk Formulations
+                  </button>
+              }
+            </div> 
             <div className="compare-formulation">
               {
                 state.productFormuationGroupIds?.length > 1 ?

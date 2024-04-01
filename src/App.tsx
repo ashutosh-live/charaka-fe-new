@@ -34,6 +34,7 @@ import AddFormulationLogTest from './Pages/Test/AddFormulationLogTest';
 import DualTrioTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/DuoTrioTestReport';
 import TriangleTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/TriangleTestReport';
 import HeadonicTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/HedonicTestReport';
+import { BulkUpdateFormulation } from './Pages/Product/bulkUpdateFormulations';
 
 const App = () => (
   <Routes>
@@ -98,6 +99,10 @@ const App = () => (
       <Route
         path="/comparedFormulation"
         element={<ComparisonFormulation />}
+      />
+      <Route
+        path="/updateFormulation"
+        element={<BulkUpdateFormulation />}
       />
       {/* Plant Route End*/}
       <Route path="/plantDetail/:product_id" element={<PlantDetail />} />
