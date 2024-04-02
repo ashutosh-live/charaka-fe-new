@@ -5,7 +5,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { EditorConfig, MessageAlertDiv, S3ProductFormulationImage } from '../../helper';
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
@@ -185,6 +185,7 @@ interface AccordianKpiFormulationInterface {
 }
 
 export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
+    const navigate = useNavigate();
     const { title, id, defaultOpen, data, productId, formulationIds, productKpiData } = props;
     const dispatch = useAppDispatch();
     const [kpisList, setKpisLists]  = useState<any[]>([])
@@ -350,6 +351,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
             if(response?.status) {
                 setIsEdit(null);
                 await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
+                navigate(-1)
             } else {
                 
             }
