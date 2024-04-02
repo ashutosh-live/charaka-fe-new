@@ -94,15 +94,15 @@ export const ProductDetail = () => {
   const searchProductFormulationList = useAppSelector(
     (state) => state.searchReplacement.productFormulationList
   );
-  const productKpiData = useAppSelector((state) => state.productKpis.kpiListing);
+  const productKpiData = useAppSelector((state) => state.productKpis.productKpiData);
   
   useEffect(() => {
     async function GetData() {
       async function GetReportDetails() {
         await dispatch(getProduct(productId))
         await dispatch(GetProductFormulations(productId));
-        // await dispatch(getKPIByProductId(productId));
-        await dispatch(getProductKpi())
+         await dispatch(getKPIByProductId(productId));
+       // await dispatch(getProductKpi())
       }
       await dispatch(startAnimation());
       if (activeProductTabMenu === 'product-ingredients') {
