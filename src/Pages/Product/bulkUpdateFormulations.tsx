@@ -359,19 +359,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
      }
 
     return (
-        <div className="accordion-item">
-            <h2 className="accordion-header" id="headingOne">
-                <button
-                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target={`#${id}`}
-                    aria-expanded="true"
-                    aria-controls={id}
-                >
-                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
-                </button>
-            </h2>
+        <div className="">
             <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                 <div className="accordion-body">
       
