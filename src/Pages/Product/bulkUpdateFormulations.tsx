@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { EditorConfig, MessageAlertDiv, S3ProductFormulationImage } from '../../helper';
 import { useLocation, useNavigate } from "react-router-dom";
-import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
+import { getComparedFormulationsData, pushAlertMessage, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import TinyMCEEditor, { ReadOnlyEditor } from '../../components/Editor';
@@ -306,6 +306,8 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
      const handleSubmitBulkUpdate = async () => {
         
         let formulationsData:Array<any> = [];
+        let errorFlag = false;
+        let errorMessage = "";
         editableData?.forEach((formulation:any, index:number)=>{
             if (formulation?.formulationId == data?.[index]?.formulationId) {
                 let kpisData:any[] = [];
@@ -323,9 +325,37 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                 kpi_value: ele?.kpi_value
 
                             })
+
+                            if (!ele?.kpi_name?.length) {
+                                errorFlag = true;
+                                errorMessage = `KPI Name Is Required In ${formulation?.formulationName} Formulation.`
+                            }
+                            else {
+                                if (ele?.kpi_name?.length  && (![1,0].includes(ele?.kpi_result))){
+                                    errorFlag = true;
+                                    errorMessage = `KPI Result Is Required In ${formulation?.formulationName} Formulation.`
+                                } else if (ele?.kpi_name?.length && (ele?.observation_log === null || String(ele?.observation_log).trim()?.length === 0)) {
+                                    errorFlag = true;
+                                    errorMessage = `KPI Observation Is Required In ${formulation?.formulationName} Formulation.`;
+                                }
+                            }
                         // }
                     // }
                 })
+
+                switch (true) {
+                    case (!formulation?.formulationResult?.kpi?.inference?.length || String(formulation?.formulationResult?.kpi?.inference)?.trim()?.length < 20):
+                        errorFlag = true;
+                        errorMessage = `Inference must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        break;
+                    case (!formulation?.formulationResult?.kpi?.objective?.length || String(formulation?.formulationResult?.kpi?.objective)?.trim()?.length < 20):
+                        errorFlag = true;
+                        errorMessage = `Objective must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        break;
+                    default:
+                        break;
+                }
+                
 
                 if((formulation?.formulationResult?.kpi?.inference !== data?.[index]?.formulationResult?.kpi?.inference || formulation?.formulationResult?.kpi?.objective !== data?.[index]?.formulationResult?.kpi?.objective) || kpisData?.length ){
                     const data = {
@@ -346,18 +376,19 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                 }
             }
         })
-        await dispatch(startAnimation());
-        await dispatch(UpdateBulkProductFormulations(+productId, formulationsData, async (response:any)=>{
-            if(response?.status) {
-                setIsEdit(null);
-                await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
-                navigate(-1)
-            } else {
-                
-            }
-        } 
-        ))
-        await dispatch(stopAnimation()); 
+        if (errorFlag){
+            dispatch(pushAlertMessage({message:errorMessage, type:"error"}));
+        } else {
+            await dispatch(startAnimation());
+            await dispatch(UpdateBulkProductFormulations(+productId, formulationsData, async (response:any)=>{
+                if(response?.status) {
+                    setIsEdit(null);
+                    await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
+                }
+            } 
+            ))
+            await dispatch(stopAnimation()); 
+        }
      }
 
     return (
