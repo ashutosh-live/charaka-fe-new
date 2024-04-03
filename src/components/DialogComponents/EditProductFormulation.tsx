@@ -366,6 +366,16 @@ const EditProductFormulation = (props: Props) => {
     const { name, value } = e.target;
     setkpiDataProp({ ...kpiDataProp, [name]: value });
   };
+
+  function htmlToText(html:string) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || "";
+  }
+
+  const handleTextAreaInput = (e:any, name:string) => {
+    setkpiDataProp({...kpiDataProp, [name]: htmlToText(e) })
+  }
+
   const resetSelectError = (name: string) => {
     setkpiDataProp((prevState: any) => ({
       ...prevState,
@@ -2164,7 +2174,7 @@ const EditProductFormulation = (props: Props) => {
               Objective
               <b className="text-danger m-lg-1">*</b>
             </label>
-            <textarea
+            {/* <textarea
               rows={7}
               // disabled={state.loading}
               className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''
@@ -2177,7 +2187,35 @@ const EditProductFormulation = (props: Props) => {
               disabled={['trial_complete'].includes(
                 currentEditGroup.worksFlowStatus
               )}
-            />
+            /> */}
+
+                  <TinyMCEEditor
+                    className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''
+                    }`}
+                    name={'objective'}
+                    value={kpiDataProp.objective}
+                    onChange={handleSelectProp}
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('objective')}
+                    disabled={['trial_complete'].includes(
+                    currentEditGroup.worksFlowStatus
+                    )}
+                    init={{
+                        height: 250,
+                        menubar: false,
+                        branding: false,
+                        setup: (editor: any) => {
+                            editor.on('focus', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                    element.style.borderColor = '#eee';
+                                }
+                            });
+                            
+                        },
+                    }}
+                    onEditorChange={(e:any)=>handleTextAreaInput(e, "objective")}
+                />
             <MessageAlertDiv
               message={kpiDataProp.objectiveError}
               type={'error'}
@@ -2188,7 +2226,7 @@ const EditProductFormulation = (props: Props) => {
               Inference
               <b className="text-danger m-lg-1">*</b>
             </label>
-            <textarea
+            {/* <textarea
               rows={7}
               // disabled={state.loading}
               className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''
@@ -2201,7 +2239,36 @@ const EditProductFormulation = (props: Props) => {
               disabled={['trial_complete'].includes(
                 currentEditGroup.worksFlowStatus
               )}
-            />
+            /> */}
+                  <TinyMCEEditor
+                    className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''}`}
+                    name={'inference'}
+                    value={kpiDataProp.inference}
+                    onChange={handleSelectProp}
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('inference')}
+                    disabled={['trial_complete'].includes(
+                      currentEditGroup.worksFlowStatus
+                    )}
+                    init={{
+                        height: 250,
+                        menubar: false,
+                        branding: false,
+                        setup: (editor: any) => {
+                            editor.on('focus', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                    element.style.borderColor = '#eee';
+                                }
+                            });
+                            
+                        },
+                    }}
+                    onEditorChange={(e:any)=>handleTextAreaInput(e, "inference")}
+                  />
+
+
+
             <MessageAlertDiv
               message={kpiDataProp.inferenceError}
               type={'error'}

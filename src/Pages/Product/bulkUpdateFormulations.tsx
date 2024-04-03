@@ -5,8 +5,8 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { EditorConfig, MessageAlertDiv, S3ProductFormulationImage } from '../../helper';
-import { useLocation } from "react-router-dom";
-import { getComparedFormulationsData, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
+import { useLocation, useNavigate } from "react-router-dom";
+import { getComparedFormulationsData, pushAlertMessage, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import TinyMCEEditor, { ReadOnlyEditor } from '../../components/Editor';
@@ -185,6 +185,7 @@ interface AccordianKpiFormulationInterface {
 }
 
 export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
+    const navigate = useNavigate();
     const { title, id, defaultOpen, data, productId, formulationIds, productKpiData } = props;
     const dispatch = useAppDispatch();
     const [kpisList, setKpisLists]  = useState<any[]>([])
@@ -223,6 +224,19 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
         var doc = new DOMParser().parseFromString(html, "text/html");
         return doc.body.textContent || "";
     }
+
+    const handleFocus = (formulationId: number, label: string, kpiName?:string, type?:string, KpiIndex?:number)=>{
+        editableData?.map((item, index) => {
+            if (item?.formulationId === formulationId) {
+                if (type === "kpi_result" || type === "observation_log"){
+                    if (!kpiName) {
+                        dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
+                    }
+                }
+            }
+    
+        });
+    }
     
 
     const handleInputChange = (value: string, formulationId: number, label: string, kpiName?:string, type?:string, KpiIndex?:number) => {    
@@ -260,15 +274,20 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                     }
                     updatedKpi[label.toLowerCase()] = kpidata;
 
-                } else if (kpiName && type) {
-                    updatedKpi[label.toLowerCase()]?.forEach((ele:any)=>{
-                        if (ele?.kpi_name === kpiName && type === "kpi_result" ){
-                            ele['kpi_result'] = value 
-                        } else if (ele?.kpi_name === kpiName && type === "observation_log") {
-                            ele['observation_log'] = value                        
-                        }
-                    })
-                } else {
+                } else if (type) {
+                    if (kpiName) {
+
+                        updatedKpi[label.toLowerCase()]?.forEach((ele:any)=>{
+                            if (ele?.kpi_name === kpiName && type === "kpi_result" ){
+                                ele['kpi_result'] = value 
+                            } else if (ele?.kpi_name === kpiName && type === "observation_log") {
+                                ele['observation_log'] = value                        
+                            }
+                        })
+                    } else if (type === "kpi_result") {
+                        dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
+                    }
+                } else if (label == "Inference" || label == 'Objective') {
                     updatedKpi[label.toLowerCase()] = htmlToText(value);
                 }
     
@@ -305,6 +324,8 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
      const handleSubmitBulkUpdate = async () => {
         
         let formulationsData:Array<any> = [];
+        let errorFlag = false;
+        let errorMessage = "";
         editableData?.forEach((formulation:any, index:number)=>{
             if (formulation?.formulationId == data?.[index]?.formulationId) {
                 let kpisData:any[] = [];
@@ -322,9 +343,37 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                 kpi_value: ele?.kpi_value
 
                             })
+
+                            if (!ele?.kpi_name?.length) {
+                                errorFlag = true;
+                                errorMessage = `KPI Name Is Required In ${formulation?.formulationName} Formulation.`
+                            }
+                            else {
+                                if (ele?.kpi_name?.length  && (![1,0].includes(ele?.kpi_result))){
+                                    errorFlag = true;
+                                    errorMessage = `KPI Result Is Required In ${formulation?.formulationName} Formulation.`
+                                } else if (ele?.kpi_name?.length && (ele?.observation_log === null || String(ele?.observation_log).trim()?.length === 0)) {
+                                    errorFlag = true;
+                                    errorMessage = `KPI Observation Is Required In ${formulation?.formulationName} Formulation.`;
+                                }
+                            }
                         // }
                     // }
                 })
+
+                switch (true) {
+                    case (!formulation?.formulationResult?.kpi?.inference?.length || String(formulation?.formulationResult?.kpi?.inference)?.trim()?.length < 20):
+                        errorFlag = true;
+                        errorMessage = `Inference must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        break;
+                    case (!formulation?.formulationResult?.kpi?.objective?.length || String(formulation?.formulationResult?.kpi?.objective)?.trim()?.length < 20):
+                        errorFlag = true;
+                        errorMessage = `Objective must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        break;
+                    default:
+                        break;
+                }
+                
 
                 if((formulation?.formulationResult?.kpi?.inference !== data?.[index]?.formulationResult?.kpi?.inference || formulation?.formulationResult?.kpi?.objective !== data?.[index]?.formulationResult?.kpi?.objective) || kpisData?.length ){
                     const data = {
@@ -345,17 +394,20 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                 }
             }
         })
-        await dispatch(startAnimation());
-        await dispatch(UpdateBulkProductFormulations(+productId, formulationsData, async (response:any)=>{
-            if(response?.status) {
-                setIsEdit(null);
-                await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
-            } else {
-                
-            }
-        } 
-        ))
-        await dispatch(stopAnimation()); 
+        if (errorFlag){
+            dispatch(pushAlertMessage({message:errorMessage, type:"error"}));
+        } else {
+            await dispatch(startAnimation());
+            await dispatch(UpdateBulkProductFormulations(+productId, formulationsData, async (response:any)=>{
+                if(response?.status) {
+                    setIsEdit(null);
+                    await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
+                    navigate(-1)
+                }
+            } 
+            ))
+            await dispatch(stopAnimation()); 
+        }
      }
 
     return (
@@ -376,6 +428,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                     productId={productId}
                                     formulationIds={formulationIds}  
                                     handleInputChange={handleInputChange}
+                                    handleFocus={handleFocus}
                                     kpisList={kpisList}
                                     />
                             </>
@@ -414,7 +467,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
 
 
 export const IndividualFormulation = (props:any)=>{
-    const { title, id, defaultOpen, data, productId, formulationIds, handleInputChange, kpisList } = props;
+    const { title, id, defaultOpen, data, productId, formulationIds, handleInputChange, kpisList, handleFocus } = props;
 
     const [kpiList, setKpiList] = useState<any[]>([]);
 
@@ -542,7 +595,8 @@ export const IndividualFormulation = (props:any)=>{
                                                                             name="observationLog"
                                                                             onChange={(e)=>handleInputChange(e.target.value, +data?.formulationId,'kpis', el?.kpi_name, 'observation_log')}
                                                                             // onBlur={() => handleBlur(index, 'observationLog')}
-                                                                            // onFocus={() => handleOnFocus(index, 'observationLog')}
+                                                                            onFocus={(e) => handleFocus(+data?.formulationId,'kpis', el?.kpi_name, 'observation_log')}
+                                                                            
                                                                             className={`single-form-select log-observation ${el?.kpiObservationError ? 'error' : ''
                                                                                 }`}
                                                                         />
