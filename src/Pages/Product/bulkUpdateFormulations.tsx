@@ -224,6 +224,19 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
         var doc = new DOMParser().parseFromString(html, "text/html");
         return doc.body.textContent || "";
     }
+
+    const handleFocus = (formulationId: number, label: string, kpiName?:string, type?:string, KpiIndex?:number)=>{
+        editableData?.map((item, index) => {
+            if (item?.formulationId === formulationId) {
+                if (type === "kpi_result" || type === "observation_log"){
+                    if (!kpiName) {
+                        dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
+                    }
+                }
+            }
+    
+        });
+    }
     
 
     const handleInputChange = (value: string, formulationId: number, label: string, kpiName?:string, type?:string, KpiIndex?:number) => {    
@@ -261,15 +274,20 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                     }
                     updatedKpi[label.toLowerCase()] = kpidata;
 
-                } else if (kpiName && type) {
-                    updatedKpi[label.toLowerCase()]?.forEach((ele:any)=>{
-                        if (ele?.kpi_name === kpiName && type === "kpi_result" ){
-                            ele['kpi_result'] = value 
-                        } else if (ele?.kpi_name === kpiName && type === "observation_log") {
-                            ele['observation_log'] = value                        
-                        }
-                    })
-                } else {
+                } else if (type) {
+                    if (kpiName) {
+
+                        updatedKpi[label.toLowerCase()]?.forEach((ele:any)=>{
+                            if (ele?.kpi_name === kpiName && type === "kpi_result" ){
+                                ele['kpi_result'] = value 
+                            } else if (ele?.kpi_name === kpiName && type === "observation_log") {
+                                ele['observation_log'] = value                        
+                            }
+                        })
+                    } else if (type === "kpi_result") {
+                        dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
+                    }
+                } else if (label == "Inference" || label == 'Objective') {
                     updatedKpi[label.toLowerCase()] = htmlToText(value);
                 }
     
@@ -409,6 +427,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                     productId={productId}
                                     formulationIds={formulationIds}  
                                     handleInputChange={handleInputChange}
+                                    handleFocus={handleFocus}
                                     kpisList={kpisList}
                                     />
                             </>
@@ -447,7 +466,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
 
 
 export const IndividualFormulation = (props:any)=>{
-    const { title, id, defaultOpen, data, productId, formulationIds, handleInputChange, kpisList } = props;
+    const { title, id, defaultOpen, data, productId, formulationIds, handleInputChange, kpisList, handleFocus } = props;
 
     const [kpiList, setKpiList] = useState<any[]>([]);
 
@@ -575,7 +594,8 @@ export const IndividualFormulation = (props:any)=>{
                                                                             name="observationLog"
                                                                             onChange={(e)=>handleInputChange(e.target.value, +data?.formulationId,'kpis', el?.kpi_name, 'observation_log')}
                                                                             // onBlur={() => handleBlur(index, 'observationLog')}
-                                                                            // onFocus={() => handleOnFocus(index, 'observationLog')}
+                                                                            onFocus={(e) => handleFocus(+data?.formulationId,'kpis', el?.kpi_name, 'observation_log')}
+                                                                            
                                                                             className={`single-form-select log-observation ${el?.kpiObservationError ? 'error' : ''
                                                                                 }`}
                                                                         />
