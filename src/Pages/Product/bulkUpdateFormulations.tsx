@@ -402,6 +402,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                 if(response?.status) {
                     setIsEdit(null);
                     await dispatch(getComparedFormulationsData(+productId, formulationIds, ["kpi"]));
+                    navigate(-1)
                 }
             } 
             ))
