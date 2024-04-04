@@ -970,7 +970,7 @@ export const AddProduct = () => {
       error = true;
     }
 
-    if (!state.product_varient) {
+    /*  if (!state.product_varient) {
       setState((prevState) => ({
         ...prevState,
         product_varient_error: 'product_varient.required',
@@ -983,7 +983,7 @@ export const AddProduct = () => {
         product_flavors_error: 'product_flavors.required',
       }));
       error = true;
-    }
+    }*/
 
     return !error;
   };
