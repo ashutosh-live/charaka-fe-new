@@ -247,6 +247,15 @@ const AddProductFormulation = (props: Props) => {
     const { name, value } = e.target;
     setkpiDataProp({ ...kpiDataProp, [name]: value });
   };
+
+  function htmlToText(html:string) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || "";
+  }
+
+  const handleTextAreaInput = (e:any, name:string) => {
+    setkpiDataProp({...kpiDataProp, [name]: htmlToText(e) })
+  }
   const resetSelectError = (name: string) => {
     setkpiDataProp((prevState: any) => ({
       ...prevState,
@@ -1440,7 +1449,7 @@ const AddProductFormulation = (props: Props) => {
                     Objective
                     <b className="text-danger m-lg-1">*</b>
                   </label>
-                  <textarea
+                  {/* <textarea
                     rows={7}
                     // disabled={state.loading}
                     className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''
@@ -1450,7 +1459,33 @@ const AddProductFormulation = (props: Props) => {
                     onChange={handleSelectProp}
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('objective')}
-                  />
+                  /> */}
+                  <TinyMCEEditor
+                    className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''}`}
+                    name={'objective'}
+                    value={kpiDataProp.objective}
+                    onChange={handleSelectProp}
+                    onBlur={checkObjectiveValidationError}
+                    onFocus={() => resetSelectError('objective')}
+                    init={{
+                        height: 250,
+                        menubar: false,
+                        branding: false,
+                        setup: (editor: any) => {
+                            editor.on('focus', function (e: any) {
+                                const element = editor.getContainer();
+                                if (element) {
+                                    element.style.borderColor = '#eee';
+                                }
+                            });
+                            
+                        },
+                    }}
+                    onEditorChange={(e:any)=>handleTextAreaInput(e, "objective")}
+                />
+
+
+
                   <MessageAlertDiv
                     message={kpiDataProp.objectiveError}
                     type={'error'}
