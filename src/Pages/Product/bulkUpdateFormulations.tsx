@@ -6,13 +6,16 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { EditorConfig, MessageAlertDiv, S3ProductFormulationImage } from '../../helper';
 import { useLocation, useNavigate } from "react-router-dom";
-import { getComparedFormulationsData, pushAlertMessage, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
+import { getComparedFormulationsData, openDialog, pushAlertMessage, SaveComparedformulation, startAnimation, stopAnimation, UpdateBulkProductFormulations } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import TinyMCEEditor, { ReadOnlyEditor } from '../../components/Editor';
 import { EditProductFormulationTable } from '../../components/Product/ProductFormulationDetail/EditProductFormulation/EditProductFormulationTable';
 import SelectWithPopover from '../../components/Popover/SelectWithPopover';
 import { getProductKpi } from '../../slices/productKpis';
+import { ActionYoutubeSearchedFor } from 'material-ui/svg-icons';
+import { useDispatch } from 'react-redux';
+import { EDIT_FORMULATION_DETAILS } from '../../components/DialogComponents';
 
 
 interface kpisComparisonResult {
@@ -180,7 +183,7 @@ interface AccordianKpiFormulationInterface {
     formulationIds:Array<any>
     hide?: boolean;
     defaultOpen?: boolean;
-    data?: WeightDataItem[];
+    data?:any; // WeightDataItem[];
     productKpiData:any[]
 }
 
@@ -188,7 +191,10 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const navigate = useNavigate();
     const { title, id, defaultOpen, data, productId, formulationIds, productKpiData } = props;
     const dispatch = useAppDispatch();
-    const [kpisList, setKpisLists]  = useState<any[]>([])
+    const [kpisList, setKpisLists]  = useState<any[]>([]);
+    const [selectedKpis, setSelectedKpis] = useState<any[]>([]);
+    const [kpiList , setKpiList] = useState<any[]>([]);
+    const [fieldErrors, setFieldErrors] = useState<any>({});
 
 
     useEffect(()=>{
@@ -205,20 +211,91 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     
 
     const formulationId = data?.map((item) => item?.formulationId);
-    const kpiNames = Array.from(
-        new Set(
-            data
-                ?.flatMap((item) => item?.formulationResult?.kpi?.kpis?.map((kpi) => kpi?.kpi_name))
-                .filter((kpiName) => kpiName !== undefined)
-        )
-    );
     const [isEdit, setIsEdit] = useState<any>(null);
     const [editableData, setEditableData] = useState<any[]>();
-
+    
     useEffect(()=>{
-        setEditableData(data)
+        const updatedData = data?.map((item:any) => {
+            const existingKpiNames = item.formulationResult.kpi.kpis.map((kpi:any) => kpi.kpi_name);
         
+            const allKpiNamesExceptCurrent = data
+                ?.filter((currItem:any) => currItem.formulationId !== item.formulationId)
+                .map((currItem:any) => currItem.formulationResult.kpi.kpis.map((kpi:any) => kpi.kpi_name))
+                .flat();
+        
+            const uniqueKpiNames = allKpiNamesExceptCurrent?.filter((kpiName:any, index:number, self:any) =>
+                index === self.indexOf(kpiName) && !existingKpiNames.includes(kpiName)
+            );
+            const newKpis = uniqueKpiNames?.map((kpiName:any) => ({
+                kpi_name: kpiName,
+                kpi_id: null,
+                kpi_lookup_id: null,
+                kpi_result: null,
+                kpi_value: null,
+                observation_log: null,
+                created_at: null
+            }));
+        
+            const updatedKpis = [...item.formulationResult.kpi.kpis, ...newKpis];
+        
+            const updatedItem = {
+                formulationId: item.formulationId,
+                formulationName: item.formulationName,
+                formulationResult: {
+                    kpi: {
+                        ...item.formulationResult.kpi,
+                        kpis: updatedKpis
+                    }
+                }
+            };
+        
+            return updatedItem;
+        });
+        setEditableData(updatedData)
+        AddSelectedKpis(data)
     },[data])
+
+    useEffect(() => {
+        const kpiNamesSet = new Set();
+        if (editableData?.length) {
+            editableData?.forEach((ele:any)=>{
+
+                ele?.formulationResult?.kpi?.kpis?.forEach((kpi:any) => {
+                    kpiNamesSet.add(kpi.kpi_name);
+                });
+            })
+        }
+        const KpiNames = Array.from(kpiNamesSet);
+        
+
+
+        let uniqueKpiNames:any[] =[];
+        kpisList?.length && KpiNames?.length ? kpisList?.forEach((ele:any)=>{if(!KpiNames?.includes(ele?.kpiName)){
+            uniqueKpiNames.push(ele?.kpiName)
+        }}) : kpisList?.length ? kpisList?.forEach((ele:any)=> uniqueKpiNames.push(ele?.kpiName)) : []
+        
+        const formattedKpiNames = uniqueKpiNames?.length ? uniqueKpiNames?.map((name:any) => ({
+            label: name,
+            value: name 
+        })) : [];
+        
+        
+        setKpiList(formattedKpiNames);
+
+    }, [editableData, kpisList]);
+
+
+    const AddSelectedKpis = (data:any[]|undefined)=>{
+        const kpiNames = Array.from(
+            new Set(
+                data
+                    ?.flatMap((item) => item?.formulationResult?.kpi?.kpis?.map((kpi:any) => kpi?.kpi_name))
+                    .filter((kpiName) => kpiName !== undefined)
+            )
+        );
+
+        setSelectedKpis(kpiNames)
+    }
 
     function htmlToText(html:string) {
         var doc = new DOMParser().parseFromString(html, "text/html");
@@ -239,24 +316,55 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     }
     
 
-    const handleInputChange = (value: string, formulationId: number, label: string, kpiName?:string, type?:string, KpiIndex?:number) => {    
+    const handleInputChange = (value: string, formulationId: number | undefined, label: string, kpiName?:string, type?:string, KpiIndex?:number) => {    
+        let AddKpiError = false;
         const updatedData = editableData?.map((item, index) => {
-            if (item?.formulationId === formulationId) {
-                const updatedKpi = deepCopyKpi(item.formulationResult.kpi);
+            const HasNewKpi = item?.formulationResult?.kpi?.kpis?.filter((ele:any)=>ele?.kpi_name    == null)
+            if (type == "Add" && HasNewKpi?.length){
+                AddKpiError = true;
+            }
+            else if(type == "Add"){
+                const data = {
+                    "kpi_id": null,
+                    "kpi_lookup_id": null,
+                    "kpi_name": null,
+                    "kpi_result": null,
+                    "kpi_value": null,
+                    "observation_log": null,
+                    "created_at": ""
+                }
+
+                const updatedItem = { ...item, formulationResult: { ...item?.formulationResult, kpi: {...item?.formulationResult?.kpi, kpis: [...item?.formulationResult?.kpi?.kpis, data] } } };
+
                 
-                if(type == "Add"){
-                    const data = {
+            
+                return updatedItem;
+            } else if (type == "kpi_name") {
+                const data = [...item?.formulationResult?.kpi?.kpis];
+                item?.formulationResult?.kpi?.kpis?.forEach((ele:any, index:number)=>{
+                   if (ele?.kpi_name == null ){
+                    data[index] = {
                         "kpi_id": null,
                         "kpi_lookup_id": null,
-                        "kpi_name": null,
+                        "kpi_name": value,
                         "kpi_result": null,
                         "kpi_value": null,
                         "observation_log": null,
                         "created_at": ""
                     }
-                    updatedKpi[label.toLowerCase()] = [...updatedKpi[label.toLowerCase()],data]
+                   }
+                })
 
-                } else if (type == "Remove" && Number(KpiIndex) > -1){
+                const updatedItem = { ...item, formulationResult: { ...item?.formulationResult, kpi: {...item?.formulationResult?.kpi, kpis: [...data] } } };
+
+                
+            
+                return updatedItem;
+            }
+            if (item?.formulationId === formulationId) {
+                const updatedKpi = deepCopyKpi(item.formulationResult.kpi);
+                
+                if (type == "Remove" && Number(KpiIndex) > -1){
                     const filterData = updatedKpi[label.toLowerCase()]?.filter((ele:any, i:number)=>i!= KpiIndex);
                     updatedKpi[label.toLowerCase()] = filterData || []
                 } else if (type === "kpi_name" && typeof KpiIndex === "number" && KpiIndex > -1) {
@@ -273,22 +381,31 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                         "created_at": ""
                     }
                     updatedKpi[label.toLowerCase()] = kpidata;
+                    if (fieldErrors?.kpi_name == null && kpidata[KpiIndex]?.kpi_name?.length ) {
+                        setFieldErrors({})
+                    }  
 
                 } else if (type) {
                     if (kpiName) {
 
                         updatedKpi[label.toLowerCase()]?.forEach((ele:any)=>{
                             if (ele?.kpi_name === kpiName && type === "kpi_result" ){
-                                ele['kpi_result'] = value 
+                                ele['kpi_result'] = value;
+                                if (fieldErrors?.kpi_name == ele?.kpi_name) {
+                                    setFieldErrors({})
+                                }
                             } else if (ele?.kpi_name === kpiName && type === "observation_log") {
-                                ele['observation_log'] = value                        
+                                ele['observation_log'] = value;
+                                if (fieldErrors?.kpi_name == ele?.kpi_name) {
+                                    setFieldErrors({})
+                                }                        
                             }
                         })
                     } else if (type === "kpi_result") {
                         dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
                     }
                 } else if (label == "Inference" || label == 'Objective') {
-                    updatedKpi[label.toLowerCase()] = htmlToText(value);
+                    updatedKpi[label.toLowerCase()] = value;
                 }
     
                 return {
@@ -301,7 +418,15 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
             }
             return item;
         });
-       setEditableData(updatedData);
+
+        if (AddKpiError) {
+            dispatch(pushAlertMessage({message:"Please Add Kpi Name.", type:"error"}));
+        } else {
+            setEditableData(updatedData);
+            AddSelectedKpis(updatedData)
+        }
+        
+
     };
     
     const deepCopyKpi = (kpi: any) => {
@@ -317,9 +442,35 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     };
     
 
-     const HandleClick = (formulationId:string|number, type:string ) => {
-            setIsEdit({formulationId,type})
-     } 
+     const HandleClick = async (formulation:any, type:string ) => {
+        await dispatch(startAnimation())
+        setIsEdit({formulation,type})
+        openEditProductFormulationModal(EDIT_FORMULATION_DETAILS, {formulation,type,handleInputChange})
+        await dispatch(stopAnimation())
+    } 
+
+     const openEditProductFormulationModal = (
+        configSettings: any,
+        data: any,
+      ) => {
+        const type = data?.type;
+        const formulation = data?.formulation;
+        const handleInputChange = data?.handleInputChange
+        dispatch(
+          openDialog({
+            config: configSettings,
+            options: {
+              submit: async (formulationData: any) => {
+                return true
+              },
+              handleInputChange,
+              type,
+              formulation
+              
+            },
+          })
+        );
+      };
 
      const handleSubmitBulkUpdate = async () => {
         
@@ -347,14 +498,17 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                             if (!ele?.kpi_name?.length) {
                                 errorFlag = true;
                                 errorMessage = `KPI Name Is Required In ${formulation?.formulationName} Formulation.`
+                                setFieldErrors({...ele, error : "kpi_name"});
                             }
                             else {
                                 if (ele?.kpi_name?.length  && (![1,0].includes(ele?.kpi_result))){
                                     errorFlag = true;
                                     errorMessage = `KPI Result Is Required In ${formulation?.formulationName} Formulation.`
+                                    setFieldErrors({...ele, error : "kpi_result", formulationId: formulation?.formulationId});
                                 } else if (ele?.kpi_name?.length && (ele?.observation_log === null || String(ele?.observation_log).trim()?.length === 0)) {
                                     errorFlag = true;
                                     errorMessage = `KPI Observation Is Required In ${formulation?.formulationName} Formulation.`;
+                                    setFieldErrors({...ele, error : "observation_log", formulationId: formulation?.formulationId});
                                 }
                             }
                         // }
@@ -365,10 +519,14 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                     case (!formulation?.formulationResult?.kpi?.inference?.length || String(formulation?.formulationResult?.kpi?.inference)?.trim()?.length < 20):
                         errorFlag = true;
                         errorMessage = `Inference must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        setFieldErrors({formulationId: formulation?.formulationId, error : "Inference"});
+
+                        
                         break;
                     case (!formulation?.formulationResult?.kpi?.objective?.length || String(formulation?.formulationResult?.kpi?.objective)?.trim()?.length < 20):
                         errorFlag = true;
                         errorMessage = `Objective must have 20 characters in ${formulation?.formulationName} Formulation.`;
+                        setFieldErrors({formulationId: formulation?.formulationId, error : "Objective"});
                         break;
                     default:
                         break;
@@ -394,9 +552,11 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                 }
             }
         })
+        
         if (errorFlag){
             dispatch(pushAlertMessage({message:errorMessage, type:"error"}));
         } else {
+            setFieldErrors({})
             await dispatch(startAnimation());
             await dispatch(UpdateBulkProductFormulations(+productId, formulationsData, async (response:any)=>{
                 if(response?.status) {
@@ -409,45 +569,196 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
             await dispatch(stopAnimation()); 
         }
      }
-
-    return (
-        <div className="">
+     
+     return (
+        <div className="accordion-item">
+            <h2 className="accordion-header" id="headingOne">
+                <button
+                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#${id}`}
+                    aria-expanded="true"
+                    aria-controls={id}
+                >
+                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
+                </button>
+            </h2>
             <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                 <div className="accordion-body">
-      
-                {
-                    editableData?.map((formulation:any)=>{
-                        return (
-                            <>
-                                <IndividualFormulation title={formulation?.formulationName}
-                                    defaultOpen={true}
-                                    id={formulation?.formulationId}
-                                    data={formulation}
-                                    setFunctionComponent={() => { }}
-                                    active_function={null}
-                                    productId={productId}
-                                    formulationIds={formulationIds}  
-                                    handleInputChange={handleInputChange}
-                                    handleFocus={handleFocus}
-                                    kpisList={kpisList}
-                                    />
-                            </>
-                        )
-                    })
-                   }
+                    <div className="table-responsive">
+                        <table style={{ width: '100%' }} className="table formulation-table-update">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    {formulationId?.map((formulationName: any, index: React.Key | null | undefined) => {
+                                        const formulation = data?.find((item:ActionYoutubeSearchedFor) => item?.formulationId === formulationName);
+                                        return <th key={index} colSpan={selectedKpis.length}>{formulation?.formulationName}</th>;
+                                    })}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {['Objective', 'Inference', 'KPIs', ...selectedKpis].map((label) => (
+                                    <tr key={label}>
+                                        
+                                        {
+                                            label == null ? (
+                                                <td>
+                                                <KpiSelector kpi_name={label} index={""} formulationId={""} kpiList={kpiList} handleInputChange={handleInputChange} fieldErrors={fieldErrors} />
+                                                </td>
+                                            ) : (
+                                                
+                                                <td>{label}</td>
+                                            )
+                                        }
+                                        
+                                        {editableData?.length && editableData?.map((item) =>
+                                            (label == "KPIs") ?
+                                            <td colSpan={selectedKpis.length} style={{textAlign:"center"    }} >
+                                                <div style={{display: "flex", justifyContent:"space-between", alignItems:"center"}}>
+                                                    <div>
+                                                    Kpi Result  
+                                                    </div>
+                                                    <div style={{paddingLeft:"35px"}}>
+                                                    Observation Log
+                                                    </div>
+                                                    <div>
+                                                    Actions
+                                                    </div>
+                                                </div>
+                                                {/* {"Kpi Result / Observation Log"} */}
+                                                </td>
+                                                // selectedKpis.map((kpiName) => {
+                                                //     const kpi = item?.formulationResult?.kpi?.kpis?.find((k) => k.kpi_name === kpiName);
+                                                //     return (
+                                                //         <td key={`${item.formulationId}-${kpiName}-${label.toLowerCase()}`}>
+                                                //             {label === 'KPI' ? kpiName : (kpi ? (label === 'KPI Value' ? kpi.kpi_value : kpi.kpi_result ? Number(kpi.kpi_result) === 1 ? 'Pass' : 'Fail' : '-') : '-')}
+                                                //         </td>
+                                                //     );
+                                                // })
+                                                
+                                            
+                                                :
+                                                ([...selectedKpis].includes(label)) ?
+                                                (
+                                                    <td colSpan={selectedKpis.length} key={`${item.formulationId}-${label?.toLowerCase()}`}>
+                                                        {item?.formulationResult?.kpi?.kpis?.length ? item?.formulationResult?.kpi?.kpis?.map((ele:any, index:number)=>{
+                                                            return (
+                                                                <>
+                                                                {
+                                                                    ele?.kpi_name == label ? (
+                                                                        <>
+                                                                        <div style={{display:"flex", alignItems:"center", justifyContent:"space-between"}}>
+                                                                            <Select
+                                                                                value={ele?.kpi_result}
+                                                                                name="kpi_result"
+                                                                                onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId,'kpis', ele?.kpi_name, 'kpi_result')}
+                                                                                required={true}
+                                                                                disabled={false}
+                                                                                options={[
+                                                                                    { label: 'Pass', value: 1 },
+                                                                                    { label: 'Fail', value: 0 },
+                                                                                ]}
+                                                                                menuPosition={true}
+                                                                                className={`single-form-select bulk-formulation-input ${fieldErrors?.error == "kpi_result" && fieldErrors?.formulationId == item.formulationId && fieldErrors?.kpi_name == ele?.kpi_name ? 'error' : ''
+                                                                            }`}
+                                                                            />
+
+
+                                                                            <input type='text' value={ele?.observation_log} style={{width:'auto', marginBottom:"2px", marginTop:"2px", marginLeft:'5px', marginRight:'5px' }} 
+                                                                            placeholder={"Enter Observation Log"}
+                                                                            className={`bulk-formulation-input ${fieldErrors?.error == "observation_log" && fieldErrors?.formulationId == item.formulationId && fieldErrors?.kpi_name == ele?.kpi_name ? 'error' : ''
+                                                                        }`} onChange={(e)=>handleInputChange(e.target.value, +item?.formulationId,'kpis', ele?.kpi_name, 'observation_log')}/>
+
+
+                                                                            <div className="form-check">
+                                                                                {ele.length === 1 ? "-" :
+                                                                                    <i
+                                                                                        className="fa fa-trash hand"
+                                                                                        onClick={()=>{
+                                                                                            
+                                                                                            handleInputChange("",  +item?.formulationId,'kpis', undefined, 'Remove',index)}
+                                                                                        }
+                                                                                        aria-hidden="true"
+                                                                                    ></i>
+                                                                                }
+                                                                            </div>
+                                                                        
+                                                                        </div>
+                                                                        </>
+
+                                                                        ) : null
+                                                                        
+                                                                }
+                                                                </>
+                                                            )
+                                                        })
+                                                        : null
+                                                    }
+                                                    </td>
+                                                ): 
+                                                label === 'Observation Log' ?
+                                                    (
+                                                        selectedKpis?.map((kpiName) => {
+                                                            const kpi = item?.formulationResult?.kpi?.kpis?.find((k:any) => k.kpi_name === kpiName);
+                                                            return (
+                                                                <td key={`${item?.formulationId}-${kpiName}-${label.toLowerCase()}`} className="compareObjInfTextUpdate">
+                                                                    <Tooltip title={kpi?.observation_log || ''}>
+                                                                        <span className="compareObjInfTextUpdate">
+                                                                            {kpi?.observation_log || ''}
+                                                                        </span>
+                                                                    </Tooltip>
+                                                                </td>
+                                                            );
+                                                        })
+                                                    )
+                                                    :
+                                                    <td colSpan={selectedKpis.length} key={`${item.formulationId}-${label?.toLowerCase()}`}>
+                                                        
+                                                        {label === 'Objective' ? (
+                                                            <div className='' >
+                                                                <div className='' style={{display:"flex", justifyContent:"flex-end"}}>
+                                                                    <i className="fas fa-edit cursor-pointer" onClick={()=>HandleClick(item, 'Objective')}></i>
+                                                                </div>
+                                                                
+                                                                        <Tooltip title={item?.formulationResult?.kpi?.objective || ''}>
+                                                                                <span className="compareObjInfTextUpdate">
+                                                                                    {htmlToText(item?.formulationResult?.kpi?.objective || '-')}
+                                                                                </span>
+                                                                        </Tooltip>
+                                                                 
+                                                            </div>
+                                                        ) :
+                                                        (
+                                                            <div >
+                                                                <div className='' style={{display:"flex", justifyContent:"flex-end"}}>
+                                                                    <i className="fas fa-edit cursor-pointer" onClick={()=>HandleClick(item, 'Inference')}></i>
+                                                                </div>
+                                                                
+                                                                        <Tooltip title={item?.formulationResult?.kpi?.inference || ''}>
+                                                                            <span className="compareObjInfTextUpdate">
+                                                                                {htmlToText(item?.formulationResult?.kpi?.inference || '-')}
+                                                                            </span>
+                                                                        </Tooltip>
+                                                                   
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    
+                        <div className='mt-2'>
+                            <button className="btn-primary ms-1 mb-2" onClick={()=>handleInputChange("", undefined,'kpis', undefined, 'Add')}> <i className="fa-duotone fa-plus"></i>Add</button>
+                        </div>
                 </div>
             </div>
-            {/* {searchAvailable && currentUserProduct && (
-                      <>
-                        {!(state.selectedIngredient.length > 0) ? (
-                          <Tooltip
-                            title={'Select atleast one ingredient from list'}
-                          >
-                            <span className="btn-primary ms-3 mb-2 gray-disabled">
-                              Search Plant Replacement
-                            </span>
-                          </Tooltip>
-                        ) : ( */}
+            
                         <div style={{display:'flex', justifyContent:"end", paddingLeft:'20px', paddingRight: '20px'}}>
                           <button
                             className="btn-primary ms-3 mb-2"
@@ -457,9 +768,6 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                           </button>
 
                         </div>
-                        {/* )}
-                      </>
-                    )} */}
         </div>
     );
 };
@@ -723,7 +1031,7 @@ export const IndividualFormulation = (props:any)=>{
 
 
 export const KpiSelector = (props:any)=>{
-    const {kpi_name, index, formulationId, kpiList, handleInputChange} = props
+    const {kpi_name, index, formulationId, kpiList, handleInputChange, fieldErrors} = props
 
     const [kpis, setKpis] = useState<any[]>(kpiList||[])
 
@@ -750,8 +1058,95 @@ export const KpiSelector = (props:any)=>{
             // disabled={state.loading}
             options={kpis}
             // onBlur={handleProductKpiLisitng}
-            className={`single-form-select`}
+            menuPosition={true}
+            className={`single-form-select ${fieldErrors?.error == "kpi_name" && fieldErrors?.kpi_name == null ? 'error' : ''
+        }`}
             /> 
         </>
+    )
+}
+
+
+export const EditFormulationEditorModal = (props:any) => {
+    const {formulation, title, handleInputChange, type, close} = props;
+    const valueType = type?.toLowerCase()
+    const [editValue, setEditValue] = useState<String>(formulation?.formulationResult?.kpi[valueType])
+
+    
+
+    
+    const dispatch = useAppDispatch()
+    const openAddProductFormulationModal = (
+        configSettings: any,
+        editGroup: any
+      ) => {
+        dispatch(
+          openDialog({
+            config: configSettings,
+            options: {
+              submit: async (formulationData: any) => {
+                return true
+              }
+            },
+          })
+        );
+      };
+
+      const onClickHandle = async ()=>{
+        const validate = ValidationFunc(editValue);
+        if (!validate) {
+            await dispatch(startAnimation())
+            handleInputChange(editValue, +formulation?.formulationId,type);
+            close()
+            await dispatch(stopAnimation())
+
+        }else {
+            dispatch(pushAlertMessage({message:`${type} must have 20 characters in ${formulation?.formulationName} Formulation.`, type:"error"}));
+        }
+      }
+
+      const ValidationFunc = (value:string|any)=>{
+        if (value?.trim()?.length < 20 ){
+            return true;
+        } else {
+            return false
+        }
+      }
+      
+
+    return (
+        <>
+         <div>
+        <h4 className="d-flex align-items-center">
+          {`Edit Formulation Details`}
+        </h4>
+      </div>
+        <TinyMCEEditor
+            value={editValue}
+            init={{
+                height: 250,
+                menubar: false,
+                branding: false,
+                setup: (editor: any) => {
+                    editor.on('focus', function (e: any) {
+                        const element = editor.getContainer();
+                        if (element) {
+                            element.style.borderColor = '#eee';
+                        }
+                    });
+                    
+                },
+            }}
+            className={` w-100`}
+            onEditorChange={(e:any)=>{setEditValue(e)}}
+          
+        />
+
+        <div className='mt-2' style={{display:"flex", justifyContent:"flex-end"}}>
+            <button className='btn-primary' onClick={()=>onClickHandle()}>Save</button>
+        </div>
+
+        </>
+
     )
 }
