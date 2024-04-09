@@ -619,7 +619,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                                     <div>
                                                     Kpi Result  
                                                     </div>
-                                                    <div style={{paddingLeft:"35px"}}>
+                                                    <div style={{paddingLeft:"35px", paddingRight:"10px"}}>
                                                     Observation Log
                                                     </div>
                                                     <div>

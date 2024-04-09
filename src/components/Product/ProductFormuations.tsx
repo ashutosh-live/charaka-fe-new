@@ -348,6 +348,12 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
       })
     );
   };
+
+  function htmlToText(html:string) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    return doc.body.textContent || "";
+  }
+
   const handleProduct = (formulationId: number) => {
     const { productFormuationGroupIds } = state;
     const included = productFormuationGroupIds.includes(formulationId);
@@ -1067,10 +1073,11 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                 </td>
                               </Tooltip>
                               {grp?.objective && grp?.objective?.length ? (<>
-                                <Tooltip title={grp?.objective}>
+                                <Tooltip title={htmlToText(grp?.objective)}>
+
                                   <td scope="col" onClick={() => handleDraft(userId, productTeamLeadId, grp)}  >
                                     <span className="objective cursor-pointer">
-                                      {grp?.objective}
+                                      {htmlToText(grp?.objective)}
                                     </span>
                                   </td>
                                 </Tooltip>
