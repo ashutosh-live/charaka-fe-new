@@ -367,13 +367,19 @@ const EditProductFormulation = (props: Props) => {
     setkpiDataProp({ ...kpiDataProp, [name]: value });
   };
 
+  const [objectiveAndInference, setObjectiveAndInference ] = useState({
+    objective:"",
+    inference:""
+  })
+
   function htmlToText(html:string) {
     var doc = new DOMParser().parseFromString(html, "text/html");
     return doc.body.textContent || "";
   }
 
   const handleTextAreaInput = (e:any, name:string) => {
-    setkpiDataProp({...kpiDataProp, [name]: htmlToText(e) })
+    setObjectiveAndInference({...objectiveAndInference, [name]: e})
+    setkpiDataProp({...kpiDataProp, [name]: e })
   }
 
   const resetSelectError = (name: string) => {
@@ -468,6 +474,7 @@ const EditProductFormulation = (props: Props) => {
     }
 
     if (isEdit) {
+      debugger
       const {
         approvedByUserId,
         conductedByUserId,
@@ -506,6 +513,12 @@ const EditProductFormulation = (props: Props) => {
           };
         }),
       });
+      setObjectiveAndInference(
+          {
+            objective:objective,
+            inference:inference
+          }
+      )
     }
   }, [currentEditGroup, nextStep]);
 
@@ -2193,7 +2206,7 @@ const EditProductFormulation = (props: Props) => {
                     className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''
                     }`}
                     name={'objective'}
-                    value={kpiDataProp.objective}
+                    value={objectiveAndInference?.objective}
                     onChange={handleSelectProp}
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('objective')}
@@ -2243,7 +2256,7 @@ const EditProductFormulation = (props: Props) => {
                   <TinyMCEEditor
                     className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''}`}
                     name={'inference'}
-                    value={kpiDataProp.inference}
+                    value={objectiveAndInference?.inference}
                     onChange={handleSelectProp}
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('inference')}
