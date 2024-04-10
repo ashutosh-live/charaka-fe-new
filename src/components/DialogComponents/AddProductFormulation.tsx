@@ -1957,7 +1957,7 @@ const AddProductFormulation = (props: Props) => {
                                                   htmlFor={`labSample_${index}`}
                                                 >
                                                  
-                                                  {labSample.sample_no}[ {labSample.forms.name},{labSample.labSamplesSuppliers.length?labSample.labSamplesSuppliers.supplier_name:""}]                                                                                                    
+                                                  {labSample.sample_no}[ {labSample.forms.name},{labSample.labSamplesSuppliers?labSample.labSamplesSuppliers.supplier_name:""}]                                                                                                    
                                                 </label>
                                               </div>
                                             )
