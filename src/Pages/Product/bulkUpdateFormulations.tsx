@@ -337,6 +337,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                             kpisData.push({
                                 kpi_name: ele?.kpi_name,
                                 kpi_id: ele?.kpi_id,
+                                user_product_kpi_id: ele?.user_product_kpi_id,
                                 kpi_result: ele?.kpi_result,
                                 observation_log: ele?.observation_log,
                                 kpi_lookup_id: lookupKpiId?.length ? lookupKpiId[0]?.id : null,
