@@ -593,7 +593,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                     <th></th>
                                     {formulationId?.map((formulationName: any, index: React.Key | null | undefined) => {
                                         const formulation = data?.find((item:ActionYoutubeSearchedFor) => item?.formulationId === formulationName);
-                                        return <th key={index} colSpan={selectedKpis.length}>{formulation?.formulationName}</th>;
+                                        return <th key={index} colSpan={selectedKpis.length+3}>{formulation?.formulationName}</th>;
                                     })}
                                 </tr>
                             </thead>
@@ -614,7 +614,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                         
                                         {editableData?.length && editableData?.map((item) =>
                                             (label == "KPIs") ?
-                                            <td colSpan={selectedKpis.length} style={{textAlign:"center"    }} >
+                                            <td colSpan={selectedKpis.length+3} style={{textAlign:"center"    }} >
                                                 <div style={{display: "flex", justifyContent:"space-between", alignItems:"center"}}>
                                                     <div>
                                                     Kpi Result  
@@ -641,7 +641,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                                 :
                                                 ([...selectedKpis].includes(label)) ?
                                                 (
-                                                    <td colSpan={selectedKpis.length} key={`${item.formulationId}-${label?.toLowerCase()}`}>
+                                                    <td colSpan={selectedKpis.length+3} key={`${item.formulationId}-${label?.toLowerCase()}`}>
                                                         {item?.formulationResult?.kpi?.kpis?.length ? item?.formulationResult?.kpi?.kpis?.map((ele:any, index:number)=>{
                                                             return (
                                                                 <>
@@ -713,7 +713,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                                         })
                                                     )
                                                     :
-                                                    <td colSpan={selectedKpis.length} key={`${item.formulationId}-${label?.toLowerCase()}`}>
+                                                    <td colSpan={selectedKpis.length+3} key={`${item.formulationId}-${label?.toLowerCase()}`}>
                                                         
                                                         {label === 'Objective' ? (
                                                             <div className='' >
@@ -930,7 +930,7 @@ export const IndividualFormulation = (props:any)=>{
                                                 )
                                             }) :
                                             (<tr>
-                                                <td className="text-center" colSpan={8}>{"No Data Found!"}</td>
+                                                <td className="text-center" colSpan={10}>{"No Data Found!"}</td>
                                             </tr>)
                                     }
                                 </tbody>

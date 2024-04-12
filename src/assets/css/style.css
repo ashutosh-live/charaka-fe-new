@@ -7359,6 +7359,7 @@ table.withoutStripsSensory {
   pointer-events: none;
   opacity: 0.5;
   border: 1px solid #cccccc;
+  min-width: 75px;
 }
 .input-box input.active {
   pointer-events: inherit;
@@ -8446,6 +8447,9 @@ border-radius: 5px 5px 0px 0px;
   text-align: right;
     margin-bottom: 20px;
 }
+.show_add_formulation_body {
+  max-height: 95% !important;
+}
 
 .add--formulation-accordion.accordion-item {
   border: none;
@@ -8496,6 +8500,9 @@ font-size: 16px;
   .addReplacementGroup-container .modal-dialog {
     max-width: 90%;
     margin: 2rem auto;
+  }
+  .bulk-button-down {
+    justify-content: left !important;
   }
 }
 
@@ -8676,4 +8683,50 @@ table.formulation-table-update textarea {
 
 .bulk-formulation-input {
   width: 45% !important;
+}
+
+
+.add_product_modalContent .modal-dialog {
+  display: flex;
+  justify-content: center;
+}
+
+.add_product_modalContent .modal-dialog .modal-content {
+  height: auto;
+  max-height: 87vh !important;
+  width: 72vw !important;
+}
+
+.add_product_modalContent .modal-dialog .modal-body {
+  height: 100%;
+  width: 100%; 
+}
+
+
+/* .max380 .add_product_modalContent .modal-dialog {
+  max-width: auto !important;
+}
+
+.max500 .add_product_modalContent .modal-dialog {
+  max-width: auto !important;
+}
+
+.max720 .add_product_modalContent .modal-dialog {
+  max-width: auto !important;
+}
+
+.max100 .add_product_modalContent .modal-dialog {
+  max-width: auto !important;
+} */
+
+@media (min-width:576px){
+  .add_product_modalContent .modal-dialog{
+    max-width:none !important;
+    margin:1.75rem auto
+  }
+}
+
+.bulk-button-down {
+  display: flex;
+  justify-content: right;
 }

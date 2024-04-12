@@ -48,6 +48,7 @@ type Props = {
   replacementGroupData:any;
   setReplacementGroupData:any;
   handleCreateFormulation:(replacementGroupData: any) => void;
+  isOpenAddModal:boolean
 };
 export type TotalWeight = {
   id: any;
@@ -148,7 +149,8 @@ const AddProductFormulation = (props: Props) => {
     setTotalWeight,
     replacementGroupData,
     setReplacementGroupData,
-    handleCreateFormulation
+    handleCreateFormulation,
+    isOpenAddModal
   } = props;
 
 
@@ -1315,16 +1317,16 @@ const AddProductFormulation = (props: Props) => {
   return (
 
     <>
-      <div className="accordion-item add--formulation-accordion">
+      <div className="accordion-item add--formulation-accordion" style={{height:'100%',paddingTop:'35px'}}>
         <h2 className="accordion-header" id="headingOne">
         </h2>
         <div
           id="accordionContent"
-          className={`accordion-collapse collapse ${isAddFormulationOpen ? "show" : ""}`}
+          className={`accordion-collapse collapse show`} style={{height:"100%"}}
           aria-labelledby="headingOne"
         >
 
-          <div className="accordion-body pb-0">
+          <div className="accordion-body pb-0 show_add_formulation_body">
             <div>
             </div>
             {nextStep ? (
@@ -1518,7 +1520,7 @@ const AddProductFormulation = (props: Props) => {
                                 ? ' groupField-Input error'
                                 : 'groupField-Input'
                             }
-                            value={replacementGroupData.formulationName}
+                            value={replacementGroupData?.formulationName}
                             onChange={(e) => handleGroup(e)}
                           />
                           <MessageAlertDiv message={errorMessage} type="error" />
