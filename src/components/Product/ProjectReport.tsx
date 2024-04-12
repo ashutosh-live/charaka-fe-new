@@ -90,19 +90,55 @@ export const ProjectReport = (props: {
         getkpisNames(AllsensoryKpis)
 
     },[productKpiData, sensoryKpiLisitng])
-    const productKpiNames = productKpiData.map((kpi: any) => kpi.productKPIDetails.name);
-    function getkpisNames (AllsensoryKpis:any){
-        const AllkpiNames:any[] = [];
-        for(let kpi of productKpiData){
-            if(!AllsensoryKpis?.includes(kpi?.name)){
-                AllkpiNames.push(kpi?.name)
+    // const productKpiNames = productKpiData.map((kpi: any) => kpi.productKPIDetails.name);
+
+    const productKpiNames = Array.from(new Set(
+        filterProductFormulationList?.map((ele: any) => ele?.kpi_names)
+        .flat() // Flatten the array if kpi_names is nested
+        .filter((kpiName: any) => kpiName) // Remove falsy values
+    ));
+    
+    
+    
+    // function getkpisNames (AllsensoryKpis:any){
+    //     const AllkpiNames:any[] = [];
+    //     if (AllsensoryKpis?.length){
+    //         for(let kpi of productKpiData){
+    //             if(!AllsensoryKpis?.includes(kpi?.productKPIDetails?.name) && productKpiNames?.includes(kpi?.productKPIDetails?.name)){
+    //                 AllkpiNames.push({label : kpi?.productKPIDetails?.name, value: kpi?.productKPIDetails?.id})
+    //             }
+    //         }
+    //     } else {
+    //         for(let kpi of productKpiData){
+    //             if (productKpiNames?.includes(kpi?.productKPIDetails?.name)) {
+    //                 AllkpiNames.push({label : kpi?.productKPIDetails?.name, value: kpi?.productKPIDetails?.id})
+    //             }
+    //         }
+    //     }
+    //     if (AllkpiNames?.length){
+    //         setKpiNames(AllkpiNames);
+    //         setKpiOptions(AllkpiNames);
+    //     }
+    // }
+
+    function getkpisNames(AllsensoryKpis: any) {
+        const uniqueNamesSet = new Set<string>();
+        const AllkpiNames: { label: string; value: number }[] = [];
+    
+        for (let kpi of productKpiData) {
+            const kpiName = kpi?.productKPIDetails?.name;
+            if (kpiName && productKpiNames?.includes(kpiName) && !AllsensoryKpis?.includes(kpiName) && !uniqueNamesSet.has(kpiName)) {
+                AllkpiNames.push({ label: kpiName, value: kpi?.productKPIDetails?.id });
+                uniqueNamesSet.add(kpiName);
             }
         }
-        if (AllkpiNames?.length){
-            setKpiNames(AllkpiNames);
-            setKpiOptions(AllkpiNames);
+        
+        if (AllkpiNames.length) {
+            setKpiNames(productKpiNames);
+            setKpiOptions(productKpiNames);
         }
     }
+    
 
     const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
     useEffect(()=>{
@@ -469,14 +505,14 @@ export const ProjectReport = (props: {
                             <div className="col-sm-3">
                             <label>Kpis</label>
                             <MultipleSelect
-                            // disabled={state.loading}
+                            disabled={state.loading}
                             placeholder={'Select KPIs'}
                             name={'kpis'}
                             className={'multi-select-tag'}
                             customClass='kpi-select'
                             onChange={HandleSelector}
-                           // selected={selectedKpis}
-                            // options={kpiOptions}
+                           selected={selectedKpis}
+                            options={kpiOptions}
                             />
                             </div>
                             
@@ -567,7 +603,6 @@ export const ProjectReport = (props: {
                                 filterProductFormulationList.length > 0 ? (
                                 filterProductFormulationList.map(
                                     (formulation: any, index: number) => {
-                                        // console.log(":::",formulation)
                                         if (!showAll && index > 9) {
                                             return null;
                                         }
@@ -603,10 +638,11 @@ export const ProjectReport = (props: {
                                                         </div>
                                                     </td>
                                                 </Tooltip>
-                                                {productKpiNames.map((kpiName: any) => {
+                                                {kpiNames.map((kpiName: any) => {
                                                     const value = formulationDataMap
                                                         .get(formulation.formulationName)
                                                         ?.get(kpiName);
+                                                        
 
                                                     let style: any = {};
                                                     let asterisk = '';
@@ -672,7 +708,7 @@ export const ProjectReport = (props: {
                                 )
                             ) : (
                                 <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>
                             )}
                             {/* sssssssssssssssssssssssssssssssssssss
@@ -747,8 +783,8 @@ export const ProjectReport = (props: {
                                         {""}
                                     </div>
                                 </th>
-                                {productKpiNames.map((kpi: any) => (
-                                    <th className='hr-border text-center' key={kpi.id}>{kpi}</th>
+                                {kpiNames.map((kpi: any,i:number) => (
+                                    <th className='hr-border text-center' key={i}>{kpi}</th>
                                 ))}
                             </tr>
                         </tfoot>
@@ -762,15 +798,19 @@ export const ProjectReport = (props: {
                     <table className="table withoutStrips_new charttable">
                         <tbody>
                             {productKpiData && productKpiData.length > 0 ? (
-                                productKpiData.map((kpi: any, index: number) => {
+                                
+                                kpiNames.map((kpi: any, index: number) => {
 
                                     // let graphData: any = {};
 
 
 
                                     return (
-                                        <tr key={kpi.productKPIDetails?.name}>
-                                            <Tooltip title={kpi.productKPIDetails?.name}>
+                                        <tr key={kpi}>
+                                            {kpiNames?.includes(kpi) ? (
+
+                                                <Tooltip title={kpi}>
+                                                
                                                 <td className="vr-border" style={{
                                                     width: "224px"
                                                 }}>
@@ -780,9 +820,9 @@ export const ProjectReport = (props: {
                                                             <label
                                                                 className="form-check-label"
                                                                 htmlFor="productReplacements"
-                                                            >
+                                                                >
                                                                 <span className="productGroupOne">
-                                                                    {kpi.productKPIDetails?.name}
+                                                                    {kpi}
                                                                 </span>
                                                             </label>
                                                         </div>
@@ -790,9 +830,12 @@ export const ProjectReport = (props: {
 
                                                 </td>
                                             </Tooltip>
+                                            ): null
+                                            }
 
-                                            {
+{
                                                 Object.keys(graphDetails).map((ele: any) => {
+                                                    
                                                     let style: any = {
 
                                                         fontSize: '22px',
@@ -817,7 +860,7 @@ export const ProjectReport = (props: {
 
                                                                         graphDetails[ele]?.map((formulation: any) => {
                                                                             return (
-                                                                                formulation?.kpi_names?.includes(kpi.productKPIDetails?.name) ? (
+                                                                                formulation?.kpi_names?.includes(kpi) ? (
                                                                                     <Tooltip title={formulation?.formulationName}>
                                                                                         <p className='mb-0 pt-2'>{asterisk}</p>
 
@@ -863,7 +906,7 @@ export const ProjectReport = (props: {
                                         }
                                     )
                                 ) : <tr>
-                                    <td colSpan={productKpiNames.length + 1}>No Record Present</td>
+                                    <td colSpan={kpiNames.length + 1}>No Record Present</td>
                                 </tr>}
                             </tr>
                         </tfoot>
