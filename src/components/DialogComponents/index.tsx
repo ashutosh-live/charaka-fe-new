@@ -13,6 +13,7 @@ import { SensoryForm } from '../Product/SensoryForm';
 import AddBaseProductFormulation from './AddBaseProductFormulation';
 import IngredientsConfirmation from './IngrediantsConfirmation';
 import AddDualTriangleTrialFormulationLogModel from './AddDualTriangleTrialFormulationLogModel';
+import { EditFormulationEditorModal } from '../../Pages/Product/bulkUpdateFormulations';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -83,6 +84,13 @@ export const EDIT_PRODUCT_FORMULATION = {
   component: EditProductFormulation,
   className: 'addReplacementGroup-container',
 };
+export const EDIT_FORMULATION_DETAILS = {
+  title: 'Edit Formualtion',
+  component: EditFormulationEditorModal,
+  className: 'addReplacementGroup-container'
+}
+
+
 export const ADD_PRODUCT_SENSORY_TRIAL = {
   title: 'Add product sensory trial',
   component: SensoryForm,

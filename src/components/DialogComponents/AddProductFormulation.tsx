@@ -151,6 +151,12 @@ const AddProductFormulation = (props: Props) => {
     handleCreateFormulation
   } = props;
 
+
+  const [objectiveAndInference, setObjectiveAndInference ] = useState({
+    objective:kpiDataProp?.objective,
+    inference:kpiDataProp?.inference
+  })
+
  
   const { alerts } = useSelector((state: any) => state.alerts);
   // const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
@@ -254,7 +260,8 @@ const AddProductFormulation = (props: Props) => {
   }
 
   const handleTextAreaInput = (e:any, name:string) => {
-    setkpiDataProp({...kpiDataProp, [name]: htmlToText(e) })
+    setObjectiveAndInference({...objectiveAndInference, [name]:e})
+    setkpiDataProp({...kpiDataProp, [name]: e })
   }
   const resetSelectError = (name: string) => {
     setkpiDataProp((prevState: any) => ({
@@ -1463,7 +1470,7 @@ const AddProductFormulation = (props: Props) => {
                   <TinyMCEEditor
                     className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''}`}
                     name={'objective'}
-                    value={kpiDataProp.objective}
+                    value={objectiveAndInference.objective}
                     onChange={handleSelectProp}
                     onBlur={checkObjectiveValidationError}
                     onFocus={() => resetSelectError('objective')}
