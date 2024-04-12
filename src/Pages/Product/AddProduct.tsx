@@ -69,6 +69,8 @@ interface productStateType {
   product_varient_error: string;
   product_flavors : any
   product_flavors_error : string;
+  product_team_category : any;
+  product_team_category_error : string 
 
 }
 interface teamMemberStateType {
@@ -90,6 +92,9 @@ interface ProductVariantKpiStateType {
 
 interface ProductVariantKpi {
   variantName: string;
+  product_team_category: number|string |null;
+  product_varient: number|string | null;
+  product_flavors: number|string|null;
   variantKpiState: ProductVariantKpiStateType[];
 }
 
@@ -160,6 +165,8 @@ export const AddProduct = () => {
     product_varient_error: '',
     product_flavors : '',
     product_flavors_error : '',
+    product_team_category:'',
+    product_team_category_error:''
 
   });
   const [teamMembers, setTeamMembers] = useState<teamMemberStateType[]>([]);
@@ -177,9 +184,11 @@ export const AddProduct = () => {
   const [variants, setVariants] = useState([]);
   const [currentFolder, setCurrentFolder] = useState<Folder | null>(null);
   const [currentSubFolder, setCurrentSubFolder] = useState<string | null>(null);
+  const [productTeamCategoryList, setProductTeamCategoryList] = useState<any>([]);
   const [varientsList, setVarientList] = useState<any>([]);
   const [flavorsList, setFlavorsList] = useState<any>([]);
-  const [productVersions, setProductVersionsData] = useState<any>([])
+  const [productVersions, setProductVersionsData] = useState<any>([]);
+  const [isEdit, setIsEdit] = useState<any>(null);
 
   useEffect(() => {
     async function GetData() {
@@ -252,11 +261,39 @@ export const AddProduct = () => {
     }
   }, [state.food_category_id]);
 
-  const getProductVarients = (categoryId:number, productCategoryId?:number)=>{
-    if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(state?.product_category_id))){
-      let varientList:any = []
+  const getProductTeamCategory = (categoryId:number, productCategoryId?:number)=>{
+    if (productVersions?.length && Number.isInteger(categoryId) ){
+      let product_team_category:any = []
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == categoryId && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  state?.product_category_id))){
+        if (version?.food_category_id == categoryId){
+           const data = {
+            "label": version?.product_category_name,
+            "value": version?.product_category_id,
+           }
+           let flag = false;
+           product_team_category?.forEach((ele:any)=>{
+            if (ele?.value == version?.product_category_id){
+              flag = true
+            }
+           })
+
+           if (flag == false){
+             product_team_category.push(data);
+           }
+        }
+      })
+      setProductTeamCategoryList(product_team_category)
+    }
+  }
+
+  const getProductVarients = (categoryId:number, productCategoryId?:number, food_categoryId?:number)=>{
+    if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(state?.product_category_id))){
+      let varientList:any = [];
+
+      
+
+      productVersions?.forEach((version:any)=>{
+        if (version?.food_category_id == state?.food_category_id && categoryId == version?.product_category_id && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  state?.product_category_id))){
            const data = {
             "label": version?.varient_name,
             "value": version?.varient_id,
@@ -279,11 +316,12 @@ export const AddProduct = () => {
 
 
   const getProductFlavors = (varient:number)=>{
-    debugger
-    if (productVersions.length && Number.isInteger(state.food_category_id) &&  Number.isInteger(varient)){
+    
+    if (productVersions.length && Number.isInteger(state.food_category_id) &&  Number.isInteger(varient) && state?.product_team_category?.length){
       let flavorList:any = []
+      // let product_team_category_list = state?.product_team_category?.map((ele:any)=>ele?.value);
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == state.food_category_id && version?.product_category_id == state?.product_category_id && version?.varient_id == varient){
+        if (version?.food_category_id == state.food_category_id && version?.product_category_id == state?.product_category_id && state?.product_team_category == version?.product_category_id && version?.varient_id == varient){
           const data = {
             "label": version?.flavor_name,
             "value": version?.flavor_id,
@@ -403,6 +441,12 @@ export const AddProduct = () => {
   const addVariant = () => {
     const newVariant = {
       variantName: '',
+      product_team_category: null,
+      product_team_category_error:'',
+      product_varient: null,
+      product_varient_error: '',
+      product_flavors: null,
+      product_flavors_error:'',
       variantKpiState: [{
         variantKpiLevel: null,
         variantKpiListingId: [
@@ -512,13 +556,21 @@ export const AddProduct = () => {
       setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
       setVarientList([]);
       setFlavorsList([]);
+      deleteVariantDetails()
       if (state?.food_category_id){
         getProductVarients(+state?.food_category_id, +value);
       }
     }
     if (name == "food_category_id"){
+      setState((prevState) => ({...prevState, product_team_category: null, product_varient: null, product_flavors:null}))
+      setVarientList([]);
+      getProductTeamCategory(Number(value))
+      setFlavorsList([]);
+      deleteVariantDetails()
+    }
+    if (name == "product_team_category") {
       setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
-      getProductVarients(Number(value));
+      getProductVarients(value);
       setFlavorsList([]);
     }
     if (name == "product_varient") {
@@ -530,6 +582,54 @@ export const AddProduct = () => {
   const handleChangeFlavors = (flavors:any) => {
     setState({...state,product_flavors:flavors?.target?.value})
   }
+
+
+  const HandleKpiSelector = (value:string,name:string,index:number)=>{
+    
+    variantKPIs?.forEach((varient:any, i: number)=>{
+      if (i == index){ 
+        varient[name] = value; 
+        varient[`${name}_error`] = null;
+      }
+    })
+
+    setVariantKPIs(variantKPIs);
+  }
+
+
+  const HandleOnBlurKpis = (name:string,index:number) => {
+    
+    const updatedVariantKPIs = variantKPIs.map((variant: any, i: number) => {
+      if (i === index) {
+        let variantData = {...variant};
+        if (!variant[name]) {
+          variantData[`${name}_error`] = `${name}.required`;
+        } else {
+          variantData[`${name}_error`] = null;
+        }
+        return variantData;
+      }
+      return variant;
+    });
+  
+    setVariantKPIs(updatedVariantKPIs);
+
+  } 
+
+  const resetSelectKpisError = (name: string,index:number) => {
+    variantKPIs?.forEach((varient:any, i: number)=>{
+      if (i == index) {
+        varient[name] ? varient[`${name}_error`] ='' :null ;
+      }
+    })
+
+    setVariantKPIs(variantKPIs);
+  };
+
+
+  const HandleClearVariantLists = (clearFunction:any)=> {
+    clearFunction()
+  } 
 
 
   const handleSelectTeam = (e: any, index: number) => {
@@ -652,13 +752,58 @@ export const AddProduct = () => {
 
     setVariantKPIs(clonedKpis);
   };
-  const deleteKPIs = (varientIndex:number, index:number) => {
-    const updatedKPIs = [...variantKPIs];
-    // Remove the specific KPI at the provided indices
-    updatedKPIs[varientIndex].variantKpiState.splice(index, 1);
-    
-    // Update state with the modified KPI array
-    setVariantKPIs(updatedKPIs);
+
+  const deleteVariantDetails = ()=> {
+    let updatedVariantIndex = [...variantKPIs]; 
+  
+    updatedVariantIndex.forEach(variant => {
+      variant.product_flavors = null;
+      variant.product_team_category = null;
+      variant.product_varient = null;
+        variant.variantKpiState.forEach(item => {
+          item.variantKpiLevel = '';
+          
+            item.variantKpiListingId.forEach(listing => {
+                listing.variantKpiValue = ""; 
+                listing.variantKpiListingId = ""
+            });
+        });
+    });
+    setVariantKPIs([...updatedVariantIndex])
+    let randomNum = getRandomNumber(1, 100); 
+    setIsEdit(randomNum);
+
+  }
+
+  function getRandomNumber(min:number, max:number) {
+    return Math.random() * (max - min) + min;
+  }
+  
+
+  const deleteKPIs = (varientIndex:number, index:number|undefined, type?:string) => {
+      let updatedVariantIndex = [...variantKPIs]; 
+      if (type) {
+          // Empty all values when type is passed
+          updatedVariantIndex.forEach((variant:any,i:number) => {
+            if (i == varientIndex){
+              variant.variantKpiState.forEach((item:any) => {
+                item.variantKpiLevel = '';
+                
+                item.variantKpiListingId.forEach((listing:any) => {
+                  listing.variantKpiValue = ""; // Emptying the value
+                  listing.variantKpiListingId = ""
+                });
+              });
+            }
+          });
+      } else {
+          // Remove the specific KPI at the provided indices
+          updatedVariantIndex[varientIndex].variantKpiState.splice(index, 1);
+      }
+      
+      
+      setVariantKPIs(updatedVariantIndex);
+
   };
   // const handleErrorKpis = (
   //   e: React.ChangeEvent<
@@ -811,10 +956,16 @@ export const AddProduct = () => {
                 const variantKpiIds: any = [];
                 variantKPIs.forEach((item) => {
                   const variantName = item?.variantName;
+                  const product_team_category_id = item?.product_team_category;
+                  const product_varient = item?.product_varient;
+                  const product_flavors = item?.product_flavors;
                   item.variantKpiState.forEach((state) => {
                     state.variantKpiListingId.forEach((listing) => {
                       variantKpiIds.push({
                         variantName: variantName,
+                        product_team_category_id,
+                        product_varient,
+                        product_flavors,
                         user_product_kpi_lookup_id: listing.variantKpiListingId,
                         kpi_level: state.variantKpiLevel,
                         kpi_value: listing.variantKpiValue
@@ -968,6 +1119,25 @@ export const AddProduct = () => {
     ) {
       setTeamMemberError('Please select team members');
       error = true;
+    }
+
+    if (variantKPIs?.length) {
+      variantKPIs?.forEach((ele:any, kpiIndex:number) => {
+          if (!ele.product_team_category) {
+              ele.product_team_category_error = "product_team_category.required";
+              error = true;
+          }
+          if (!ele.product_varient) {
+              ele.product_varient_error = "product_varient.required";
+              error = true;
+
+          }
+          if (!ele.product_flavors) {
+              ele.product_flavors_error = "product_flavors.required";
+              error = true;
+
+          }
+      });
     }
 
     /*  if (!state.product_varient) {
@@ -1282,78 +1452,7 @@ export const AddProduct = () => {
                       </div>
                     </div>
 
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                        Varient
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <Select
-                          value={state.product_varient}
-                          placeholder={'Select Product varient'}
-                          name="product_varient"
-                          onChange={handleSelect}
-                          required={true}
-                          disabled={state.loading}
-                          options={varientsList}
-                          onFocus={() =>
-                            resetSelectError('product_varient')
-                          }
-                          onBlur={() =>
-                            checkSelectValidation('product_varient')
-                          }
-                          className={`single-form-select ${state.product_varient_error ? 'error' : ''
-                            }`}
-                        />
-                        <MessageAlertDiv
-                          message={state.product_varient_error}
-                          type={'error'}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-sm-6">
-                      <div className="form-outline mb-4 formInput">
-                        <label className="form-label" htmlFor="form2Example1">
-                        Flavors
-                          <b className="text-danger m-lg-1">*</b>
-                        </label>
-                        <Select
-                          value={state.product_flavors}
-                          placeholder={'Select Product Flavors'}
-                          name="product_flavors"
-                          onChange={handleSelect}
-                          required={true}
-                          disabled={state.loading}
-                          options={flavorsList}
-                          onFocus={() =>
-                            resetSelectError('product_varient')
-                          }
-                          onBlur={() =>
-                            checkSelectValidation('product_varient')
-                          }
-                          className={`single-form-select ${state.product_flavors_error ? 'error' : ''
-                            }`}
-                        />
-                        <MessageAlertDiv
-                          message={state.product_flavors_error}
-                          type={'error'}
-                        />
-                        {/* <MultipleSelect
-                            // disabled={state.loading}
-                            placeholder={'Select Flavors'}
-                            name={'product_flavors'}
-                            className={'multi-select-tag'}
-                            customClass={`${state.product_varient_error ? 'error' : ''}`}
-                            onChange={handleChangeFlavors}
-                            selected={state.product_flavors}
-                            options={flavorsList}
-                            />
-                        <MessageAlertDiv
-                          message={state.product_flavors_error}
-                          type={'error'}
-                        /> */}
-                      </div>
-                    </div>
+                    
 
                     <div className="col-sm-6">
                       <div className="form-outline mb-4 formInput">
@@ -1800,205 +1899,32 @@ export const AddProduct = () => {
                   {
                     variantKPIs.map((el, varientIndex) => {
                       return(
-                      <div className="sensory-container p-3 parent-container mb-3" key={varientIndex}>
-                        <div className="row">
-                          <div className='col-md-4 mb-3'>
-                            <div className="form-outline formInput">
-                              <label className="form-label" htmlFor="form2Example1">
-                              Flavour/ Functionality
-                              </label>
-                                <input
-                                  className='d-block form-control'
-                                  type="text"
-                                  placeholder="Enter Variant Name"
-                                  name={`variant_${varientIndex}`}
-                                  value={el.variantName}
-                                  disabled={state.loading}
-                                  onChange={(e) => {
-                                    const updatedKPIs = [...variantKPIs];
-                                    updatedKPIs[varientIndex].variantName = e.target.value;
-                                    setVariantKPIs(updatedKPIs);
-                                  }}
-                                />
-                            </div>
-                          </div>
-
-                          <div className="col-md-12">
-                            <div className="form-outline formInput">
-                              <label className="form-label" htmlFor="form2Example1">
-                                Product KPIs
-                              </label>
-
-                             {el.variantKpiState.map((val, index) => {
-                                return (
-                                  <div className="row mb-2 sub-container">
-                                    <div className="col-md-3">
-                                      <Select
-                                        value={val.variantKpiLevel}
-                                        placeholder={'Select KPI'}
-                                        name="kpi_level"
-                                        onChange={(e) =>
-                                          handleSelectKPI(e, index, varientIndex)
-                                        }
-                                        required={true}
-                                        disabled={state.loading}
-                                        options={[
-                                          {
-                                            label: 'Primary',
-                                            value: 0,
-                                          },
-                                          {
-                                            label: 'Secondary',
-                                            value: 1,
-                                          },
-                                          {
-                                            label: 'Tertiary',
-                                            value: 2,
-                                          },
-                                        ].filter((obj) => {
-                                          const selectedOne = variantKPIs[varientIndex].variantKpiState.find(
-                                            (kpi) => kpi.variantKpiLevel === obj.value && kpi !== val
-                                          );
-                                          return !selectedOne || selectedOne === val;
-                                        })}
-                                        // onBlur={handleErrorKpis}
-                                        // onFocus={handleErrorKpis}
-                                        className={`single-form-select ${val.kpiLevelError ? 'error' : ''
-                                          }`}
-                                      />                                 
-                                      {val.kpiLevelError && (
-                                        <MessageAlertDiv
-                                          message={val.kpiLevelError}
-                                          type={'error'}
-                                        />
-                                      )}
-                                    </div>
-
-                                    <div className="col-md-9">
-                                      <div
-                                        className={`${val.variantKpiListingId.length ? 'kpibox-outer' : ''
-                                          }`}
-                                      >
-                                        {val.variantKpiListingId &&
-                                          val.variantKpiListingId.map((el, childIndex) => {
-                                            const prevOptions = val.variantKpiListingId.slice(
-                                              0,
-                                              childIndex
-                                            );
-                                            const nextOptions = val.variantKpiListingId.slice(
-                                              childIndex + 1
-                                            );
-                                            const options = productKPIOptions.filter(
-                                              (option) => {
-                                                const notSelectedInPrev =
-                                                  !prevOptions.some(
-                                                    (prevOption) =>
-                                                      prevOption.variantKpiListingId ===
-                                                      option.value
-                                                  );
-                                                const notSelectedInNext =
-                                                  !nextOptions.some(
-                                                    (nextOption) =>
-                                                      nextOption.variantKpiListingId ===
-                                                      option.value
-                                                  );
-                                                return (
-                                                  notSelectedInPrev && notSelectedInNext
-                                                );
-                                              }
-                                            );
-                                            return (
-                                              <div className="row kpibox">
-                                                <div className="col-md-5">
-                                                  <Select
-                                                    value={el.variantKpiListingId}
-                                                    placeholder={'Select KPI'}
-                                                    name="kpiListingId"
-                                                    onChange={(e) =>
-                                                      handleChildren(
-                                                        e, varientIndex, index, childIndex
-                                                      )
-                                                    }
-                                                    required={true}
-                                                    disabled={state.loading}
-                                                    options={options}
-                                                    // onBlur={handleLisitng}
-                                                    className={`single-form-select ${el.error ? 'error' : ''
-                                                      }`}
-                                                  />
-                                                  {el.error && (
-                                                    <MessageAlertDiv
-                                                      message={el.error}
-                                                      type={'error'}
-                                                    />
-                                                  )}
-                                                </div>
-                                                {renderKPIValueField(
-                                                  el.variantKpiListingId,
-                                                  index,
-                                                  childIndex,
-                                                  varientIndex
-                                                )}
-                                                <div className="col-md-2">
-                                                  <i
-                                                    className="fa fa-trash mt-3 hand"
-                                                    onClick={() =>
-                                                      deleteChildrenKPI(
-                                                        varientIndex,
-                                                        index,
-                                                        childIndex
-                                                      )
-                                                    }
-                                                    aria-hidden="true"
-                                                  ></i>
-                                                </div>
-                                              </div>
-                                            );
-                                          })}
-                                      </div>
-
-                                      <div className="row">
-                                        <div className="col-md-12 mt-auto d-flex">
-                                          <button
-                                            className="btn btn-primary small-btn me-3 btn-outline"
-                                            onClick={() => addKpiChild(varientIndex,index)}
-                                            type="button"
-                                          >
-                                            <i className="fa-solid fa-plus"></i> Add kpi
-                                          </button>
-                                          <i
-                                            className="fa fa-trash mt-3 hand"
-                                            onClick={() => deleteKPIs(varientIndex,index)}
-                                            aria-hidden="true"
-                                          ></i>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })} 
-                            </div>
-                            {variantKpiError && (
-                              <MessageAlertDiv message={variantKpiError} type={'error'} />
-                            )}
-
-                            <div className="row mb-2 ">
-                              <div className="col-sm-12">
-                                <button
-                                  className="btn btn-primary small-btn btn-outline"
-                                  onClick={()=>addKPI(varientIndex)}
-                                  type="button"
-                                  disabled={el.variantKpiState && el.variantKpiState.length === 3 ||
-                                    isKpiStateEmpty(el.variantKpiState)}
-                                >
-                                  <i className="fa-solid fa-plus"></i> Add
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-
-                        </div>
-                      </div>
+                        <AddKpisSection 
+                          el={el}
+                          varientIndex={varientIndex} 
+                          state = {state}
+                          productVersions={productVersions}
+                          productTeamCategoryList={productTeamCategoryList}
+                          variantKPIs={variantKPIs}
+                          setVariantKPIs={setVariantKPIs}
+                          deleteKPIs={deleteKPIs}
+                          HandleKpiSelector={HandleKpiSelector}
+                          resetSelectError={resetSelectError}
+                          checkSelectValidation={checkSelectValidation}
+                          handleSelectKPI={handleSelectKPI}
+                          productKPIOptions={productKPIOptions}
+                          handleChildren={handleChildren}
+                          renderKPIValueField={renderKPIValueField}
+                          deleteChildrenKPI={deleteChildrenKPI}
+                          variantKpiError={variantKpiError}
+                          addKpiChild={addKpiChild}
+                          addKPI={addKPI}
+                          isKpiStateEmpty={isKpiStateEmpty} 
+                          HandleClearVariantLists={HandleClearVariantLists}
+                          isEdit={isEdit}
+                          HandleOnBlurKpis={HandleOnBlurKpis}
+                          resetSelectKpisError={resetSelectKpisError}
+                        />
                     )})
                   }
                   <div className="row mb-2 ">
@@ -2255,3 +2181,399 @@ export const AddProduct = () => {
     </>
   );
 };
+
+
+export const AddKpisSection = (props:any) => {
+
+  const {el,
+    varientIndex,
+    state,
+    productVersions,
+    productTeamCategoryList,
+    variantKPIs,
+    setVariantKPIs,
+    deleteKPIs,
+    HandleKpiSelector,
+    resetSelectError,
+    checkSelectValidation,
+    handleSelectKPI,
+    productKPIOptions,
+    handleChildren,
+    renderKPIValueField,
+    deleteChildrenKPI,
+    variantKpiError,
+    addKpiChild,
+    addKPI,
+    isKpiStateEmpty, 
+    HandleClearVariantLists,
+    isEdit,
+    HandleOnBlurKpis,
+    resetSelectKpisError } = props
+    
+  const [varientsList, setVarientList] = useState<any[]>([]);
+  const [flavorsList, setFlavorsList] = useState<any[]>([]);
+  const [s,setS] = useState(el)
+
+  useEffect(()=>{
+    clearProductVarientListDetials()
+  },[isEdit])
+
+  function clearProductVarientListDetials () {
+    setVarientList([]);
+    setFlavorsList([])
+  }
+
+
+  const getProductVarients = (categoryId:number, productCategoryId?:number, food_categoryId?:number)=>{
+    if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(el?.product_team_category))){
+      let varientList:any = [];
+
+      productVersions?.forEach((version:any)=>{
+        if (version?.food_category_id == state?.food_category_id && categoryId == version?.product_category_id && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  el?.product_team_category))){
+           const data = {
+            "label": version?.varient_name,
+            "value": version?.varient_id,
+           }
+           let flag = false;
+           varientList?.forEach((ele:any)=>{
+            if (ele?.value == version?.varient_id){
+              flag = true
+            }
+           })
+
+           if (flag == false){
+             varientList.push(data);
+           }
+        }
+      })
+      setVarientList(varientList)
+    }
+  }
+
+
+  const getProductFlavors = (varient:number)=>{
+   
+    if (productVersions.length && Number.isInteger(state.food_category_id) &&  Number.isInteger(varient) && +el?.product_team_category){
+      let flavorList:any = []
+      // let product_team_category_list = state?.product_team_category?.map((ele:any)=>ele?.value);
+      productVersions?.forEach((version:any)=>{
+        if (version?.food_category_id == state.food_category_id && version?.product_category_id == el?.product_team_category && version?.varient_id == varient){
+          const data = {
+            "label": version?.flavor_name,
+            "value": version?.flavor_id,
+           }
+          flavorList.push(data);
+
+        }
+      })
+      
+      setFlavorsList(flavorList)
+    }
+  }
+
+  const handleSelect = (value:number, name:string,varientIndex:number) =>{
+    HandleKpiSelector(value, name, varientIndex)
+    if (name == "product_team_category") {
+      getProductVarients(value);
+      setFlavorsList([]);
+    }
+    if (name == "product_varient") {
+      getProductFlavors(Number(value))
+    }
+  }
+
+
+  // const checkSelectValidationErrors = (name: string) => {
+  //   if (![name] || el[name] === '') {
+  //     setVariantKPIs((prevState) => ({
+  //       ...prevState,
+  //       [`${name}_error`]: `${name}.required`,
+  //     }));
+  //   }
+  // };
+
+
+  return (
+    <div className="sensory-container p-3 parent-container mb-3" key={varientIndex}>
+    <div className="row">
+    <div className="col-sm-6">
+  <div className="form-outline mb-4 formInput">
+    <label className="form-label" htmlFor="form2Example1">
+      Product Team Category
+      <b className="text-danger m-lg-1">*</b>
+    </label>
+    <Select
+      value={el?.product_team_category}
+      placeholder={'Select Product Team Category'}
+      name="product_team_category"
+      onChange={(e:any)=>{
+        handleSelect(e.target.value, e.target.name, varientIndex)   
+        // HandleKpiSelector(e.target.value, e.target.name, varientIndex)
+        deleteKPIs(varientIndex,undefined,"all")
+      }}
+      required={true}
+      disabled={state.loading}
+      options={productTeamCategoryList}
+      onFocus={() =>
+        resetSelectKpisError('product_team_category', varientIndex)
+      }
+      onBlur={() =>
+        HandleOnBlurKpis('product_team_category', varientIndex)
+      }
+      className={`single-form-select ${el.product_team_category_error?.length ? 'error' : ''
+        }`}
+       
+    />
+    <MessageAlertDiv
+      message={el.product_team_category_error}
+      type={'error'}
+    />
+  </div>
+</div>
+<div className="col-sm-6">
+  <div className="form-outline mb-4 formInput">
+    <label className="form-label" htmlFor="form2Example1">
+    Varient
+      <b className="text-danger m-lg-1">*</b>
+    </label>
+    <Select
+      value={el?.product_varient}
+      placeholder={'Select Product varient'}
+      name="product_varient"
+      onChange={(e:any)=> {
+        handleSelect(e.target.value, e.target.name, varientIndex)   
+        // HandleKpiSelector(e.target.value, e.target.name, varientIndex)
+        deleteKPIs(varientIndex,undefined,"all")
+      }}
+      required={true}
+      disabled={state.loading}
+      options={varientsList}
+      onFocus={() =>
+        resetSelectKpisError('product_varient', varientIndex)
+      }
+      onBlur={() =>
+        HandleOnBlurKpis('product_varient', varientIndex)
+      }
+      className={`single-form-select ${el.product_varient_error?.length ? 'error' : ''
+        }`}
+    />
+    <MessageAlertDiv
+      message={el.product_varient_error}
+      type={'error'}
+    />
+  </div>
+</div>
+<div className="col-sm-6">
+  <div className="form-outline mb-4 formInput">
+    <label className="form-label" htmlFor="form2Example1">
+    Flavors
+      <b className="text-danger m-lg-1">*</b>
+    </label>
+    <Select
+      // value={state.product_flavors}
+      value={el.product_flavors}
+      placeholder={'Select Product Flavors'}
+      // name="product_flavors"
+      name={'product_flavors'}
+      onChange={(e:any)=>{
+        handleSelect(e.target.value, e.target.name, varientIndex);
+        deleteKPIs(varientIndex,undefined,"all");
+      }}
+      required={true}
+      disabled={state.loading}
+      options={flavorsList}
+      onFocus={() =>
+        resetSelectKpisError('product_flavors', varientIndex)
+      }
+      onBlur={() =>
+        HandleOnBlurKpis('product_flavors', varientIndex)
+      }
+      className={`single-form-select ${el.product_flavors_error?.length ? 'error' : ''
+        }`}
+    />
+    <MessageAlertDiv
+      message={el.product_flavors_error}
+      type={'error'}
+    />
+    </div>
+    </div>
+
+
+      <div className="col-md-12">
+        <div className="form-outline formInput">
+          <label className="form-label" htmlFor="form2Example1">
+            Product KPIs
+          </label>
+
+         {el.variantKpiState.map((val:any, index:number) => {
+            return (
+              <div className="row mb-2 sub-container">
+                <div className="col-md-3">
+                  <Select
+                    value={val.variantKpiLevel}
+                    placeholder={'Select KPI'}
+                    name="kpi_level"
+                    onChange={(e) =>
+                      handleSelectKPI(e, index, varientIndex)
+                    }
+                    required={true}
+                    disabled={state.loading}
+                    options={[
+                      {
+                        label: 'Primary',
+                        value: 0,
+                      },
+                      {
+                        label: 'Secondary',
+                        value: 1,
+                      },
+                      {
+                        label: 'Tertiary',
+                        value: 2,
+                      },
+                    ].filter((obj) => {
+                      const selectedOne = variantKPIs[varientIndex].variantKpiState.find(
+                        (kpi:any) => kpi.variantKpiLevel === obj.value && kpi !== val
+                      );
+                      return !selectedOne || selectedOne === val;
+                    })}
+                    // onBlur={handleErrorKpis}
+                    // onFocus={handleErrorKpis}
+                    className={`single-form-select ${val.kpiLevelError ? 'error' : ''
+                      }`}
+                  />                                 
+                  {val.kpiLevelError && (
+                    <MessageAlertDiv
+                      message={val.kpiLevelError}
+                      type={'error'}
+                    />
+                  )}
+                </div>
+
+                <div className="col-md-9">
+                  <div
+                    className={`${val.variantKpiListingId.length ? 'kpibox-outer' : ''
+                      }`}
+                  >
+                    {val.variantKpiListingId &&
+                      val.variantKpiListingId.map((el:any, childIndex:number) => {
+                        const prevOptions = val.variantKpiListingId.slice(
+                          0,
+                          childIndex
+                        );
+                        const nextOptions = val.variantKpiListingId.slice(
+                          childIndex + 1
+                        );
+                        const options = productKPIOptions.filter(
+                          (option:any) => {
+                            const notSelectedInPrev =
+                              !prevOptions.some(
+                                (prevOption:any) =>
+                                  prevOption.variantKpiListingId ===
+                                  option.value
+                              );
+                            const notSelectedInNext =
+                              !nextOptions.some(
+                                (nextOption:any) =>
+                                  nextOption.variantKpiListingId ===
+                                  option.value
+                              );
+                            return (
+                              notSelectedInPrev && notSelectedInNext
+                            );
+                          }
+                        );
+                        return (
+                          <div className="row kpibox">
+                            <div className="col-md-5">
+                              <Select
+                                value={el.variantKpiListingId}
+                                placeholder={'Select KPI'}
+                                name="kpiListingId"
+                                onChange={(e) =>
+                                  handleChildren(
+                                    e, varientIndex, index, childIndex
+                                  )
+                                }
+                                required={true}
+                                disabled={state.loading}
+                                options={options}
+                                // onBlur={handleLisitng}
+                                className={`single-form-select ${el.error ? 'error' : ''
+                                  }`}
+                              />
+                              {el.error && (
+                                <MessageAlertDiv
+                                  message={el.error}
+                                  type={'error'}
+                                />
+                              )}
+                            </div>
+                            {renderKPIValueField(
+                              el.variantKpiListingId,
+                              index,
+                              childIndex,
+                              varientIndex
+                            )}
+                            <div className="col-md-2">
+                              <i
+                                className="fa fa-trash mt-3 hand"
+                                onClick={() =>
+                                  deleteChildrenKPI(
+                                    varientIndex,
+                                    index,
+                                    childIndex
+                                  )
+                                }
+                                aria-hidden="true"
+                              ></i>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+
+                  <div className="row">
+                    <div className="col-md-12 mt-auto d-flex">
+                      <button
+                        className="btn btn-primary small-btn me-3 btn-outline"
+                        onClick={() => addKpiChild(varientIndex,index)}
+                        type="button"
+                      >
+                        <i className="fa-solid fa-plus"></i> Add kpi
+                      </button>
+                      <i
+                        className="fa fa-trash mt-3 hand"
+                        onClick={() => deleteKPIs(varientIndex,index)}
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })} 
+        </div>
+        {variantKpiError && (
+          <MessageAlertDiv message={variantKpiError} type={'error'} />
+        )}
+
+        <div className="row mb-2 ">
+          <div className="col-sm-12">
+            <button
+              className="btn btn-primary small-btn btn-outline"
+              onClick={()=>addKPI(varientIndex)}
+              type="button"
+              disabled={el.variantKpiState && el.variantKpiState.length === 3 ||
+                isKpiStateEmpty(el.variantKpiState)}
+            >
+              <i className="fa-solid fa-plus"></i> Add
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  )
+}
