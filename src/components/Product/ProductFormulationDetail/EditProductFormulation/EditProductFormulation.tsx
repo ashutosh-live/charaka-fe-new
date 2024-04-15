@@ -1,6 +1,7 @@
 import { ProductFormulationStateInterface } from "../../../../Pages/Product";
 import { MessageAlertDiv } from "../../../../helper"
 import { ProductKPIs } from "../../../../slices/productKpis";
+import TinyMCEEditor from "../../../Editor";
 import Select, { ReactSelectInterface } from "../../../Select";
 import { EditProductFormulationTable } from "./EditProductFormulationTable";
 const  trialCompleteStatus = "trial_complete";
@@ -21,12 +22,13 @@ interface EditProductFormulationProps {
     resetSelectError: (name: string) => void;
     handleSelectProp: (e: ReactSelectInterface) => void;
     productKPIList: ProductKPIs[];
+    handleEditorTextProp ?:any;
 }
 
 export const EditProductFormulation = (props : EditProductFormulationProps) => {
     const {
         state,
-        kpiDataProp,
+        kpiDataProp, 
         prepardListOption,
         handleFocus,
         resetSelectError,
@@ -39,7 +41,8 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
         KPIListOptions,
         handledeleteProductFormulationKPI,
         handleBlur,
-        productKPIList
+        productKPIList,
+        handleEditorTextProp
     } = props;
     return (
         <div className="additivesList">
@@ -185,7 +188,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         Objective
                         <b className="text-danger m-lg-1">*</b>
                     </label>
-                    <textarea
+                    {/* <textarea
                         rows={7}
                         disabled={state.loading || [trialCompleteStatus].includes(kpiDataProp.workFlowStatus)}
                         name={'objective'}
@@ -195,6 +198,25 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         onFocus={() => resetSelectError('objective')}
                         className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
                             }`}
+                    /> */}
+                    <TinyMCEEditor
+                        value={kpiDataProp.objective}
+                        init={{
+                            height: 250,
+                            menubar: false,
+                            branding: false,
+                            setup: (editor: any) => {
+                                editor.on('focus', function (e: any) {
+                                    const element = editor.getContainer();
+                                    if (element) {
+                                        element.style.borderColor = '#eee';
+                                    }
+                                });
+                                
+                            },
+                        }}
+                        className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''}`}
+                        onEditorChange={(e:any)=>handleEditorTextProp(e,'objective')}
                     />
                     <MessageAlertDiv
                         message={kpiDataProp.objectiveError}
@@ -206,7 +228,7 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         Inference
                         <b className="text-danger m-lg-1">*</b>
                     </label>
-                    <textarea
+                    {/* <textarea
                         rows={7}
                         disabled={state.loading || [ trialCompleteStatus].includes(kpiDataProp.workFlowStatus)}
                         name={'inference'}
@@ -216,6 +238,25 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         onChange={handleSelectProp}
                         className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
                             }`}
+                    /> */}
+                    <TinyMCEEditor
+                        value={kpiDataProp.inference}
+                        init={{
+                            height: 250,
+                            menubar: false,
+                            branding: false,
+                            setup: (editor: any) => {
+                                editor.on('focus', function (e: any) {
+                                    const element = editor.getContainer();
+                                    if (element) {
+                                        element.style.borderColor = '#eee';
+                                    }
+                                });
+                                
+                            },
+                        }}
+                        className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''}`}
+                        onEditorChange={(e:any)=>handleEditorTextProp(e,'inference')}
                     />
                     <MessageAlertDiv
                         message={kpiDataProp.inferenceError}

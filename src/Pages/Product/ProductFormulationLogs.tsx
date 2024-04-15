@@ -760,6 +760,10 @@ export const ProductFormulationLogs = () => {
     const { name, value } = e.target;
     setkpiDataProp({ ...kpiDataProp, [name]: value });
   };
+  const handleEditorTextProp = (e: ReactSelectInterface , name:string) => {
+    const value = e;
+    setkpiDataProp({ ...kpiDataProp, [name]: value });
+  };
   const resetSelectError = (name: string) => {
     setkpiDataProp((prevState: any) => ({ ...prevState, [`${name}Error`]: `` }));
   };
@@ -1677,6 +1681,7 @@ export const ProductFormulationLogs = () => {
       handledeleteProductFormulationKPI={handledeleteProductFormulationKPI}
       handleBlur={handleBlur}
       productKPIList={productKPIList}
+      handleEditorTextProp={handleEditorTextProp}
     />;
     } else if (activeProductFormulationsTabMenu === 'add-logs') {
       return <ProductFormulationLogTab
