@@ -1,6 +1,6 @@
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
-import { AddDualTrianglTest, PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter } from '../slices';
+import { AddDualTrianglTest, PlantPreparationQueryInterface, SearchReplacementPayloadInterface, getProductFormulationFilter, AdditiveQueryInterface } from '../slices';
 
 
 const generateQueryParams = (params: getProductFormulationFilter) => {
@@ -359,7 +359,12 @@ export const searchPlantPreparationByKeyword = async (
     .then(ReturnData)
     .catch(ReturnError);
 };
-
+export const searchAdditveByKeyword = async ( data: AdditiveQueryInterface) => {
+  return API.post(`additives/get-additive-list`,data)
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const GetProductFormulationActivityLogs = async (
   productId: number,
   formulationId:number

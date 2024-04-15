@@ -123,6 +123,42 @@ export interface SearchedPlantPreparationInterface {
   plantPhysicochemicalProperties: PlantPhysicochemicalPropertyInterface | null;
 }
 
+export interface SearchedAdditiveInterface {
+  id: number;
+  data: SearchedSingleAdditiveInterface;
+}
+export interface SearchedSingleAdditiveInterface {
+  additiveName: additiveLabel;
+  enumber:  additiveLabel;
+  function: additiveLabelAndValue;
+  currentStatus: additiveLabel;
+  plantReplacement: additiveLabelAndValue;
+  assignedTo: additiveUser;
+  lastUpdatedBy: additiveUser;
+  dueDate: additiveDate;
+  currentComment: additiveLabel;
+  isUltraprocessed: additiveIsUltraprocessed;
+  isAnimalBased: additiveIsUltraprocessed;
+}
+export interface additiveLabel {
+  label: string;
+}
+export interface additiveLabelAndValue {
+  value: number;
+  label: string;
+}
+export interface additiveUser {
+  label: string;
+  date: number;
+  avatar: number;
+}
+export interface additiveDate {
+  date: string;
+}
+export interface additiveIsUltraprocessed {
+  value: number;
+  label: string;
+}
 export interface Plant {
   id: number;
   name: string;
@@ -486,6 +522,10 @@ export interface SearchReplacementPayloadInterface {
 export interface PlantPreparationQueryInterface {
   keyword?: string,
 }
+export interface AdditiveQueryInterface {
+  searchColumnList: [],
+  searchString: string
+}
 
 interface SearchReplacementPayloadAction {
   rows: PlantReplacementInterface[];
@@ -495,6 +535,11 @@ interface SearchReplacementPayloadAction {
 interface SearchedPlantPreparationsPayloadAction {
   rows: SearchedPlantPreparationInterface[];
   count: number;
+}
+interface SearchedAdditivePayloadAction {
+  page: number,
+  rowList: SearchedAdditiveInterface[];
+  totalResultCount: number;
 }
 export interface ProductFormulationAcitvityLog {
   id: number,
@@ -627,6 +672,7 @@ interface searchReplacementStateInterface {
   },
   comparedFormulationList: any,
   searchedPlantPreparationData: SearchedPlantPreparationsPayloadAction;
+  searchedAdditiveData: SearchedAdditivePayloadAction;
   productFormulationActivityLogs: ProductFormulationAcitvityLog[]
   dualTriangleTest: AddFormulationLogDualTriangleTest[],
   formulationTestData: IformulationTestData,
@@ -682,6 +728,11 @@ const initialState: searchReplacementStateInterface = {
     rows: [],
     count: 0,
   },
+  searchedAdditiveData: {
+    page:0,
+    rowList: [],
+    totalResultCount: 0,
+  },  
   productFormulationActivityLogs: [],
   dualTriangleTest: [],
   formulationTestData: null,
@@ -829,6 +880,16 @@ export const searchReplacementSlice = createSlice({
         rows: action.payload.rows || [],
       };
     },
+    setSearchedAdditiveData: (
+      state,
+      action: PayloadAction<Partial<SearchedAdditivePayloadAction>>
+    ) => {
+      state.searchedAdditiveData = {
+        page: action.payload.page || 0,
+        totalResultCount: action.payload.totalResultCount || 0,
+        rowList: action.payload.rowList || [],
+      };
+    },    
     setProductFormulationActivityLogsData: (state, action: PayloadAction<ProductFormulationAcitvityLog[]>) => {
       state.productFormulationActivityLogs = action.payload
     },
@@ -937,6 +998,7 @@ export const {
   setProductAdditivePicklist,
   setProductAdditive,
   setSearchedPlantPreparationData,
+  setSearchedAdditiveData,
   setProductFormulationActivityLogsData,
   setComparedFormulationList,
   setDualTriangleFromulationTest,
@@ -1462,6 +1524,22 @@ export const getSearchedPlantPreparationData =
         callback && callback(response);
       }
     };
+export const getSearchedAdditiveData =
+    (queryParams: PlantPreparationQueryInterface, callback?: Function) =>
+      async (dispatch: AppDispatch) => {
+        const data ={
+          searchColumnList:["additiveName","enumber"],
+          searchString:queryParams.keyword
+        }
+        const response: any =
+          await SearchReplacementService.searchAdditveByKeyword( data);
+        if (!response.status) {
+          dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+        } else {
+          dispatch(setSearchedAdditiveData(response.data));
+          callback && callback(response);
+        }
+      };    
 
 export const GetProductFormulationActivityLogs =
   (productId: number, productFormulationId: number) =>
