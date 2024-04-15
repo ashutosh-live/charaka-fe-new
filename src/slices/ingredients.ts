@@ -52,7 +52,12 @@ export interface LinkIngredientInterface {
   productAdditiveId?:number;
   functionality_id?: number;
 }
-
+export interface LinkAdditiveIngredientInterface {
+  productId: number;
+  additive_name: string;
+  additive_id?:number;
+  productAdditiveId?:number;
+}
 interface IngredientState {
   ingredients: IngredientInterface[];
 }
@@ -220,6 +225,21 @@ export const updateIngredients =
       return true;
     }
   };
+  export const linkProductIngredientWithAdditive =
+  (updateIngredientsData: LinkAdditiveIngredientInterface) =>
+  async (dispatch: AppDispatch) => {
+    const response = await IngredientService.linkProductIngredientWithAdditve(
+      updateIngredientsData
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+       dispatch(
+          pushAlertMessage({ message: 'ingredient.update', type: 'success' })
+        );            
+      return true;
+    }
+  };  
 export const deleteIngredients =
   (productId: number, ingredientId: number) =>
   async (dispatch: AppDispatch) => {
