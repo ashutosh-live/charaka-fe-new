@@ -2,7 +2,7 @@ import _ from 'lodash';
 import * as Images from '../assets/images';
 import { Tooltip } from '@mui/material';
 import { functionalityRangeParams } from './Common';
-import { PlantFunctionalityInterface, PlantImage, SearchedPlantPreparationInterface } from '../slices';
+import { PlantFunctionalityInterface, PlantImage, SearchedPlantPreparationInterface,SearchedAdditiveInterface,SearchedSingleAdditiveInterface } from '../slices';
 
 export interface PlantPreparationRecordInterface {
     plant_extraction_id: number;
@@ -26,6 +26,13 @@ export interface PlantPreparationRecordInterface {
     titrable_acidity: string;
     chelating_activity: string;
     plant_functionalities: PlantFunctionalityInterface[];
+}
+
+export interface AdditiveRecordInterface {
+    additive_id: number;
+    additive_name: string;
+    enumber: string;
+    additive_functionality: string;
 }
 
 interface CommonViewInterface {
@@ -348,4 +355,41 @@ export function GetFilteredPlantPreparations(
             data.push(recordData);
         })
     return data;
+}
+
+export function GetFilteredAdditives(
+    records: SearchedAdditiveInterface[],
+    filters: any
+) {
+    const {
+        search,
+    } = filters;
+    let tempData: AdditiveRecordInterface[] = [];
+    records &&
+        _.map(records, (record: SearchedAdditiveInterface) => {
+            let
+                push = true,
+                additive_id: number = record.id,
+                additive_name: string = '',
+                enumber: string = '',
+                additive_functionality: string = '';
+
+            const { id, data } = record;
+            if ((id)) {
+                additive_id = id;
+                additive_name = (data && data.additiveName.label) ?? '';
+                enumber = (data && data.enumber.label) ?? '';
+                additive_functionality = (data && data.function.label) ?? '';
+            }
+
+            const recordData: AdditiveRecordInterface = {
+                additive_id,
+                additive_name,
+                enumber,
+                additive_functionality,
+            };
+            tempData.push(recordData);
+        })
+
+        return tempData;
 }

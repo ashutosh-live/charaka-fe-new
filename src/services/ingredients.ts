@@ -1,4 +1,4 @@
-import { EditIngredientInterface ,LinkIngredientInterface} from '../slices';
+import { EditIngredientInterface ,LinkIngredientInterface,LinkAdditiveIngredientInterface} from '../slices';
 import { API } from './api';
 import { ReturnData, ReturnError } from './index';
 
@@ -41,6 +41,19 @@ export const linkProductIngredient = (
     .catch(ReturnError);
 };
 
+export const linkProductIngredientWithAdditve = (
+  updatedIngredientsData: LinkAdditiveIngredientInterface
+) => {
+  const { productId, additive_name, additive_id , productAdditiveId} = updatedIngredientsData;
+  return API.put(`/products/${productId}/link-product-ingredient-Additive/${productAdditiveId}`, {
+    additive_name,
+    additive_id,
+    productAdditiveId
+  })
+    .then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError);
+};
 export const deleteIngredient = (productId: number, ingredientId: number) => {
   return API.delete(
     `products/${productId}/delete-product-additive/${ingredientId}`

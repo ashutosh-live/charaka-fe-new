@@ -336,6 +336,9 @@ export const IngredientList = (props: IngredientListProps) => {
                   <th scope="col" className="mw-120px">
                     Actions
                   </th>
+                  <th scope="col" className="mw-120px">
+                    Link
+                  </th>                  
                 </tr>
               </thead>
               <tbody>
@@ -474,7 +477,9 @@ const RenderIngredient = (props: IngredientProps) => {
   const handleSupClick = (user_product_additive_id: number, additive_name: string) => {
     navigate(`/searchPlantPreparation/${productId}`, { state: { user_product_additive_id, additive_name, plant_extraction_id } })
   };
-
+  const handleAdditiveLink = (user_product_additive_id: number, additive_name: string) => {
+    navigate(`/SearchAdditive/${productId}`, { state: { user_product_additive_id, additive_name } })
+  };
   const plantPreparationRemove = async (user_product_additive_id: number, additive_name: string) => {
     await dispatch(startAnimation());
     await dispatch(
@@ -588,6 +593,15 @@ const RenderIngredient = (props: IngredientProps) => {
           </Tooltip>
         </td>
       )}
+      <td>
+      {!isExistInDB && !plant_extraction_id && is_plant_linked === null ? (
+      <div onClick={() => { handleSupClick(id, additive_name) }} className="sup-hover"><u> Plant</u> </div>
+      ):" "}
+         
+         {!isExistInDB && !plant_extraction_id && is_plant_linked === null ? (
+      <div onClick={() => { handleAdditiveLink(id, additive_name) }} className="sup-hover"><u> Additive</u> </div>
+      ):" "}
+        </td>
     </tr>
   );
 };

@@ -61,7 +61,9 @@ export interface ReplacementRecordInterface {
   food_category_names: string[];
   ingredientsList?:boolean
 }
-
+export interface AdditiveRecordInterface {
+  additiveName: string
+}
 export interface SelectedReplacementDetailInterface {
   functionalities: PlantFunctionalityInterface | null;
   plant: PlantDetailInterface | null;

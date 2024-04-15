@@ -22,6 +22,7 @@ import {
   ReplacementDetail,
   Plants,
   SearchPlantPreparation,
+  SearchAdditive,
 } from './Pages/Plant';
 import { ChangePassword, EditProfile } from './Pages/User';
 import { Additives } from './Pages/Additives';
@@ -78,6 +79,10 @@ const App = () => (
         path="/searchPlantPreparation/:product_id"
         element={<SearchPlantPreparation/>}
       />
+       <Route
+        path="/SearchAdditive/:product_id"
+        element={<SearchAdditive/>}
+      />      
          <Route
         path="/notifications"
         element={<Notification/>}
