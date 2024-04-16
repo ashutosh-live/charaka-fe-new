@@ -744,6 +744,7 @@ export const ProductFormulationLogs = () => {
     inference: '',
     approvedByUserId: 0,
     formulationResult: 0,
+    isControlFormulation:0,
     preparedByUserIdError: '',
     conductedByUserIdError: '',
     preparationStepsError: '',
@@ -854,6 +855,7 @@ export const ProductFormulationLogs = () => {
         formulation_result,
         prepration_steps,
         prepared_by_user_id,
+        is_control_formulation,
         objective,
         inference,
         workflow_status
@@ -868,6 +870,7 @@ export const ProductFormulationLogs = () => {
         inference: inference,
         workFlowStatus: workflow_status,
         preparedByUserId: prepared_by_user_id,
+        isControlFormulation: is_control_formulation,
         kpis:
           kpis &&
           kpis.map((val: any) => {
@@ -1386,6 +1389,7 @@ export const ProductFormulationLogs = () => {
         preparationSteps,
         objective,
         inference,
+        isControlFormulation,
         preparedByUserId,
         kpis,
       } = kpiDataProp;
@@ -1399,6 +1403,7 @@ export const ProductFormulationLogs = () => {
         preparationSteps,
         objective,
         inference,
+        isControlFormulation,
         formulationData,
         preparedByUserId,
         formulationName: grp.formulation_name,
