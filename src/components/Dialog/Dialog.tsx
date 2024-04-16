@@ -6,16 +6,23 @@ import { clearActiveChatRoom } from '../../slices/chat';
 
 const Dialog = (props: any) => {
   const dispatch = useAppDispatch();
+  const { className, component, isSetOpenAddModal, isOpenAddModal, ...otherProps } = props;
 
   const close = () => {
+    console.log("close");
+    
     if (props.title == 'Chat') {
       dispatch(clearActiveChatRoom());
       // dispatch(closeSocketConnection());
     }
     dispatch(closeDialog());
+    if (isSetOpenAddModal && (isOpenAddModal == false || isOpenAddModal == true)) {
+      isSetOpenAddModal(!isOpenAddModal)
+    }
   };
 
-  const { className, component, ...otherProps } = props;
+  console.log("::::modal hai");
+  
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
