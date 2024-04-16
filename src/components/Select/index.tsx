@@ -120,10 +120,10 @@ export const MultipleSelect = (props: MultiSelectProps) => {
         isMulti={true}
       value={
           selected &&
-          selected.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
+          selected.map((option) => ({ label: option?.label ? option?.label : option, value: option?.value ? option?.value : option, ...(option?.id ? {id: option?.id}: null) }))
         }
         options={
-          options && options.map((option) => ({ label: option.label ? option.label : option, value: option.value ? option.value : option, ...(option.id ? {id: option.id}: null) }))
+          options && options.map((option) => ({ label: option?.label ? option?.label : option, value: option?.value ? option?.value : option, ...(option?.id ? {id: option?.id}: null) }))
         }
         isClearable={false}
         onChange={onChangeFunction}

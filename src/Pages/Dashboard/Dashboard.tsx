@@ -41,6 +41,9 @@ export const Dashboard = () => {
         trendingReplacement
     } = useAppSelector((state) => state.dashboard);
 
+
+    const productsData = products?.length ? products?.filter((product:any)=> !product?.shared_with) : products;
+
     // const [isCharakAdmin, setIsCarakAdmin] = useState(false);
     const userDetails = useAppSelector((state) => state.auth.userDetails);
     useEffect(() => {
@@ -70,7 +73,7 @@ export const Dashboard = () => {
         <>
             {/* ------------ My Products ------------*/}
             <SwiperContainer url={'/products'}
-                             show={products && products.length > 0}
+                             show={productsData && productsData.length > 0}
                              title={"My Products"}>
                                 {!isCharakAdmin && <div className="form-outline mb-4 formInput d-flex align-items-center" style={{columnGap: '15px'}}>
                         <label className="form-label m-0 w-auto" htmlFor="form2Example1">
@@ -78,7 +81,7 @@ export const Dashboard = () => {
                         </label>
                                 <Switch onChange={handleSwitchChange} checked={hideTest} />
                                 </div>}
-                <ProductSwiper products={products}
+                <ProductSwiper products={productsData}
                                productCategories={productCategories}
                                showDelete={false}/>
             </SwiperContainer>

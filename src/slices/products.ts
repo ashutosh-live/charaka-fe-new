@@ -51,6 +51,14 @@ export interface ProductInterface {
   product_users?: UserDetailsInterface;
   is_test:number;
   product_versions?:any;
+  shared_with?:any;
+  shared_product_users?:any;
+  userProducts ?:any;
+  user_product_id?:any;
+  created_by ?: any;
+  updated_at ?: any;
+  updated_by ?: any;
+  
 }
 
 export interface SharedProductInterface {
