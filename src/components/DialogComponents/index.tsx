@@ -14,6 +14,7 @@ import AddBaseProductFormulation from './AddBaseProductFormulation';
 import IngredientsConfirmation from './IngrediantsConfirmation';
 import AddDualTriangleTrialFormulationLogModel from './AddDualTriangleTrialFormulationLogModel';
 import { EditFormulationEditorModal } from '../../Pages/Product/bulkUpdateFormulations';
+import AddProductFormulation from './AddProductFormulation';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -71,7 +72,7 @@ export const EDIT_REPLACEMENT_GROUP = {
 
 export const ADD_PRODUCT_FORMULATION = {
   title: 'Add Product Formulation',
-  component: '',
+  component: AddProductFormulation,
   className: 'addReplacementGroup-container',
 };
 export const ADD_BASE_PRODUCT_FORMULATION = {
@@ -89,7 +90,6 @@ export const EDIT_FORMULATION_DETAILS = {
   component: EditFormulationEditorModal,
   className: 'addReplacementGroup-container'
 }
-
 
 export const ADD_PRODUCT_SENSORY_TRIAL = {
   title: 'Add product sensory trial',

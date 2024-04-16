@@ -34,6 +34,7 @@ import Select, { MultipleSelect, ProductReactMultiSelectInterface, ReactMultiSel
 import { addNotification } from '../../slices/notifications';
 import { FormulationInterface } from '../DialogComponents/AddFormulationStatus';
 import AddProductFormulation, { TotalWeight } from '../DialogComponents/AddProductFormulation';
+import Dialog from '../Dialog/Dialog';
 
 
 interface ReplacementGroupsProps {
@@ -106,6 +107,9 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
 
   const [baseProductFormulationIds, setBaseProductFormulationIds] =
     useState<any>({});
+
+    const [isEditing,setEditing] = useState<boolean>(false)
+    const [isOpenAddModal, isSetOpenAddModal] = useState<boolean>(false);
 
   const [kpiDataProp, setkpiDataProp] = useState<any>({
     preparedByUserId: 0,
@@ -697,7 +701,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   const handleAddFormulationClick = () => {
     const formulationsData = filterProductFormulationList?.filter((formulation:any)=> state?.productFormuationGroupIds?.includes(formulation?.formulationId))
     dispatch(SetSelectedProductFormulationIds(formulationsData)) 
-    setIsAddFormulationOpen(!isAddFormulationOpen);
+    // setIsAddFormulationOpen(!isAddFormulationOpen);
+    isSetOpenAddModal(!isOpenAddModal);
     handleFormulationClear()
   };
   const handleCreateFormulation = async (formulationData: any) => {
@@ -713,6 +718,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
           ));
           handleFormulationClear()
           setIsAddFormulationOpen(false)
+          isSetOpenAddModal(false)
         }
       })
     )
@@ -738,94 +744,100 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
       <div className="addTables">
         <div className='form-outer'>
           <button className='filter-icon' onClick={() => { setActiveFilter(!activeFilter) }}><i className="fa-solid fa-filter"></i>  Filter</button>
-          <div className='wk-button'>
+          <div className=''>
+            <div className='wk-button'>
 
-          <div className="compare-formulation">
-              {
-                state.productFormuationGroupIds?.length > 1 && state.productFormuationGroupIds?.length < 6 ?
-                  <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleBulkUpdate}
-                  >Update Bulk Formulations
-                  </button>
-                  :
-                  <button className={`btn p-0 inactive comparebutton`} type='button'
-                    disabled={state.productFormuationGroupIds?.length == 1}>Update Bulk Formulations
-                  </button>
-              }
-            </div> 
             <div className="compare-formulation">
-              {
-                state.productFormuationGroupIds?.length > 1 ?
-                  <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCompare}
-                  >compare formulations
-                  </button>
-                  :
-                  <button className={`btn p-0 inactive comparebutton`} type='button'
-                    disabled={state.productFormuationGroupIds?.length == 1}>compare formulations
-                  </button>
-              }
-            </div>
-            <button
-              className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
-              onClick={handleBaseProductFormulation}
+                {
+                  state.productFormuationGroupIds?.length > 1 && state.productFormuationGroupIds?.length < 6 ?
+                    <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleBulkUpdate}
+                    >Update Bulk Formulations
+                    </button>
+                    :
+                    <button className={`btn p-0 inactive comparebutton`} type='button'
+                      disabled={state.productFormuationGroupIds?.length == 1}>Update Bulk Formulations
+                    </button>
+                }
+              </div> 
+              <div className="compare-formulation">
+                {
+                  state.productFormuationGroupIds?.length > 1 ?
+                    <button className={`btn p-0 ${comparisonFormulation ? 'active' : 'inactive'}`} type='button' onClick={handleCompare}
+                    >compare formulations
+                    </button>
+                    :
+                    <button className={`btn p-0 inactive comparebutton`} type='button'
+                      disabled={state.productFormuationGroupIds?.length == 1}>compare formulations
+                    </button>
+                }
+              </div>
+
+              <button
+                className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
+                disabled={!state.productFormuationGroupIds?.length}
+                onClick={handleDuplicateGroup}
+              >
+                {state.productFormuationGroupIds?.length ? (
+                  <img
+                    className="me-2"
+                    src={Images.PlusGreenSvg}
+                    alt={Images.PlusGreenSvg}
+                    aria-hidden={true}
+                  />
+                ) : (
+                  <img
+                    className="me-2"
+                    width={'13px'}
+                    src={Images.PlusGrayGreen}
+                    alt={Images.PlusGrayGreen}
+                    aria-hidden={true}
+                  />
+                )}
+                Add Duplicate Formulation
+              </button>
+              {/* <Link
+              className="addADDItive cursor-pointer"
+              to={''}
+              onClick={handleAdd}
             >
               <img
                 className="me-2"
                 src={Images.PlusGreenSvg}
                 alt={Images.PlusGreenSvg}
                 aria-hidden={true}
-                onClick={handleBaseProductFormulation}
+                onClick={handleAdd}
               />
-              Base Formulation
-            </button>
+              Add Formulation
+            </Link> */}
+
+
+
+            </div>
+            <div className='wk-button bulk-button-down'>
             <button
-              className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
-              disabled={!state.productFormuationGroupIds?.length}
-              onClick={handleDuplicateGroup}
-            >
-              {state.productFormuationGroupIds?.length ? (
+                className={`custom-group-btn p-0 bg-none addADDItive ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
+                onClick={handleBaseProductFormulation}
+              >
                 <img
                   className="me-2"
                   src={Images.PlusGreenSvg}
                   alt={Images.PlusGreenSvg}
                   aria-hidden={true}
+                  onClick={handleBaseProductFormulation}
                 />
-              ) : (
+                Base Formulation
+              </button>
+              <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
+
                 <img
                   className="me-2"
-                  width={'13px'}
-                  src={Images.PlusGrayGreen}
-                  alt={Images.PlusGrayGreen}
+                  src={Images.PlusGreenSvg}
+                  alt={Images.PlusGreenSvg}
                   aria-hidden={true}
-                />
-              )}
-              Add Duplicate Formulation
-            </button>
-            {/* <Link
-            className="addADDItive cursor-pointer"
-            to={''}
-            onClick={handleAdd}
-          >
-            <img
-              className="me-2"
-              src={Images.PlusGreenSvg}
-              alt={Images.PlusGreenSvg}
-              aria-hidden={true}
-              onClick={handleAdd}
-            />
-            Add Formulation
-          </Link> */}
-
-
-            <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
-
-              <img
-                className="me-2"
-                src={Images.PlusGreenSvg}
-                alt={Images.PlusGreenSvg}
-                aria-hidden={true}
-                onClick={handleAddFormulationClick}
-              /> Add Formulation
-            </button>
+                  onClick={handleAddFormulationClick}
+                /> Add Formulation
+              </button>
+            </div>
 
           </div>
           <div className={`date-picker-tags filterDropdown ${activeFilter ? 'active' : ''}`} >
@@ -945,42 +957,52 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
           </div>
 
         </div>
-        <AddProductFormulation
-          isAddFormulationOpen={isAddFormulationOpen}
-          setIsAddFormulationOpen={setIsAddFormulationOpen}
-          filteredData={filteredData}
-          productId={productId}
-          productAdditivePicklist={productAdditivePicklist}
-          productAdditve={filterAdditives}
-          replacementGroupList={replacementGroupList}
-          productTeamMemberList={productTeamMemberList}
-          productKPIList={productKPIList}
-          filterBaseFormultion={filterBaseFormultion}
-          filterPlantBasedIngredients={filterPlantBasedIngredients}
-          setEditFormulation={setEditFormulation}
-          setGroupIdsData={setGroupIdsData}
-          groupIdsData={groupIdsData}
-          setAdditiveIds={setAdditiveIds}
-          userProductadditiveIds={userProductadditiveIds}
-          setFormulationAdditiveIds={setFormulationAdditiveIds}
-          additiveProductIds={additiveProductIds}
-          setBaseProductFormulationIds={setBaseProductFormulationIds}
-          baseProductFormulationIds={baseProductFormulationIds}
-          additivePlantReplacementIds={additivePlantReplacementIds}
-          setAdditivePlantReplacementIds={setAdditivePlantReplacementIds}
-          kpiDataProp={kpiDataProp}
-          setkpiDataProp={setkpiDataProp}
-          handleCreateFormulation={handleCreateFormulation}
-          nextStep={nextStep}
-          setNextStep={setNextStep}
-          calculate={calculate}
-          setTotalWeights={setTotalWeights}
-          totalWeight={totalWeight}
-          setTotalWeight={setTotalWeight}
-          replacementGroupData={replacementGroupData}
-          setReplacementGroupData={setReplacementGroupData}
-          isEdit={false}
-        />
+        {
+          isOpenAddModal ? (
+            <Dialog className={'add_product_modalContent'}
+              component = {AddProductFormulation}
+              isSetOpenAddModal = {isSetOpenAddModal}
+              isOpenAddModal = {isOpenAddModal}
+              isAddFormulationOpen={isAddFormulationOpen}
+              setIsAddFormulationOpen={setIsAddFormulationOpen}
+              filteredData={filteredData}
+              productId={productId}
+              productAdditivePicklist={productAdditivePicklist}
+              productAdditve={filterAdditives}
+              replacementGroupList={replacementGroupList}
+              productTeamMemberList={productTeamMemberList}
+              productKPIList={productKPIList}
+              filterBaseFormultion={filterBaseFormultion}
+              filterPlantBasedIngredients={filterPlantBasedIngredients}
+              setEditFormulation={setEditFormulation}
+              setGroupIdsData={setGroupIdsData}
+              groupIdsData={groupIdsData}
+              setAdditiveIds={setAdditiveIds}
+              userProductadditiveIds={userProductadditiveIds}
+              setFormulationAdditiveIds={setFormulationAdditiveIds}
+              additiveProductIds={additiveProductIds}
+              setBaseProductFormulationIds={setBaseProductFormulationIds}
+              baseProductFormulationIds={baseProductFormulationIds}
+              additivePlantReplacementIds={additivePlantReplacementIds}
+              setAdditivePlantReplacementIds={setAdditivePlantReplacementIds}
+              kpiDataProp={kpiDataProp}
+              setkpiDataProp={setkpiDataProp}
+              handleCreateFormulation={handleCreateFormulation}
+              nextStep={nextStep}
+              setNextStep={setNextStep}
+              calculate={calculate}
+              setTotalWeights={setTotalWeights}
+              totalWeight={totalWeight}
+              setTotalWeight={setTotalWeight}
+              replacementGroupData={replacementGroupData}
+              setReplacementGroupData={setReplacementGroupData}
+              isEdit={false}
+            />
+          ) : (
+            null
+          )
+        }
+        
         {
           !isAddFormulationOpen ?
           <div className="table-responsive productFormulationRows">

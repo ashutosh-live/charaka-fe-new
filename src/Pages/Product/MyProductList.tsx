@@ -233,7 +233,7 @@ interface ProductItemsProps {
 const ProductItems = (props: ProductItemsProps) => {
     const dispatch = useAppDispatch();
     const { products, onDelete, productCategories, loading } = props;
-
+                  
     if (loading) {
         return (<Loader loading={loading} />)
     }
@@ -241,8 +241,16 @@ const ProductItems = (props: ProductItemsProps) => {
         <>
             {
                 products.length > 0 ? products.map((product: ProductInterface, index: number) => {
-                    let product_photos = product.product_photos;
-                    let imageObject = product_photos && (product_photos.find((image) => image.default_image) ?? product_photos[0]);
+                    let product_photos:any = null;
+                    let imageObject:any = null;
+                    if (product?.shared_with) { 
+                        product_photos = product?.userProducts?.product_photos;
+                        imageObject = product_photos && (product_photos.find((image:any) => image.default_image) ?? product_photos[0]);
+                        
+                    } else {
+                        product_photos = product.product_photos;
+                        imageObject = product_photos && (product_photos.find((image:any) => image.default_image) ?? product_photos[0]);
+                    }
                     return (
                         <div className="col-sm-6 col-md-3 products" key={index} onClick={() => {
                             // dispatch(setProductTabMenu('product-ingredients'));
@@ -251,18 +259,44 @@ const ProductItems = (props: ProductItemsProps) => {
                          
                          }}>
                             <div className="slider-inner-product slider-inner my-product-screen">
-                                <Link to={`/productDetail/${product.id}`}>
-                                    <S3ProductImage image={imageObject}
-                                        src={Images.DefaultProduct}
-                                        className="product-image" alt="" />
-                                </Link>
-                                <div className={`overlay-text`}>
-                                    <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
-                                        <img src={Images.DeleteSvg} alt="" />
-                                    </button>
-                                    {product.product_name ? <p>{DecodeEntities(product.product_name).toLowerCase()}</p> : ""}
-                                    {product.product_category_id ? <span>{GetCategoryName(product.product_category_id, productCategories)}</span> : ''}
-                                </div>
+
+                                {
+                                    product?.shared_with ? (
+                                        <>
+                                        <Link to={`/productDetail/${product?.userProducts?.id}`}>
+                                            <S3ProductImage image={imageObject}
+                                            src={Images.DefaultProduct}
+                                            className="product-image" alt="" />
+                                        </Link>
+                                        <div className={`overlay-text`}>
+                                            <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product?.userProducts?.product_name))}>
+                                                <img src={Images.DeleteSvg} alt="" />
+                                            </button>
+                                            {product?.userProducts?.product_name ? <p>{DecodeEntities(product?.userProducts?.product_name).toLowerCase()}</p> : ""}
+                                            {product?.userProducts?.product_category_id ? <span>{GetCategoryName(product?.userProducts?.product_category_id, productCategories)}</span> : ''}
+                                            {
+                                                product?.shared_product_users?.first_name && product?.shared_product_users?.last_name ? <span className="" style={{fontSize:"12px"}}>Shared By {DecodeEntities(`${product?.shared_product_users?.first_name} ${product?.shared_product_users?.last_name}`).toLowerCase() }</span> : ''
+                                            }
+
+                                        </div>
+                                            </>
+                                    ) : (
+                                        <>
+                                        <Link to={`/productDetail/${product?.id}`}>
+                                            <S3ProductImage image={imageObject}
+                                            src={Images.DefaultProduct}
+                                            className="product-image" alt="" />
+                                        </Link>
+                                        <div className={`overlay-text`}>
+                                            <button className="delete-icon" onClick={() => onDelete(product.id, Camelize(product.product_name))}>
+                                                <img src={Images.DeleteSvg} alt="" />
+                                            </button>
+                                            {product.product_name ? <p>{DecodeEntities(product.product_name).toLowerCase()}</p> : ""}
+                                            {product.product_category_id ? <span>{GetCategoryName(product.product_category_id, productCategories)}</span> : ''}
+                                        </div>
+                                            </>
+                                    )
+                                }
                             </div>
                         </div>
                     )
