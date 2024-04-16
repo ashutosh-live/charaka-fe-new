@@ -160,6 +160,21 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         type={'error'}
                     />
                 </div>
+                <div className="form-outline mb-4 formInput col-sm-6"> 
+                    <label className="form-label" htmlFor="form2Example1">Control formulation</label>
+                    <Select
+                        value={kpiDataProp.isControlFormulation}
+                        placeholder={'Is Control Formulation'}
+                        name="isControlFormulation"
+                        onChange={handleSelectProp}
+                        options={[
+                            { label: 'No', value: 0 },
+                            { label: 'Yes', value: 1 },
+                        ]}
+                        onFocus={() => resetSelectError('isControlFormulation')}
+                        className="single-form-select"
+                    />
+                 </div>
                 <div className="form-outline mb-4 formInput col-sm-12 ">
                     <label className="form-label" htmlFor="form2Example1">
                         Preparation Steps
