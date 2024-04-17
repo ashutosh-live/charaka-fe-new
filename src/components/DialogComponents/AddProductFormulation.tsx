@@ -2594,7 +2594,7 @@ const AddProductFormulation = (props: Props) => {
             )}
 
 
-            <div className="align-items-center d-flex flex-wrap justify-content-end pt-3 position-sticky bottom-0 bg-white pb-3">
+            <div className="align-items-center d-flex flex-wrap justify-content-end pt-3 position-sticky bottom-0 bg-white pb-3" style={{zIndex:'99'}}>
               {nextStep ? (
                 <>
                   <button
