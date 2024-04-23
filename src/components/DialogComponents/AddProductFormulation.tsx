@@ -748,6 +748,7 @@ const AddProductFormulation = (props: Props) => {
       event.currentTarget.id === 'additiveWeightIds' &&
       !isNaN(+event.currentTarget.value)
     ) {
+      const { sample_id, ...rest } = additiveProductIds[event.currentTarget.name]
       const updatedArray = {
         ...additiveProductIds,
         [event.currentTarget.name]: {
@@ -760,6 +761,7 @@ const AddProductFormulation = (props: Props) => {
             : groupIdsData[event.currentTarget.name].percent,
           measurement_type: 'weight',
           additiveId: additive_id,
+          ...(sample_id && ({ sample_id }))
         },
       };
 
