@@ -1706,6 +1706,7 @@ const EditProductFormulation = (props: Props) => {
             checked: true,
             weight: weight ? weight : 0,
             sample_id: labSampleId,
+            additive_Id: additiveId,
             percent: percent ? percent : 0,
             ...(measurement_type && { measurement_type }),
           },
