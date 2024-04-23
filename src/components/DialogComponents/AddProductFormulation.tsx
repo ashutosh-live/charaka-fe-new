@@ -1228,6 +1228,7 @@ const AddProductFormulation = (props: Props) => {
               checked: true,
               weight: weight ? weight : 0,
               sample_id: labSampleId,
+              additiveId:additiveId,
               percent: percent ? percent : 0,
               ...(measurement_type && { measurement_type }),
             },
