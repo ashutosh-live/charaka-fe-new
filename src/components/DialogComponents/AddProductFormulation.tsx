@@ -585,14 +585,26 @@ const AddProductFormulation = (props: Props) => {
     ) {
       const cloned = { ...additiveProductIds };
       if (additiveProductIds[id]?.weight !== 0) {
-        updatedArray = {
-          ...cloned,
-          [id]: {
-            ...additiveProductIds[id],
-            additiveId: additive_id,
-            checked: true,
-          },
-        };
+        if (additiveProductIds[id]?.sample_id) {
+          updatedArray = {
+            ...cloned,
+            [id]: {
+              ...additiveProductIds[id],
+              checked: true,
+              sample_id: additiveProductIds[id].sample_id,
+            },
+          };
+        } else {
+          updatedArray = {
+            ...cloned,
+            [id]: {
+              ...additiveProductIds[id],
+              additiveId: additive_id,
+              checked: true,
+            },
+          };
+        }
+        
       } else {
         updatedArray = {
           ...cloned,
@@ -736,6 +748,7 @@ const AddProductFormulation = (props: Props) => {
       event.currentTarget.id === 'additiveWeightIds' &&
       !isNaN(+event.currentTarget.value)
     ) {
+      const { sample_id, ...rest } = additiveProductIds[event.currentTarget.name]
       const updatedArray = {
         ...additiveProductIds,
         [event.currentTarget.name]: {
@@ -748,6 +761,7 @@ const AddProductFormulation = (props: Props) => {
             : groupIdsData[event.currentTarget.name].percent,
           measurement_type: 'weight',
           additiveId: additive_id,
+          ...(sample_id && ({ sample_id }))
         },
       };
 
@@ -1044,8 +1058,7 @@ const AddProductFormulation = (props: Props) => {
             } else if (key == 'userProductadditiveIds' && objKey != null) {
               totalPercentage = totalPercentage + Math.floor(objValue.percent);
             } else if (key == 'additiveProductIds' && objKey != null) {
-              totalPercentage =
-                totalPercentage + Math.floor(objValue.percent * 100) / 100;
+              totalPercentage = totalPercentage + Math.floor(objValue.percent * 100) / 100;
             } else if (key == 'baseProductFormulationIds' && objKey != null) {
               totalPercentage =
                 totalPercentage + Math.floor(objValue.percent * 100) / 100;
@@ -1176,7 +1189,7 @@ const AddProductFormulation = (props: Props) => {
       setAdditivePlantReplacementIds(updatedArray);
       formulationData.additivePlantReplacementIds = updatedArray;
     }
-    if (ingredientName === 'plantBasedIngredients') {
+    if (ingredientName === 'plantBasedIngredients' ) {
       const cloned = { ...userProductadditiveIds };
       let updatedArray;
       if (userProductadditiveIds[id]) {
@@ -1201,6 +1214,34 @@ const AddProductFormulation = (props: Props) => {
       }
       setAdditiveIds(updatedArray);
       formulationData.userProductadditiveIds = updatedArray;
+    }
+    if (ingredientName === 'additiveProductIds') {
+      const cloned = { ...additiveProductIds };
+      console.log(cloned);
+      let updatedArray;
+      if (additiveProductIds[id]) {
+        if (selectedOption === 'weight') {
+          const { additiveId, checked,weight, measurement_type, percent } = additiveProductIds[id];
+          updatedArray = {
+            ...cloned,
+            [id]: {
+              checked: true,
+              weight: weight ? weight : 0,
+              sample_id: labSampleId,
+              additiveId:additiveId,
+              percent: percent ? percent : 0,
+              ...(measurement_type && { measurement_type }),
+            },
+          };
+        }
+      } else {
+        updatedArray = {
+          ...cloned,
+          [id]: { checked: true, sample_id: labSampleId },
+        };
+      }
+      setFormulationAdditiveIds(updatedArray);
+      formulationData.additiveProductIds = updatedArray;
     }
   };
 
@@ -1299,7 +1340,7 @@ const AddProductFormulation = (props: Props) => {
       } else {
         if (kpiDataProp.objective && !kpiDataProp.objectiveError) {
           if (!validate()) return;
-          handleCreateFormulation(updatedData)
+           handleCreateFormulation(updatedData)
         } else if (alertShow) {
           dispatch(
             pushAlertMessage({
@@ -2278,6 +2319,49 @@ const AddProductFormulation = (props: Props) => {
                                         )}
                                       </span>
                                     </div>
+
+                                    {productAdditve &&
+                                    productAdditve?.additive.plants_extraction &&
+                                    productAdditve?.additive.plants_extraction.extractionSample &&
+                                    productAdditve?.additive.plants_extraction.extractionSample.length
+                                    ? productAdditve?.additive.plants_extraction.extractionSample?.map(
+                                      (el: LabSample, sampleIndex: number) => (
+                                        <div key={sampleIndex}>
+                                          {el.labSamples.map(
+                                            (
+                                              labSample: any,
+                                              labSampleIndex: number
+                                            ) => (
+                                              <div
+                                                className="d-flex align-items-center"
+                                                key={labSampleIndex}
+                                              >
+                                                <input
+                                                  type="radio"
+                                                  name={`lab_Sample_${index}`}
+                                                  value={labSample.lab_sample_id}
+                                                 // checked={ additiveProductIds[productAdditve?.id ]?.sample_id == el.lab_sample_id}
+                                                  onChange={() =>
+                                                    onChangeRadioButton(
+                                                      productAdditve?.id,
+                                                      el.lab_sample_id, 'additiveProductIds'
+                                                    )
+                                                  }
+                                                />
+                                                <label
+                                                  className="ms-2"
+                                                  htmlFor={`labSample_${index}`}
+                                                >
+                                                 
+                                                  {labSample.sample_no}[ {labSample.forms.name},{labSample.labSamplesSuppliers?labSample.labSamplesSuppliers.supplier_name:""}]                                                                                                    
+                                                </label>
+                                              </div>
+                                            )
+                                          )}
+                                        </div>
+                                      )
+                                    )
+                                    : ''}
                                     <div className="d-flex align-items-center"></div>
                                   </td>
 
