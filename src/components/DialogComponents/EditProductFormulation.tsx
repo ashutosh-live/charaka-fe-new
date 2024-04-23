@@ -196,6 +196,7 @@ export const setProductAdditiveIds = (currentEditGroup: any) => {
             ...(additiveProductIds[grp.productAdditives?.id] || {}),
             checked: true,
             weight: grp.weight,
+            sample_id: grp.labSampleId,
             measurement_type: grp.measurement_type || 'weight',
             additiveId: grp?.additiveId,
           };
@@ -1693,6 +1694,32 @@ const EditProductFormulation = (props: Props) => {
     setAdditiveIds(updatedArray);
     formulationData.userProductadditiveIds = updatedArray;
   }
+  if (ingredientName === 'additiveProductIds') {
+    const cloned = { ...additiveProductIds };
+    let updatedArray;
+    if (additiveProductIds[id]) {
+      if (selectedOption === 'weight') {
+        const { additiveId, checked,weight, measurement_type, percent } = additiveProductIds[id];
+        updatedArray = {
+          ...cloned,
+          [id]: {
+            checked: true,
+            weight: weight ? weight : 0,
+            sample_id: labSampleId,
+            percent: percent ? percent : 0,
+            ...(measurement_type && { measurement_type }),
+          },
+        };
+      }
+    } else {
+      updatedArray = {
+        ...cloned,
+        [id]: { checked: true, sample_id: labSampleId },
+      };
+    }
+    setFormulationAdditiveIds(updatedArray);
+    formulationData.additiveProductIds = updatedArray;
+  }
   };
   const handleWeightInputsOnChangeXTimes = (
     groupIdsData: JsonDataInterface,
@@ -3010,6 +3037,48 @@ const EditProductFormulation = (props: Props) => {
                                     )}
                                   </span>
                                 </div>
+                                {productAdditve &&
+                                    productAdditve?.additive.plants_extraction &&
+                                    productAdditve?.additive.plants_extraction.extractionSample &&
+                                    productAdditve?.additive.plants_extraction.extractionSample.length
+                                    ? productAdditve?.additive.plants_extraction.extractionSample?.map(
+                                      (el: LabSample, sampleIndex: number) => (
+                                        <div key={sampleIndex}>
+                                          {el.labSamples.map(
+                                            (
+                                              labSample: any,
+                                              labSampleIndex: number
+                                            ) => (
+                                              <div
+                                                className="d-flex align-items-center"
+                                                key={labSampleIndex}
+                                              >
+                                                <input
+                                                  type="radio"
+                                                  name={`lab_Sample_${index}`}
+                                                  value={labSample.lab_sample_id}
+                                                  checked={ additiveProductIds[productAdditve?.id ]?.sample_id == el.lab_sample_id}
+                                                  onChange={() =>
+                                                    onChangeRadioButton(
+                                                      productAdditve?.id,
+                                                      el.lab_sample_id, 'additiveProductIds'
+                                                    )
+                                                  }
+                                                />
+                                                <label
+                                                  className="ms-2"
+                                                  htmlFor={`labSample_${index}`}
+                                                >
+                                                 
+                                                  {labSample.sample_no}[ {labSample.forms.name},{labSample.labSamplesSuppliers?labSample.labSamplesSuppliers.supplier_name:""}]                                                                                                    
+                                                </label>
+                                              </div>
+                                            )
+                                          )}
+                                        </div>
+                                      )
+                                    )
+                                    : ''}
                                 <div className="d-flex align-items-center"></div>
                               </td>
                               <td>
