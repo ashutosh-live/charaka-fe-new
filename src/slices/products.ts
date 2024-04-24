@@ -232,7 +232,11 @@ export const productSlice = createSlice({
   initialState,
   reducers: {
     ListProductsData: (state, action: PayloadAction<ListProductsPayload>) => {
-      state.products = AddNewProducts(state.products, action.payload);
+      let products = AddNewProducts(state.products, action.payload);
+      let filteredProducts = products.rows?.filter((product:any)=> !product?.shared_with)
+      state.products = {count:filteredProducts.length,
+        currentPage:products.currentPage,
+        rows:filteredProducts };
     },
     ListSharedProductsData: (
       state,
