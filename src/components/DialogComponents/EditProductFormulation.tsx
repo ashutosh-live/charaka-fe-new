@@ -475,7 +475,6 @@ const EditProductFormulation = (props: Props) => {
     }
 
     if (isEdit) {
-      debugger
       const {
         approvedByUserId,
         conductedByUserId,

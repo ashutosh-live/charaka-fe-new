@@ -226,17 +226,19 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
             const uniqueKpiNames = allKpiNamesExceptCurrent?.filter((kpiName:any, index:number, self:any) =>
                 index === self.indexOf(kpiName) && !existingKpiNames.includes(kpiName)
             );
-            const newKpis = uniqueKpiNames?.map((kpiName:any) => ({
-                kpi_name: kpiName,
-                kpi_id: null,
-                kpi_lookup_id: null,
-                kpi_result: null,
-                kpi_value: null,
-                observation_log: null,
-                created_at: null
-            }));
+            // const newKpis = uniqueKpiNames?.map((kpiName:any) => ({
+            //     kpi_name: kpiName,
+            //     kpi_id: null,
+            //     kpi_lookup_id: null,
+            //     kpi_result: null,
+            //     kpi_value: null,
+            //     observation_log: null,
+            //     created_at: null
+            // }));
         
-            const updatedKpis = [...item.formulationResult.kpi.kpis, ...newKpis];
+            // const updatedKpis = [...item.formulationResult.kpi.kpis, ...newKpis];
+            
+            const updatedKpis = [...item.formulationResult.kpi.kpis];
         
             const updatedItem = {
                 formulationId: item.formulationId,
