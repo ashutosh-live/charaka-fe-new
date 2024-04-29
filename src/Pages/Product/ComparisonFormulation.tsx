@@ -792,7 +792,7 @@ export const FormulationUpdate = (props: any) => {
                                 <tr>
                                     <th>Formulation Name</th>
                                     <th>Status</th>
-                                    <th>Formualtion Result</th>
+                                    <th>Formualation Result</th>
                                    
                                 </tr>
                             </thead>
