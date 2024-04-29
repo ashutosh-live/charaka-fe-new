@@ -36,6 +36,7 @@ export const ProjectReport = (props: {
     productId: number;
     searchProductFormulationList: Array<any>;
     productKpiData: Array<any>;
+    productVersion: Array<any>;
 }) => {
     const dispatch = useAppDispatch();
     const [activeFilter, setActiveFilter] = useState<boolean>(false);
@@ -79,7 +80,7 @@ export const ProjectReport = (props: {
 
     const [comparisonFormulation, setComparison] = useState(false);
    
-    const { productId, searchProductFormulationList, productKpiData } = props;
+    const { productId, searchProductFormulationList, productKpiData, productVersion } = props;
 
     // const kpiNames = productKPIs.map((kpi: any) => kpi.name);
     
@@ -782,10 +783,34 @@ export const ProjectReport = (props: {
                                     <div className="form-check d-flex align-items-center">
                                         {""}
                                     </div>
-                                </th>
-                                {kpiNames.map((kpi: any,i:number) => (
-                                    <th className='hr-border text-center' key={i}>{kpi}</th>
-                                ))}
+                                </th>                                
+                                {kpiNames.map((kpi: any, i: number) => {   
+                                    const matchingProductKPIs = productKpiData.filter((kpiData: any) => kpiData.productKPIDetails.name === kpi);
+                                    let flavorNames = "";
+
+                                    if (matchingProductKPIs.length > 0) {
+                                        matchingProductKPIs.forEach((productKPI: any, index: number) => {
+                                            const flavorId = productKPI?.productKPIVersion?.lookup_product_flavor_id;
+                                            const flavor = productVersion.find((item: any) => item.flavor_id === flavorId);
+                                            const currentFlavorName = flavor ? flavor.flavor_name : "";
+
+                                            if (index > 0) {
+                                                flavorNames += ", ";
+                                            }
+
+                                            flavorNames += currentFlavorName;
+                                        });
+                                    }
+
+                                    return (
+                                        <th className='hr-border text-center' key={i}>
+                                            {kpi}<br /> 
+                                            <span style={{ fontSize: 'smaller', color: 'gray' }}>
+                                                {flavorNames && `(${flavorNames})`}
+                                            </span>
+                                        </th>
+                                    );
+                                })}
                             </tr>
                         </tfoot>
                     </table>

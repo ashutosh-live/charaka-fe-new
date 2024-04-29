@@ -37,6 +37,7 @@ import { getProductTeamMembersByProductId } from '../../slices/productTeamMember
 import { getKPIByProductId, getProductKpi } from '../../slices/productKpis';
 import { PRODUCT_TAB_MENU } from '../../helper/Constants';
 import { ProjectReport } from '../../components/Product/ProjectReport';
+import { getProductVersion } from '../../slices/productVersion';
 
 interface IObjectKeys {
   [key: string]: any;
@@ -88,6 +89,10 @@ export const ProductDetail = () => {
   const productTeamMemberData = useAppSelector(
     (state) => state.productTeamMembers.teamMemberData
   );
+  const productVersion = useAppSelector(
+    (state) => state.productVersion
+  )
+  
 
   const { activeProductTabMenu } = useAppSelector((state) => state.tabMenu);
   const { comparedFormulationsListData } = useAppSelector((state) => state.comparedFormulations);
@@ -102,6 +107,7 @@ export const ProductDetail = () => {
         await dispatch(getProduct(productId))
         await dispatch(GetProductFormulations(productId));
          await dispatch(getKPIByProductId(productId));
+         await dispatch(getProductVersion())
        // await dispatch(getProductKpi())
       }
       await dispatch(startAnimation());
@@ -290,7 +296,7 @@ export const ProductDetail = () => {
         handleViewComparison={viewComparedFormulations}
       />;
     } else if (activeProductTabMenu ==='project-report'){
-      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKpiData={productKpiData} />
+      return <ProjectReport productId={productId} searchProductFormulationList={searchProductFormulationList} productKpiData={productKpiData}  productVersion={productVersion.data}/>
     }
   };
 
