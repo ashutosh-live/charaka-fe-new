@@ -607,6 +607,8 @@ export interface ITestResults {
   user_product_formulation_test_id: number;
   selected_formulation_id: number;
   feedback_type: string;
+  comment: string;
+  user_name: string
 }
 export interface AverageKpiDetails {
   sensory_evaluation_kpi_value: number;

@@ -149,6 +149,16 @@ const DualTrioTestReport = () => {
                                     </ul>
                                 </React.Fragment>
                                 : ''}
+                                {formulationDuoTrioTestReportData?.testResults && formulationDuoTrioTestReportData?.testResults.length > 0 ?
+                                <React.Fragment>
+                                    <h4><strong>Suggestions/Comments:</strong></h4>
+                                    <ul>
+                                    {formulationDuoTrioTestReportData.testResults.map((testResult, index) => (
+                                        <li key={index}>{`${testResult.comment} - by ${testResult.user_name}`}</li>
+                                    ))}
+                                    </ul>
+                                </React.Fragment>
+                                : null}
                         </div>
                     </div>
                 </div>

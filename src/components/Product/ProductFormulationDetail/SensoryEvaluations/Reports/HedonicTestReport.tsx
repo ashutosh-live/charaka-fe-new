@@ -205,7 +205,18 @@ const createDownloadLink = (blob: Blob) => {
                         <h4><strong>Data Presentation:</strong></h4>
                         <TestReportCircleChart averageData={formulationHedonicTestReportData?.averageKpiDetails || []}
                          primaryFormulation={formulationHedonicTestReportData?.primary_formulation_id || 0}/>
+                         {formulationHedonicTestReportData?.testResults && formulationHedonicTestReportData?.testResults.length > 0 ?
+                            <React.Fragment>
+                                <h4><strong>Suggestions/Comments:</strong></h4>
+                                <ul>
+                                {formulationHedonicTestReportData.testResults.map((testResult, index) => (
+                                    <li key={index}>{`${testResult.comment} - by ${testResult.user_name}`}</li>
+                                ))}
+                                </ul>
+                            </React.Fragment>
+                        : null}
                         </div>
+                        
                         <h4><strong>Result:</strong></h4>
                                     {/* Add your result section here */}
                                     <div className="table-responsive">
