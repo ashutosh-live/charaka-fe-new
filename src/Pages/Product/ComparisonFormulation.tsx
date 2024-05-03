@@ -805,7 +805,7 @@ export const FormulationUpdate = (props: any) => {
                                                     <td>{formulation?.formulationName}</td>
                                                     <td className='formulation-action-wrap'>
                                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                            <div>{formulation?.worksFlowStatus}</div>
+                                                            {/* <div>{formulation?.worksFlowStatus}</div> */}
                                                             <div><UpdateFormulationButton productId={productId} formulationId={formulation?.formulationId} FormulationStatusList={FormulationStatus} formulationStatus={formulation?.worksFlowStatus} /></div>
                                                         </div>
                                                     </td>
