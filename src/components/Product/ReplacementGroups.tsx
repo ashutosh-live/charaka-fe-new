@@ -190,6 +190,7 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
       <div className="addTables">
 
       <div className='form-outer'>
+        {/*
           <div className='wk-button ms-auto'>
           <Link
               className="addADDItive cursor-pointer"
@@ -227,9 +228,10 @@ export const ReplacementGroups = (props: ReplacementGroupsProps) => {
                             )}
                             Add Duplicate Group
                           </button>
-          </div>
+                                  
+          </div> */}  
       </div>
-
+                            
         <div className="table-responsive">
           {state.loading ? (
             <Loader loading={state.loading} />
