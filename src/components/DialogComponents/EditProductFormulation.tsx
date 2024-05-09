@@ -1740,11 +1740,11 @@ const EditProductFormulation = (props: Props) => {
       if (currentValue.weight !== null && currentValue.weight !== '') {
         return accumulator + Number(currentValue.weight);
       } else {
-        return accumulator;
+        return accumulator.toFixed(3);
       }
     }, 0);
 
-    return calculateWeight;
+    return calculateWeight.toFixed(3);
   }
   function updateTotalWeight(jsonData: any) {
     const data = [];
