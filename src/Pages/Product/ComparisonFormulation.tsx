@@ -4,7 +4,7 @@ import _, { set } from 'lodash';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { S3ProductFormulationImage } from '../../helper';
+import { S3ProductFormulationImage, generatePDF } from '../../helper';
 import { useLocation } from "react-router-dom";
 import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
 import { Tooltip } from '@mui/material';
@@ -53,6 +53,7 @@ interface WeightDataItem {
     formulationResult: formulationResult
 }
 interface IngredientItem {
+    total_weight: string;
     formulationName: string;
     weight?: string;
     percentage?: string;
@@ -89,6 +90,8 @@ export const ComparisonFormulation = () => {
     const [productFormulationList, setProductFormulationList] = useState<Array<any>>([])
 
     const [isTeamMemberUser, setIsTeamMemberUser] = useState<boolean>(false);
+
+    const downloadRef = useRef(null);
 
     const { data } = useAppSelector(
         (state) => state.searchReplacement.comparedFormulationList
@@ -177,6 +180,33 @@ export const ComparisonFormulation = () => {
     }
     const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
 
+    const handlePdfDownload = async () => {
+        let element: any = downloadRef?.current;
+        openAllAccordions(element);
+        const generatedPDF = await generatePDF([element], 20);
+        const blobPDF = new Blob([generatedPDF], { type: 'application/pdf' });
+        createDownloadLink(blobPDF);
+    };
+
+    const openAllAccordions = (element:any) => {
+        const accordionItems = element.querySelectorAll('.accordion-item');
+        accordionItems.forEach((item: any) => {
+            const toggleButton = item.querySelector('.accordion-button');
+            if (toggleButton && !item.classList.contains('show')) {
+                toggleButton.click();
+            }
+        });
+    };
+    
+    const createDownloadLink = (blob: Blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'compared-formulation.pdf';
+        document.documentElement.appendChild(link);
+        link.click();
+        document.documentElement.removeChild(link);
+    };
+
     return (
         <>
             {formulationIds?.length > 0 ?
@@ -185,6 +215,11 @@ export const ComparisonFormulation = () => {
                         <div className="inner-section comparision-sec">
                             <div className="">
                                 <h2 className="mt-0">Compared Formulations</h2>
+                                <div className="text-end">
+                                    <button className="btn btn-primary" onClick={handlePdfDownload}>
+                                        Download Report
+                                    </button>
+                                </div>
                                 <div className='row'>
                                     <div className='col-md-6 col-lg-6 col-sm-12'>
                                         <div className='custom-input me-4 d-flex align-items-center'>
@@ -256,7 +291,7 @@ export const ComparisonFormulation = () => {
 
                                 </div>
                             </div>
-                            <div className="">
+                            <div ref={downloadRef} className="">
                                 <div className="row">
                                     <div className="col-sm-12">
                                         <div className="accordion" id="accordionExample">
@@ -296,7 +331,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.image == 'image' ?
                                                     <AccortionItemFormulationFiles title={"Images"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-2"}
                                                         weightData={data}
                                                         setFunctionComponent={() => { }}
@@ -308,7 +343,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.kpi == 'kpi' ?
                                                     <AccordianKpiFormulation title={"KPI"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-3"}
                                                         data={data}
                                                         setFunctionComponent={() => { }}
@@ -322,7 +357,7 @@ export const ComparisonFormulation = () => {
 
                                                     <AccortionItemFormulationVideo title={"Videos"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-4"}
                                                         data={data}
                                                         setFunctionComponent={() => { }}
@@ -379,7 +414,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
 
         weightData.forEach((formulation: any, index: number) => {
             formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
-                const { ingredient_name, ingredient_id, [dataKey]: value, created_at } = ingredient;
+                const { ingredient_name, ingredient_id, [dataKey]: value, created_at, total_weight } = ingredient;
                 const key = `${ingredient_name}_${ingredient_id}`;
                 const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
 
@@ -394,6 +429,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                     weight: numericValue,
                     ...(dataKey === 'weight' && { diff }),
                     created_at,
+                    total_weight: total_weight
                 });
             });
         });
@@ -435,7 +471,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
@@ -446,10 +482,14 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                         {weightData.map((formulation) => (
                                             <th key={formulation.formulationId}>{formulation.formulationName}</th>
                                         ))}
+                                        {
+                                            dataKey === 'weight'?(<th>Total Weight</th>): null
+                                        }
                                     </tr>
                                 </thead>
                                 <tbody>        
-                                    {Object.keys(ingredientMap).map((ingredientKey) => {
+                                    {Object.keys(ingredientMap).map((ingredientKey, index) => {
+                                        const total_weight = ingredientMap[ingredientKey][index]?.total_weight || "-";
                                         const [ingredientName] = ingredientKey.split('_');
                                         const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
                                         const isDifferenceNA = highLightMap[ingredientKey] || false;
@@ -479,6 +519,9 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                         </td>
                                                     );
                                                 })}
+                                                {
+                                                    dataKey === 'weight'?(<td style={commonCellStyle}>{total_weight} </td> ):null
+                                                }                                             
                                             </tr>
                                         );
                                     })}
@@ -520,7 +563,7 @@ export const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
@@ -580,7 +623,7 @@ export const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
@@ -668,7 +711,7 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <table style={{ width: '100%' }} className="table">
@@ -774,7 +817,7 @@ export const FormulationUpdate = (props: any) => {
         <div className="accordion-item">
             <h2 className="accordion-header" id="headingOne">
                 <button
-                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+                    className={`accordion-button ${defaultOpen ? 'collapsed' : ''}`}
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target={`#${id}`}
@@ -784,7 +827,7 @@ export const FormulationUpdate = (props: any) => {
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <table style={{ width: '100%' }} className="table">
