@@ -2177,7 +2177,8 @@ const AddProductFormulation = (props: Props) => {
                                             NonReplacedIngredientData = {
                                               additiveName : ele?.additiveName,
                                               percentage : ele?.percentage,
-                                              weight : ele?.weight
+                                              weight : ele?.weight,
+                                              user_product_additives_id: ele?.user_product_additives_id
                                             } ;
                                               break; // Break out of the loop once a non-null plantReplacementName is found
                                                          
@@ -2192,7 +2193,7 @@ const AddProductFormulation = (props: Props) => {
                                         id="baseProductFormulationIds"
                                         className={`groupField-Input`}
                                         name={formulation.formulationId}
-                                        value={NonReplacedIngredientData['additiveName'] ? String(replacement?.label) == String(NonReplacedIngredientData?.additiveName) ? `${Number(NonReplacedIngredientData?.percentage)?.toFixed(2)}%` || '-' : '-':'-'}
+                                        value={NonReplacedIngredientData['additiveName'] ? replacement?.value == NonReplacedIngredientData?.user_product_additives_id ? `${Number(NonReplacedIngredientData?.percentage)?.toFixed(2)}%` || '-' : '-':'-'}
                                         readOnly={true}
                                         style={{textAlign:'center'}}
                                       />
@@ -2203,7 +2204,7 @@ const AddProductFormulation = (props: Props) => {
                                         name={formulation.formulationId}
                                         className={`groupField-Input`}
                                         readOnly={true}
-                                        value={NonReplacedIngredientData['additiveName'] ?  replacement?.label?.toLowerCase() == NonReplacedIngredientData?.additiveName?.toLowerCase() ? Number(NonReplacedIngredientData?.weight)?.toFixed(2) || '-' : '-' : '-'}
+                                        value={NonReplacedIngredientData['additiveName'] ?  replacement?.value == NonReplacedIngredientData?.user_product_additives_id ? Number(NonReplacedIngredientData?.weight)?.toFixed(2) || '-' : '-' : '-'}
                                         style={{textAlign:'center'}}
                                       />
                                     </div>
