@@ -487,6 +487,8 @@ export const UploadedDocFile_table = (props: any) => {
                                 width={'100%'}
                                 height={'auto'}
                               />
+                            ) : ['url'].includes(fileType) ? (
+                              <div>Web</div>
                             ) :
                               // implement  download link for other file types on upload document
                               <a href={image ? URL.createObjectURL(image) : ''} download={fileName}
