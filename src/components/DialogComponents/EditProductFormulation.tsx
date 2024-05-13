@@ -3366,7 +3366,7 @@ const EditProductFormulation = (props: Props) => {
                   id="calculate"
                   name="calculate"
                   min="0"
-                  value={calculate}
+                  value={Number(calculate).toFixed(3)}
                   onChange={handleTotalWeightChange}
                 />
                 <div className="mx-2"> x </div>
