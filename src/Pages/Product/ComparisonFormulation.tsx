@@ -792,24 +792,26 @@ export const FormulationUpdate = (props: any) => {
                                 <tr>
                                     <th>Formulation Name</th>
                                     <th>Status</th>
-                                    <th>Action</th>
+                                    <th>Formualation Result</th>
                                    
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody style={{ verticalAlign: 'middle' }}>
                                 {
-                                    data?.map((formulation:any)=>{
+                                    data?.map((formulation:any)=>{                                        
                                         return (
                                             <>
                                                 <tr>
                                                     <td>{formulation?.formulationName}</td>
                                                     <td className='formulation-action-wrap'>
-                                                        {formulation?.worksFlowStatus}
+                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                            {/* <div>{formulation?.worksFlowStatus}</div> */}
+                                                            <div><UpdateFormulationButton productId={productId} formulationId={formulation?.formulationId} FormulationStatusList={FormulationStatus} formulationStatus={formulation?.worksFlowStatus} /></div>
+                                                        </div>
                                                     </td>
-                                                    <td className='formulation-action-wrap'>
-                                                    <UpdateFormulationButton productId={productId} formulationId={formulation?.formulationId} FormulationStatusList={FormulationStatus} formulationStatus={formulation?.worksFlowStatus} />
+                                                    <td className='formulation-action-wrap' style={{ color: formulation.formulationResult === 1 ? 'green' : formulation.formulationResult === 0 ? 'red' : 'inherit' }}>
+                                                        {formulation.formulationResult === 1 ? 'Pass' : formulation.formulationResult === 0 ? 'Fail' : '-'}
                                                     </td>
-
                                                 </tr>
                                             </>
                                         )
