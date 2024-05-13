@@ -90,7 +90,7 @@ export const ViewComparedFormulation = () => {
                                                         return (
                                                             <AccortionItemFormulationFiles title={"Images"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-2"}
                                                                 weightData={data}
                                                                 setFunctionComponent={() => { }}
@@ -102,7 +102,7 @@ export const ViewComparedFormulation = () => {
                                                             <AccordianKpiFormulation
                                                                 title={"KPI"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-3"}
                                                                 data={data}
                                                                 setFunctionComponent={() => { }}
@@ -114,7 +114,7 @@ export const ViewComparedFormulation = () => {
                                                             <AccortionItemFormulationVideo
                                                                 title={"Videos"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-4"}
                                                                 data={data}
                                                                 setFunctionComponent={() => { }}
