@@ -698,7 +698,10 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                 .filter((kpiName) => kpiName !== undefined)
         )
     );
-
+    function htmlToText(html:string) {
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        return doc.body.textContent || "";
+    }
     return (
         <div className="accordion-item">
             <h2 className="accordion-header" id="headingOne">
@@ -761,14 +764,14 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                                                     {label === 'Objective' ? (
                                                         <Tooltip title={item?.formulationResult?.kpi?.objective || ''}>
                                                             <span className="compareObjInfText">
-                                                                {item?.formulationResult?.kpi?.objective || '-'}
+                                                                {htmlToText(item?.formulationResult?.kpi?.objective || '-')}
                                                             </span>
                                                         </Tooltip>
                                                     ) :
                                                     (
                                                         <Tooltip title={item?.formulationResult?.kpi?.inference || ''}>
                                                             <span className="compareObjInfText">
-                                                                {item?.formulationResult?.kpi?.inference || '-'}
+                                                                {htmlToText(item?.formulationResult?.kpi?.inference || '-')}
                                                             </span>
                                                         </Tooltip>
                                                     )}

@@ -284,7 +284,7 @@ const calulatePercentage = (groupdIds: JsonDataInterface, totalWeight: number) =
       const group = groupdIds[groupId];
       const weight = parseFloat(group.weight);
       if (!isNaN(weight)) {
-        const percentage = ((weight / totalWeight) * 100).toFixed(2);
+        const percentage = ((weight / totalWeight) * 100).toFixed(3);
         group.percent = percentage + '%';
       }
     }
@@ -1377,31 +1377,31 @@ const EditProductFormulation = (props: Props) => {
               const percentWithoutSymbol = parseFloat(objValue.percent);
               if (!isNaN(percentWithoutSymbol)) {
                 totalPercentage += percentWithoutSymbol;
-                objValue.percent = percentWithoutSymbol.toFixed(2);
+                objValue.percent = percentWithoutSymbol.toFixed(3);
               }
             } else if (key == 'additivePlantReplacementIds' && objKey != null) {
               const percentWithoutSymbol = parseFloat(objValue.percent);
               if (!isNaN(percentWithoutSymbol)) {
                 totalPercentage += percentWithoutSymbol;
-                objValue.percent = percentWithoutSymbol.toFixed(2);
+                objValue.percent = percentWithoutSymbol.toFixed(3);
               }
             } else if (key == 'userProductadditiveIds' && objKey != null) {
               const percentWithoutSymbol = parseFloat(objValue.percent);
               if (!isNaN(percentWithoutSymbol)) {
                 totalPercentage += percentWithoutSymbol;
-                objValue.percent = percentWithoutSymbol.toFixed(2);
+                objValue.percent = percentWithoutSymbol.toFixed(3);
               }
             } else if (key == 'baseProductFormulationIds' && objKey != null) {
               const percentWithoutSymbol = parseFloat(objValue.percent);
               if (!isNaN(percentWithoutSymbol)) {
                 totalPercentage += percentWithoutSymbol;
-                objValue.percent = percentWithoutSymbol.toFixed(2);
+                objValue.percent = percentWithoutSymbol.toFixed(3);
               }
             } else if (key == 'additiveProductIds' && objKey != null) {
               const percentWithoutSymbol = parseFloat(objValue.percent);
               if (!isNaN(percentWithoutSymbol)) {
                 totalPercentage += percentWithoutSymbol;
-                objValue.percent = percentWithoutSymbol.toFixed(2);
+                objValue.percent = percentWithoutSymbol.toFixed(3);
               }
             }
           });
@@ -1740,11 +1740,11 @@ const EditProductFormulation = (props: Props) => {
       if (currentValue.weight !== null && currentValue.weight !== '') {
         return accumulator + Number(currentValue.weight);
       } else {
-        return accumulator;
+        return accumulator.toFixed(3);
       }
     }, 0);
 
-    return calculateWeight;
+    return calculateWeight.toFixed(3);
   }
   function updateTotalWeight(jsonData: any) {
     const data = [];
@@ -3365,7 +3365,7 @@ const EditProductFormulation = (props: Props) => {
                   id="calculate"
                   name="calculate"
                   min="0"
-                  value={calculate}
+                  value={Number(calculate).toFixed(3)}
                   onChange={handleTotalWeightChange}
                 />
                 <div className="mx-2"> x </div>
