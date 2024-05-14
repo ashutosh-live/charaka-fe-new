@@ -3112,6 +3112,8 @@ export const EditProduct = () => {
                                                             removeDocument={removeFile}
                                                             isName={true}
                                                             userName={userName}
+                                                            isURL={isURL}
+                                                            weblink={weblink}
                                                             />
                                                           </td>
 
