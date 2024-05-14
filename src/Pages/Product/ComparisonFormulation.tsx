@@ -192,8 +192,10 @@ export const ComparisonFormulation = () => {
         const accordionItems = element.querySelectorAll('.accordion-item');
         accordionItems.forEach((item: any) => {
             const toggleButton = item.querySelector('.accordion-button');
-            if (toggleButton && !item.classList.contains('show')) {
-                toggleButton.click();
+            const collapseTargetId = toggleButton?.getAttribute('data-bs-target');
+            const collapseTarget = element.querySelector(collapseTargetId);
+            if (collapseTarget && !collapseTarget.classList.contains('show')) {
+                toggleButton?.click();
             }
         });
     };
