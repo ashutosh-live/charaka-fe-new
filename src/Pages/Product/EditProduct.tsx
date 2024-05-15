@@ -97,6 +97,7 @@ interface productDataInterfaceType {
 interface productStateType extends productDataInterfaceType {
   existingImagesDeletedIds: number[];
   image_files_error: string;
+  document_url: string[];
   document_files: File[];
   existing_documents: any[];
   existing_document_deleted_ids: number[];
@@ -322,6 +323,8 @@ export const EditProduct = () => {
   const productId = +(params?.product_id || 0)
   let existingProductData = null as any;
 
+  const [webLink, setWebLink] = useState('');
+
   const [state, setState] = useState<productStateType>({
     image_files: [],
     defaultImageId: undefined,
@@ -329,6 +332,7 @@ export const EditProduct = () => {
     existing_images: [],
     existingImagesDeletedIds: [],
     image_files_error: '',
+    document_url: [],
     document_files: [],
     existing_documents: [],
     existing_document_deleted_ids: [],
@@ -824,6 +828,17 @@ export const EditProduct = () => {
     return modifiedFiles;
   };
 
+  const modifyUrl = (url: any, newRelativePath: string): any => {
+    const modifiedUrls = {
+      name: `${newRelativePath}/${url}`,
+      file_name: url.split('/').pop(),
+      lastModified: new Date().getTime(),
+      lastModifiedDate: new Date(),
+      type: 'url',
+    };
+    return modifiedUrls;
+};
+
   const uploadDocument = (files: any, mainFolder: string, subFolder: string) => {
     // const { files } = event.target;
     if (files) {
@@ -862,6 +877,28 @@ export const EditProduct = () => {
     }
     // event.target.files = null;
   };
+
+  const uploadDocumentLink = (link: string, mainFolder: string, subFolder: string) => {
+    const httpsRegex = /^https:\/\//i;
+    const modifiedLink = modifyUrl(link, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
+    if (link && httpsRegex.test(link)) {
+        // If the link is a valid HTTPS link, add it to the state
+        setState((prevState) => ({
+            ...prevState,
+            document_url: [...prevState.document_url, modifiedLink],
+            document_url_error: '',
+        }));
+        setWebLink("")
+    } else {
+        // If the link is not a valid HTTPS link, show an error message
+        dispatch(
+            pushAlertMessage({
+                message: 'Invalid web link. Please provide a valid HTTPS link.',
+                type: 'error',
+            })
+        );
+    }
+};
 
   const removeFile = (fileId: any, newDocument: boolean) => {
     setState((prevState) => ({
@@ -1606,7 +1643,7 @@ export const EditProduct = () => {
     }
 
     if (ImageDataChanged || ProductDataChanged || DefaultImageChanged
-      || state.document_files.length || state.existing_document_deleted_ids.length) {
+      || state.document_files.length || state.existing_document_deleted_ids.length || state.document_url.length) {        
       if (DefaultImageChanged) {
         startLoading();
         const onlyDefaultImageChanged = !(
@@ -1711,12 +1748,22 @@ export const EditProduct = () => {
 
       const newly_uploaded_documents = [] as UserProductDocumentsInterface[];
       let existing_uploaded_documents = state.existing_documents;
-      if (state.document_files.length) {
+      const productDocFormData = new FormData();
+      if(state.document_url.length || state.document_files.length){
         startLoading();
-        const productDocFormData = new FormData();
-        _.map(state.document_files, async (documentFile: File, index: number) => {
-          productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
-        });
+        if(state.document_url.length){
+          let productDocURL:any = []
+          _.map(state.document_url, async (documentFile: string, index: number) => {
+            productDocURL.push(documentFile)
+            // productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
+          });
+          productDocFormData.append("productDocURL", JSON.stringify(productDocURL));
+        }
+        if(state.document_files.length){
+          _.map(state.document_files, async (documentFile: File, index: number) => {
+            productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
+          });
+        }
         await dispatch(
           AddProductDocuments({
             id: productId,
@@ -2970,9 +3017,22 @@ export const EditProduct = () => {
                                     </div>
                                   </div>
                                 </div>
-                              </FileUploader>
+                              </FileUploader>                              
+                              <div className="mt-3">
+                                <label>Add Web Link:</label>
+                                <div className="input-group">
+                                  <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Enter web link"
+                                    value={webLink}
+                                    onChange={(e) => setWebLink(e.target.value)}
+                                  />
+                                  <button type="button" className="btn btn-primary" onClick={() => uploadDocumentLink(webLink, currentFolder.name,currentSubFolder)}>Add Link</button>
+                                </div>
+                              </div>
                             </div>
-                            <div className='files-stack pt-4 table-responsive'>
+                            <div className='files-stack pt-4 table-responsive' >
                               {
                                 [...state.document_files, ...state.existing_documents]?.filter((ele:any)=>{
                                   const valueBeforeSlash = ele?.id ? ele?.file_path?.split('/') : ele?.name?.split('/');
@@ -3001,7 +3061,13 @@ export const EditProduct = () => {
                                       </thead>
                                       <tbody>
                                       {
-                                      state.existing_documents.length > 0 && [...state.document_files, ...state.existing_documents].map((el) => {
+                                      state.existing_documents.length > 0 && [...state.document_files, ...state.existing_documents, ...state.document_url].map((el) => {
+                                        let isURL = el?.file_path?.includes("https://")
+                                        let weblink
+                                        if (isURL) {
+                                          const startIndex = el.file_path.indexOf("https://") + "https://".length;
+                                          weblink = "https://" + el.file_path.substring(startIndex);
+                                        }
                                         let userName = "";
                                         if (el?.created_by){
                                           userName = `${el?.user?.first_name} ${el?.user?.last_name}`
@@ -3046,10 +3112,16 @@ export const EditProduct = () => {
                                                             removeDocument={removeFile}
                                                             isName={true}
                                                             userName={userName}
+                                                            isURL={isURL}
+                                                            weblink={weblink}
                                                             />
                                                           </td>
 
-                                                          <td><span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span></td>
+                                                          <td>
+                                                            {
+                                                              isURL?(<a href={weblink} target='_blank'>{weblink}</a>):(<span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span>)
+                                                            }
+                                                            </td>
                                                           <td>{userName}</td>
                                                           <td>{date}</td>
                                                           

@@ -70,6 +70,7 @@ import ZoomOut from './zoom-out.svg';
 import DocumentCombo from './combo.svg';
 import DocFileSvg from './docFile.svg';
 import VideoFileSvg from './videoFile.svg';
+import Web from './web.png'
 import PdfFileSvg from './pdfFile.svg';
 import ImageFile from './imageFile.svg';
 import AddedOutline from './addedOutline.svg';
@@ -218,6 +219,7 @@ export {
   ChevronUp,
   ChevronDown,
   VideoFileSvg,
+  Web,
   ArrowWhiteSvg,
   MinusPng,
   PlusPng,
