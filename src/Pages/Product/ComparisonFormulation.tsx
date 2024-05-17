@@ -31,7 +31,7 @@ interface weightResults {
     created_at: string;
     ingredient_id: number;
     ingredient_name: string;
-    weight: string
+    weight: string | any
 }
 interface percentageResults {
     created_at: string;
@@ -41,7 +41,7 @@ interface percentageResults {
 }
 interface formulationResult {
     kpi?: comparisonResult;
-    weight?: weightResults;
+    weight?: weightResults | any;
     percentage?: percentageResults;
     image?: any;
     video?: any
@@ -484,9 +484,6 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                         {weightData.map((formulation) => (
                                             <th key={formulation.formulationId}>{formulation.formulationName}</th>
                                         ))}
-                                        {
-                                            dataKey === 'weight'?(<th>Total Weight</th>): null
-                                        }
                                     </tr>
                                 </thead>
                                 <tbody>        
@@ -521,12 +518,25 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                         </td>
                                                     );
                                                 })}
-                                                {
-                                                    dataKey === 'weight'?(<td style={commonCellStyle}>{total_weight} </td> ):null
-                                                }                                             
-                                            </tr>
+                                            </tr>                                            
                                         );
                                     })}
+                                    {
+                                        dataKey == "weight"?(
+                                            <tr>
+                                                <td >Total Weight</td>
+                                                {weightData.map((formulation, index) => {
+                                                    let totalWeight = 0;
+                                                    formulation?.formulationResult?.weight?.map((item:any) => {
+                                                        totalWeight += parseFloat(item.weight);
+                                                    })
+                                                    return (
+                                                        <td key={formulation.formulationId}>{totalWeight}</td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        ):null
+                                    }
                                 </tbody>
                             </table>
                         </div>
