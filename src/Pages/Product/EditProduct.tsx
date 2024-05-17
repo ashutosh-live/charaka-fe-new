@@ -773,11 +773,17 @@ export const EditProduct = () => {
     setState((prevState) => ({ ...prevState, [`${name}_error`]: `` }));
   };
 
-  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const { files } = event.target;
-    if (files) {
-      const fileData = _.map(files, (file) => file);
-      const fixSizeExceeded = fileData.find((data) => data.size > 20 * 1024000);
+  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>, type?:string) => {
+    let fileData : any
+    if(type == "dragNdrop"){
+      fileData = _.map(event, (file) => file);
+    }
+    else{
+      const { files } = event.target;
+      fileData = _.map(files, (file) => file);
+    }
+    if(fileData){
+      const fixSizeExceeded = fileData.find((data: any) => data.size > 20 * 1024000);
       if (fixSizeExceeded) {
         dispatch(
           pushAlertMessage({
@@ -791,7 +797,7 @@ export const EditProduct = () => {
         const remainingCount =
           10 - [...state.image_files, ...existing_images].length;
         const remainingFiles = fileData.filter(
-          (data, index) => index < remainingCount
+          (data:any, index:any) => index < remainingCount
         );
         setState((prevState) => ({
           ...prevState,
@@ -809,7 +815,14 @@ export const EditProduct = () => {
         }));
       }
     }
-    event.target.files = null;
+
+    if(type == "dragNdrop"){
+    //  event = undefined
+    }
+    else{      
+      event.target.files = null;
+    }
+    
   };
 
   const modifyFiles = (files: any, newRelativePath: any) => {
@@ -2246,6 +2259,27 @@ export const EditProduct = () => {
   }
 
   const { image_files, existing_images } = state;
+
+  function handleDrop(event:any) {
+    event.preventDefault();
+    const fileData = _.map(event.dataTransfer.files, (file) => file);
+    uploadImage(event.dataTransfer.files , "dragNdrop")
+  }
+
+  function handleDragOver(event:any) {
+    event.preventDefault();
+  }
+  
+  function handleDragEnter(event:any) {
+    event.preventDefault();
+    event.target.classList.add('drag-over');
+  }
+  
+  function handleDragLeave(event:any) {
+    event.preventDefault();
+    event.target.classList.remove('drag-over');
+  }
+
   return (
     <>
 
@@ -2393,7 +2427,12 @@ export const EditProduct = () => {
                     </div>
                   </div>
                 </div>
-                <div className="col-sm-5 uploadImage uploadImage1">
+                <div 
+                className="col-sm-5 uploadImage uploadImage1"
+                onDrop={handleDrop} 
+                onDragOver={handleDragOver} 
+                onDragEnter={handleDragEnter} 
+                onDragLeave={handleDragLeave}>
                   <div className="w-100 Upimg">
                     <input
                       className="form-control"
