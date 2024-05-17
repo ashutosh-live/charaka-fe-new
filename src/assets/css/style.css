@@ -8731,3 +8731,19 @@ table.formulation-table-update textarea {
   display: flex;
   justify-content: right;
 }
+.weight-table
+{
+  text-align: center;
+}
+.weight-table tr th:first-child  , .weight-table tr td:first-child
+{
+  text-align: left;
+}
+.weight-table tr th:first-child
+{
+  vertical-align: middle;
+}
+.weight-table tr:first-child th
+{
+  padding-bottom: 0px !important;
+}

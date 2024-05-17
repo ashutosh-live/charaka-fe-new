@@ -162,7 +162,7 @@ export const ComparisonFormulation = () => {
             const updatedCheckboxes = { ...prevCheckboxes };
             updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
             if (key === 'weight' && updatedCheckboxes['weight'] === key) {
-                updatedCheckboxes['percentage'] = null;
+                updatedCheckboxes['percentage'] = "percentage";
             } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
                 updatedCheckboxes['weight'] = null;
             }
@@ -246,18 +246,10 @@ export const ComparisonFormulation = () => {
                                                             <input type="checkbox" name="weight"
                                                                 checked={checkboxes['weight'] !== null}
                                                                 onChange={() => handleChange('weight')} />
-                                                            <label>weight</label>
+                                                            <label>weight & percentage</label>
                                                         </div>
 
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="percentage"
-                                                                checked={checkboxes['percentage'] !== null}
-                                                                onChange={() => handleChange('percentage')} />
-                                                            <label>percentage</label>
-                                                        </div>
-                                                    </li>
+                                                    </li>                                                    
                                                     <li className="list-inline-item">
                                                         <div className="inner-box">
                                                             <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
@@ -318,7 +310,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.weight == 'weight' || checkboxes?.percentage == 'percentage'
                                                     ?
                                                     <AccordionItem
-                                                        title={checkboxes?.weight === 'weight' ? 'Weight' : 'Percentage'}
+                                                        title={checkboxes?.weight === 'weight' ? 'Weight & Percentage' : 'Percentage'}
                                                         hide={false}
                                                         defaultOpen={true}
                                                         id={"accordion-item-1"}
@@ -410,25 +402,91 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
     if ((hide) || (!weightData || weightData.length === 0)) return null;
 
 
+    // const preprocessData = () => {
+    //     const ingredientMap: { [key: string]: IngredientItem[] } = {};
+    //     const firstFormulationWeight: any = {};
+    //     const firstFormulationPercentage: any = {};
+
+    //     weightData.forEach((formulation: any, index: number) => {
+    //         formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
+    //             const { ingredient_name, ingredient_id, [dataKey]: value, created_at, total_weight } = ingredient;
+    //             const key = `${ingredient_name}_${ingredient_id}`;
+    //             const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+
+    //             if (index === 0) {
+    //                 firstFormulationWeight[key] = numericValue;
+    //             }
+
+    //             ingredientMap[key] = ingredientMap[key] || [];
+    //             const diff = firstFormulationWeight[key] === undefined || numericValue=='N/A' ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
+    //             ingredientMap[key].push({
+    //                 formulationName: formulation.formulationName,
+    //                 weight: numericValue,
+    //                 ...(dataKey === 'weight' && { diff }),
+    //                 created_at,
+    //                 total_weight: total_weight
+    //             });
+    //         });
+    //         // debugger
+    //         if(dataKey == "weight"){
+    //             formulation.formulationResult?.["percentage"]?.forEach((ingredient: any) => {
+    //                 const { ingredient_name, ingredient_id, ["percentage"]: value, created_at, total_weight } = ingredient;
+    //             })
+    //         }
+    //     });
+    //     return ingredientMap;
+    // };
+
     const preprocessData = () => {
-        const ingredientMap: { [key: string]: IngredientItem[] } = {};
+        const ingredientMap: { [key: string]: any[] } = {};
         const firstFormulationWeight: any = {};
-
+        const firstFormulationPercentage: any = {};
+    
         weightData.forEach((formulation: any, index: number) => {
-            formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
-                const { ingredient_name, ingredient_id, [dataKey]: value, created_at, total_weight } = ingredient;
+            const weightData = formulation.formulationResult.weight || [];
+            const percentageData = formulation.formulationResult.percentage || [];
+    
+            const combinedData:any = {};
+    
+            weightData.forEach((ingredient: any) => {
+                const { ingredient_name, ingredient_id, weight, created_at, total_weight } = ingredient;
                 const key = `${ingredient_name}_${ingredient_id}`;
-                const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
-
-                if (index === 0) {
-                    firstFormulationWeight[key] = numericValue;
+                if (!combinedData[key]) {
+                    combinedData[key] = { weight, created_at, total_weight, percentage: null };
+                } else {
+                    combinedData[key].weight = weight;
                 }
-
+            });
+    
+            percentageData.forEach((ingredient: any) => {
+                const { ingredient_name, ingredient_id, percentage, created_at } = ingredient;
+                const key = `${ingredient_name}_${ingredient_id}`;
+                if (!combinedData[key]) {
+                    combinedData[key] = { percentage, created_at, total_weight: null, weight: null };
+                } else {
+                    combinedData[key].percentage = percentage;
+                }
+            });
+    
+            Object.keys(combinedData).forEach(key => {
+                const ingredient = combinedData[key];
+                const { weight, percentage, created_at, total_weight } = ingredient;
+                const numericWeight = weight === null ? "N/A" : parseFloat(weight).toFixed(3);
+                const numericPercentage = percentage === null ? "N/A" : parseFloat(percentage).toFixed(3);
+    
+                if (index === 0) {
+                    firstFormulationWeight[key] = numericWeight;
+                    firstFormulationPercentage[key] = numericPercentage;
+                }
+    
                 ingredientMap[key] = ingredientMap[key] || [];
-                const diff = firstFormulationWeight[key] === undefined || numericValue=='N/A' ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
+                const diff = firstFormulationWeight[key] === undefined || numericWeight === 'N/A' ? '' : (parseFloat(numericWeight) - parseFloat(firstFormulationWeight[key])).toFixed(3);
+                const percentageDiff = firstFormulationPercentage[key] === undefined || numericPercentage === 'N/A' ? '' : (parseFloat(numericPercentage) - parseFloat(firstFormulationPercentage[key])).toFixed(3);
+    
                 ingredientMap[key].push({
                     formulationName: formulation.formulationName,
-                    weight: numericValue,
+                    weight: numericWeight,
+                    percentage: numericPercentage,
                     ...(dataKey === 'weight' && { diff }),
                     created_at,
                     total_weight: total_weight
@@ -437,6 +495,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
         });
         return ingredientMap;
     };
+    
     const ingredientMap = preprocessData();
 
     const isCreatedBiggerMap: { [key: string]: boolean } = {};
@@ -477,13 +536,19 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
-                            <table className="table">
+                            <table className="table weight-table">
                                 <thead>
                                     <tr  style={{ backgroundColor: '#F4F5F7' }}>
-                                        <th >Ingredients</th>
+                                        <th rowSpan={2}>Ingredients</th>
                                         {weightData.map((formulation) => (
-                                            <th key={formulation.formulationId}>{formulation.formulationName}</th>
+                                            <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
                                         ))}
+                                    </tr>
+                                    <tr style={{ backgroundColor: '#F4F5F7' }}>
+                                        <th style={{ textAlign: 'center'}}>Weight</th>
+                                        <th>Percentage</th>
+                                        <th>Weight</th>
+                                        <th>Percentage</th>
                                     </tr>
                                 </thead>
                                 <tbody>        
@@ -499,23 +564,31 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                             <tr key={ingredientKey}>
                                                 <td style={commonCellStyle}>{ingredientName}</td>
                                                 {weightData.map((formulation,index) => {
-                                                    const weights = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
-                                                    return (
+                                                    const dataSet = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
+                                                    return (<>
                                                         <td key={formulation.formulationId} style={commonCellStyle}>
-                                                            {weights ? 
+                                                            {dataSet ? 
                                                         (
                                                            <>
-                                                            {weights?.weight} 
-                                                            {index > 0 && weights && weights?.diff ? (
-                                                                            <sup  className={`${Number(weights?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
+                                                            {dataSet?.weight} 
+                                                            {index > 0 && dataSet && dataSet?.diff ? (
+                                                                            <sup  className={`${Number(dataSet?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
                                                                                 {' '}
-                                                                                {Number(weights?.diff) < 0 ? weights.diff : `+ ${weights.diff}`}
+                                                                                {Number(dataSet?.diff) < 0 ? dataSet.diff : `+ ${dataSet.diff}`}
                                                                             </sup>
                                                                         ) : null}
                                                            </>
                                                         )
                                                             : 'N/A'}
                                                         </td>
+                                                        <td style={commonCellStyle}> {dataSet ? 
+                                                        (
+                                                           <>
+                                                            {dataSet?.percentage}              
+                                                           </>
+                                                        )
+                                                            : 'N/A'}</td>
+                                                    </>
                                                     );
                                                 })}
                                             </tr>                                            
@@ -531,7 +604,9 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                         totalWeight += parseFloat(item.weight);
                                                     })
                                                     return (
-                                                        <td key={formulation.formulationId}>{totalWeight}</td>
+                                                        <>
+                                                        <td align='center' key={formulation.formulationId}>{totalWeight}</td>
+                                                        <td align='left' key={formulation.formulationId}></td></>
                                                     );
                                                 })}
                                             </tr>
