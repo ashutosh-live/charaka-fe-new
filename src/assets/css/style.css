@@ -2806,6 +2806,7 @@ span.addList:hover {
   padding: 15px;
   border-radius: 8px;
   min-height: 280px;
+  padding-bottom: 150px;
 }
 
 .multipleUpload.combineDocument {
@@ -8746,4 +8747,23 @@ table.formulation-table-update textarea {
 .weight-table tr:first-child th
 {
   padding-bottom: 0px !important;
+}
+.inner-section input.drop-link {
+  height: 150px;
+  width: 100%;
+  border-radius: 0;
+  /* font-size: 0; */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: none;
+  z-index: 1;
+  background: transparent;
+  outline: none !important;
+  opacity: 0;
+}
+.multipleUpload
+{
+  position: relative;
 }
