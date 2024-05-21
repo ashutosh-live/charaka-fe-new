@@ -8747,3 +8747,30 @@ table.formulation-table-update textarea {
 {
   padding-bottom: 0px !important;
 }
+.modal-upload
+{
+  width: 100% !important;
+}
+.multipleUpload
+{
+  position: relative;
+}
+.multipleUpload.drag::after {
+  background: #00000099;
+  position: absolute;
+  border-radius: 8px;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  content: 'Drop Image';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 30px;
+}
+.wkModal .btn-close.closeUpload {
+  right: 0;
+  top: 0;
+}

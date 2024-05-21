@@ -28,6 +28,8 @@ import {
   setProductFormulationsTabMenu,
   DeleteProductDocument,
   AddProductDocuments,
+  openDialog,
+  closeDialog,
 } from '../../slices';
 import * as Images from '../../assets/images';
 import {
@@ -74,6 +76,8 @@ import { productFolderStructure } from '../../utils/constant';
 import moment from 'moment';
 import ReactPaginate from 'react-paginate';
 import { getProductVersion } from '../../slices/productVersion';
+import AddImages from '../../components/DialogComponents/AddImages';
+import { ADD_IMAGES_MODAL } from '../../components/DialogComponents';
 
 interface DefaultImageInterface {
   type: string;
@@ -773,10 +777,22 @@ export const EditProduct = () => {
     setState((prevState) => ({ ...prevState, [`${name}_error`]: `` }));
   };
 
-  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>, type?:string) => {
+  const uploadImage = (event: React.ChangeEvent<HTMLInputElement> | any, type?:string) => {
     let fileData : any
     if(type == "dragNdrop"){
       fileData = _.map(event, (file) => file);
+    }
+    else if (type == "clipboard"){
+      fileData = []
+      const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            fileData.push(blob);
+          }
+        }
+      }
     }
     else{
       const { files } = event.target;
@@ -2280,6 +2296,41 @@ export const EditProduct = () => {
     event.target.classList.remove('drag-over');
   }
 
+const handleFileChange = async () => {
+  await dispatch(startAnimation())
+  openAddImagesModal(ADD_IMAGES_MODAL, {uploadImage,
+    image_files,
+    existing_images,
+    state,
+    markDefaultImage,
+    removeExistingImage,
+    removeImage})
+  await dispatch(stopAnimation())
+};
+
+const openAddImagesModal = (
+  configSettings: any,
+  data: any,
+) => {
+  dispatch(
+    openDialog({
+      config: configSettings,
+      options: {
+        submit: async (formulationData: any) => {
+          return true
+        },
+        uploadImage:data.uploadImage,
+        image_files:data.image_files,
+        existing_images:data.existing_images,
+        state:data.state,
+        markDefaultImage:data.markDefaultImage,
+        removeExistingImage:data.removeExistingImage,
+        removeImage:data.removeImage,       
+      },
+    })
+  );
+};
+
   return (
     <>
 
@@ -2434,15 +2485,16 @@ export const EditProduct = () => {
                 onDragEnter={handleDragEnter} 
                 onDragLeave={handleDragLeave}>
                   <div className="w-100 Upimg">
-                    <input
+                    {/* <input
                       className="form-control"
                       type="file"
                       value=""
                       accept={'image/png, image/jpg, image/jpeg, image/webp'}
                       multiple={true}
-                      id="formFile"
-                      onChange={uploadImage}
-                    />
+                      id="formfield"
+                      // onChange={uploadImage}
+                      onChange={handleFileChange}
+                    /> */}
 
                     {!(
                       (image_files && image_files.length !== 0) ||
@@ -2453,10 +2505,11 @@ export const EditProduct = () => {
                           className={`multipleUpload uploadSec ${
                             state.image_files_error ? 'error' : ''
                             }`}
+                            onClick={()=>handleFileChange()}
                         >
                           <label
                             className="uploadBtn1 cursor-pointer"
-                            htmlFor="formFile"
+                            htmlFor="formfield"
                           >
                             <img
                               className="dummy"
@@ -2611,12 +2664,12 @@ export const EditProduct = () => {
                           {existing_images.length + image_files.length < 10 &&
                             !state.loading && (
                               <div className="col-sm-4">
-                                <div className="multiImg">
+                                <div className="multiImg" onClick={()=>handleFileChange()}>
                                   <div className="d-flex align-items-center justify-content-center flex-column">
                                     <Tooltip title="Upload Images">
                                       <label
                                         className="uploadBtn1 cursor-pointer"
-                                        htmlFor="formFile"
+                                        htmlFor="formfield"
                                       >
                                         <img
                                           className="dummy"
@@ -2641,7 +2694,7 @@ export const EditProduct = () => {
                       type={'success'}
                     />
                   </div>
-                </div>
+                </div>  
                 <div className="col-sm-12 mt-3">
                   <div className="col-sm-12">
                     <div className="form-outline mb-4 formInput">
@@ -3024,7 +3077,7 @@ export const EditProduct = () => {
                                 name="file"
                                 multiple={true}
                                 className="form-control w-100"
-                                id="formFile"
+                                id="formfield"
                                 types={[
                                   'doc',
                                   'docx',
@@ -3298,7 +3351,7 @@ export const EditProduct = () => {
                                 name="file"
                                 multiple={true}
                                 className="form-control"
-                                id="formFile"
+                                id="formfield"
                                 types={[
                                   'doc',
                                   'docx',
@@ -3312,7 +3365,7 @@ export const EditProduct = () => {
                               >
                                 <label
                                   className="cursor-pointer  combineDocument uploadSec cursor-pointer"
-                                  htmlFor="formFile"
+                                  htmlFor="formfield"
                                 >
                                   <img
                                     className="dummy"

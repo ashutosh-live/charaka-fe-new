@@ -15,6 +15,7 @@ import IngredientsConfirmation from './IngrediantsConfirmation';
 import AddDualTriangleTrialFormulationLogModel from './AddDualTriangleTrialFormulationLogModel';
 import { EditFormulationEditorModal } from '../../Pages/Product/bulkUpdateFormulations';
 import AddProductFormulation from './AddProductFormulation';
+import AddImages from './AddImages';
 
 export const ADD_INGREDIENTS = {
   component: AddIngredients,
@@ -116,5 +117,11 @@ export const LINK_INGREDIENT = {
 
 export const ADD_DUAL_TRIANGLE_TRIAL_FORMULATION = {
   component: AddDualTriangleTrialFormulationLogModel,
+  className: 'max720',
+};
+
+export const ADD_IMAGES_MODAL = {
+  component: AddImages,
+  title: 'Add Images',
   className: 'max720',
 };
