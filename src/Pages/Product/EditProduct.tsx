@@ -773,10 +773,22 @@ export const EditProduct = () => {
     setState((prevState) => ({ ...prevState, [`${name}_error`]: `` }));
   };
 
-  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>, type?:string) => {
+  const uploadImage = (event: React.ChangeEvent<HTMLInputElement> | any, type?:string) => {
     let fileData : any
     if(type == "dragNdrop"){
       fileData = _.map(event, (file) => file);
+    }
+    else if (type == "clipboard"){
+      fileData = []
+      const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            fileData.push(blob);
+          }
+        }
+      }
     }
     else{
       const { files } = event.target;
@@ -2475,6 +2487,13 @@ export const EditProduct = () => {
                       </>
                     ) : (
                       <div className="multipleUpload">
+                        <input 
+                          type='text' 
+                          className='drop-link' 
+                          onPaste={(e) => {
+                                uploadImage(e, "clipboard");
+                              }}>
+                        </input>
                         <div className="row">
                           {existing_images &&
                             _.map(existing_images, (image, key) => {
