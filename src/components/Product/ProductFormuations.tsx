@@ -642,7 +642,11 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
       return grp.worksFlowStatus;
     } else if (grp.worksFlowStatus == 'documentation_complete') {
       return 'Documentation Complete';
-    } else if (grp.worksFlowStatus == 'trial_complete') {
+    } else if (grp.worksFlowStatus == 'documentation_resolved') {
+    return 'Documentation Resolved';
+   } else if (grp.worksFlowStatus == 'documentation_pending') {
+    return 'Documentation Pending';
+  }else if (grp.worksFlowStatus == 'trial_complete') {
       return 'Trial Complete';
     } else {
       return 'In Draft';
@@ -930,6 +934,14 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     value: 'Draft'
                   },
                   {
+                    label: 'Documentation Pending',
+                    value: 'documentation_pending '
+                  },
+                  {
+                    label: 'Documentation Resolved',
+                    value: 'documentation_resolved'
+                  },                                
+                  {
                     label: 'Documentation Complete',
                     value: 'documentation_complete'
                   },
@@ -1113,7 +1125,9 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                               <td onClick={() => handleDraft(userId, productTeamLeadId, grp)}>
                                 <button
                                   className={`${grp?.worksFlowStatus === 'Approved'
-                                    || grp?.worksFlowStatus === 'documentation_complete' ||
+                                  || grp?.worksFlowStatus === 'documentation_pending'
+                                  || grp?.worksFlowStatus === 'documentation_complete'
+                                    || grp?.worksFlowStatus === 'documentation_resolved' ||
                                     grp?.worksFlowStatus === 'trial_complete' ? 'approvedWorkFlow' :
                                     grp?.worksFlowStatus === 'Rejected' ? 'rejectWorkFlow' : 'workflowStatus'
                                     } 
