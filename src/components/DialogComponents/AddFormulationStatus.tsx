@@ -119,8 +119,17 @@ const AddFormulationStatus = (props: Props) => {
       value: 'documentation_complete'
     }
     ]
-  } else if (worksFlowStatus == 'documentation_complete') {
+  } else if (worksFlowStatus == 'documentation_pending' ) {
     options = [{
+      label: 'Documentation Resolved',
+      value: 'documentation_resolved'
+    }
+    ]
+  } else if (worksFlowStatus == 'documentation_complete' || worksFlowStatus == 'documentation_resolved' ) {
+    options = [{
+      label: 'Documentation Pending',
+      value: 'documentation_pending'
+    }, {
       label: 'Trial Complete',
       value: 'trial_complete'
     }
