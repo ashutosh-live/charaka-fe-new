@@ -324,6 +324,7 @@ export const EditProduct = () => {
   let existingProductData = null as any;
 
   const [webLink, setWebLink] = useState('');
+  const [webLinkFileName, setWebLinkFileName] = useState('');
 
   const [state, setState] = useState<productStateType>({
     image_files: [],
@@ -853,10 +854,10 @@ export const EditProduct = () => {
     return modifiedFiles;
   };
 
-  const modifyUrl = (url: any, newRelativePath: string): any => {
+  const modifyUrl = (url: any, webLinkFileName:string, newRelativePath: string): any => {
     const modifiedUrls = {
       name: `${newRelativePath}/${url}`,
-      file_name: url.split('/').pop(),
+      file_name: webLinkFileName,
       lastModified: new Date().getTime(),
       lastModifiedDate: new Date(),
       type: 'url',
@@ -903,25 +904,34 @@ export const EditProduct = () => {
     // event.target.files = null;
   };
 
-  const uploadDocumentLink = (link: string, mainFolder: string, subFolder: string) => {
+  const uploadDocumentLink = (link: string, webLinkFileName: string, mainFolder: string, subFolder: string) => {
     const httpsRegex = /^https:\/\//i;
-    const modifiedLink = modifyUrl(link, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
-    if (link && httpsRegex.test(link)) {
-        // If the link is a valid HTTPS link, add it to the state
+    const modifiedLink = modifyUrl(link, webLinkFileName, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`);
+    if (!link || !webLinkFileName) {
+      // If either link or webLinkFileName is missing
+      dispatch(
+          pushAlertMessage({
+              message: 'Please enter both the web link and the file name.',
+              type: 'error',
+          })
+      );
+    } else if (!httpsRegex.test(link)) {
+        // If the link is not a valid HTTPS link
+        dispatch(
+            pushAlertMessage({
+                message: 'Invalid web link. Please provide a valid HTTPS link starting with https://',
+                type: 'error',
+            })
+        );
+    } else {
+        // If the link is a valid HTTPS link and file name is provided, add it to the state
         setState((prevState) => ({
             ...prevState,
             document_url: [...prevState.document_url, modifiedLink],
             document_url_error: '',
         }));
-        setWebLink("")
-    } else {
-        // If the link is not a valid HTTPS link, show an error message
-        dispatch(
-            pushAlertMessage({
-                message: 'Invalid web link. Please provide a valid HTTPS link.',
-                type: 'error',
-            })
-        );
+        setWebLink("");
+        setWebLinkFileName("");
     }
 };
 
@@ -3079,6 +3089,13 @@ export const EditProduct = () => {
                               <div className="mt-3">
                                 <label>Add Web Link:</label>
                                 <div className="input-group">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Enter File Name"
+                                    value={webLinkFileName}
+                                    onChange={(e) => setWebLinkFileName(e.target.value)}
+                                  />
                                   <input
                                     type="text"
                                     className="form-control"
@@ -3086,7 +3103,7 @@ export const EditProduct = () => {
                                     value={webLink}
                                     onChange={(e) => setWebLink(e.target.value)}
                                   />
-                                  <button type="button" className="btn btn-primary" onClick={() => uploadDocumentLink(webLink, currentFolder.name,currentSubFolder)}>Add Link</button>
+                                  <button type="button" className="btn btn-primary" onClick={() => uploadDocumentLink(webLink, webLinkFileName, currentFolder.name, currentSubFolder)}>Add Link</button>
                                 </div>
                               </div>
                             </div>
@@ -3177,7 +3194,7 @@ export const EditProduct = () => {
 
                                                           <td>
                                                             {
-                                                              isURL?(<a href={weblink} target='_blank'>{weblink}</a>):(<span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span>)
+                                                              isURL?(<a href={weblink} target='_blank'>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</a>):(<span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name ? el?.file_name : el?.file_path : el?.name}</span>)
                                                             }
                                                             </td>
                                                           <td>{userName}</td>
