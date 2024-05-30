@@ -1,0 +1,1215 @@
+import * as Images from '../../assets/images';
+import _, { set } from 'lodash';
+
+import { useAppSelector, useAppDispatch } from '../../hooks';
+
+import React, { useEffect, useState, useRef } from 'react';
+import { S3ProductFormulationImage, generatePDF } from '../../helper';
+import { useLocation, useParams } from 'react-router-dom';
+import {
+  getSingleFormulationsData,
+  GetProductFormulations,
+  SaveComparedformulation,
+  setComparedFormulationList,
+  startAnimation,
+  stopAnimation,
+  UpdateProductFormulation,
+  UpdateProductFormulationStatus,
+} from '../../slices';
+import { Tooltip } from '@mui/material';
+import Select from '../../components/Select';
+import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
+import { useNavigate } from 'react-router-dom';
+
+interface kpisComparisonResult {
+  kpi_id: number;
+  kpi_lookup_id: number;
+  kpi_name: string;
+  kpi_result: string;
+  observation_log?: string;
+  created_at: string;
+  kpi_value: string;
+}
+
+interface comparisonResult {
+  objective: string;
+  inference: string;
+  kpis: kpisComparisonResult[];
+}
+interface weightResults {
+  created_at: string;
+  ingredient_id: number;
+  ingredient_name: string;
+  weight: string | any;
+}
+interface percentageResults {
+  created_at: string;
+  ingredient_id: number;
+  ingredient_name: string;
+  weight: string;
+}
+interface formulationResult {
+  kpi?: comparisonResult;
+  weight?: weightResults | any;
+  percentage?: percentageResults;
+  image?: any;
+  video?: any;
+}
+
+interface WeightDataItem {
+  formulationId: number;
+  formulationName: string;
+  formulationResult: formulationResult;
+}
+interface IngredientItem {
+  total_weight: string;
+  formulationName: string;
+  weight?: string;
+  percentage?: string;
+  created_at?: string;
+  diff?: string;
+}
+interface AppState {
+  formulation: number[];
+  productId: number;
+  checkboxes: any;
+}
+interface CheckboxState {
+  [checkboxName: string]: null | string;
+}
+
+export const SingleFormulation = () => {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const location = useLocation();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const productId = Number(urlParams.get('productId'));
+  const formulationIds = [Number(urlParams.get('formulationIds'))]
+  // const state = location.state as AppState;
+  // const formulationIds = state && state.formulation;
+  // const productId = state && state.productId;
+  const initialCheckboxes: CheckboxState = {
+    ingredient_amount: null,
+    weight: "weight",
+    percentage: "percentage",
+    kpi: "kpi",
+    image: "image",
+    video: "video",
+  };
+  const [comparisonName, setComaprisonName] = useState<string>('');
+
+  const [checkboxes, setCheckboxes] =
+    useState<CheckboxState>(initialCheckboxes);
+
+  const [productFormulationList, setProductFormulationList] = useState<
+    Array<any>
+  >([]);
+
+  const [isTeamMemberUser, setIsTeamMemberUser] = useState<boolean>(false);
+
+  const downloadRef = useRef(null);
+
+  const { data } = useAppSelector(
+    (state) => state.searchReplacement.comparedFormulationList
+  );
+
+  const productFormulationListData = useAppSelector(
+    (state) => state.searchReplacement.productFormulationList
+  );
+
+  const productTeamMemberData = useAppSelector(
+    (state) => state.productTeamMembers.teamMemberData
+  );
+
+  const currentUser = useAppSelector((state) => state.auth.userDetails);
+
+  useEffect(() => {
+    if (productTeamMemberData?.length) {
+      productTeamMemberData?.forEach((memberData: any) => {
+        if (memberData?.user_id == currentUser?.id) {
+          setIsTeamMemberUser(true);
+        }
+      });
+    }
+  }, [productTeamMemberData]);
+
+  useEffect(() => {
+    async function getData() {
+      await dispatch(startAnimation());
+      await dispatch(getProductTeamMembersByProductId(productId));
+      if (productFormulationListData?.length == 0) {
+        await dispatch(GetProductFormulations(productId));
+      }
+      await dispatch(stopAnimation());
+    }
+    getData();
+  }, []);
+
+  useEffect(() => {
+    // if (productFormulationListData?.length && !productFormulationList?.length){
+    const FormulationsData = productFormulationListData?.filter(
+      (formulation: any) => {
+        if (formulationIds?.includes(formulation?.formulationId)) {
+          return formulation;
+        }
+      }
+    );
+
+    setProductFormulationList(FormulationsData);
+    // }
+  }, [productFormulationListData]);
+
+  useEffect(() => {
+    async function GetComparedFormulationData() {
+      const keysWithValues = Object.keys(checkboxes).filter(
+        (key: any) => checkboxes[key] !== null
+      );
+      if (keysWithValues.length > 0) {
+        await dispatch(startAnimation());
+        await dispatch(setComparedFormulationList([]));
+        await dispatch(
+          getSingleFormulationsData(productId, formulationIds, keysWithValues)
+        );
+        await dispatch(stopAnimation());
+        await handlePdfDownload();
+        window.close();
+      }
+    }
+    if (formulationIds && formulationIds.length > 0) {
+      GetComparedFormulationData();
+    }
+  }, [checkboxes]);
+
+  // useEffect(() => {
+  //   if (formulationIds?.length > 0) {
+  //     handlePdfDownload();
+  //     // navigate(-1);
+  //   }
+  // }, [productFormulationList]);
+
+  const handleChange = (key: string) => {
+    setCheckboxes((prevCheckboxes) => {
+      const updatedCheckboxes = { ...prevCheckboxes };
+      updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
+      if (
+        key === 'weight' &&
+        updatedCheckboxes['weight'] === null &&
+        updatedCheckboxes['percentage'] === 'percentage'
+      ) {
+        updatedCheckboxes['percentage'] = null;
+      } else if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+        updatedCheckboxes['percentage'] = 'percentage';
+      }
+      return updatedCheckboxes;
+    });
+  };
+  const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    const comparedFormulations = Object.keys(checkboxes).filter(
+      (key: any) => checkboxes[key] !== null
+    );
+    await dispatch(startAnimation());
+    await dispatch(
+      SaveComparedformulation(
+        productId,
+        formulationIds,
+        comparedFormulations,
+        comparisonName
+      )
+    );
+    await dispatch(stopAnimation());
+  };
+  const keysWithValues = Object.keys(checkboxes).filter(
+    (key: any) => checkboxes[key] !== null
+  );
+
+  const handlePdfDownload = async () => {
+    let element: any = downloadRef?.current;
+    openAllAccordions(element);
+    const generatedPDF = await generatePDF([element], 20);
+    const blobPDF = new Blob([generatedPDF], { type: 'application/pdf' });
+    createDownloadLink(blobPDF);
+  };
+
+  const openAllAccordions = (element: any) => {
+    const accordionItems = element.querySelectorAll('.accordion-item');
+    accordionItems.forEach((item: any) => {
+      const toggleButton = item.querySelector('.accordion-button');
+      const collapseTargetId = toggleButton?.getAttribute('data-bs-target');
+      const collapseTarget = element.querySelector(collapseTargetId);
+      if (collapseTarget && !collapseTarget.classList.contains('show')) {
+        toggleButton?.click();
+      }
+    });
+  };
+
+  const createDownloadLink = (blob: Blob) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Formulation-Report.pdf';
+    document.documentElement.appendChild(link);
+    link.click();
+    document.documentElement.removeChild(link);
+  };
+
+  return (
+    <>
+      {formulationIds?.length > 0 ? (
+        <div className="main-section">
+          <div className="container-fluid">
+            <div className="inner-section comparision-sec">
+              <div className="">
+                <h2 className="mt-0">Download Formulation</h2>
+                <div className="">
+                  <div className="row">
+                    <div className="col-md-6 col-lg-6 col-sm-12">
+                      <div className="funtion-tabs pt-4" style={{ float: 'left' }}>
+                        <div className="formulation-list">
+                          <ul className="list-inline" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <li className="list-inline-item">
+                              <div className="inner-box">
+                                <input
+                                  type="checkbox"
+                                  name="weight"
+                                  checked={checkboxes['weight'] !== null}
+                                  onChange={() => handleChange('weight')}
+                                />
+                                <label>weight & percentage</label>
+                              </div>
+                            </li>
+                            <li className="list-inline-item">
+                              <div className="inner-box">
+                                <input
+                                  type="checkbox"
+                                  name="kpi"
+                                  checked={checkboxes['kpi'] !== null}
+                                  onChange={() => handleChange('kpi')}
+                                />
+                                <label>KPI</label>
+                              </div>
+                            </li>
+                            <li className="list-inline-item">
+                              <div className="inner-box">
+                                <input
+                                  type="checkbox"
+                                  name="image"
+                                  checked={checkboxes['image'] !== null}
+                                  onChange={() => handleChange('image')}
+                                />
+                                <label>images</label>
+                              </div>
+                            </li>
+                            <li className="list-inline-item">
+                              <div className="inner-box">
+                                <input
+                                  type="checkbox"
+                                  name="video"
+                                  checked={checkboxes['video'] !== null}
+                                  onChange={() => handleChange('video')}
+                                />
+                                <label>videos</label>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-md-6 col-lg-6 pt-4 col-sm-12 d-flex justify-content-end align-items-start">
+                      <button
+                        className="btn btn-primary"
+                        onClick={handlePdfDownload}
+                      >
+                        Download Report
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="d-flex mb-4 align-items-center justify-content-between"></div>
+              </div>
+              <div ref={downloadRef} className="">
+                <div className="row">
+                  <div className="col-sm-12">
+                    <div className="accordion" id="accordionExample">
+                      {isTeamMemberUser ? (
+                        <FormulationUpdate
+                          title={'Update Fromulation'}
+                          hide={false}
+                          defaultOpen={true}
+                          id={'accordion-item-0'}
+                          productId={productId}
+                          setFunctionComponent={() => {}}
+                          active_function={null}
+                          data={productFormulationList}
+                        />
+                      ) : (
+                        ''
+                      )}
+
+                      {checkboxes?.weight == 'weight' ||
+                      checkboxes?.percentage == 'percentage' ? (
+                        <AccordionItem
+                          title={
+                            checkboxes?.weight === 'weight'
+                              ? 'Weight & Percentage'
+                              : 'Percentage'
+                          }
+                          hide={false}
+                          defaultOpen={true}
+                          id={'accordion-item-1'}
+                          weightData={data}
+                          setFunctionComponent={() => {}}
+                          active_function={null}
+                          dataKey={
+                            checkboxes?.weight == 'weight'
+                              ? 'weight'
+                              : 'percentage'
+                          }
+                        />
+                      ) : (
+                        ''
+                      )}
+
+                      {checkboxes?.image == 'image' ? (
+                        <AccortionItemFormulationFiles
+                          title={'Images'}
+                          hide={false}
+                          defaultOpen={true}
+                          id={'accordion-item-2'}
+                          weightData={data}
+                          setFunctionComponent={() => {}}
+                          active_function={null}
+                        />
+                      ) : (
+                        ''
+                      )}
+
+                      {checkboxes?.kpi == 'kpi' ? (
+                        <AccordianKpiFormulation
+                          title={'KPI'}
+                          hide={false}
+                          defaultOpen={true}
+                          id={'accordion-item-3'}
+                          data={data}
+                          setFunctionComponent={() => {}}
+                          active_function={null}
+                        />
+                      ) : (
+                        ''
+                      )}
+
+                      {checkboxes?.video == 'video' ? (
+                        <AccortionItemFormulationVideo
+                          title={'Videos'}
+                          hide={false}
+                          defaultOpen={true}
+                          id={'accordion-item-4'}
+                          data={data}
+                          setFunctionComponent={() => {}}
+                          active_function={null}
+                        />
+                      ) : (
+                        ''
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="main-section">
+          <div className="container-fluid">
+            <div className="inner-section comparision-sec">
+              <h2 className="mt-0">Downlaod Formulation</h2>
+              <div className="col-12 text-center">
+                <h3>No Data Found</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+interface AccordionItemPropsInterface {
+  setFunctionComponent: Function;
+  title: string;
+  active_function: string | null;
+  id: string;
+  hide?: boolean;
+  defaultOpen?: boolean;
+  data?: WeightDataItem[];
+  dataKey?: any;
+}
+
+export const AccordionItem = (props: AccordionItemPropsInterface) => {
+  const { hide, title, id, defaultOpen, weightData, dataKey } = props;
+  if (hide || !weightData || weightData.length === 0) return null;
+
+  const preprocessData = () => {
+    const ingredientMap: { [key: string]: any[] } = {};
+    const firstFormulationWeight: any = {};
+    const firstFormulationPercentage: any = {};
+
+    weightData.forEach((formulation: any, index: number) => {
+      const weightData = formulation.formulationResult.weight || [];
+      const percentageData = formulation.formulationResult.percentage || [];
+
+      const combinedData: any = {};
+
+      weightData.forEach((ingredient: any) => {
+        const {
+          ingredient_name,
+          ingredient_id,
+          weight,
+          created_at,
+          total_weight,
+        } = ingredient;
+        const key = `${ingredient_name}_${ingredient_id}`;
+        if (!combinedData[key]) {
+          combinedData[key] = {
+            weight,
+            created_at,
+            total_weight,
+            percentage: null,
+          };
+        } else {
+          combinedData[key].weight = weight;
+        }
+      });
+
+      percentageData.forEach((ingredient: any) => {
+        const { ingredient_name, ingredient_id, percentage, created_at } =
+          ingredient;
+        const key = `${ingredient_name}_${ingredient_id}`;
+        if (!combinedData[key]) {
+          combinedData[key] = {
+            percentage,
+            created_at,
+            total_weight: null,
+            weight: null,
+          };
+        } else {
+          combinedData[key].percentage = percentage;
+        }
+      });
+
+      Object.keys(combinedData).forEach((key) => {
+        const ingredient = combinedData[key];
+        const { weight, percentage, created_at, total_weight } = ingredient;
+        const numericWeight =
+          weight === null ? 'N/A' : parseFloat(weight).toFixed(3);
+        const numericPercentage =
+          percentage === null ? 'N/A' : parseFloat(percentage).toFixed(3);
+
+        if (index === 0) {
+          firstFormulationWeight[key] = numericWeight;
+          firstFormulationPercentage[key] = numericPercentage;
+        }
+
+        ingredientMap[key] = ingredientMap[key] || [];
+        const diff =
+          firstFormulationWeight[key] === undefined || numericWeight === 'N/A'
+            ? ''
+            : (
+                parseFloat(numericWeight) -
+                parseFloat(firstFormulationWeight[key])
+              ).toFixed(3);
+        const percentageDiff =
+          firstFormulationPercentage[key] === undefined ||
+          numericPercentage === 'N/A'
+            ? ''
+            : (
+                parseFloat(numericPercentage) -
+                parseFloat(firstFormulationPercentage[key])
+              ).toFixed(3);
+
+        ingredientMap[key].push({
+          formulationName: formulation.formulationName,
+          weight: numericWeight,
+          percentage: numericPercentage,
+          ...(dataKey === 'weight' && { diff }),
+          created_at,
+          total_weight: total_weight,
+        });
+      });
+    });
+    return ingredientMap;
+  };
+
+  const ingredientMap = preprocessData();
+
+  const isCreatedBiggerMap: { [key: string]: boolean } = {};
+  const highLightMap: { [key: string]: boolean } = {};
+  Object.keys(ingredientMap).forEach((ingredientKey) => {
+    const ingredientItems = ingredientMap[ingredientKey];
+    if (ingredientItems.length > 1) {
+      for (let i = 1; i < ingredientItems.length; i++) {
+        if (
+          ingredientItems[i].weight !== 'N/A' &&
+          ingredientItems[i - 1].weight !== 'N/A' &&
+          ingredientItems[i].weight !== ingredientItems[i - 1].weight
+        ) {
+          isCreatedBiggerMap[ingredientKey] = true;
+          break;
+        }
+      }
+    }
+    if (ingredientItems.length === 1) {
+      if (ingredientItems[0].weight !== 'N/A') {
+        highLightMap[ingredientKey] = true;
+      }
+    }
+  });
+
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse collapse ${defaultOpen ? 'show' : ''}`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="table-responsive">
+            <div className="table-responsive">
+              <table className="table weight-table">
+                <thead>
+                  <tr style={{ backgroundColor: '#F4F5F7' }}>
+                    <th rowSpan={2}>Ingredients</th>
+                    {weightData.map((formulation) => (
+                      <th colSpan={2} key={formulation.formulationId}>
+                        {formulation.formulationName}
+                      </th>
+                    ))}
+                  </tr>
+                  <tr style={{ backgroundColor: '#F4F5F7' }}>
+                    <th style={{ textAlign: 'center' }}>Weight</th>
+                    <th>Percentage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.keys(ingredientMap).map((ingredientKey, index) => {
+                    const total_weight =
+                      ingredientMap[ingredientKey][index]?.total_weight || '-';
+                    const [ingredientName] = ingredientKey.split('_');
+                    const isCreatedBigger =
+                      isCreatedBiggerMap[ingredientKey] || false;
+                    const isDifferenceNA = highLightMap[ingredientKey] || false;
+                    const rowStyle = isCreatedBigger
+                      ? {
+                          backgroundColor: 'rgb(231 165 165)',
+                          borderColor: 'white',
+                          fontWeight: 'bold',
+                        }
+                      : {};
+                    const rowStyles = isDifferenceNA
+                      ? {
+                          backgroundColor: 'rgba(220, 53, 69, 0.16)',
+                          borderColor: 'white',
+                          fontWeight: 'bold',
+                        }
+                      : {};
+                    const commonCellStyle = Object.keys(rowStyles).length
+                      ? rowStyles
+                      : rowStyle;
+                    return (
+                      <tr key={ingredientKey}>
+                        <td style={commonCellStyle}>{ingredientName}</td>
+                        {weightData.map((formulation, index) => {
+                          const dataSet = ingredientMap[ingredientKey].find(
+                            (item) =>
+                              item.formulationName ===
+                              formulation.formulationName
+                          );
+                          return (
+                            <>
+                              <td
+                                key={formulation.formulationId}
+                                style={commonCellStyle}
+                              >
+                                {dataSet ? (
+                                  <>
+                                    {dataSet?.weight}
+                                    {index > 0 && dataSet && dataSet?.diff ? (
+                                      <sup
+                                        className={`${
+                                          Number(dataSet?.diff) === 0.0
+                                            ? 'comparisonDifference'
+                                            : ''
+                                        } `}
+                                      >
+                                        {' '}
+                                        {Number(dataSet?.diff) < 0
+                                          ? dataSet.diff
+                                          : `+ ${dataSet.diff}`}
+                                      </sup>
+                                    ) : null}
+                                  </>
+                                ) : (
+                                  'N/A'
+                                )}
+                              </td>
+                              <td style={commonCellStyle}>
+                                {' '}
+                                {dataSet ? <>{dataSet?.percentage}</> : 'N/A'}
+                              </td>
+                            </>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                  {dataKey == 'weight' ? (
+                    <tr>
+                      <td>Total Weight</td>
+                      {weightData.map((formulation, index) => {
+                        let totalWeight = 0;
+                        formulation?.formulationResult?.weight?.map(
+                          (item: any) => {
+                            totalWeight += parseFloat(item.weight);
+                          }
+                        );
+                        return (
+                          <>
+                            <td align="center" key={formulation.formulationId}>
+                              {totalWeight}
+                            </td>
+                            <td
+                              align="left"
+                              key={formulation.formulationId}
+                            ></td>
+                          </>
+                        );
+                      })}
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface AccordionItemPropsInterface {
+  setFunctionComponent: Function;
+  title: string;
+  active_function: string | null;
+  id: string;
+  hide?: boolean;
+  defaultOpen?: boolean;
+  weightData?: WeightDataItem[];
+}
+
+export const AccortionItemFormulationFiles = (
+  props: AccordionItemPropsInterface
+) => {
+  const { hide, title, id, defaultOpen, weightData } = props;
+  if (hide) return null;
+
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse collapse ${defaultOpen ? 'show' : ''}`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="table-responsive">
+            <div className="table-responsive">
+              <table className="table">
+                <thead>
+                  <tr>
+                    {weightData &&
+                      weightData.length > 0 &&
+                      weightData.map((item) => (
+                        <th key={item.formulationId} className="text-center">
+                          {item.formulationName}
+                        </th>
+                      ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    {weightData &&
+                      weightData.length > 0 &&
+                      weightData.map((item) => (
+                        <td key={item.formulationId} className="text-center">
+                          {item?.formulationResult?.image?.length > 0
+                            ? item?.formulationResult?.image?.map(
+                                (file: any, index: number) => (
+                                  <div className="d-flex justify-content-center mb-4">
+                                    <S3ProductFormulationImage
+                                      key={index}
+                                      image={file}
+                                      src={Images.ImageFile}
+                                      className="document-image w-auto me-3"
+                                    />
+                                  </div>
+                                )
+                              )
+                            : 'N/A'}
+                        </td>
+                      ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+export const AccortionItemFormulationVideo = (
+  props: AccordionItemPropsInterface
+) => {
+  const { hide, title, id, defaultOpen, data } = props;
+  if (hide) return null;
+
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse collapse ${defaultOpen ? 'show' : ''}`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="table-responsive">
+            <div className="table-responsive">
+              <table className="table">
+                <thead>
+                  <tr>
+                    {data &&
+                      data.length > 0 &&
+                      data.map((item) => (
+                        <th className="text-center" key={item.formulationId}>
+                          {item.formulationName}
+                        </th>
+                      ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    {data &&
+                      data?.length > 0 &&
+                      data?.map((item) => (
+                        <td key={item.formulationId} className="text-center">
+                          {item?.formulationResult?.video?.length > 0
+                            ? item?.formulationResult?.video?.map(
+                                (file: any, index: number) => {
+                                  return (
+                                    <div className="d-flex justify-content-center mb-2">
+                                      <img
+                                        key={index}
+                                        src={Images.VideoFileSvg}
+                                        className="document-video me-3"
+                                        alt=""
+                                      />
+                                    </div>
+                                  );
+                                }
+                              )
+                            : '-'}
+                        </td>
+                      ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+interface AccordianKpiFormulationInterface {
+  setFunctionComponent: Function;
+  title: string;
+  active_function: string | null;
+  id: string;
+  hide?: boolean;
+  defaultOpen?: boolean;
+  data?: WeightDataItem[];
+}
+
+export const AccordianKpiFormulation = (
+  props: AccordianKpiFormulationInterface
+) => {
+  const { hide, title, id, defaultOpen, data } = props;
+
+  if (hide) return null;
+
+  const formulationId = data?.map((item) => item?.formulationId);
+  const kpiNames = Array.from(
+    new Set(
+      data
+        ?.flatMap((item) =>
+          item?.formulationResult?.kpi?.kpis?.map((kpi) => kpi?.kpi_name)
+        )
+        .filter((kpiName) => kpiName !== undefined)
+    )
+  );
+  function htmlToText(html: string) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    return doc.body.textContent || '';
+  }
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse kpi-table collapse ${
+          defaultOpen ? 'show' : ''
+        }`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="table-responsive">
+            <table style={{ width: '100%' }} className="table">
+              <thead>
+                <tr>
+                  <th></th>
+                  {formulationId?.map((formulationName, index) => {
+                    const formulation = data?.find(
+                      (item) => item.formulationId === formulationName
+                    );
+                    return (
+                      <th key={index} colSpan={kpiNames.length}>
+                        {formulation?.formulationName}
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  'Objective',
+                  'Inference',
+                  'KPI',
+                  'KPI Value',
+                  'KPI Result',
+                  'Observation Log',
+                ].map((label) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    {data?.map((item) =>
+                      label === 'KPI' ||
+                      label === 'KPI Value' ||
+                      label === 'KPI Result' ? (
+                        kpiNames.map((kpiName) => {
+                          const kpi = item?.formulationResult?.kpi?.kpis?.find(
+                            (k) => k.kpi_name === kpiName
+                          );
+                          return (
+                            <td
+                              key={`${
+                                item.formulationId
+                              }-${kpiName}-${label.toLowerCase()}`}
+                            >
+                              {label === 'KPI'
+                                ? kpiName
+                                : kpi
+                                ? label === 'KPI Value'
+                                  ? kpi.kpi_value
+                                  : kpi.kpi_result !== null
+                                  ? Number(kpi.kpi_result) === 1
+                                    ? 'Pass'
+                                    : 'Fail'
+                                  : '-'
+                                : '-'}
+                            </td>
+                          );
+                        })
+                      ) : label === 'Observation Log' ? (
+                        kpiNames?.map((kpiName) => {
+                          const kpi = item?.formulationResult?.kpi?.kpis?.find(
+                            (k) => k.kpi_name === kpiName
+                          );
+                          return (
+                            <td
+                              key={`${
+                                item?.formulationId
+                              }-${kpiName}-${label.toLowerCase()}`}
+                              className="compareObjInfText"
+                            >
+                              <Tooltip title={kpi?.observation_log || ''}>
+                                <span className="compareObjInfText">
+                                  {kpi?.observation_log || ''}
+                                </span>
+                              </Tooltip>
+                            </td>
+                          );
+                        })
+                      ) : (
+                        <td
+                          colSpan={kpiNames.length}
+                          key={`${item.formulationId}-${label.toLowerCase()}`}
+                        >
+                          {label === 'Objective' ? (
+                            <Tooltip
+                              title={
+                                item?.formulationResult?.kpi?.objective || ''
+                              }
+                            >
+                              <span className="compareObjInfText">
+                                {htmlToText(
+                                  item?.formulationResult?.kpi?.objective || '-'
+                                )}
+                              </span>
+                            </Tooltip>
+                          ) : (
+                            <Tooltip
+                              title={
+                                item?.formulationResult?.kpi?.inference || ''
+                              }
+                            >
+                              <span className="compareObjInfText">
+                                {htmlToText(
+                                  item?.formulationResult?.kpi?.inference || '-'
+                                )}
+                              </span>
+                            </Tooltip>
+                          )}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const FormulationUpdate = (props: any) => {
+  const { hide, title, id, defaultOpen, data, productId } = props;
+
+  const FormulationStatus = [
+    {
+      label: 'Trial Complete',
+      value: 'trial_complete',
+    },
+    {
+      label: 'Rejected',
+      value: 'Rejected',
+    },
+    {
+      label: 'Draft',
+      value: 'Draft',
+    },
+    {
+      label: 'Documentation Complete',
+      value: 'documentation_complete',
+    },
+    {
+      label: 'Approved',
+      value: 'Approved',
+    },
+  ];
+
+  if (hide) return null;
+
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse kpi-table collapse ${
+          defaultOpen ? 'show' : ''
+        }`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="table-responsive">
+            <table style={{ width: '100%' }} className="table">
+              <thead>
+                <tr>
+                  <th>Formulation Name</th>
+                  <th>Status</th>
+                  <th>Formualation Result</th>
+                </tr>
+              </thead>
+              <tbody style={{ verticalAlign: 'middle' }}>
+                {data?.map((formulation: any) => {
+                  return (
+                    <>
+                      <tr>
+                        <td>{formulation?.formulationName}</td>
+                        <td className="formulation-action-wrap">
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                            }}
+                          >
+                            {/* <div>{formulation?.worksFlowStatus}</div> */}
+                            <div>
+                              <UpdateFormulationButton
+                                productId={productId}
+                                formulationId={formulation?.formulationId}
+                                FormulationStatusList={FormulationStatus}
+                                formulationStatus={formulation?.worksFlowStatus}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td
+                          className="formulation-action-wrap"
+                          style={{
+                            color:
+                              formulation.formulationResult === 1
+                                ? 'green'
+                                : formulation.formulationResult === 0
+                                ? 'red'
+                                : 'inherit',
+                          }}
+                        >
+                          {formulation.formulationResult === 1
+                            ? 'Pass'
+                            : formulation.formulationResult === 0
+                            ? 'Fail'
+                            : '-'}
+                        </td>
+                      </tr>
+                    </>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const UpdateFormulationButton = (props: any) => {
+  const { FormulationStatusList, formulationStatus, productId, formulationId } =
+    props;
+  const dispatch = useAppDispatch();
+
+  const [status, setStatus] = useState<string>(formulationStatus);
+
+  const handleSelect = async (e: any) => {
+    setStatus(e.target.value);
+    const update = {
+      workflow_status: e.target.value,
+    };
+    await dispatch(startAnimation());
+    await dispatch(
+      UpdateProductFormulationStatus(
+        productId,
+        formulationId,
+        update,
+        async (response: any) => {
+          if (response?.status) {
+            await dispatch(GetProductFormulations(productId));
+          }
+        }
+      )
+    );
+    await dispatch(stopAnimation());
+  };
+
+  return (
+    <Select
+      value={status}
+      name="formulation_status"
+      onChange={handleSelect}
+      required={true}
+      disabled={false}
+      options={FormulationStatusList}
+      className={`single-form-select formulation-select`}
+      menuPosition={true}
+    />
+  );
+};
