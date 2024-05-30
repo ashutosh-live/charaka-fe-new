@@ -546,10 +546,12 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                         ))}
                                     </tr>
                                     <tr style={{ backgroundColor: '#F4F5F7' }}>
+                                    {weightData.map((weight, index) => (
+                                        <>
                                         <th style={{ textAlign: 'center'}}>Weight</th>
                                         <th>Percentage</th>
-                                        <th>Weight</th>
-                                        <th>Percentage</th>
+                                        </>
+                                    ))}
                                     </tr>
                                 </thead>
                                 <tbody>        

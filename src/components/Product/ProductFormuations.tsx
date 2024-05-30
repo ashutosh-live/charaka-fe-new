@@ -662,6 +662,10 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
     navigate(`/comparedFormulation`, { state: { productId: productId, formulation: state.productFormuationGroupIds } })
   }
 
+  const handleformulationDownload = (formulationId: any) => {
+    navigate(`/singleFormulation`, { state: { productId: productId, formulation: formulationId } })
+  }
+
   const handleFormulationClear = () => {
     setGroupIdsData({});
     setAdditivePlantReplacementIds({});
@@ -1142,7 +1146,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                 {new Date(grp.createAt).toISOString().substring(0, 10)}
                               </td>
                               <td className="text-end tableWorkflow">
-                                <Link
+                              <Link
                                   to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
                                   className="tableBtn smallIcon cursor-pointer"
                                 >
@@ -1175,6 +1179,13 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     }
                                   />
                                 </Link>
+                                <button
+                                  // to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
+                                  className="tableBtn smallIcon cursor-pointer"
+                                  onClick={()=>handleformulationDownload([grp?.formulationId])}
+                                >
+                                  <img src={Images.DownloadIcon} alt="" />
+                                </button>
                               </td>
                             </tr>
                           );
