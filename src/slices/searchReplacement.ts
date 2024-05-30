@@ -1466,6 +1466,27 @@ export const deleteProductFormulationKPI = (productId: number, productFormulatio
   }
 };
 
+export const getSingleFormulationsData =
+  (
+    productId: number,
+    formulationIds: number[],
+    parameters: string[],
+    callback?: Function
+  ) =>
+  async (dispatch: AppDispatch) => {
+    const response: any = await SearchReplacementService.SingleFormulation(
+      productId,
+      formulationIds,
+      parameters
+    );
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(setComparedFormulationList(response))
+      callback && callback(response);
+    }
+  };
+
 export const getComparedFormulationsData =
   (
     productId: number,
