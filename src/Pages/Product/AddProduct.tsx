@@ -334,11 +334,29 @@ export const AddProduct = () => {
       setFlavorsList(flavorList)
     }
   }
-  const uploadImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const { files } = event.target;
-    if (files) {
-      const fileData = _.map(files, (file) => file);
-      const fixSizeExceeded = fileData.find((data) => data.size > 20 * 1024000);
+  const uploadImage = (event: React.ChangeEvent<HTMLInputElement> | any, type?:string) => {
+    let fileData : any
+    if(type == "dragNdrop"){
+      fileData = _.map(event, (file) => file);
+    }
+    else if (type == "clipboard"){
+      fileData = []
+      const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              fileData.push(blob);
+          }
+        }
+      }
+    }
+    else{
+      const { files } = event.target;
+      fileData = _.map(files, (file) => file);
+    }
+    if(fileData){
+      const fixSizeExceeded = fileData.find((data: any) => data.size > 20 * 1024000);
       if (fixSizeExceeded) {
         dispatch(
           pushAlertMessage({
@@ -349,18 +367,19 @@ export const AddProduct = () => {
         return;
       }
       if ([...state.image_files, ...fileData].length > 10) {
-        const remainingCount = 10 - state.image_files.length;
+        const remainingCount =
+          10 - [...state.image_files].length;
         const remainingFiles = fileData.filter(
-          (data, index) => index < remainingCount
-        );
-        dispatch(
-          pushAlertMessage({ message: 'imageUpload.limit10', type: 'error' })
+          (data:any, index:any) => index < remainingCount
         );
         setState((prevState) => ({
           ...prevState,
           image_files: [...prevState.image_files, ...remainingFiles],
           image_files_error: '',
         }));
+        dispatch(
+          pushAlertMessage({ message: 'imageUpload.limit10', type: 'error' })
+        );
       } else {
         setState((prevState) => ({
           ...prevState,
@@ -369,7 +388,14 @@ export const AddProduct = () => {
         }));
       }
     }
-    event.target.files = null;
+
+    if(type == "dragNdrop"){
+    //  event = undefined
+    }
+    else{      
+      event.target.files = null;
+    }
+    
   };
   const modifyFiles = (files: any, newRelativePath: any) => {
     const modifiedFiles = Array.from(files).map((file: any) => {
@@ -1325,6 +1351,27 @@ export const AddProduct = () => {
   };
 
   const { image_files } = state;
+
+  function handleDrop(event:any) {
+    event.preventDefault();
+    const fileData = _.map(event.dataTransfer.files, (file) => file);
+    uploadImage(event.dataTransfer.files , "dragNdrop")
+  }
+
+  function handleDragOver(event:any) {
+    event.preventDefault();
+  }
+  
+  function handleDragEnter(event:any) {
+    event.preventDefault();
+    event.target.classList.add('drag-over');
+  }
+  
+  function handleDragLeave(event:any) {
+    event.preventDefault();
+    event.target.classList.remove('drag-over');
+  }
+
   return (
     <>
       <section className="main-section">
@@ -1468,7 +1515,11 @@ export const AddProduct = () => {
                   </div>
                 </div>
                 <div className="col-sm-5 uploadImage uploadImage1">
-                  <div className="w-100 Upimg">
+                  <div className="w-100 Upimg"
+                  onDrop={handleDrop} 
+                  onDragOver={handleDragOver} 
+                  onDragEnter={handleDragEnter} 
+                  onDragLeave={handleDragLeave}>
                     <input
                       className="form-control"
                       type="file"
@@ -1498,6 +1549,13 @@ export const AddProduct = () => {
                       </>
                     ) : (
                       <div className="multipleUpload">
+                        <input 
+                          type='text' 
+                          className='drop-link' 
+                          onPaste={(e) => {
+                                uploadImage(e, "clipboard");
+                              }}>
+                        </input>
                         <div className="row">
                           {image_files &&
                             _.map(image_files, (image, key) => (

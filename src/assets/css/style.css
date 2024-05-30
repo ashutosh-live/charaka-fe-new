@@ -2806,6 +2806,7 @@ span.addList:hover {
   padding: 15px;
   border-radius: 8px;
   min-height: 280px;
+  padding-bottom: 150px;
 }
 
 .multipleUpload.combineDocument {
@@ -7951,6 +7952,7 @@ label {
 }
 
 .comparision-sec .accordion-body {
+  background: white;
   padding: 30px 20px;
   padding-top: 10px;
 }
@@ -7964,7 +7966,7 @@ label {
 }
 
 .comparision-sec .accordion-header button {
-  background: transparent;
+  background: white !important;
   font-weight: 600;
   font-size: 20px;
   box-shadow: none;
@@ -8729,4 +8731,39 @@ table.formulation-table-update textarea {
 .bulk-button-down {
   display: flex;
   justify-content: right;
+}
+.weight-table
+{
+  text-align: center;
+}
+.weight-table tr th:first-child  , .weight-table tr td:first-child
+{
+  text-align: left;
+}
+.weight-table tr th:first-child
+{
+  vertical-align: middle;
+}
+.weight-table tr:first-child th
+{
+  padding-bottom: 0px !important;
+}
+.inner-section input.drop-link {
+  height: 150px;
+  width: 100%;
+  border-radius: 0;
+  /* font-size: 0; */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: none;
+  z-index: 1;
+  background: transparent;
+  outline: none !important;
+  opacity: 0;
+}
+.multipleUpload
+{
+  position: relative;
 }

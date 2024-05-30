@@ -36,6 +36,7 @@ import DualTrioTestReport from './components/Product/ProductFormulationDetail/Se
 import TriangleTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/TriangleTestReport';
 import HeadonicTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/HedonicTestReport';
 import { BulkUpdateFormulation } from './Pages/Product/bulkUpdateFormulations';
+import { SingleFormulation } from './Pages/Product/SingleFormulation';
 
 const App = () => (
   <Routes>
@@ -104,6 +105,10 @@ const App = () => (
       <Route
         path="/comparedFormulation"
         element={<ComparisonFormulation />}
+      />
+      <Route
+        path="/singleFormulation"
+        element={<SingleFormulation />}
       />
       <Route
         path="/updateFormulation"

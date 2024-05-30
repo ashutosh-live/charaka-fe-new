@@ -1,8 +1,9 @@
 import { useLocation, useParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../../hooks";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getComparedFormulationsData, startAnimation, stopAnimation } from "../../../slices";
 import { AccordianKpiFormulation, AccordionItem, AccortionItemFormulationFiles, AccortionItemFormulationVideo } from "../../../Pages/Product/ComparisonFormulation";
+import { generatePDF } from "../../../helper";
 
 interface AppState {
     formulation: number[];
@@ -18,6 +19,7 @@ export const ViewComparedFormulation = () => {
     const formulationIds = state && state.formulation;
     const formulationParameters = state && state.formulationParameter
     const productId = state && state.productId;
+    const downloadRef = useRef(null);
 
    
     const { data } = useAppSelector(
@@ -35,6 +37,36 @@ export const ViewComparedFormulation = () => {
             GetComparedFormulationData()
         }
     }, [])
+
+    const handlePdfDownload = async () => {
+        let element: any = downloadRef?.current;
+        openAllAccordions(element);
+        const generatedPDF = await generatePDF([element], 20);
+        const blobPDF = new Blob([generatedPDF], { type: 'application/pdf' });
+        createDownloadLink(blobPDF);
+    };
+
+    const openAllAccordions = (element:any) => {
+        const accordionItems = element.querySelectorAll('.accordion-item');
+        accordionItems.forEach((item: any) => {
+            const toggleButton = item.querySelector('.accordion-button');
+            const collapseTargetId = toggleButton?.getAttribute('data-bs-target');
+            const collapseTarget = element.querySelector(collapseTargetId);
+            if (collapseTarget && !collapseTarget.classList.contains('show')) {
+                toggleButton?.click();
+            }
+        });
+    };
+
+    const createDownloadLink = (blob: Blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'compared-formulation.pdf';
+        document.documentElement.appendChild(link);
+        link.click();
+        document.documentElement.removeChild(link);
+    };
+
     return (
         <>
         {formulationIds?.length > 0 ?
@@ -43,6 +75,11 @@ export const ViewComparedFormulation = () => {
                     <div className="inner-section comparision-sec">
                         <div className="">
                             <h2 className="mt-0">Compared Formulations</h2>
+                            <div className="text-end">
+                                    <button className="btn btn-primary" onClick={handlePdfDownload}>
+                                        Download Report
+                                    </button>
+                                </div>
                             <div className='row'>
                                 <div className='col-md-6 col-lg-6 col-sm-12'>
                                     <div className='custom-input me-4'>
@@ -54,7 +91,7 @@ export const ViewComparedFormulation = () => {
                             <div className='d-flex mb-4 align-items-center justify-content-between'>
                             </div>
                         </div>
-                        <div className="">
+                        <div ref={downloadRef} className="">
                             <div className="row">
                                 <div className="col-sm-12">
                                     <div className="accordion" id="accordionExample">
@@ -90,7 +127,7 @@ export const ViewComparedFormulation = () => {
                                                         return (
                                                             <AccortionItemFormulationFiles title={"Images"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-2"}
                                                                 weightData={data}
                                                                 setFunctionComponent={() => { }}
@@ -102,7 +139,7 @@ export const ViewComparedFormulation = () => {
                                                             <AccordianKpiFormulation
                                                                 title={"KPI"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-3"}
                                                                 data={data}
                                                                 setFunctionComponent={() => { }}
@@ -114,7 +151,7 @@ export const ViewComparedFormulation = () => {
                                                             <AccortionItemFormulationVideo
                                                                 title={"Videos"}
                                                                 hide={false}
-                                                                defaultOpen={false}
+                                                                defaultOpen={true}
                                                                 id={"accordion-item-4"}
                                                                 data={data}
                                                                 setFunctionComponent={() => { }}

@@ -4,9 +4,9 @@ import _, { set } from 'lodash';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { S3ProductFormulationImage } from '../../helper';
+import { S3ProductFormulationImage, generatePDF } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
+import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, setComparedFormulationList, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
@@ -31,7 +31,7 @@ interface weightResults {
     created_at: string;
     ingredient_id: number;
     ingredient_name: string;
-    weight: string
+    weight: string | any
 }
 interface percentageResults {
     created_at: string;
@@ -41,7 +41,7 @@ interface percentageResults {
 }
 interface formulationResult {
     kpi?: comparisonResult;
-    weight?: weightResults;
+    weight?: weightResults | any;
     percentage?: percentageResults;
     image?: any;
     video?: any
@@ -53,6 +53,7 @@ interface WeightDataItem {
     formulationResult: formulationResult
 }
 interface IngredientItem {
+    total_weight: string;
     formulationName: string;
     weight?: string;
     percentage?: string;
@@ -89,6 +90,8 @@ export const ComparisonFormulation = () => {
     const [productFormulationList, setProductFormulationList] = useState<Array<any>>([])
 
     const [isTeamMemberUser, setIsTeamMemberUser] = useState<boolean>(false);
+
+    const downloadRef = useRef(null);
 
     const { data } = useAppSelector(
         (state) => state.searchReplacement.comparedFormulationList
@@ -145,6 +148,7 @@ export const ComparisonFormulation = () => {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
             if (keysWithValues.length > 0) {
                 await dispatch(startAnimation())
+                await dispatch(setComparedFormulationList([]))
                 await dispatch(getComparedFormulationsData(productId, formulationIds, keysWithValues))
                 await dispatch(stopAnimation())
             }
@@ -158,12 +162,12 @@ export const ComparisonFormulation = () => {
         setCheckboxes((prevCheckboxes) => {
             const updatedCheckboxes = { ...prevCheckboxes };
             updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
-            if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+            if (key === 'weight' && updatedCheckboxes['weight'] === null && updatedCheckboxes['percentage'] === "percentage") {
                 updatedCheckboxes['percentage'] = null;
-            } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
-                updatedCheckboxes['weight'] = null;
             }
-
+            else if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+                updatedCheckboxes['percentage'] = "percentage";
+            }
             return updatedCheckboxes;
         });
     };
@@ -177,6 +181,35 @@ export const ComparisonFormulation = () => {
     }
     const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
 
+    const handlePdfDownload = async () => {
+        let element: any = downloadRef?.current;
+        openAllAccordions(element);
+        const generatedPDF = await generatePDF([element], 20);
+        const blobPDF = new Blob([generatedPDF], { type: 'application/pdf' });
+        createDownloadLink(blobPDF);
+    };
+
+    const openAllAccordions = (element:any) => {
+        const accordionItems = element.querySelectorAll('.accordion-item');
+        accordionItems.forEach((item: any) => {
+            const toggleButton = item.querySelector('.accordion-button');
+            const collapseTargetId = toggleButton?.getAttribute('data-bs-target');
+            const collapseTarget = element.querySelector(collapseTargetId);
+            if (collapseTarget && !collapseTarget.classList.contains('show')) {
+                toggleButton?.click();
+            }
+        });
+    };
+    
+    const createDownloadLink = (blob: Blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'compared-formulation.pdf';
+        document.documentElement.appendChild(link);
+        link.click();
+        document.documentElement.removeChild(link);
+    };
+
     return (
         <>
             {formulationIds?.length > 0 ?
@@ -185,6 +218,11 @@ export const ComparisonFormulation = () => {
                         <div className="inner-section comparision-sec">
                             <div className="">
                                 <h2 className="mt-0">Compared Formulations</h2>
+                                <div className="text-end">
+                                    <button className="btn btn-primary" onClick={handlePdfDownload}>
+                                        Download Report
+                                    </button>
+                                </div>
                                 <div className='row'>
                                     <div className='col-md-6 col-lg-6 col-sm-12'>
                                         <div className='custom-input me-4 d-flex align-items-center'>
@@ -209,18 +247,10 @@ export const ComparisonFormulation = () => {
                                                             <input type="checkbox" name="weight"
                                                                 checked={checkboxes['weight'] !== null}
                                                                 onChange={() => handleChange('weight')} />
-                                                            <label>weight</label>
+                                                            <label>weight & percentage</label>
                                                         </div>
 
-                                                    </li>
-                                                    <li className="list-inline-item">
-                                                        <div className="inner-box">
-                                                            <input type="checkbox" name="percentage"
-                                                                checked={checkboxes['percentage'] !== null}
-                                                                onChange={() => handleChange('percentage')} />
-                                                            <label>percentage</label>
-                                                        </div>
-                                                    </li>
+                                                    </li>                                                    
                                                     <li className="list-inline-item">
                                                         <div className="inner-box">
                                                             <input type="checkbox" name="kpi" checked={checkboxes['kpi'] !== null}
@@ -256,7 +286,7 @@ export const ComparisonFormulation = () => {
 
                                 </div>
                             </div>
-                            <div className="">
+                            <div ref={downloadRef} className="">
                                 <div className="row">
                                     <div className="col-sm-12">
                                         <div className="accordion" id="accordionExample">
@@ -281,7 +311,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.weight == 'weight' || checkboxes?.percentage == 'percentage'
                                                     ?
                                                     <AccordionItem
-                                                        title={checkboxes?.weight === 'weight' ? 'Weight' : 'Percentage'}
+                                                        title={checkboxes?.weight === 'weight' ? 'Weight & Percentage' : 'Percentage'}
                                                         hide={false}
                                                         defaultOpen={true}
                                                         id={"accordion-item-1"}
@@ -296,7 +326,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.image == 'image' ?
                                                     <AccortionItemFormulationFiles title={"Images"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-2"}
                                                         weightData={data}
                                                         setFunctionComponent={() => { }}
@@ -308,7 +338,7 @@ export const ComparisonFormulation = () => {
                                                 checkboxes?.kpi == 'kpi' ?
                                                     <AccordianKpiFormulation title={"KPI"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-3"}
                                                         data={data}
                                                         setFunctionComponent={() => { }}
@@ -322,7 +352,7 @@ export const ComparisonFormulation = () => {
 
                                                     <AccortionItemFormulationVideo title={"Videos"}
                                                         hide={false}
-                                                        defaultOpen={false}
+                                                        defaultOpen={true}
                                                         id={"accordion-item-4"}
                                                         data={data}
                                                         setFunctionComponent={() => { }}
@@ -373,32 +403,100 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
     if ((hide) || (!weightData || weightData.length === 0)) return null;
 
 
+    // const preprocessData = () => {
+    //     const ingredientMap: { [key: string]: IngredientItem[] } = {};
+    //     const firstFormulationWeight: any = {};
+    //     const firstFormulationPercentage: any = {};
+
+    //     weightData.forEach((formulation: any, index: number) => {
+    //         formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
+    //             const { ingredient_name, ingredient_id, [dataKey]: value, created_at, total_weight } = ingredient;
+    //             const key = `${ingredient_name}_${ingredient_id}`;
+    //             const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
+
+    //             if (index === 0) {
+    //                 firstFormulationWeight[key] = numericValue;
+    //             }
+
+    //             ingredientMap[key] = ingredientMap[key] || [];
+    //             const diff = firstFormulationWeight[key] === undefined || numericValue=='N/A' ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
+    //             ingredientMap[key].push({
+    //                 formulationName: formulation.formulationName,
+    //                 weight: numericValue,
+    //                 ...(dataKey === 'weight' && { diff }),
+    //                 created_at,
+    //                 total_weight: total_weight
+    //             });
+    //         });
+    //         // debugger
+    //         if(dataKey == "weight"){
+    //             formulation.formulationResult?.["percentage"]?.forEach((ingredient: any) => {
+    //                 const { ingredient_name, ingredient_id, ["percentage"]: value, created_at, total_weight } = ingredient;
+    //             })
+    //         }
+    //     });
+    //     return ingredientMap;
+    // };
+
     const preprocessData = () => {
-        const ingredientMap: { [key: string]: IngredientItem[] } = {};
+        const ingredientMap: { [key: string]: any[] } = {};
         const firstFormulationWeight: any = {};
-
+        const firstFormulationPercentage: any = {};
+    
         weightData.forEach((formulation: any, index: number) => {
-            formulation?.formulationResult?.[dataKey]?.forEach((ingredient: any) => {
-                const { ingredient_name, ingredient_id, [dataKey]: value, created_at } = ingredient;
+            const weightData = formulation.formulationResult.weight || [];
+            const percentageData = formulation.formulationResult.percentage || [];
+    
+            const combinedData:any = {};
+    
+            weightData.forEach((ingredient: any) => {
+                const { ingredient_name, ingredient_id, weight, created_at, total_weight } = ingredient;
                 const key = `${ingredient_name}_${ingredient_id}`;
-                const numericValue = value === null ? "N/A" : (dataKey === 'weight' ? parseFloat(value).toFixed(3) : value);
-
-                if (index === 0) {
-                    firstFormulationWeight[key] = numericValue;
+                if (!combinedData[key]) {
+                    combinedData[key] = { weight, created_at, total_weight, percentage: null };
+                } else {
+                    combinedData[key].weight = weight;
                 }
-
+            });
+    
+            percentageData.forEach((ingredient: any) => {
+                const { ingredient_name, ingredient_id, percentage, created_at } = ingredient;
+                const key = `${ingredient_name}_${ingredient_id}`;
+                if (!combinedData[key]) {
+                    combinedData[key] = { percentage, created_at, total_weight: null, weight: null };
+                } else {
+                    combinedData[key].percentage = percentage;
+                }
+            });
+    
+            Object.keys(combinedData).forEach(key => {
+                const ingredient = combinedData[key];
+                const { weight, percentage, created_at, total_weight } = ingredient;
+                const numericWeight = weight === null ? "N/A" : parseFloat(weight).toFixed(3);
+                const numericPercentage = percentage === null ? "N/A" : parseFloat(percentage).toFixed(3);
+    
+                if (index === 0) {
+                    firstFormulationWeight[key] = numericWeight;
+                    firstFormulationPercentage[key] = numericPercentage;
+                }
+    
                 ingredientMap[key] = ingredientMap[key] || [];
-                const diff = firstFormulationWeight[key] === undefined || numericValue=='N/A' ? '' : (numericValue - parseFloat(firstFormulationWeight[key])).toFixed(3);
+                const diff = firstFormulationWeight[key] === undefined || numericWeight === 'N/A' ? '' : (parseFloat(numericWeight) - parseFloat(firstFormulationWeight[key])).toFixed(3);
+                const percentageDiff = firstFormulationPercentage[key] === undefined || numericPercentage === 'N/A' ? '' : (parseFloat(numericPercentage) - parseFloat(firstFormulationPercentage[key])).toFixed(3);
+    
                 ingredientMap[key].push({
                     formulationName: formulation.formulationName,
-                    weight: numericValue,
+                    weight: numericWeight,
+                    percentage: numericPercentage,
                     ...(dataKey === 'weight' && { diff }),
                     created_at,
+                    total_weight: total_weight
                 });
             });
         });
         return ingredientMap;
     };
+    
     const ingredientMap = preprocessData();
 
     const isCreatedBiggerMap: { [key: string]: boolean } = {};
@@ -435,21 +533,30 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
-                            <table className="table">
+                            <table className="table weight-table">
                                 <thead>
                                     <tr  style={{ backgroundColor: '#F4F5F7' }}>
-                                        <th >Ingredients</th>
+                                        <th rowSpan={2}>Ingredients</th>
                                         {weightData.map((formulation) => (
-                                            <th key={formulation.formulationId}>{formulation.formulationName}</th>
+                                            <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
                                         ))}
+                                    </tr>
+                                    <tr style={{ backgroundColor: '#F4F5F7' }}>
+                                    {weightData.map((weight, index) => (
+                                        <>
+                                        <th style={{ textAlign: 'center'}}>Weight</th>
+                                        <th>Percentage</th>
+                                        </>
+                                    ))}
                                     </tr>
                                 </thead>
                                 <tbody>        
-                                    {Object.keys(ingredientMap).map((ingredientKey) => {
+                                    {Object.keys(ingredientMap).map((ingredientKey, index) => {
+                                        const total_weight = ingredientMap[ingredientKey][index]?.total_weight || "-";
                                         const [ingredientName] = ingredientKey.split('_');
                                         const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
                                         const isDifferenceNA = highLightMap[ingredientKey] || false;
@@ -460,28 +567,54 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                             <tr key={ingredientKey}>
                                                 <td style={commonCellStyle}>{ingredientName}</td>
                                                 {weightData.map((formulation,index) => {
-                                                    const weights = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
-                                                    return (
+                                                    const dataSet = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
+                                                    return (<>
                                                         <td key={formulation.formulationId} style={commonCellStyle}>
-                                                            {weights ? 
+                                                            {dataSet ? 
                                                         (
                                                            <>
-                                                            {weights?.weight} 
-                                                            {index > 0 && weights && weights?.diff ? (
-                                                                            <sup  className={`${Number(weights?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
+                                                            {dataSet?.weight} 
+                                                            {index > 0 && dataSet && dataSet?.diff ? (
+                                                                            <sup  className={`${Number(dataSet?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
                                                                                 {' '}
-                                                                                {Number(weights?.diff) < 0 ? weights.diff : `+ ${weights.diff}`}
+                                                                                {Number(dataSet?.diff) < 0 ? dataSet.diff : `+ ${dataSet.diff}`}
                                                                             </sup>
                                                                         ) : null}
                                                            </>
                                                         )
                                                             : 'N/A'}
                                                         </td>
+                                                        <td style={commonCellStyle}> {dataSet ? 
+                                                        (
+                                                           <>
+                                                            {dataSet?.percentage}              
+                                                           </>
+                                                        )
+                                                            : 'N/A'}</td>
+                                                    </>
+                                                    );
+                                                })}
+                                            </tr>                                            
+                                        );
+                                    })}
+                                    {
+                                        dataKey == "weight"?(
+                                            <tr>
+                                                <td >Total Weight</td>
+                                                {weightData.map((formulation, index) => {
+                                                    let totalWeight = 0;
+                                                    formulation?.formulationResult?.weight?.map((item:any) => {
+                                                        totalWeight += parseFloat(item.weight);
+                                                    })
+                                                    return (
+                                                        <>
+                                                        <td align='center' key={formulation.formulationId}>{totalWeight}</td>
+                                                        <td align='left' key={formulation.formulationId}></td></>
                                                     );
                                                 })}
                                             </tr>
-                                        );
-                                    })}
+                                        ):null
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -520,7 +653,7 @@ export const AccortionItemFormulationFiles = (props: AccordionItemPropsInterface
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
@@ -580,7 +713,7 @@ export const AccortionItemFormulationVideo = (props: AccordionItemPropsInterface
                 </button>
             </h2>
             <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <div className="table-responsive">
@@ -671,7 +804,7 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <table style={{ width: '100%' }} className="table">
@@ -777,7 +910,7 @@ export const FormulationUpdate = (props: any) => {
         <div className="accordion-item">
             <h2 className="accordion-header" id="headingOne">
                 <button
-                    className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+                    className={`accordion-button ${defaultOpen ? 'collapsed' : ''}`}
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target={`#${id}`}
@@ -787,7 +920,7 @@ export const FormulationUpdate = (props: any) => {
                     {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
                 </button>
             </h2>
-            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+            <div id={id} className={`accordion-collapse kpi-table collapse ${defaultOpen ? 'show' : ''}`} aria-labelledby="headingOne" >
                 <div className="accordion-body">
                     <div className="table-responsive">
                         <table style={{ width: '100%' }} className="table">

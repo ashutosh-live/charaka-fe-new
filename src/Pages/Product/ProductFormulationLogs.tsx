@@ -314,7 +314,9 @@ export interface UploadedDocumentViewPropInterface {
   disabled: boolean;
   deletedIds?: number[];
   isName?:boolean;
-  userName?:string
+  userName?:string;
+  isURL?: boolean;
+  weblink?: string;
 }
 
 export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) => {
@@ -373,20 +375,22 @@ export const UploadedDocumentView = (props: UploadedDocumentViewPropInterface) =
 
 
 export const UploadedDocFile_table = (props: any) => {
-  let { onDelete, fileName, fileType, disabled, image, type, isName, file_name, userName, createdAt } = props;
+  let { onDelete, fileName, fileType, disabled, image, type, isName, file_name, userName, createdAt, isURL, weblink } = props;
   fileName = fileName;
   disabled = disabled;
   onDelete = onDelete;
   image = image;
   type = type;
   fileType = fileType == null ? '' : fileType.split('/').join('.').split('.');
-  fileType = fileType[fileType.length - 1]; 
+  fileType = fileType[fileType.length - 1];
   
   const fileExtension = fileName.split('.').pop();
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
   const [previewDocs, setPreviewDocs] = useState<string | null>(null);
+  const [isURLModalOpen, setIsURLModalOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleImageClick = (image: any) => {
     if (['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType)) {
@@ -403,11 +407,20 @@ export const UploadedDocFile_table = (props: any) => {
     }
   };
 
+  const handleUrlClick = (url: any) => {  
+      setPreviewUrl(url);
+      setIsURLModalOpen(true);
+      console.log("true", url);
+      
+  };
+
   const closeImageModal = () => {
     setIsImageModalOpen(false);
     setPreviewImage(null);
     setIsDocsModalOpen(false);
     setPreviewDocs(null);
+    setIsURLModalOpen(false)
+    setPreviewUrl(null)
     
   };
   return (
@@ -420,10 +433,18 @@ export const UploadedDocFile_table = (props: any) => {
                 <img src={Images.CrossGraySvg} alt="" />
               </button>
             )}
-            {   // Check if the fileType is one of these image types
+            {   
+              // Check if the fileType is one of these image types
               ['png', 'jpg', 'jpeg', 'jfif', 'webp'].includes(fileType) ? (
                 <>
-                  {type === 'existing' ? (
+                  {
+                    isURL?(<img
+                      src={Images.Web}
+                      className="table_image document-image"
+                      alt=""
+                      onClick={() => handleUrlClick(weblink)}
+                    />):
+                  type === 'existing' ? (
                     // Render an S3ProductFormulationImage component
                     <S3ProductFormulationImage
                       image={image}
@@ -445,6 +466,12 @@ export const UploadedDocFile_table = (props: any) => {
                 <>
                   {
                     // If it's not an image type
+                    isURL?(<img
+                      src={Images.Web}
+                      className="table_image document-image"
+                      alt=""
+                      onClick={() => handleUrlClick(weblink)}
+                    />):
                     type === 'existing' ?
                       (
                         <>
@@ -487,6 +514,13 @@ export const UploadedDocFile_table = (props: any) => {
                                 width={'100%'}
                                 height={'auto'}
                               />
+                            ) : ['url'].includes(fileType) ? (
+                              (<img
+                                src={Images.Web}
+                                className="table_image document-image"
+                                alt=""
+                                onClick={() => handleUrlClick(weblink)}
+                              />)
                             ) :
                               // implement  download link for other file types on upload document
                               <a href={image ? URL.createObjectURL(image) : ''} download={fileName}
@@ -614,6 +648,39 @@ export const UploadedDocFile_table = (props: any) => {
         </div>
       )}
 
+      {isURLModalOpen && previewUrl && (
+        <div
+        className="image-modal"
+        style={{
+          width: '100%',
+          height: '100vh',
+          padding: '30px',
+          position: 'fixed',
+          top: '0',
+          left: '0',
+          right: '0',
+          bottom: '0',
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: isURLModalOpen ? 'flex' : 'none',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 999,
+        }}
+      >
+
+
+        <div className='docs-modal' style={{position:"relative"}}>
+          <iframe className={fileType}  width="100%" height="700" frameBorder="0" src={previewUrl}>
+          </iframe>          
+          <div className='document-img-modal docs-close'>
+            <button
+              onClick={closeImageModal}
+            > <img src={Images.CloseWhiteIcon} alt="" /></button>
+        </div>
+
+        </div>
+      </div>
+      )}
     </>
   );
 };
@@ -627,7 +694,9 @@ export const UploadedDocumentView_table = (props: UploadedDocumentViewPropInterf
     disabled,
     deletedIds,
     isName,
-    userName
+    userName,
+    isURL,
+    weblink
   } = props;
   
   const FormatDate = (date:string|null)=>{
@@ -659,6 +728,8 @@ export const UploadedDocumentView_table = (props: UploadedDocumentViewPropInterf
                 isName={isName}
                 userName={userName}
                 createdAt={date}
+                isURL={isURL}
+                weblink={weblink}
               />
             );
           })}
