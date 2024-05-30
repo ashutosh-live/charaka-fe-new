@@ -6,7 +6,7 @@ import { useAppSelector, useAppDispatch } from '../../hooks';
 import React, { useEffect, useState, useRef } from 'react';
 import { S3ProductFormulationImage, generatePDF } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
+import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, setComparedFormulationList, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
@@ -148,6 +148,7 @@ export const ComparisonFormulation = () => {
             const keysWithValues = Object.keys(checkboxes).filter((key: any) => checkboxes[key] !== null);
             if (keysWithValues.length > 0) {
                 await dispatch(startAnimation())
+                await dispatch(setComparedFormulationList([]))
                 await dispatch(getComparedFormulationsData(productId, formulationIds, keysWithValues))
                 await dispatch(stopAnimation())
             }
@@ -161,12 +162,12 @@ export const ComparisonFormulation = () => {
         setCheckboxes((prevCheckboxes) => {
             const updatedCheckboxes = { ...prevCheckboxes };
             updatedCheckboxes[key] = updatedCheckboxes[key] === key ? null : key;
-            if (key === 'weight' && updatedCheckboxes['weight'] === key) {
-                updatedCheckboxes['percentage'] = "percentage";
-            } else if (key === 'percentage' && updatedCheckboxes['percentage'] === key) {
-                updatedCheckboxes['weight'] = null;
+            if (key === 'weight' && updatedCheckboxes['weight'] === null && updatedCheckboxes['percentage'] === "percentage") {
+                updatedCheckboxes['percentage'] = null;
             }
-
+            else if (key === 'weight' && updatedCheckboxes['weight'] === key) {
+                updatedCheckboxes['percentage'] = "percentage";
+            }
             return updatedCheckboxes;
         });
     };
@@ -545,10 +546,12 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                         ))}
                                     </tr>
                                     <tr style={{ backgroundColor: '#F4F5F7' }}>
+                                    {weightData.map((weight, index) => (
+                                        <>
                                         <th style={{ textAlign: 'center'}}>Weight</th>
                                         <th>Percentage</th>
-                                        <th>Weight</th>
-                                        <th>Percentage</th>
+                                        </>
+                                    ))}
                                     </tr>
                                 </thead>
                                 <tbody>        
