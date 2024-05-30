@@ -663,8 +663,14 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   }
 
   const handleformulationDownload = (formulationId: any) => {
-    navigate(`/singleFormulation`, { state: { productId: productId, formulation: formulationId } })
-  }
+    const url = `/singleFormulation?productId=${encodeURIComponent(productId)}&formulationIds=${encodeURIComponent(formulationId)}`;
+    const newWindow = window.open(url, '_blank');
+    if (newWindow) {
+      newWindow.focus();
+    } else {
+      console.error('Failed to open new window');
+    }
+  };
 
   const handleFormulationClear = () => {
     setGroupIdsData({});
