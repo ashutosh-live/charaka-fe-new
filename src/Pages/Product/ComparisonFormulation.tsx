@@ -964,44 +964,122 @@ export const FormulationUpdate = (props: any) => {
 
 
 
-export const UpdateFormulationButton = (props:any)=>{
-    const {FormulationStatusList, formulationStatus, productId, formulationId } = props;
-    const dispatch = useAppDispatch();
-    
-    const [status, setStatus] = useState<string>(formulationStatus);
+export const UpdateFormulationButton = (props: any) => {
+  const { FormulationStatusList, formulationStatus, productId, formulationId } =
+    props;
+  let options;
+  if (formulationStatus == 'Rejected') {
+    options = [
+      {
+        label: 'Rejected',
+        value: 'Rejected',
+      },
+      {
+        label: 'Draft',
+        value: 'Draft',
+      },
+    ];
+  } else if (formulationStatus == 'Approved') {
+    options = [
+      {
+        label: 'Approved',
+        value: 'Approved',
+      },
+      {
+        label: 'Documentation Complete',
+        value: 'documentation_complete',
+      },
+    ];
+  } else if (formulationStatus == 'documentation_pending') {
+    options = [
+      {
+        label: 'Documentation Pending',
+        value: 'documentation_pending',
+      },
+      {
+        label: 'Documentation Resolved',
+        value: 'documentation_resolved',
+      },
+    ];
+  } else if (
+    formulationStatus == 'documentation_complete' ||
+    formulationStatus == 'documentation_resolved'
+  ) {
+    options = [
+      {
+        label:
+          formulationStatus == 'documentation_complete'
+            ? 'Documentation Complete'
+            : 'Documentation Resolved',
+        value: formulationStatus,
+      },
+      {
+        label: 'Documentation Pending',
+        value: 'documentation_pending',
+      },
+      {
+        label: 'Trial Complete',
+        value: 'trial_complete',
+      },
+    ];
+  } else if (formulationStatus == 'trial_complete') {
+    options = [
+      {
+        label: 'Trial Complete',
+        value: 'trial_complete',
+      },
+    ];
+  } else {
+    options = [
+      {
+        label: 'Draft',
+        value: 'Draft',
+      },
+      {
+        label: 'Approved',
+        value: 'Approved',
+      },
+      {
+        label: 'Rejected',
+        value: 'Rejected',
+      },
+    ];
+  }
+  const dispatch = useAppDispatch();
 
-    const handleSelect = async(e:any)=>{
-        setStatus(e.target.value);
-        const update = {
-            workflow_status : e.target.value
+  const [status, setStatus] = useState<any>(formulationStatus);
+
+  const handleSelect = async (e: any) => {
+    setStatus(e.target.value);
+    const update = {
+      workflow_status: e.target.value,
+    };
+    await dispatch(startAnimation());
+    await dispatch(
+      UpdateProductFormulationStatus(
+        productId,
+        formulationId,
+        update,
+        async (response: any) => {
+          if (response?.status) {
+            await dispatch(GetProductFormulations(productId));
+          }
         }
-        await dispatch(startAnimation());
-        await dispatch(
-            UpdateProductFormulationStatus(
-              productId,
-              formulationId,
-              update,
-              async (response:any)=>{
-                if(response?.status) {
-                    await dispatch(GetProductFormulations(productId));
-                }
-              }
-            )
-          )
-        await dispatch(stopAnimation())
-    }
+      )
+    );
+    await dispatch(stopAnimation());
+  };
 
-    return (
-        <Select
-            value={status}
-            name="formulation_status"
-            onChange={handleSelect}
-            required={true}
-            disabled={false}
-            options = {FormulationStatusList}
-            className={`single-form-select formulation-select`}
-            menuPosition={true}
-            />
-
-    )
-}
+  return (
+    <Select
+      value={status}
+      name="formulation_status"
+      onChange={handleSelect}
+      required={true}
+      disabled={false}
+      options={options}
+      className={`single-form-select formulation-select`}
+      menuPosition={true}
+    />
+  );
+};
