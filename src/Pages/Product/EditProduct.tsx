@@ -436,7 +436,7 @@ export const EditProduct = () => {
 
   useEffect(()=>{
     getProductTeamCategory(Number(state?.food_category_id))
-      getProductVarients(Number(state?.food_category_id))
+      getProductVarients(Number(state?.food_category_id,state?.product_category_id))
       getProductFlavors(Number(state?.product_varient))
     
   }, [productVersions])
@@ -600,12 +600,12 @@ export const EditProduct = () => {
     );
   }
 
-  const getProductVarients = (categoryId:number, productCategoryId?:number)=>{
+  const getProductVarients = (foodCategoryId:number, productCategoryId?:number)=>{
 
-    if (productVersions?.length && Number.isInteger(categoryId) ){
+    if (productVersions?.length && Number.isInteger(foodCategoryId) ){
       let varientList:any = []
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == categoryId ){
+        if (version?.food_category_id == foodCategoryId ){
            const data = {
             "label": version?.varient_name,
             "value": version?.varient_id,
@@ -1198,7 +1198,7 @@ export const EditProduct = () => {
     }
     if (name == "product_team_category") {
       setState((prevState) => ({...prevState, product_varient: null, product_flavors:null}))
-      getProductVarients(value);
+      getProductVarients(value,state?.food_category_id,state?.product_category_id);
       setFlavorsList([]);
     }
     if (name == "product_varient") {
@@ -1291,11 +1291,11 @@ export const EditProduct = () => {
         if (version?.food_category_id == categoryId){
            const data = {
             "label": version?.product_category_name,
-            "value": version?.product_category_id,
+            "value": version?.product_team_category_id,
            }
            let flag = false;
            product_team_category?.forEach((ele:any)=>{
-            if (ele?.value == version?.product_category_id){
+            if (ele?.value == version?.product_team_category_id){
               flag = true
             }
            })
@@ -3455,7 +3455,7 @@ export const EditKpiSection = (props:any) =>{
 
   useEffect(()=>{
     if (el?.lookup_product_category_id) {
-      getProductVarients(el?.lookup_product_category_id);
+      getProductVarients(el?.lookup_product_category_id,state?.food_category_id,state?.product_category_id);
       if (el?.lookup_product_varient_id){
         getProductFlavors(el?.lookup_product_varient_id)
       }
@@ -3468,13 +3468,13 @@ export const EditKpiSection = (props:any) =>{
   }
 
 
-  const getProductVarients = (categoryId:number, productCategoryId?:number, food_categoryId?:number)=>{
+  const getProductVarients = (categoryId:number, food_categoryId?:number, productCategoryId?:number)=>{
     
     if (productVersions?.length && Number.isInteger(categoryId) && (productCategoryId ? productCategoryId : Number.isInteger(el?.lookup_product_category_id))){
       let varientList:any = [];
 
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == state?.food_category_id && categoryId == version?.product_category_id && ( productCategoryId ? (version?.product_category_id ==  productCategoryId) : (version?.product_category_id ==  el?.lookup_product_category_id))){
+        if (version?.food_category_id == state?.food_category_id && categoryId == version?.product_team_category_id && ( version?.product_category_id ==  productCategoryId )){
            const data = {
             "label": version?.varient_name,
             "value": version?.varient_id,
@@ -3502,7 +3502,7 @@ export const EditKpiSection = (props:any) =>{
       let flavorList:any = []
       // let product_team_category_list = state?.product_team_category?.map((ele:any)=>ele?.value);
       productVersions?.forEach((version:any)=>{
-        if (version?.food_category_id == state.food_category_id && version?.product_category_id == el?.lookup_product_category_id && version?.varient_id == varient){
+        if (version?.food_category_id == state.food_category_id && version?.product_team_category_id == el?.lookup_product_category_id && version?.varient_id == varient){
           const data = {
             "label": version?.flavor_name,
             "value": version?.flavor_id,
@@ -3519,7 +3519,7 @@ export const EditKpiSection = (props:any) =>{
   const handleSelect = (value:number, name:string,varientIndex:number) =>{
     HandleKpiSelector(value, name, varientIndex)
     if (name == "lookup_product_category_id") {
-      getProductVarients(value);
+      getProductVarients(value,state?.food_category_id,state?.product_category_id);
       setFlavorsList([]);
     }
     if (name == "lookup_product_varient_id") {
