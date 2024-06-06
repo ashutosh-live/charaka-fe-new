@@ -1722,7 +1722,10 @@ export const ProductFormulationLogs = () => {
       <>
       {sensoryEvaluationData && sensoryEvaluationData.length > 0
         ?
-        <SensoryTable data={sensoryEvaluationData as any}></SensoryTable>
+        <SensoryTable data={sensoryEvaluationData as any} 
+        // foodCategoryId={productData?.food_category_id}
+        >
+        </SensoryTable>
         :
         <div className='mx-auto text-center'>
           No Sensory Evaluation found!
