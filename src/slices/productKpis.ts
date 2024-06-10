@@ -303,6 +303,17 @@ interface ProductTeamMembersState {
     }
   };
 
+  export const editDefaultSensoryEvaluationKPIByFoodCategoryId = (payload: Array<any>) => async (dispatch: AppDispatch) => {
+    const response = await ProductService.editDefaultSensoryEvaluationKPIByFoodCategoryId( payload);
+    if (!response.status) {
+      dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+    } else {
+      dispatch(
+        pushAlertMessage({ type: 'success', message: response.message })
+      );
+    }
+  };
+
   export const getSensoryTrialForEdit = (data: any) => async (dispatch: AppDispatch) => {
     dispatch(saveProductSensoryTrial(data));
   };
