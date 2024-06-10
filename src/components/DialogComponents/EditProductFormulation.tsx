@@ -1621,22 +1621,22 @@ const EditProductFormulation = (props: Props) => {
   productKPIList?.map((theOne: any) => { return {
       label: theOne.productKPIDetails.name,
       value: theOne.productKPIDetails.id,
-      user_product_variant_id: theOne.productKPIVariant?.id ?? null,
+      user_product_variant_id: theOne.productKPIVersion?.id ?? null,
       user_product_kpi_id: theOne.id,
     }}
   );
 
   const varientOptions: any = Array.from(
-    new Set(productKPIList.map((val: any) => val.productKPIVariant && val.productKPIVariant.id))
+    new Set(productKPIList.map((val: any) => val.productKPIVersion && val.productKPIVersion.id))
   ).map(outerVal => {
     const theOne = productKPIList.find(
-      (innerVal: any) => innerVal?.productKPIVariant && innerVal.productKPIVariant.id === outerVal && innerVal.productKPIVariant.variant_name !== ""
+      (innerVal: any) => innerVal?.productKPIVersion && innerVal.productKPIVersion.id === outerVal && innerVal.productKPIVersion.variant_name !== ""
     );
   
-    if (theOne && theOne.productKPIVariant.variant_name !== "") {
+    if (theOne && theOne.productKPIVersion.id !== "") {
       return {
-        label: theOne.productKPIVariant?.variant_name,
-        value: theOne.productKPIVariant?.id,
+        label: theOne.productKPIVersion?.id,
+        value: theOne.productKPIVersion?.id,
       };
     }
   }).filter(Boolean);
