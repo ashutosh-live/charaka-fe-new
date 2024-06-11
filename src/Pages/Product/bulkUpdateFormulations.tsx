@@ -697,8 +697,8 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                    <tr style={{ backgroundColor: '#F4F5F7' }}>
                      <th rowSpan={2}>Ingredients</th>
                      {editableData?.map((formulation) => (
-                                            <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
-                                        ))}
+                          <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
+                      ))}
                    </tr>
                    <tr style={{ backgroundColor: '#F4F5F7' }}>
                      {editableData?.map((weight, index) => (
@@ -782,32 +782,18 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                        </tr>
                      );
                    })}
-
-                   <tr>
-                     <td>Total Weight</td>
-                     {editableData?.map((formulation, index) => {                       
-                       let totalWeight = 0;
-                       formulation?.formulationResult?.weight?.forEach(
-                         (item: any) => {
-                           totalWeight += parseFloat(item.weight);
-                         }
-                       );
-                       return (
-                         <>
-                           <td
-                             align="left"
-                             key={formulation.formulationId}
-                             
-                           >
-                            1
-                           </td>
-                           <td align="center" key={formulation.formulationId}>
-                             {totalWeight}2
-                           </td>
-                         </>
-                       );
-                     })}
-                   </tr>
+                    <tr>
+                      <td>Total Weight</td>
+                      {editableData?.map((formulation) => {
+                        const totalWeight = formulation.formulationResult?.weight?.reduce((acc:any, item:any) => acc + parseFloat(item.weight), 0) || 0;
+                        return (
+                          <React.Fragment key={formulation.formulationId}>
+                            <td></td>
+                            <td align="center">{totalWeight}</td>
+                          </React.Fragment>
+                        );
+                      })}
+                    </tr>
                  </tbody>
                </table>
                <hr></hr>
