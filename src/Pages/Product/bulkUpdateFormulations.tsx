@@ -693,6 +693,114 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                  style={{ width: '100%' }}
                  className="table formulation-table-update"
                >
+                 <thead style={{ textAlign: 'center'}}  >
+                   <tr style={{ backgroundColor: '#F4F5F7' }}>
+                     <th rowSpan={2}>Ingredients</th>
+                     {editableData?.map((formulation) => (
+                          <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
+                      ))}
+                   </tr>
+                   <tr style={{ backgroundColor: '#F4F5F7' }}>
+                     {editableData?.map((weight, index) => (
+                       <>
+                         <th>Percentage</th>
+                         <th style={{ textAlign: 'center' }}>Weight</th>
+                       </>
+                     ))}
+                   </tr>
+                 </thead>
+                 <tbody style={{ textAlign: 'center'}}>
+                   {Object.keys(ingredientMap).map((ingredientKey, index) => {
+                     const total_weight =
+                       ingredientMap[ingredientKey][index]?.total_weight || '-';
+                     const [ingredientName] = ingredientKey.split('_');
+                     const isCreatedBigger =
+                       isCreatedBiggerMap[ingredientKey] || false;
+                     const isDifferenceNA =
+                       highLightMap[ingredientKey] || false;
+                     const rowStyle = isCreatedBigger
+                       ? {
+                           backgroundColor: 'rgb(231 165 165)',
+                           borderColor: 'white',
+                           fontWeight: 'bold',
+                         }
+                       : {};
+                     const rowStyles = isDifferenceNA
+                       ? {
+                           backgroundColor: 'rgba(220, 53, 69, 0.16)',
+                           borderColor: 'white',
+                           fontWeight: 'bold',
+                         }
+                       : {};
+                     const commonCellStyle = Object.keys(rowStyles).length
+                       ? rowStyles
+                       : rowStyle;
+                     return (
+                       <tr key={ingredientKey}>
+                         <td style={commonCellStyle}>{ingredientName}</td>
+                         {editableData?.map((formulation, index) => {
+                           const dataSet = ingredientMap[ingredientKey].find(
+                             (item) =>
+                               item.formulationName ===
+                               formulation.formulationName
+                           );
+                           return (
+                             <>
+                              <td style={commonCellStyle}>
+                                 {' '}
+                                 {dataSet ? <>{dataSet?.percentage}</> : 'N/A'}
+                              </td>
+                               <td
+                                 key={formulation.formulationId}
+                                 style={commonCellStyle}
+                               >
+                                 {dataSet ? (
+                                   <>
+                                     {dataSet?.weight}
+                                     {index > 0 && dataSet && dataSet?.diff ? (
+                                       <sup
+                                         className={`${
+                                           Number(dataSet?.diff) === 0.0
+                                             ? 'comparisonDifference'
+                                             : ''
+                                         } `}
+                                       >
+                                         {' '}
+                                         {Number(dataSet?.diff) < 0
+                                           ? dataSet.diff
+                                           : `+ ${dataSet.diff}`}
+                                       </sup>
+                                     ) : null}
+                                   </>
+                                 ) : (
+                                   'N/A'
+                                 )}
+                               </td>
+                             </>
+                           );
+                         })}
+                       </tr>
+                     );
+                   })}
+                    <tr>
+                      <td>Total Weight</td>
+                      {editableData?.map((formulation) => {
+                        const totalWeight = formulation.formulationResult?.weight?.reduce((acc:any, item:any) => acc + parseFloat(item.weight), 0) || 0;
+                        return (
+                          <React.Fragment key={formulation.formulationId}>
+                            <td></td>
+                            <td align="center">{totalWeight}</td>
+                          </React.Fragment>
+                        );
+                      })}
+                    </tr>
+                 </tbody>
+               </table>
+               <hr></hr>
+               <table
+                 style={{ width: '100%' }}
+                 className="table formulation-table-update"
+               >
                  <thead>
                    <tr>
                      <th></th>
@@ -994,125 +1102,6 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                        </>
                      )
                    )}
-                 </tbody>
-               </table>
-               <hr></hr>
-               <table
-                 style={{ width: '100%' }}
-                 className="table formulation-table-update"
-               >
-                 <thead style={{ textAlign: 'center'}}  >
-                   <tr style={{ backgroundColor: '#F4F5F7' }}>
-                     <th rowSpan={2}>Ingredients</th>
-                     {editableData?.map((formulation) => (
-                                            <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
-                                        ))}
-                   </tr>
-                   <tr style={{ backgroundColor: '#F4F5F7' }}>
-                     {editableData?.map((weight, index) => (
-                       <>
-                         <th style={{ textAlign: 'center' }}>Weight</th>
-                         <th>Percentage</th>
-                       </>
-                     ))}
-                   </tr>
-                 </thead>
-                 <tbody style={{ textAlign: 'center'}}>
-                   {Object.keys(ingredientMap).map((ingredientKey, index) => {
-                     const total_weight =
-                       ingredientMap[ingredientKey][index]?.total_weight || '-';
-                     const [ingredientName] = ingredientKey.split('_');
-                     const isCreatedBigger =
-                       isCreatedBiggerMap[ingredientKey] || false;
-                     const isDifferenceNA =
-                       highLightMap[ingredientKey] || false;
-                     const rowStyle = isCreatedBigger
-                       ? {
-                           backgroundColor: 'rgb(231 165 165)',
-                           borderColor: 'white',
-                           fontWeight: 'bold',
-                         }
-                       : {};
-                     const rowStyles = isDifferenceNA
-                       ? {
-                           backgroundColor: 'rgba(220, 53, 69, 0.16)',
-                           borderColor: 'white',
-                           fontWeight: 'bold',
-                         }
-                       : {};
-                     const commonCellStyle = Object.keys(rowStyles).length
-                       ? rowStyles
-                       : rowStyle;
-                     return (
-                       <tr key={ingredientKey}>
-                         <td style={commonCellStyle}>{ingredientName}</td>
-                         {editableData?.map((formulation, index) => {
-                           const dataSet = ingredientMap[ingredientKey].find(
-                             (item) =>
-                               item.formulationName ===
-                               formulation.formulationName
-                           );
-                           return (
-                             <>
-                               <td
-                                 key={formulation.formulationId}
-                                 style={commonCellStyle}
-                               >
-                                 {dataSet ? (
-                                   <>
-                                     {dataSet?.weight}
-                                     {index > 0 && dataSet && dataSet?.diff ? (
-                                       <sup
-                                         className={`${
-                                           Number(dataSet?.diff) === 0.0
-                                             ? 'comparisonDifference'
-                                             : ''
-                                         } `}
-                                       >
-                                         {' '}
-                                         {Number(dataSet?.diff) < 0
-                                           ? dataSet.diff
-                                           : `+ ${dataSet.diff}`}
-                                       </sup>
-                                     ) : null}
-                                   </>
-                                 ) : (
-                                   'N/A'
-                                 )}
-                               </td>
-                               <td style={commonCellStyle}>
-                                 {' '}
-                                 {dataSet ? <>{dataSet?.percentage}</> : 'N/A'}
-                               </td>
-                             </>
-                           );
-                         })}
-                       </tr>
-                     );
-                   })}
-
-                   <tr>
-                     <td>Total Weight</td>
-                     {editableData?.map((formulation, index) => {
-                       let totalWeight = 0;
-                       formulation?.formulationResult?.weight?.map(
-                         (item: any) => {
-                           totalWeight += parseFloat(item.weight);
-                         }
-                       );
-                       return (
-                         <>
-                           <td align="center" key={formulation.formulationId}>
-                             {totalWeight}
-                           </td>
-                           <td
-                             align="left"
-                             key={formulation.formulationId}
-                           ></td>
-                         </>
-                       );
-                     })}
-                   </tr>
                  </tbody>
                </table>
              </div>
