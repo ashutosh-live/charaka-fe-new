@@ -4,13 +4,15 @@ import _, { set } from 'lodash';
 import { useAppSelector, useAppDispatch } from '../../hooks';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { S3ProductFormulationImage, generatePDF } from '../../helper';
+import { S3ProductFormulationImage, generatePDF,Camelize } from '../../helper';
 import { useLocation } from "react-router-dom";
-import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, setComparedFormulationList, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus } from '../../slices';
+import { getComparedFormulationsData, GetProductFormulations, SaveComparedformulation, setComparedFormulationList, startAnimation, stopAnimation, UpdateProductFormulation, UpdateProductFormulationStatus,openDialog,closeDialog,formulationWorkflowStatusInterface,formulationWorkflowStatus } from '../../slices';
 import { Tooltip } from '@mui/material';
 import Select from '../../components/Select';
 import { getProductTeamMembersByProductId } from '../../slices/productTeamMembers';
-
+import { FormulationInterface } from '../../components/DialogComponents/AddFormulationStatus';
+import {  Formulation_Status } from '../../components/DialogComponents';
+import { addNotification } from '../../slices/notifications';
 
 interface kpisComparisonResult {
     kpi_id: number;
@@ -879,7 +881,7 @@ export const AccordianKpiFormulation = (props: AccordianKpiFormulationInterface)
 
 export const FormulationUpdate = (props: any) => {
     const { hide, title, id, defaultOpen, data, productId } = props;
-
+    const dispatch = useAppDispatch();
     const FormulationStatus = [
         {
             label: 'Trial Complete',
@@ -903,7 +905,86 @@ export const FormulationUpdate = (props: any) => {
         }
     ];
 
+    const productTeamLeadId = useAppSelector(
+        (state) => state.productTeamMembers.productTeamLeadId
+      );
+      const currentUser = useAppSelector((state) => state.auth.userDetails);  
+    const findTeamLeadStatus = productTeamLeadId && currentUser?.id ? productTeamLeadId === currentUser?.id : false
+    const productTeamMemberList = useAppSelector(
+        (state) => state.productTeamMembers.teamMemberData
+      );
+    const handleDraft = (user_id: number | undefined, productTeamLeadId: number, grp: FormulationInterface) => {
 
+        const { formulationId, createdBy, worksFlowStatus } = grp
+        let disableButton = false;
+        if (!findTeamLeadStatus) {
+          if (
+            (['Draft', 'trial_complete'].includes(worksFlowStatus)) ||
+            (currentUser?.id !== createdBy && worksFlowStatus !== 'Approved') ||
+            (currentUser?.id === createdBy && worksFlowStatus === 'documentation_complete') ||
+            (currentUser?.id !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected')
+          ) {
+            disableButton = true;
+          }
+        }
+        if (findTeamLeadStatus) {
+          if (currentUser?.id !== createdBy && findTeamLeadStatus && worksFlowStatus === 'Rejected') {
+            disableButton = true;
+          }
+        }
+        if (disableButton || worksFlowStatus === 'trial_complete') {
+          return;
+        }
+        const findTeamMemberIds = productTeamMemberList
+          .filter((el, index, arr) =>
+            arr.findIndex((t) => t.user_id === el.user_id) === index
+          )
+          .map((el) => el.user_id);
+        dispatch(
+          openDialog({
+            config: Formulation_Status,
+            options: {
+              findTeamLeadStatus,
+              user_id,
+              worksFlowStatus,
+              formulationCreatedBy: createdBy,
+              formulationData: grp,
+              submit: async (data: formulationWorkflowStatusInterface) => {
+                try {
+                  await dispatch(startAnimation());
+                  await dispatch(formulationWorkflowStatus(productId, formulationId, data, async (response: any) => {
+                    const { status, data } = response
+                    if (!!status) {
+                      dispatch(closeDialog());
+                      const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status === 'trial_complete' ? 'Trial Completed' : data.workflow_status;
+                      const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
+    
+                      if (data.workflow_status === 'Rejected') {
+                        await dispatch(addNotification(notificationMessage, [createdBy]));
+                      } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
+                        await dispatch(addNotification(notificationMessage, findTeamMemberIds));
+                      } else if (data.workflow_status === 'documentation_complete') {
+                        await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                      } else if (data.workflow_status === 'Draft') {
+                        await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                      }
+    
+                      await dispatch(GetProductFormulations(productId));
+                      await dispatch(stopAnimation());
+                    }
+                    if (!status) {
+                      dispatch(closeDialog());
+                      await dispatch(stopAnimation());
+                    }
+                  }))
+                } catch (error) {
+                  dispatch(stopAnimation());
+                }
+              }
+            },
+          })
+        );
+      };
     if (hide) return null;
 
     return (
@@ -939,10 +1020,13 @@ export const FormulationUpdate = (props: any) => {
                                             <>
                                                 <tr>
                                                     <td>{formulation?.formulationName}</td>
-                                                    <td className='formulation-action-wrap'>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                            {/* <div>{formulation?.worksFlowStatus}</div> */}
-                                                            <div><UpdateFormulationButton productId={productId} formulationId={formulation?.formulationId} FormulationStatusList={FormulationStatus} formulationStatus={formulation?.worksFlowStatus} /></div>
+                                                    <td className='formulation-action-wrap'> 
+                                                        <div className='ormulation-action-wrap' onClick={()=>handleDraft(1,"formulation",formulation)}>
+                                                            {
+                                                            formulation?.worksFlowStatus?
+                                                            <h5 className={`detail-${['Approved', 'documentation_complete', 'trial_complete'].includes(formulation.worksFlowStatus) ? 'approved-workflow' : formulation.worksFlowStatus === 'Rejected' ? 'reject-workflow' : 'workflow'}`}>{formulation.worksFlowStatus === 'documentation_complete' ? 'Documentation Completed' : formulation.worksFlowStatus ==='trial_complete' ? 'Trial Completed': formulation.worksFlowStatus}</h5> :''
+                                                            }
+                                                        
                                                         </div>
                                                     </td>
                                                     <td className='formulation-action-wrap' style={{ color: formulation.formulationResult === 1 ? 'green' : formulation.formulationResult === 0 ? 'red' : 'inherit' }}>

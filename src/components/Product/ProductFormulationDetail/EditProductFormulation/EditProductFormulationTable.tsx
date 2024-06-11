@@ -90,7 +90,7 @@ export const EditProductFormulationTable = (props: EditProductFormulationTablePr
                                                 <td className="text-center">
                                                 {matchingKPI && matchingKPI?.productKPIDetails?.is_quantify === 1 ?
                                                         <div className="kpi-value-text">                     
-                                                                <p className="mb-0">{matchingKPI.kpi_value}</p>
+                                                                <p className="mb-0">{el.lookupValue}</p>
                                                 
                                                         </div> : '-'
                                                     }
