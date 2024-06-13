@@ -49,6 +49,9 @@ type Props = {
   setReplacementGroupData:any;
   handleCreateFormulation:(replacementGroupData: any) => void;
   isOpenAddModal:boolean
+  productData: any;
+  productVersionsData: any;
+  productKpiData: any
 };
 export type TotalWeight = {
   id: any;
@@ -150,7 +153,9 @@ const AddProductFormulation = (props: Props) => {
     replacementGroupData,
     setReplacementGroupData,
     handleCreateFormulation,
-    isOpenAddModal
+    isOpenAddModal,
+    productData,
+    productVersionsData,
   } = props;
 
 
@@ -172,6 +177,59 @@ const AddProductFormulation = (props: Props) => {
 
   const [searchValue, setSearchValue] = useState<string>('');
   const [selectedTab, setSelectedTab] = useState<string>('');
+
+  const [varientsList, setVarientList] = useState<any[]>([]);
+  const [flavorsList, setFlavorsList] = useState<any[]>([]);
+
+  useEffect(()=>{
+    getProductVarients(Number(productData?.food_category_id))  
+  }, [])
+
+  const getProductVarients = (foodCategoryId:number, productCategoryId?:number)=>{
+    if (productVersionsData?.data?.length && Number.isInteger(foodCategoryId) ){
+      let varientList:any = []
+      productVersionsData?.data?.forEach((version:any)=>{
+        if (version?.food_category_id == foodCategoryId ){
+           const data = {
+            "label": version?.varient_name,
+            "value": version?.varient_id,
+           }
+           let flag = false;
+           varientList?.forEach((ele:any)=>{
+            if (ele?.value == version?.varient_id){
+              flag = true
+            }
+           })
+
+           if (flag == false){
+             varientList.push(data);
+           }
+        }
+      })
+      setVarientList(varientList)
+    }
+  }
+
+  const getProductFlavors = (varient:number) => {
+    if (productVersionsData?.data?.length && Number.isInteger(productData?.food_category_id) &&  Number.isInteger(varient)){
+      let flavorList:any = []
+      productVersionsData?.data?.forEach((version:any)=>{
+        if(version.varient_id==29){
+        }
+        if (version?.food_category_id == productData?.food_category_id && version?.product_category_id
+          == productData?.product_versions?.lookup_product_category_id
+          && version?.varient_id == varient){
+           const data = {
+            "label": version?.flavor_name,
+            "value": version?.flavor_id,
+          }
+
+          flavorList.push(data);
+        }
+      })
+      setFlavorsList(flavorList)
+    }
+  }
 
   const handleSearchInputChange = (e:ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
@@ -253,7 +311,20 @@ const AddProductFormulation = (props: Props) => {
 
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
-    setkpiDataProp({ ...kpiDataProp, [name]: value });
+    // setkpiDataProp({ ...kpiDataProp, [name]: value });
+    setkpiDataProp((prevState:any) => {
+      const updatedData = { ...prevState, [name]: value };
+      
+      if (name === "varient") {
+        updatedData["flavor"] = "";
+        getProductFlavors(Number(value))
+        updatedData["kpis"] = [];
+      }
+      else if (name == "flavor"){          
+        updatedData["kpis"] = KPIListOptions.filter((option : any) => option.user_product_flavor_id == value);
+      }
+    return updatedData;
+  });
   };
 
   function htmlToText(html:string) {
@@ -1144,6 +1215,7 @@ const AddProductFormulation = (props: Props) => {
       label: theOne.productKPIDetails.name,
       value: theOne.productKPIDetails.id,
       user_product_variant_id: theOne.productKPIVariant?.id ?? null,
+      user_product_flavor_id: theOne.productKPIVersion?.lookup_product_flavor_id ?? null,
       user_product_kpi_id: theOne.id,
     }}
   );
@@ -1373,19 +1445,51 @@ const AddProductFormulation = (props: Props) => {
             {nextStep ? (
               <div className="my-3">
                 <div className="kpi-form row">
-                  <div className="form-outline mb-4 formInput col-sm-6">
-                    <label className="form-label" htmlFor="form2Example1">
-                      KPI Varient
-                    </label>
-                    <Select
-                      // disabled={state.loading}
-                      placeholder={'Add varient'}
-                      name={'varients'}
-                      className={'multi-select-tag'}
-                      onChange={changeEventKPIVarient}
-                      value={kpiDataProp.kpiVarient}
-                      options={varientOptions}
-                    />
+                  
+                  <div className="col-sm-6">
+                    <div className="form-outline mb-4 formInput">
+                      <label className="form-label" htmlFor="form2Example1">
+                      Varient
+                        <b className="text-danger m-lg-1">*</b>
+                      </label>
+                      <Select
+                        value={kpiDataProp?.varient}
+                        placeholder={'Select Product varient'}
+                        name="varient"
+                        onChange={handleSelectProp}
+                        required={true}
+                        options={varientsList}             
+                        className={`single-form-select ${productData.product_versions?.lookup_product_varient_id_error ? 'error' : ''
+                          }`}
+                      />
+                      <MessageAlertDiv
+                        message={productData.product_versions?.lookup_product_varient_id_error}
+                        type={'error'}
+                      />
+                    </div>
+                  </div>
+                  <div className="col-sm-6">
+                    <div className="form-outline mb-4 formInput">
+                      <label className="form-label" htmlFor="form2Example1">
+                      Flavors
+                        <b className="text-danger m-lg-1">*</b>
+                      </label>
+                      <Select
+                        value={kpiDataProp?.flavor}
+                        placeholder={'Select Product Flavors'}
+                        name="flavor"
+                        onChange={handleSelectProp}
+                        required={true}
+                        options={flavorsList}
+                        className={`single-form-select ${productData.product_versions?.lookup_product_flavor_id_error ? 'error' : ''
+                          }`}
+                      />
+                      <MessageAlertDiv
+                        message={productData.product_versions?.lookup_product_flavor_id_error}
+                        type={'error'}
+                      />
+                    
+                    </div>
                   </div>
                   <div className="form-outline mb-4 formInput col-sm-6">
                     <label className="form-label" htmlFor="form2Example1">
@@ -1403,7 +1507,14 @@ const AddProductFormulation = (props: Props) => {
                             x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
                           })}
-                          options={KPIListOptions.map(x =>{
+                          // options={KPIListOptions.map(x =>{
+                          //   x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
+                          //   return x;
+                          // })}
+                          options={KPIListOptions.filter(x => 
+                            x.user_product_variant_id === kpiDataProp.varient && 
+                            x.user_product_flavor_id === kpiDataProp.flavor
+                          ).map(x => {
                             x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
                           })}

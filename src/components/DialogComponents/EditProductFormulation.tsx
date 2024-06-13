@@ -27,6 +27,9 @@ type Props = {
   filterBaseFormultion: [];
   filterPlantBasedIngredients:[];
   isEdit: boolean;
+  productData: any;
+  productVersionsData: any;
+  productKpiData: any
 };
 type TotalWeight = {
   id: any;
@@ -331,7 +334,10 @@ const EditProductFormulation = (props: Props) => {
     filterBaseFormultion,
     filterPlantBasedIngredients,
     isEdit,
-  } = props;
+    productData,
+    productVersionsData,
+    productKpiData
+  } = props; 
   
   const [groupIdsData, setGroupIdsData] = useState<any>(
     setGroupIdsFunc(currentEditGroup)
@@ -356,6 +362,9 @@ const EditProductFormulation = (props: Props) => {
     kpis: [],
     kpiVarient: null,
     kpisError: '',
+    varient: '',
+    flavor: '',
+
   });
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
@@ -363,9 +372,28 @@ const EditProductFormulation = (props: Props) => {
   const [edit, setEdit] = useState(false);
   const [isEditTotalWeight, setIsEditTotalWeight] = useState(0);
   const [selectedOption, setSelectedOption] = useState('weight');
+  const [varientsList, setVarientList] = useState<any[]>([]);
+  const [flavorsList, setFlavorsList] = useState<any[]>([]);
   const handleSelectProp = (e: ReactSelectInterface) => {
     const { name, value } = e.target;
-    setkpiDataProp({ ...kpiDataProp, [name]: value });
+    // setkpiDataProp({ ...kpiDataProp, [name]: value });
+    // if (name == "varient"){
+      //   setkpiDataProp({ ...kpiDataProp, ["flavor"]: "" });
+      // }
+      setkpiDataProp((prevState:any) => {
+        const updatedData = { ...prevState, [name]: value };
+        
+        if (name === "varient") {
+          updatedData["flavor"] = "";
+          getProductFlavors(Number(value))
+          updatedData["kpis"] = [];
+        }
+        else if (name == "flavor"){          
+          updatedData["kpis"] = KPIListOptions.filter((option : any) => option.user_product_flavor_id == value);
+        }
+      return updatedData;
+    });
+    
   };
 
   const [objectiveAndInference, setObjectiveAndInference ] = useState({
@@ -486,6 +514,30 @@ const EditProductFormulation = (props: Props) => {
       } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData;
       const kpiWithVariant = kpis.find((val: any)=>val?.user_product_variant_id);
+      let selectedFlavor,selectedVarient
+      const selectedKpis = kpis.map((val: any) => {
+        return {
+          label: val.name,
+          id: val.id,
+          value: val.user_product_kpi_lookup_id,
+          user_product_kpi_id: val.user_product_kpi_id,
+          user_product_variant_id: val?.user_product_variant_id,
+          isQuantify: val.is_quantify,
+          is_tested_in_external_lab: val.is_tested_in_external_lab,
+          lookupValue: val.user_product_kpi_lookup_value,
+          observationLog: val.observation_log,
+          lookupResult: val.user_product_kpi_lookup_result,
+          variant_name: val?.variant_name
+        };
+      })
+      if(selectedKpis.length>0){
+        selectedVarient = selectedKpis[0].user_product_variant_id
+        getProductFlavors(Number(selectedVarient))
+        const matchedProductVersion = productVersionsData.data.find((productVersion: any) => productVersion.varient_id === selectedVarient);
+        if (matchedProductVersion) {
+          selectedFlavor = matchedProductVersion.flavor_id;
+        }
+      }
 
       setkpiDataProp({
         ...kpiDataProp,
@@ -497,21 +549,9 @@ const EditProductFormulation = (props: Props) => {
         objective,
         preparedByUserId,
         kpiVarient: kpiWithVariant ? kpiWithVariant.user_product_variant_id : null,
-        kpis: kpis.map((val: any) => {
-          return {
-            label: val.name,
-            id: val.id,
-            value: val.user_product_kpi_lookup_id,
-            user_product_kpi_id: val.user_product_kpi_id,
-            user_product_variant_id: val?.user_product_variant_id,
-            isQuantify: val.is_quantify,
-            is_tested_in_external_lab: val.is_tested_in_external_lab,
-            lookupValue: val.user_product_kpi_lookup_value,
-            observationLog: val.observation_log,
-            lookupResult: val.user_product_kpi_lookup_result,
-            variant_name: val?.variant_name
-          };
-        }),
+        kpis: selectedKpis,
+        varient: selectedVarient,
+        flavor: selectedFlavor
       });
       setObjectiveAndInference(
           {
@@ -615,6 +655,56 @@ const EditProductFormulation = (props: Props) => {
       setTotalWeights(calculateWeight);
     }
   }, [totalWeight]);
+
+  useEffect(()=>{
+    getProductVarients(Number(productData?.food_category_id))  
+  }, [])
+
+  const getProductVarients = (foodCategoryId:number, productCategoryId?:number)=>{
+    if (productVersionsData?.data?.length && Number.isInteger(foodCategoryId) ){
+      let varientList:any = []
+      productVersionsData?.data?.forEach((version:any)=>{
+        if (version?.food_category_id == foodCategoryId ){
+           const data = {
+            "label": version?.varient_name,
+            "value": version?.varient_id,
+           }
+           let flag = false;
+           varientList?.forEach((ele:any)=>{
+            if (ele?.value == version?.varient_id){
+              flag = true
+            }
+           })
+
+           if (flag == false){
+             varientList.push(data);
+           }
+        }
+      })
+      setVarientList(varientList)
+    }
+  }
+
+  const getProductFlavors = (varient:number) => {
+    if (productVersionsData?.data?.length && Number.isInteger(productData?.food_category_id) &&  Number.isInteger(varient)){
+      let flavorList:any = []
+      productVersionsData?.data?.forEach((version:any)=>{
+        if(version.varient_id==29){
+        }
+        if (version?.food_category_id == productData?.food_category_id && version?.product_category_id
+          == productData?.product_versions?.lookup_product_category_id
+          && version?.varient_id == varient){
+           const data = {
+            "label": version?.flavor_name,
+            "value": version?.flavor_id,
+          }
+
+          flavorList.push(data);
+        }
+      })
+      setFlavorsList(flavorList)
+    }
+  }
 
   const handleGroup = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -1327,6 +1417,8 @@ const EditProductFormulation = (props: Props) => {
         preparedByUserId,
         kpis,
         kpiVarient,
+        varient,
+        flavour,
       } = kpiDataProp;
       
       const update = isEdit ? true : false;
@@ -1341,6 +1433,8 @@ const EditProductFormulation = (props: Props) => {
         objective,
         preparedByUserId,
         total_weight: calculate,
+        varient,
+        flavour,
         ...(isEdit ? { formulationResult } : null),
         formulationKPIData: isEdit
           ? kpis.map((val: any) => {
@@ -1619,12 +1713,14 @@ const EditProductFormulation = (props: Props) => {
   const KPIListOptions = 
   // productKPIList?.filter((x:any) => x.productKPIVariant && x.productKPIVariant.variant_name !== "")
   productKPIList?.map((theOne: any) => { return {
-      label: theOne.productKPIDetails.name,
-      value: theOne.productKPIDetails.id,
-      user_product_variant_id: theOne.productKPIVersion?.id ?? null,
-      user_product_kpi_id: theOne.id,
+    label: theOne.productKPIDetails.name,
+    value: theOne.productKPIDetails.id,
+    // user_product_variant_id: theOne.productKPIVariant?.id ?? null,
+    user_product_variant_id: theOne.productKPIVersion?.lookup_product_varient_id ?? null,
+    user_product_flavor_id: theOne.productKPIVersion?.lookup_product_flavor_id ?? null,
+    user_product_kpi_id: theOne.id,
     }}
-  );
+    );
 
   const varientOptions: any = Array.from(
     new Set(productKPIList.map((val: any) => val.productKPIVersion && val.productKPIVersion.id))
@@ -1983,22 +2079,51 @@ const EditProductFormulation = (props: Props) => {
       {nextStep ? (
         <div className="my-3">
           <div className="kpi-form row">
-          <div className="form-outline mb-4 formInput col-sm-6">
+          <div className="col-sm-6">
+            <div className="form-outline mb-4 formInput">
               <label className="form-label" htmlFor="form2Example1">
-              KPI Varient
-                {/* {isEdit ? '' : <b className="text-danger m-lg-1">*</b>} */}
+              Varient
+                <b className="text-danger m-lg-1">*</b>
               </label>
               <Select
-                  // disabled={state.loading}
-                  placeholder={'Add varient'}
-                  name={'varients'}
-                  className={'multi-select-tag'}
-                  onChange={changeEventKPIVarient}
-                  value={kpiDataProp.kpiVarient}
-                  options={varientOptions}
-                  // disabled={isEdit}
-                />
+                value={kpiDataProp?.varient}
+                placeholder={'Select Product varient'}
+                name="varient"
+                onChange={handleSelectProp}
+                required={true}
+                options={varientsList}             
+                className={`single-form-select ${productData.product_versions?.lookup_product_varient_id_error ? 'error' : ''
+                  }`}
+              />
+              <MessageAlertDiv
+                message={productData.product_versions?.lookup_product_varient_id_error}
+                type={'error'}
+              />
             </div>
+          </div>
+            <div className="col-sm-6">
+              <div className="form-outline mb-4 formInput">
+                <label className="form-label" htmlFor="form2Example1">
+                Flavors
+                  <b className="text-danger m-lg-1">*</b>
+                </label>
+                <Select
+                  value={kpiDataProp?.flavor}
+                  placeholder={'Select Product Flavors'}
+                  name="flavor"
+                  onChange={handleSelectProp}
+                  required={true}
+                  options={flavorsList}
+                  className={`single-form-select ${productData.product_versions?.lookup_product_flavor_id_error ? 'error' : ''
+                    }`}
+                />
+                <MessageAlertDiv
+                  message={productData.product_versions?.lookup_product_flavor_id_error}
+                  type={'error'}
+                />
+              
+              </div>
+            </div>          
             <div className="form-outline mb-4 formInput col-sm-6">
               <label className="form-label" htmlFor="form2Example1">
                 KPI
@@ -2065,7 +2190,14 @@ const EditProductFormulation = (props: Props) => {
                             x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id?x.user_product_kpi_id:x.user_product_kpi_id}`;
                             return x;
                           })}
-                  options={KPIListOptions.map(x =>{
+                  // options={KPIListOptions.map(x =>{
+                  //   x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
+                  //   return x;
+                  // })}
+                  options={KPIListOptions.filter(x => 
+                    x.user_product_variant_id === kpiDataProp.varient && 
+                    x.user_product_flavor_id === kpiDataProp.flavor
+                  ).map(x => {
                     x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                     return x;
                   })}
