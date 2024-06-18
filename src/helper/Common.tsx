@@ -608,7 +608,7 @@ export async function generatePDF(divs: any, margin = 5) {
   const pageHeight = pdf.internal.pageSize.getHeight();
 
   for (let i = 0; i < divs.length; i++) {
-      const canvas = await html2canvas(divs[i], { scale: 1 });
+      const canvas = await html2canvas(divs[i], { scale: 1,allowTaint : true, useCORS : true });
       const imgData = canvas.toDataURL('image/jpeg');
       const imageWidth = pageWidth - 2 * margin;
       const aspectRatio = canvas.width / canvas.height;
