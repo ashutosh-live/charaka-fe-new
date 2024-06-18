@@ -1512,8 +1512,9 @@ const AddProductFormulation = (props: Props) => {
                           //   return x;
                           // })}
                           options={KPIListOptions.filter(x => 
-                            x.user_product_variant_id === kpiDataProp.varient && 
-                            x.user_product_flavor_id === kpiDataProp.flavor
+                            (x.user_product_variant_id === kpiDataProp.varient && 
+                            x.user_product_flavor_id === kpiDataProp.flavor) ||
+                            (x.user_product_flavor_id === null)
                           ).map(x => {
                             x.id = `${x.user_product_variant_id}-${x.value}-${x.user_product_kpi_id}`;
                             return x;
