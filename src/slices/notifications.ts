@@ -15,6 +15,7 @@ export interface INotificationListInterface {
     updated_at: string;
     updated_by: number;
     user_id: number;
+    comment: string;
 }
 
 export interface IntitalStateInterface {
@@ -69,8 +70,8 @@ export const getNotificationList = () => async (dispatch: AppDispatch) => {
 
 };
 
-export const addNotification = (notificationText:any,teamMemebersIds:number[]) => async (dispatch: AppDispatch) => {
-    const response = await NotificationServices.addNotification(notificationText,teamMemebersIds);
+export const addNotification = (notificationText:any,notificationComment:string, teamMemebersIds:number[]) => async (dispatch: AppDispatch) => {
+    const response = await NotificationServices.addNotification(notificationText,notificationComment,teamMemebersIds);
     if (!response.status) {
         dispatch(pushAlertMessage({ type: 'error', message: response.message }));
     } else {

@@ -57,7 +57,7 @@ const UnreadList = (props: IUnreadListProps) => {
                                 </div>
                                 {data?.length > 0 ?
                                     data && data.map((el: INotificationListInterface) => {
-                                        const { id, created_at, created_by, notification_text, status, updated_at } = el
+                                        const { id, created_at, created_by, notification_text, status, updated_at, comment } = el
                                         return (
                                             <div className="col-12">
                                                 <div className="media notify_box py-2 border-bottom mb-2">
@@ -78,6 +78,7 @@ const UnreadList = (props: IUnreadListProps) => {
                                                                     </div>
                                                                     <div className="cursor-pointer notify_text">
                                                                         <p className={`mt-0 ${status ? 'unread_notify' : ''}`} dangerouslySetInnerHTML={{ __html: notification_text }} ></p>
+                                                                        <p> {comment} </p>
                                                                         <small className="text-secondary">{new Date(created_at).toISOString().substring(0, 10)}</small>
                                                                     </div>
                                                                 </div>

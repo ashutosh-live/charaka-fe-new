@@ -336,15 +336,15 @@ export const ProjectReport = (props: {
                                     dispatch(closeDialog());
                                     const workFlowStatus = data.workflow_status === 'documentation_complete' ? 'Documentation Completed' : data.workflow_status === 'trial_complete' ? 'Trial Completed' : data.workflow_status;
                                     const notificationMessage = `The Status of this Formulation <a href='productFormulationLog/${productId}/${formulationId}'> ${Camelize(data.formulationName)} </a> has been updated to ${workFlowStatus} under the <a href='/productDetail/${productId}'> ${Camelize(data.productName)}</a> Product.`;
-
+                                    const notificationComment = data.comment || ""
                                     if (data.workflow_status === 'Rejected') {
-                                        await dispatch(addNotification(notificationMessage, [createdBy]));
+                                        await dispatch(addNotification(notificationMessage,notificationComment, [createdBy]));
                                     } else if (data.workflow_status === 'Approved' || data.workflow_status === 'trial_complete') {
-                                        await dispatch(addNotification(notificationMessage, findTeamMemberIds));
+                                        await dispatch(addNotification(notificationMessage, notificationComment,  findTeamMemberIds));
                                     } else if (data.workflow_status === 'documentation_complete') {
-                                        await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                                        await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
                                     } else if (data.workflow_status === 'Draft') {
-                                        await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                                        await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
                                     }
 
                                     await dispatch(GetProductFormulations(productId));
