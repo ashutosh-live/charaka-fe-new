@@ -35,6 +35,8 @@ import { addNotification } from '../../slices/notifications';
 import { FormulationInterface } from '../DialogComponents/AddFormulationStatus';
 import AddProductFormulation, { TotalWeight } from '../DialogComponents/AddProductFormulation';
 import Dialog from '../Dialog/Dialog';
+import { getProductVersion } from '../../slices/productVersion';
+import { getKPIByProductId } from '../../slices/productKpis';
 
 
 interface ReplacementGroupsProps {
@@ -128,9 +130,14 @@ export const ProductFormuations = (props: ReplacementGroupsProps) => {
     kpis: [],
     kpiVarient: null,
     kpisError: '',
+    varient: '',
+    flavor: '',
   });
 const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   const [calculate, setTotalWeights] = useState<string | number>('');
+  const productData = useAppSelector((state)=>state?.product?.product)
+  const productVersionsData = useAppSelector((state) => state.productVersion);
+  const productKpiData = useAppSelector((state) => state.productKpis.productKpiData);
   const productTeamLeadId = useAppSelector(
     (state) => state.productTeamMembers.productTeamLeadId
   );
@@ -146,6 +153,14 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
   const filterBaseFormultion = baseFormulation.filter((el: any) => el.isBaseformulation == 1
   )
   const findTeamLeadStatus = productTeamLeadId && userId ? productTeamLeadId === userId : false
+
+  useEffect(() => {
+    async function getVersions() {          
+        await dispatch(getProductVersion())
+        await dispatch(getKPIByProductId(productId));
+    }
+    getVersions()
+  }, [])
 
   useEffect(() => {
     async function setFilters() {
@@ -263,7 +278,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 UpdateProductFormulation(
                   productId,
                   editGroup.formulationId,
-                  formulationData, async (response: any) => {
+                  formulationData, 
+                  async (response: any) => {
                     const { data, status } = response;
                     if (!!status) {
                       await dispatch(GetProductFormulations(productId));
@@ -312,7 +328,10 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
             approvedByUserId: 0,
             formulationResult: 0,
           },
-          isEdit: configSettings['title'] === EDIT_PRODUCT_FORMULATION.title
+          isEdit: configSettings['title'] === EDIT_PRODUCT_FORMULATION.title,
+          productData: productData,
+          productVersionsData:productVersionsData,
+          productKpiData:productKpiData
         },
       })
     );
@@ -1019,6 +1038,9 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
               replacementGroupData={replacementGroupData}
               setReplacementGroupData={setReplacementGroupData}
               isEdit={false}
+              productData= {productData}
+              productVersionsData={productVersionsData}
+              // productKpiData={productKpiData}
             />
           ) : (
             null
