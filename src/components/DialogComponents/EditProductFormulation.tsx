@@ -689,10 +689,8 @@ const EditProductFormulation = (props: Props) => {
     if (productVersionsData?.data?.length && Number.isInteger(productData?.food_category_id) &&  Number.isInteger(varient)){
       let flavorList:any = []
       productVersionsData?.data?.forEach((version:any)=>{
-        if(version.varient_id==29){
-        }
         if (version?.food_category_id == productData?.food_category_id && version?.product_category_id
-          == productData?.product_versions?.lookup_product_category_id
+          == productData?.product_category_id
           && version?.varient_id == varient){
            const data = {
             "label": version?.flavor_name,
