@@ -139,7 +139,7 @@ export const S3ProductFormulationImage = (props: any) => {
     const imageUrlToBase64 = async (url: string) => {
       try {
         // Fetch the image blob
-        const response = await fetch ('http://localhost:8080/f263250e59ac1cd03f0e.png');
+        const response = await fetch (url);
         const blob = await response.blob();
 
         // Create a FileReader
