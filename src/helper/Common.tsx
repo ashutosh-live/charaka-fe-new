@@ -109,17 +109,85 @@ export const S3ReplacementGroupImage = (props: any) => {
   );
 };
 
+// export const S3ProductFormulationImage = (props: any) => {
+//   let { image, productFormulationId, src, ...propsData } = props;
+//   if (image && image.file) {
+//     if (image.file.includes('https://') || image.file.includes('http://')) {
+//       src = image.file;
+//     } else {
+//       src = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`;
+//     }
+//   } else if (productFormulationId) {
+//     src = `${process.env.S3_BASE_URL}/products/images/${productFormulationId}/${src}`;
+//   }
+//   return (
+//     <ReplacementImage
+//       {...propsData}
+//       src={src}
+//       component={'replacement_image'}
+//     />
+//   );
+// };
+
 export const S3ProductFormulationImage = (props: any) => {
-  let { image, productFormulationId, src, ...propsData } = props;
-  if (image && image.file) {
-    if (image.file.includes('https://') || image.file.includes('http://')) {
-      src = image.file;
-    } else {
-      src = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`;
+  const { image, productFormulationId, src: initialSrc, ...propsData } = props;
+  const [src, setSrc] = useState(initialSrc); // State to hold the final src including base64
+
+
+  useEffect(() => {
+    // Function to convert image URL to base64
+    const imageUrlToBase64 = async (url: string) => {
+      try {
+        // Fetch the image blob
+        const response = await fetch ('http://localhost:8080/f263250e59ac1cd03f0e.png');
+        const blob = await response.blob();
+
+        // Create a FileReader
+        const reader = new FileReader();
+
+        // Convert the blob to base64
+        reader.readAsDataURL(blob);
+
+        // Return a promise that resolves with the base64 data
+        return new Promise<string>((resolve, reject) => {
+          reader.onloadend = () => {
+            const base64String = reader.result as string; // base64-encoded image data
+            resolve(base64String);
+          };
+          reader.onerror = reject;
+        });
+      } catch (error) {
+        console.error('Error converting image to base64:', error);
+        throw error;
+      }
+    };
+
+    // Determine which src to convert to base64
+    let imageUrl = '';
+    if (image && image.file) {
+      if (image.file.includes('https://') || image.file.includes('http://')) {
+        imageUrl = image.file;
+        setSrc(imageUrl)
+      } else {
+        imageUrl = `${process.env.S3_BASE_URL}/productFormulationLog/files/${image.user_product_formulation_log_id}/${image.file}`;
+        if (imageUrl) {
+          imageUrlToBase64(imageUrl)
+            .then(base64String => {
+              setSrc(base64String);
+            })
+            .catch(error => {
+              setSrc(imageUrl)
+              console.error('Error converting image to base64:', error,imageUrl);
+            });
+        }
+      }
+    } else if (productFormulationId) {
+      imageUrl = `${process.env.S3_BASE_URL}/products/images/${productFormulationId}/${initialSrc}`;
     }
-  } else if (productFormulationId) {
-    src = `${process.env.S3_BASE_URL}/products/images/${productFormulationId}/${src}`;
-  }
+ 
+
+  }, [image, productFormulationId, initialSrc]);
+
   return (
     <ReplacementImage
       {...propsData}
@@ -608,7 +676,7 @@ export async function generatePDF(divs: any, margin = 5) {
   const pageHeight = pdf.internal.pageSize.getHeight();
 
   for (let i = 0; i < divs.length; i++) {
-      const canvas = await html2canvas(divs[i], { scale: 1 });
+      const canvas = await html2canvas(divs[i], { scale: 1,allowTaint : true, useCORS : true });
       const imgData = canvas.toDataURL('image/jpeg');
       const imageWidth = pageWidth - 2 * margin;
       const aspectRatio = canvas.width / canvas.height;
