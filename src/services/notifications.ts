@@ -19,8 +19,8 @@ export const NotificationUpdate = async (notification_ids:number[],status:number
 };
 
 
-export const addNotification = async (notification_text:any,teamMemebersIds:number[]) => {
-  return API.post(`/notifications/add`,{notification_text,user_id:teamMemebersIds})
+export const addNotification = async (notification_text:any,notificationComment:string,teamMemebersIds:number[]) => {
+  return API.post(`/notifications/add`,{notification_text,notificationComment,user_id:teamMemebersIds})
     .then((response) => response.data)
     .then(ReturnData)
     .catch(ReturnError);
