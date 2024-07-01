@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ProductFormulationStateInterface } from "../../../../Pages/Product";
 import { MessageAlertDiv } from "../../../../helper"
 import { ProductKPIs } from "../../../../slices/productKpis";
@@ -26,6 +27,8 @@ interface EditProductFormulationProps {
 }
 
 export const EditProductFormulation = (props : EditProductFormulationProps) => {
+    const [objectiveEdit,setObjectiveEdit] = useState(false)
+    const [InferenceEdit,setInferenceEdit] = useState(false)
     const {
         state,
         kpiDataProp, 
@@ -202,6 +205,14 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     <label className="form-label" htmlFor="form2Example1">
                         Objective
                         <b className="text-danger m-lg-1">*</b>
+                        {objectiveEdit ? (
+                            ''
+                        ) : (
+                            <i
+                            className="fas fa-edit cursor-pointer"
+                            onClick={() => setObjectiveEdit(true)}
+                            ></i>
+                        )}
                     </label>
                     {/* <textarea
                         rows={7}
@@ -214,25 +225,31 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''
                             }`}
                     /> */}
-                    <TinyMCEEditor
-                        value={kpiDataProp.objective}
-                        init={{
-                            height: 250,
-                            menubar: false,
-                            branding: false,
-                            setup: (editor: any) => {
-                                editor.on('focus', function (e: any) {
-                                    const element = editor.getContainer();
-                                    if (element) {
-                                        element.style.borderColor = '#eee';
-                                    }
-                                });
-                                
-                            },
-                        }}
-                        className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''}`}
-                        onEditorChange={(e:any)=>handleEditorTextProp(e,'objective')}
-                    />
+                    {
+                        objectiveEdit ? (<TinyMCEEditor
+                            value={kpiDataProp.objective}
+                            init={{
+                                height: 250,
+                                menubar: false,
+                                branding: false,
+                                setup: (editor: any) => {
+                                    editor.on('focus', function (e: any) {
+                                        const element = editor.getContainer();
+                                        if (element) {
+                                            element.style.borderColor = '#eee';
+                                        }
+                                    });
+                                    
+                                },
+                            }}
+                            className={`w-100 ${kpiDataProp.objectiveError ? 'error' : ''}`}
+                            onEditorChange={(e:any)=>handleEditorTextProp(e,'objective')}
+                        />) : (
+                            <div>
+                                <span dangerouslySetInnerHTML={{ __html: kpiDataProp.objective}} />
+                            </div>
+                        )
+                    }
                     <MessageAlertDiv
                         message={kpiDataProp.objectiveError}
                         type={'error'}
@@ -242,6 +259,14 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                     <label className="form-label" htmlFor="form2Example1">
                         Inference
                         <b className="text-danger m-lg-1">*</b>
+                        {InferenceEdit ? (
+                        ''
+                        ) : (
+                        <i
+                            className="fas fa-edit cursor-pointer"
+                            onClick={() => setInferenceEdit(true)}
+                        ></i>
+                        )}
                     </label>
                     {/* <textarea
                         rows={7}
@@ -254,7 +279,9 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''
                             }`}
                     /> */}
-                    <TinyMCEEditor
+                    {
+                        InferenceEdit ? (
+                            <TinyMCEEditor
                         value={kpiDataProp.inference}
                         init={{
                             height: 250,
@@ -273,6 +300,12 @@ export const EditProductFormulation = (props : EditProductFormulationProps) => {
                         className={`w-100 ${kpiDataProp.inferenceError ? 'error' : ''}`}
                         onEditorChange={(e:any)=>handleEditorTextProp(e,'inference')}
                     />
+                        ) : (
+                        <div>
+                            <span dangerouslySetInnerHTML={{ __html: kpiDataProp.inference}} />
+                        </div>)
+                    }
+                    
                     <MessageAlertDiv
                         message={kpiDataProp.inferenceError}
                         type={'error'}
