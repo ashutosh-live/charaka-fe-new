@@ -306,6 +306,15 @@ export const ProductDetailComponent = (props: ProductDetailPropsInterface) => {
                   }else if(data.workflow_status ==='Draft')
                   {
                     await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='Draft')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='documentation_resolved')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
+                  }else if(data.workflow_status ==='documentation_pending')
+                  {
+                    await dispatch(addNotification(notificationMessage, [productTeamLeadId]));
                   }
                 
                   await dispatch(GetProductFormulations(productId));
