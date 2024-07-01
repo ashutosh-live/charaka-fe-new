@@ -536,6 +536,10 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
                   } else if (data.workflow_status === 'Draft') {
                     await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
+                  } else if (data.workflow_status === 'documentation_resolved') {
+                    await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
+                  } else if (data.workflow_status === 'documentation_pending') {
+                    await dispatch(addNotification(notificationMessage, notificationComment, [productTeamLeadId]));
                   }
 
                   await dispatch(GetProductFormulations(productId));
