@@ -172,8 +172,8 @@ export const SingleFormulation = () => {
           getSingleFormulationsData(productId, formulationIds, keysWithValues)
         );
         await dispatch(stopAnimation());
-        await handlePdfDownload();
-        window.close();
+       // await handlePdfDownload();
+       // window.close();
       }
     }
     if (formulationIds && formulationIds.length > 0) {
