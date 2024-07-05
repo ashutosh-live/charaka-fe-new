@@ -575,7 +575,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                             {dataSet ? 
                                                         (
                                                            <>
-                                                            {dataSet?.weight} 
+                                                            {dataSet?.weight} gm
                                                             {index > 0 && dataSet && dataSet?.diff ? (
                                                                             <sup  className={`${Number(dataSet?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
                                                                                 {' '}
@@ -589,7 +589,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                         <td style={commonCellStyle}> {dataSet ? 
                                                         (
                                                            <>
-                                                            {dataSet?.percentage}              
+                                                            {dataSet?.percentage}%              
                                                            </>
                                                         )
                                                             : 'N/A'}</td>
@@ -610,7 +610,7 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
                                                     })
                                                     return (
                                                         <>
-                                                        <td align='center' key={formulation.formulationId}>{totalWeight}</td>
+                                                        <td align='center' key={formulation.formulationId}>{totalWeight} gm</td>
                                                         <td align='left' key={formulation.formulationId}></td></>
                                                     );
                                                 })}
