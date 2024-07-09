@@ -346,6 +346,10 @@ const EditProductFormulation = (props: Props) => {
   const [xTimeOfWeightValue, setXTimeOfWeightValue] = useState();
   const [searchValue, setSearchValue] = useState<string>('');
 
+  const [objectiveEdit,setObjectiveEdit] = useState(false)
+  const [InferenceEdit,setInferenceEdit] = useState(false)
+  const [loggsEdit,setLoggsEdit] = useState(false)
+
   const [kpiDataProp, setkpiDataProp] = useState<any>({
     preparedByUserId: 0,
     conductedByUserId: 0,
@@ -2379,6 +2383,14 @@ const EditProductFormulation = (props: Props) => {
             <label className="form-label" htmlFor="form2Example1">
               Objective
               <b className="text-danger m-lg-1">*</b>
+              {objectiveEdit ? (
+                ''
+              ) : (
+                <i
+                  className="fas fa-edit cursor-pointer"
+                  onClick={() => setObjectiveEdit(true)}
+                ></i>
+              )}
             </label>
             {/* <textarea
               rows={7}
@@ -2394,45 +2406,63 @@ const EditProductFormulation = (props: Props) => {
                 currentEditGroup.worksFlowStatus
               )}
             /> */}
-
-                  <TinyMCEEditor
-                    className={`w-100 single-form-select ${kpiDataProp.objectiveError ? 'error' : ''
-                    }`}
-                    name={'objective'}
-                    value={objectiveAndInference?.objective}
-                    onChange={handleSelectProp}
-                    onBlur={checkObjectiveValidationError}
-                    onFocus={() => resetSelectError('objective')}
-                    disabled={['trial_complete'].includes(
-                    currentEditGroup.worksFlowStatus
-                    )}
-                    init={{
-                        height: 250,
-                        menubar: false,
-                        branding: false,
-                        setup: (editor: any) => {
-                            editor.on('focus', function (e: any) {
-                                const element = editor.getContainer();
-                                if (element) {
-                                    element.style.borderColor = '#eee';
-                                }
-                            });
-                            
-                        },
-                    }}
-                    onEditorChange={(e:any)=>handleTextAreaInput(e, "objective")}
+            {objectiveEdit ? (
+              <TinyMCEEditor
+                className={`w-100 single-form-select ${
+                  kpiDataProp.objectiveError ? 'error' : ''
+                }`}
+                name={'objective'}
+                value={objectiveAndInference?.objective}
+                onChange={handleSelectProp}
+                onBlur={checkObjectiveValidationError}
+                onFocus={() => resetSelectError('objective')}
+                disabled={['trial_complete'].includes(
+                  currentEditGroup.worksFlowStatus
+                )}
+                init={{
+                  height: 250,
+                  menubar: false,
+                  branding: false,
+                  setup: (editor: any) => {
+                    editor.on('focus', function (e: any) {
+                      const element = editor.getContainer();
+                      if (element) {
+                        element.style.borderColor = '#eee';
+                      }
+                    });
+                  },
+                }}
+                onEditorChange={(e: any) => handleTextAreaInput(e, 'objective')}
+              />
+            ) : (
+              <div>
+                <span
+                  dangerouslySetInnerHTML={{
+                    __html: objectiveAndInference?.objective,
+                  }}
                 />
+              </div>
+            )}
             <MessageAlertDiv
               message={kpiDataProp.objectiveError}
               type={'error'}
             />
           </div>
-          {isEdit ? <div className="form-outline mb-4 formInput col-sm-12 ">
-            <label className="form-label" htmlFor="form2Example1">
-              Inference
-              <b className="text-danger m-lg-1">*</b>
-            </label>
-            {/* <textarea
+          {isEdit ? (
+            <div className="form-outline mb-4 formInput col-sm-12 ">
+              <label className="form-label" htmlFor="form2Example1">
+                Inference
+                <b className="text-danger m-lg-1">*</b>
+                {InferenceEdit ? (
+                  ''
+                ) : (
+                  <i
+                    className="fas fa-edit cursor-pointer"
+                    onClick={() => setInferenceEdit(true)}
+                  ></i>
+                )}
+              </label>
+              {/* <textarea
               rows={7}
               // disabled={state.loading}
               className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''
@@ -2446,68 +2476,96 @@ const EditProductFormulation = (props: Props) => {
                 currentEditGroup.worksFlowStatus
               )}
             /> */}
-                  <TinyMCEEditor
-                    className={`w-100 single-form-select ${kpiDataProp.inferenceError ? 'error' : ''}`}
-                    name={'inference'}
-                    value={objectiveAndInference?.inference}
-                    onChange={handleSelectProp}
-                    onBlur={checkObjectiveValidationError}
-                    onFocus={() => resetSelectError('inference')}
-                    disabled={['trial_complete'].includes(
-                      currentEditGroup.worksFlowStatus
-                    )}
-                    init={{
-                        height: 250,
-                        menubar: false,
-                        branding: false,
-                        setup: (editor: any) => {
-                            editor.on('focus', function (e: any) {
-                                const element = editor.getContainer();
-                                if (element) {
-                                    element.style.borderColor = '#eee';
-                                }
-                            });
-                            
-                        },
+              {InferenceEdit ? (
+                <TinyMCEEditor
+                  className={`w-100 single-form-select ${
+                    kpiDataProp.inferenceError ? 'error' : ''
+                  }`}
+                  name={'inference'}
+                  value={objectiveAndInference?.inference}
+                  onChange={handleSelectProp}
+                  onBlur={checkObjectiveValidationError}
+                  onFocus={() => resetSelectError('inference')}
+                  disabled={['trial_complete'].includes(
+                    currentEditGroup.worksFlowStatus
+                  )}
+                  init={{
+                    height: 250,
+                    menubar: false,
+                    branding: false,
+                    setup: (editor: any) => {
+                      editor.on('focus', function (e: any) {
+                        const element = editor.getContainer();
+                        if (element) {
+                          element.style.borderColor = '#eee';
+                        }
+                      });
+                    },
+                  }}
+                  onEditorChange={(e: any) =>
+                    handleTextAreaInput(e, 'inference')
+                  }
+                />
+              ) : (
+                <div>
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: objectiveAndInference?.inference,
                     }}
-                    onEditorChange={(e:any)=>handleTextAreaInput(e, "inference")}
                   />
+                </div>
+              )}
 
-
-
-            <MessageAlertDiv
-              message={kpiDataProp.inferenceError}
-              type={'error'}
-            />
-          </div> : ''}
+              <MessageAlertDiv
+                message={kpiDataProp.inferenceError}
+                type={'error'}
+              />
+            </div>
+          ) : (
+            ''
+          )}
           {isEdit ? (
             <>
               <label className="form-label fmtBold">Add Log</label>
-              <TinyMCEEditor
-                value={state.comment}
-                init={{
-                  height: 250,
-                  menubar: false,
-                  branding: false,
-                  statusbar: false,
-                  setup: (editor: any) => {
-                    editor.on('focus', function () {
-                      const element = editor.getContainer();
-                      if (element) {
-                        element.style.borderColor = '#eee';
-                      }
-                    });
-                    // editor.on('blur', function () {
-                    //   const element = editor.getContainer();
-                    //   if (element) {
-                    //     element.style.borderColor = 'red';
-                    //   }
-                    // });
-                  },
-                }}
-                // className={`error`}
-                onEditorChange={handleCommentChange}
-              />
+              {loggsEdit ? (
+                ''
+              ) : (
+                <i
+                  className="fas fa-edit cursor-pointer m-2"
+                  onClick={() => setLoggsEdit(true)}
+                ></i>
+              )}
+              {loggsEdit ? (
+                <TinyMCEEditor
+                  value={state.comment}
+                  init={{
+                    height: 250,
+                    menubar: false,
+                    branding: false,
+                    statusbar: false,
+                    setup: (editor: any) => {
+                      editor.on('focus', function () {
+                        const element = editor.getContainer();
+                        if (element) {
+                          element.style.borderColor = '#eee';
+                        }
+                      });
+                      // editor.on('blur', function () {
+                      //   const element = editor.getContainer();
+                      //   if (element) {
+                      //     element.style.borderColor = 'red';
+                      //   }
+                      // });
+                    },
+                  }}
+                  // className={`error`}
+                  onEditorChange={handleCommentChange}
+                />
+              ) : (
+                <div>
+                  <span dangerouslySetInnerHTML={{ __html: state.comment }} />
+                </div>
+              )}
             </>
           ) : (
             ''
