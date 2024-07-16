@@ -3646,7 +3646,7 @@ export const EditKpiSection = (props:any) =>{
       <div className="col-md-12">
         <div className="form-outline formInput">
           <label className="form-label" htmlFor="form2Example1">
-            Product KPIs
+            Variant KPI
           </label>
           {el.variantKpiState && el.variantKpiState.length > 0 && el.variantKpiState.map((val, index) => {
             return (
