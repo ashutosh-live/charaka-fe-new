@@ -408,6 +408,7 @@ const Reports = () => {
                             const statusArray = [ApprovedWorkFlowStatus, RejectedWorkFlowStatus, DraftWorkFlowStatus, TrialWorkFlowStatus, DocumentationWorkFlowStatus];
                             const filteredStatusArray = statusArray.filter(status => status.length > 0);
                             const workflowStatusTooltip = filteredStatusArray.join(', ');
+                            const mvpNamesTooltip = data.mvpFormulationsName.join(', ');                            
                             return (
                               <tr key={index}>
                                 <td>
@@ -438,7 +439,11 @@ const Reports = () => {
                                   {data.numberOfFormulation?.label || '-'}
                                 </td>
                                 </Tooltip>
-                                <td>{data.mvpCount?.label || '-'}</td>
+                                <Tooltip title={mvpNamesTooltip || ''}>
+                                <td>
+                                  {data.mvpCount?.label || '-'}
+                                </td>
+                                </Tooltip>
                                 <td>{data.PrimaryKpiAcheived?.label || '-'}</td>
                                 <td>{data.SecondaryKpiAcheived?.label || '-'}</td>                                
                                 <td>
