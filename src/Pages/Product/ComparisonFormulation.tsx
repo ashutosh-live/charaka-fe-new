@@ -404,6 +404,27 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
     const { hide, title, id, defaultOpen, weightData, dataKey } = props;
     if ((hide) || (!weightData || weightData.length === 0)) return null;
 
+  const [selectedOption, setSelectedOption] = useState<any>(3);
+
+  const option: any = [
+    {
+      label: 'Percentage',
+      value: 1,
+    },
+    {
+      label: 'Weight',
+      value: 2,
+    },
+    {
+      label: 'Both',
+      value: 3,
+    },
+  ];
+
+  const handleSelect = (event: any) => {
+    setSelectedOption(event.target.value);
+    console.log('🚀 ~ handleSelect ~ event.target.value:', event.target.value);
+  };
 
     // const preprocessData = () => {
     //     const ingredientMap: { [key: string]: IngredientItem[] } = {};
@@ -523,110 +544,179 @@ export const AccordionItem = (props: AccordionItemPropsInterface) => {
         }
     });
 
-    return (
-        <div className="accordion-item">
-            <h2 className="accordion-header" id="headingOne">
-                <button className={`accordion-button ${!defaultOpen ? "collapsed" : ""}`} type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target={`#${id}`}
-                    aria-expanded="true"
-                    aria-controls={id}>
-                    {title} <span><img src={Images.PlusPng} alt="" className='plus' /><img src={Images.MinusPng} alt="" className='minus' /></span>
-                </button>
-            </h2>
-            <div id={id} className={`accordion-collapse collapse ${defaultOpen ? "show" : ""}`}
-                aria-labelledby="headingOne" >
-                <div className="accordion-body">
-                    <div className="table-responsive">
-                        <div className="table-responsive">
-                            <table className="table weight-table">
-                                <thead>
-                                    <tr  style={{ backgroundColor: '#F4F5F7' }}>
-                                        <th rowSpan={2}>Ingredients</th>
-                                        {weightData.map((formulation) => (
-                                            <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
-                                        ))}
-                                    </tr>
-                                    <tr style={{ backgroundColor: '#F4F5F7' }}>
-                                    {weightData.map((weight, index) => (
+  return (
+    <div className="accordion-item">
+      <h2 className="accordion-header" id="headingOne">
+        <button
+          className={`accordion-button ${!defaultOpen ? 'collapsed' : ''}`}
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target={`#${id}`}
+          aria-expanded="true"
+          aria-controls={id}
+        >
+          {title}{' '}
+          <span>
+            <img src={Images.PlusPng} alt="" className="plus" />
+            <img src={Images.MinusPng} alt="" className="minus" />
+          </span>
+        </button>
+      </h2>
+      <div
+        id={id}
+        className={`accordion-collapse collapse ${defaultOpen ? 'show' : ''}`}
+        aria-labelledby="headingOne"
+      >
+        <div className="accordion-body">
+          <div className="col-sm-2 p-2">
+            <Select
+              value={selectedOption}
+              name="weight-percentage"
+              onChange={handleSelect}
+              options={option}
+              className={`single-form-select`}
+            />
+          </div>
+          <div className="table-responsive">
+            <div className="table-responsive">
+                <table className="table weight-table">
+                    <thead>
+                    <tr style={{ backgroundColor: '#F4F5F7' }}>
+                        <th rowSpan={2}>Ingredients</th>
+                        {weightData.map((formulation) => (
+                        <th colSpan={selectedOption === 3 ? 2 : 1} key={formulation.formulationId}>
+                            {formulation.formulationName}
+                        </th>
+                        ))}
+                    </tr>
+                    <tr style={{ backgroundColor: '#F4F5F7' }}>
+                        {weightData.map((weight, index) => (
+                        <>
+                            {(selectedOption === 2 || selectedOption === 3) && (
+                            <th style={{ textAlign: 'center' }}>Weight</th>
+                            )}
+                            {(selectedOption === 1 || selectedOption === 3) && (
+                            <th style={{ textAlign: 'center' }}>Percentage</th>
+                            )}
+                        </>
+                        ))}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {Object.keys(ingredientMap).map((ingredientKey, index) => {
+                        const total_weight =
+                        ingredientMap[ingredientKey][index]?.total_weight || '-';
+                        const [ingredientName] = ingredientKey.split('_');
+                        const isCreatedBigger =
+                        isCreatedBiggerMap[ingredientKey] || false;
+                        const isDifferenceNA = highLightMap[ingredientKey] || false;
+                        const rowStyle = isCreatedBigger
+                        ? {
+                            backgroundColor: 'rgb(231 165 165)',
+                            borderColor: 'white',
+                            fontWeight: 'bold',
+                            }
+                        : {};
+                        const rowStyles = isDifferenceNA
+                        ? {
+                            backgroundColor: 'rgba(220, 53, 69, 0.16)',
+                            borderColor: 'white',
+                            fontWeight: 'bold',
+                            }
+                        : {};
+                        const commonCellStyle = Object.keys(rowStyles).length
+                        ? rowStyles
+                        : rowStyle;
+                        return (
+                        <tr key={ingredientKey}>
+                            <td style={commonCellStyle}>{ingredientName}</td>
+                            {weightData.map((formulation, index) => {
+                            const dataSet = ingredientMap[ingredientKey].find(
+                                (item) =>
+                                item.formulationName ===
+                                formulation.formulationName
+                            );
+                            return (
+                                <>
+                                {(selectedOption === 2 ||
+                                    selectedOption === 3) && (
+                                    <td
+                                    key={`${formulation.formulationId}-weight`}
+                                    style={commonCellStyle}
+                                    >
+                                    {dataSet ? (
                                         <>
-                                        <th style={{ textAlign: 'center'}}>Weight</th>
-                                        <th>Percentage</th>
+                                        {dataSet.weight}
+                                        {index > 0 && dataSet && dataSet.diff ? (
+                                            <sup
+                                            className={`${
+                                                Number(dataSet.diff) === 0.0
+                                                ? 'comparisonDifference'
+                                                : ''
+                                            }`}
+                                            >
+                                            {' '}
+                                            {Number(dataSet.diff) < 0
+                                                ? dataSet.diff
+                                                : `+ ${dataSet.diff}`}
+                                            </sup>
+                                        ) : null}
                                         </>
-                                    ))}
-                                    </tr>
-                                </thead>
-                                <tbody>        
-                                    {Object.keys(ingredientMap).map((ingredientKey, index) => {
-                                        const total_weight = ingredientMap[ingredientKey][index]?.total_weight || "-";
-                                        const [ingredientName] = ingredientKey.split('_');
-                                        const isCreatedBigger = isCreatedBiggerMap[ingredientKey] || false;
-                                        const isDifferenceNA = highLightMap[ingredientKey] || false;
-                                        const rowStyle = isCreatedBigger ? { backgroundColor: 'rgb(231 165 165)', borderColor: 'white', fontWeight: 'bold' } : {};
-                                        const rowStyles = isDifferenceNA ? { backgroundColor: 'rgba(220, 53, 69, 0.16)', borderColor: 'white', fontWeight: 'bold' } : {};
-                                        const commonCellStyle = Object.keys(rowStyles).length ? rowStyles : rowStyle;
-                                        return (
-                                            <tr key={ingredientKey}>
-                                                <td style={commonCellStyle}>{ingredientName}</td>
-                                                {weightData.map((formulation,index) => {
-                                                    const dataSet = ingredientMap[ingredientKey].find((item) => item.formulationName === formulation.formulationName);
-                                                    return (<>
-                                                        <td key={formulation.formulationId} style={commonCellStyle}>
-                                                            {dataSet ? 
-                                                        (
-                                                           <>
-                                                            {dataSet?.weight} gm
-                                                            {index > 0 && dataSet && dataSet?.diff ? (
-                                                                            <sup  className={`${Number(dataSet?.diff) === 0.000 ? 'comparisonDifference':'' } `}>
-                                                                                {' '}
-                                                                                {Number(dataSet?.diff) < 0 ? dataSet.diff : `+ ${dataSet.diff}`}
-                                                                            </sup>
-                                                                        ) : null}
-                                                           </>
-                                                        )
-                                                            : 'N/A'}
-                                                        </td>
-                                                        <td style={commonCellStyle}> {dataSet ? 
-                                                        (
-                                                           <>
-                                                            {dataSet?.percentage}%              
-                                                           </>
-                                                        )
-                                                            : 'N/A'}</td>
-                                                    </>
-                                                    );
-                                                })}
-                                            </tr>                                            
-                                        );
-                                    })}
-                                    {
-                                        dataKey == "weight"?(
-                                            <tr>
-                                                <td >Total Weight</td>
-                                                {weightData.map((formulation, index) => {
-                                                    let totalWeight = 0;
-                                                    formulation?.formulationResult?.weight?.map((item:any) => {
-                                                        totalWeight += parseFloat(item.weight);
-                                                    })
-                                                    return (
-                                                        <>
-                                                        <td align='center' key={formulation.formulationId}>{totalWeight} gm</td>
-                                                        <td align='left' key={formulation.formulationId}></td></>
-                                                    );
-                                                })}
-                                            </tr>
-                                        ):null
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                    ) : (
+                                        'N/A'
+                                    )}
+                                    </td>
+                                )}
+                                {(selectedOption === 1 ||
+                                    selectedOption === 3) && (
+                                    <td
+                                    key={`${formulation.formulationId}-percentage`}
+                                    style={commonCellStyle}
+                                    >
+                                    {dataSet ? dataSet.percentage : 'N/A'}
+                                    </td>
+                                )}
+                                </>
+                            );
+                            })}
+                        </tr>
+                        );
+                    })}
+                    {(selectedOption === 2 || selectedOption === 3) && (
+                        <tr>
+                        <td>Total Weight</td>
+                        {weightData.map((formulation) => {
+                            let totalWeight = 0;
+                            formulation.formulationResult.weight.map((item:any) => {
+                            totalWeight += parseFloat(item.weight);
+                            });
+                            console.log('Selected option', selectedOption);
 
-                </div>
+                            return (
+                            <>
+                                <td align="center" key={formulation.formulationId}>
+                                {totalWeight}
+                                </td>
+                                {selectedOption === 3 && (
+                                <td
+                                    align="left"
+                                    key={`${formulation.formulationId}-empty`}
+                                />
+                                )}
+                            </>
+                            );
+                        })}
+                        </tr>
+                    )}
+                    </tbody>
+                </table>
             </div>
+          </div>
         </div>
-    )
-}
+      </div>
+    </div>
+  );
+};
 
 interface AccordionItemPropsInterface {
     setFunctionComponent: Function;
