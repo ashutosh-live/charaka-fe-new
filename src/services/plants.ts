@@ -14,3 +14,10 @@ export const getPlantData = ({ keyword, page, limit }: PlantPayload) => {
         .then(ReturnData)
         .catch(ReturnError);
 }
+
+export const UpdateLabSampleById = async (labSampleID:any) => {
+    return API.post('/plants/update-lab-sample', labSampleID).then((response) => response.data)
+    .then(ReturnData)
+    .catch(ReturnError)
+  }
+  
