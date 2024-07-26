@@ -460,10 +460,13 @@ const AddFormulationLogTest = () => {
                       {formulationTestData?.allFormulations && formulationTestData?.allFormulations.length > 0 ? formulationTestData?.allFormulations.map((val, index) => (
                         val.formulation_id !== formulationTestData.primaryProductFormulation.formulation_id ?(
                           <div className="form-check me-3" key={index}>
+                            {index == 1 ? null : (
+                            <>
                             <input className="form-check-input" type="radio" name="flexRadioDefault" value={val.formulation_id} checked={formData.selectedSample === val.formulation_id} onChange={handleRadioChange} id="flexRadioDefault1" />
                             <label className="form-check-label">
                               {String.fromCharCode(81 + index)}
                             </label>
+                            </>)}
                           </div>
                         ) :''
                       )) : 'No Formulations'}

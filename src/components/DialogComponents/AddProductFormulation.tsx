@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import _ from 'lodash';
 import {  setReplacementGroupDataFunc } from './EditProductFormulation';
 import { textAlign } from 'html2canvas/dist/types/css/property-descriptors/text-align';
+import { UpdateLabSampleById } from '../../services/plants';
 type Props = {
   filteredData: any;
   productId: number;
@@ -1048,13 +1049,13 @@ const AddProductFormulation = (props: Props) => {
       }));
       error = true;
     }
-    if (!isEdit && !kpiDataProp.kpis.length) {
-      setkpiDataProp((prevState: any) => ({
-        ...prevState,
-        kpisError: 'kpi.kpisError',
-      }));
-      error = true;
-    }
+    // if (!isEdit && !kpiDataProp.kpis.length) {
+    //   setkpiDataProp((prevState: any) => ({
+    //     ...prevState,
+    //     kpisError: 'kpi.kpisError',
+    //   }));
+    //   error = true;
+    // }
     if (!kpiDataProp.objective || kpiDataProp.objective.trim().length < 20) {
       setkpiDataProp((prevState: any) => ({
         ...prevState,
@@ -1410,9 +1411,45 @@ const AddProductFormulation = (props: Props) => {
           })
         );
       } else {
-        if (kpiDataProp.objective && !kpiDataProp.objectiveError) {
+       
+        if(kpiDataProp.objective){
           if (!validate()) return;
-           handleCreateFormulation(updatedData)
+          //sending data for labSampleUpdation
+          const labSampleId: any = {
+            id: [],
+            sampleData: [],
+          };
+
+          let additivePlantReplacementID = formulationData.additivePlantReplacementIds;
+          for (let key in additivePlantReplacementID) {
+            if (additivePlantReplacementID.hasOwnProperty(key)) {
+              const labSampleIdValue = additivePlantReplacementID[key]?.sample_id;
+              const labSampleWeightValue = additivePlantReplacementID[key]?.weight;
+              if (labSampleIdValue !== undefined && labSampleWeightValue !== undefined ) {
+                const weightData = {
+                  price: '',
+                  dataId: 0,
+                  quantity: `-${labSampleWeightValue}`,
+                  priceUnit: 'INR',
+                  quantityUnit: 'g',
+                };
+                
+                labSampleId.sampleData.push(weightData);
+                labSampleId.id.push(labSampleIdValue);
+              }
+            }
+          }
+          const res= await UpdateLabSampleById(labSampleId);
+          if(res.status == false){
+            dispatch(
+              pushAlertMessage({
+                type: 'error',
+                message: `No stock entry present!`,
+              })
+            );
+          }else{
+            handleCreateFormulation(updatedData);
+          }
         } else if (alertShow) {
           dispatch(
             pushAlertMessage({
