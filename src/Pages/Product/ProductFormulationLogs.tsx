@@ -1676,36 +1676,74 @@ export const ProductFormulationLogs = () => {
               <th>S.no</th>
               <th>Ingredients</th>
               <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
+              <th>Nutritional Value</th>
             </tr>
           </thead>
 
           <tbody>
-            {
-              data.map((val, index) => {
-                const lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length
+          {
+            data.map((val, index) => {
+              const lengthOfNumberAfterFixedSplit = val?.percentage && val?.percentage.toString().split('.').length;
 
-                if (lengthOfNumberAfterFixedSplit === 1 && val?.percentage) {
-                  val.percentage = parseInt(val.percentage).toFixed(1)
+              if (lengthOfNumberAfterFixedSplit === 1 && val?.percentage) {
+                val.percentage = parseInt(val.percentage).toFixed(1);
+              }
+
+              let nutritionalValues = [];
+
+              if (val?.extractionSample) {
+                const extractionSample = val.extractionSample.find(sample => sample.lab_sample_id === val.labSampleId);
+                const nutritionalData = extractionSample?.labSamples?.[0]?.lab_samples_validation?.observation_inputs?.nutritional;
+                const weight = val?.weight;
+
+                if (nutritionalData) {
+                  for (const [key, value] of Object.entries(nutritionalData)) {
+                    if (typeof value === 'number') {
+                      const calculatedValue = (value * weight) / 100;
+                      nutritionalValues.push(`${key}: ${calculatedValue.toFixed(2)}`);
+                    }
+                  }
                 }
+              }
 
-                return <tr key={index}>
+              return (
+                <tr key={index}>
                   <td>{index + 1}</td>
                   <td>
                     {val?.groupId ? `${val?.groupName} ${val?.name ? val?.name : ''}` : val?.plantName}
                   </td>
                   <td>
                     {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
-                    {/* {!productFormulationData?.toggle ? val?.percentage : productFormulationData?.toggle ? val?.weight : ""} */}
+                  </td>
+                  <td
+                    style={{
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '150px',
+                    }}
+                    title={nutritionalValues.join(', ')}
+                  >
+                    {val?.extractionSample ? (
+                      <>
+                        {nutritionalValues.join(', ')}
+                      </>
+                    ) : (
+                      "-"
+                    )}
                   </td>
                 </tr>
-              })
-            }
+              );
+            })
+          }
+
             {
               productFormulationData?.toggle ?
                 <tr>
                   <td></td>
                   <td><b>Total Weight</b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
+                  <td></td>
                 </tr> : ''
             }
           </tbody>
