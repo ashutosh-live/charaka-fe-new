@@ -488,6 +488,14 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
         editableData?.forEach((formulation:any, index:number)=>{
             if (formulation?.formulationId == data?.[index]?.formulationId) {
                 let kpisData:any[] = [];
+
+                // Validate formulation name
+                if (!formulation?.formulationName?.trim().length) {
+                  errorFlag = true;
+                  errorMessage = `Formulation Name cannot be empty`;
+                  setFieldErrors({ formulationId: formulation?.formulationId, error: "formulationName" });
+                } 
+
                 formulation?.formulationResult?.kpi?.kpis?.forEach((ele:any, i:number)=>{
                     // if (ele?.kpi_id == data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.kpi_id) {
                         // if (ele?.observation_log !== data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.observation_log || ele?.kpi_result !== data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.kpi_result){
@@ -547,7 +555,10 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                     formulationId: formulation?.formulationId,
                     inference : formulation?.formulationResult?.kpi?.inference,
                     objective : formulation?.formulationResult?.kpi?.objective, 
-                    kpis: kpisData
+                    kpis: kpisData,
+                    formulationName : formulation?.formulationName,
+                    weight: formulation?.formulationResult?.weight,
+                    percentage: formulation?.formulationResult?.percentage
                     }
                     formulationsData.push(data)
                 } else if (formulation?.formulationResult?.kpi?.kpis?.length  == 0) {
@@ -555,12 +566,15 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                         formulationId: formulation?.formulationId,
                         inference : formulation?.formulationResult?.kpi?.inference,
                         objective : formulation?.formulationResult?.kpi?.objective, 
-                        kpis: []
+                        kpis: [],
+                        formulationName : formulation?.formulationName,
+                        weight: formulation?.formulationResult?.weight,
+                        percentage: formulation?.formulationResult?.percentage
                         }
                         formulationsData.push(data) 
                 }
-            }
-        })
+              }
+            })
         
         if (errorFlag){
             dispatch(pushAlertMessage({message:errorMessage, type:"error"}));
@@ -575,7 +589,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                 }
             } 
             ))
-            await dispatch(stopAnimation()); 
+            await dispatch(stopAnimation());
         }
      }
 
@@ -590,24 +604,30 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
             const combinedData:any = {};
     
             weightData.forEach((ingredient: any) => {
-                const { ingredient_name, ingredient_id, weight, created_at, total_weight } = ingredient;
-                const key = `${ingredient_name}_${ingredient_id}`;
-                if (!combinedData[key]) {
-                    combinedData[key] = { weight, created_at, total_weight, percentage: null };
-                } else {
-                    combinedData[key].weight = weight;
-                }
-            });
+              if (!ingredient) return;
+              const { ingredient_name, ingredient_id, weight, created_at, total_weight } = ingredient;
+              if (ingredient_name && ingredient_id) {
+                  const key = `${ingredient_name}_${ingredient_id}`;
+                  if (!combinedData[key]) {
+                      combinedData[key] = { weight, created_at, total_weight, percentage: null };
+                  } else {
+                      combinedData[key].weight = weight;
+                  }
+              }
+          });
     
-            percentageData.forEach((ingredient: any) => {
-                const { ingredient_name, ingredient_id, percentage, created_at } = ingredient;
+          percentageData.forEach((ingredient: any) => {
+            if (!ingredient) return;
+            const { ingredient_name, ingredient_id, percentage, created_at } = ingredient;
+            if (ingredient_name && ingredient_id) {
                 const key = `${ingredient_name}_${ingredient_id}`;
                 if (!combinedData[key]) {
                     combinedData[key] = { percentage, created_at, total_weight: null, weight: null };
                 } else {
                     combinedData[key].percentage = percentage;
                 }
-            });
+            }
+        });
     
             Object.keys(combinedData).forEach(key => {
                 const ingredient = combinedData[key];
@@ -636,6 +656,47 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
         });
         return ingredientMap;
     };
+
+    const handleFormulationNameChange = (e: React.ChangeEvent<HTMLInputElement>, formulationId: number) => {
+      const updatedData = editableData?.map((item) =>
+        item.formulationId === formulationId ? { ...item, formulationName: e.target.value } : item
+      );
+      setEditableData(updatedData);
+    };
+
+    const handleWeightChange = (e: React.ChangeEvent<HTMLInputElement>, formulationId: number, ingredient_id: number) => {
+      const newWeight = parseFloat(e.target.value);
+      const updatedData = editableData?.map((item) => {
+        if (item.formulationId === formulationId) {
+          // Update the weight of the relevant ingredient
+          const updatedWeights = item.formulationResult.weight?.map((weight: any) =>
+            weight.ingredient_id === ingredient_id ? { ...weight, weight: newWeight.toString() } : weight
+          ) || [];
+    
+          // Calculate the new total weight
+          const totalWeight = updatedWeights.reduce((acc: number, weight: any) => acc + parseFloat(weight.weight), 0);
+    
+          // Update the percentage based on the new weights
+          const updatedPercentages = updatedWeights.map((weight: any) => ({
+            ...weight,
+            percentage: ((parseFloat(weight.weight) / totalWeight) * 100).toFixed(3),
+          }));
+    
+          return {
+            ...item,
+            formulationResult: {
+              ...item.formulationResult,
+              weight: updatedWeights,
+              percentage: updatedPercentages,
+            },
+          };
+        }
+        return item;
+      });
+      setEditableData(updatedData);
+    };
+    
+    
     
     const ingredientMap = preprocessData();
 
@@ -697,7 +758,13 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                    <tr style={{ backgroundColor: '#F4F5F7' }}>
                      <th rowSpan={2}>Ingredients</th>
                      {editableData?.map((formulation) => (
-                          <th colSpan={2} key={formulation.formulationId}>{formulation.formulationName}</th>
+                          <th colSpan={2} key={formulation.formulationId}>
+                             <input
+                              type="text"
+                              value={formulation.formulationName}
+                              onChange={(e) => handleFormulationNameChange(e, formulation.formulationId)}
+                            />
+                          </th>
                       ))}
                    </tr>
                    <tr style={{ backgroundColor: '#F4F5F7' }}>
@@ -744,56 +811,60 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                item.formulationName ===
                                formulation.formulationName
                            );
+                           const ingredientId = formulation.formulationResult.weight.find(
+                            (weight:any) => weight.ingredient_name === ingredientName
+                          )?.ingredient_id;
                            return (
-                             <>
+                            <React.Fragment key={formulation.formulationId}>
+                              <td style={commonCellStyle}>{dataSet ? 
+                                <input
+                                  type="text"
+                                  value={dataSet.percentage}
+                                  disabled={true}
+                                /> : 'N/A'}</td>
                               <td style={commonCellStyle}>
-                                 {' '}
-                                 {dataSet ? <>{dataSet?.percentage}</> : 'N/A'}
+                                {dataSet ? (
+                                  <>
+                                    <input
+                                      type="text"
+                                      value={dataSet.weight}
+                                      onChange={(e) => handleWeightChange(e, formulation.formulationId, ingredientId)}
+                                    />
+                                    {formulation.formulationId > 0 && dataSet && dataSet.diff ? (
+                                      <sup
+                                        className={`${
+                                          Number(dataSet.diff) === 0.0 ? 'comparisonDifference' : ''
+                                        } `}
+                                      >
+                                        {Number(dataSet.diff) < 0 ? dataSet.diff : `+ ${dataSet.diff}`}
+                                      </sup>
+                                    ) : null}
+                                  </>
+                                ) : (
+                                  'N/A'
+                                )}
                               </td>
-                               <td
-                                 key={formulation.formulationId}
-                                 style={commonCellStyle}
-                               >
-                                 {dataSet ? (
-                                   <>
-                                     {dataSet?.weight}
-                                     {index > 0 && dataSet && dataSet?.diff ? (
-                                       <sup
-                                         className={`${
-                                           Number(dataSet?.diff) === 0.0
-                                             ? 'comparisonDifference'
-                                             : ''
-                                         } `}
-                                       >
-                                         {' '}
-                                         {Number(dataSet?.diff) < 0
-                                           ? dataSet.diff
-                                           : `+ ${dataSet.diff}`}
-                                       </sup>
-                                     ) : null}
-                                   </>
-                                 ) : (
-                                   'N/A'
-                                 )}
-                               </td>
-                             </>
-                           );
+                            </React.Fragment>
+                          );
                          })}
                        </tr>
                      );
                    })}
-                    <tr>
-                      <td>Total Weight</td>
-                      {editableData?.map((formulation) => {
-                        const totalWeight = formulation.formulationResult?.weight?.reduce((acc:any, item:any) => acc + parseFloat(item.weight), 0) || 0;
-                        return (
-                          <React.Fragment key={formulation.formulationId}>
-                            <td></td>
-                            <td align="center">{totalWeight}</td>
-                          </React.Fragment>
-                        );
-                      })}
-                    </tr>
+                  <tr>
+                    <td>Total Weight</td>
+                    {editableData?.map((formulation) => {
+                      const weightArray = formulation.formulationResult?.weight;
+                      const totalWeight = Array.isArray(weightArray)
+                        ? weightArray.reduce((acc: any, item: any) => acc + parseFloat(item?.weight || 0), 0)
+                        : 0;
+                      return (
+                        <React.Fragment key={formulation.formulationId}>
+                          <td></td>
+                          <td align="center">{totalWeight}</td>
+                        </React.Fragment>
+                      );
+                    })}
+                  </tr>
                  </tbody>
                </table>
                <hr></hr>
