@@ -936,22 +936,35 @@ export const EditProduct = () => {
 };
 
   const removeFile = (fileId: any, newDocument: boolean) => {
+    const isURL = fileId.type === 'url';
+    
     setState((prevState) => ({
       ...prevState,
       document_files: prevState.document_files.filter((document_file, fileIndex)=>fileIndex !== fileId),
       document_files_error: '',
     }));
     if (newDocument) {
-      const newDocuments = [
-        ...state.document_files
-          .slice(0, fileId)
-          .concat(...state.document_files.slice(fileId + 1)),
-      ];
-      setState((prevState) => ({
-        ...prevState,
-        document_files: newDocuments,
-        documentsError: '',
-      }));
+      if (isURL) {
+        setState((prevState) => {
+          const updatedState = {
+              ...prevState,
+              document_url: prevState.document_url.filter((url) => url.key !== fileId.key),
+          };
+          return updatedState;
+        });
+     }
+      else{
+        const newDocuments = [
+          ...state.document_files
+            .slice(0, fileId)
+            .concat(...state.document_files.slice(fileId + 1)),
+        ];
+        setState((prevState) => ({
+          ...prevState,
+          document_files: newDocuments,
+          documentsError: '',
+        }));
+      }
     } else {
       const existingDocuments = [
         ...state.existing_documents
