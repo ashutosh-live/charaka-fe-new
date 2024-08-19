@@ -41,14 +41,16 @@ import {
   getSensoryKpi,
 } from '../../slices/productKpis';
 import { FileUploader } from "react-drag-drop-files";
-import { UploadedDocumentView } from './ProductFormulationLogs';
+import { UploadedDocumentView, UploadedDocumentView_table } from './ProductFormulationLogs';
 import { productFolderStructure } from '../../utils/constant';
 import { getProductVersion } from '../../slices/productVersion';
+import moment from 'moment';
 
 
 interface productStateType {
   image_files: File[];
   image_files_error: string;
+  document_url: string[];
   document_files: File[];
   document_files_error: string;
   product_name: string;
@@ -142,11 +144,16 @@ export interface Folder {
 export const AddProduct = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const authDetails = useAppSelector((state) => state.auth.userDetails);
+
+  const [webLink, setWebLink] = useState('');
+  const [webLinkFileName, setWebLinkFileName] = useState('');
 
   const [state, setState] = useState<productStateType>({
     image_files: [],
     defaultImage: 0,
     image_files_error: '',
+    document_url:[],
     document_files: [],
     document_files_error: '',
     product_name: '',
@@ -453,11 +460,28 @@ export const AddProduct = () => {
   };
 
   const removeFile = (fileId: any) => {
-    setState((prevState) => ({
-      ...prevState,
-      document_files: prevState.document_files.filter((document_file, fileIndex) => fileIndex !== fileId),
-      document_files_error: '',
-    }));
+    const isURL = fileId.type === 'url';
+  
+    if (isURL) {
+      setState((prevState) => {
+        const updatedState = {
+            ...prevState,
+            document_url: prevState.document_url.filter((url) => url.key !== fileId.key),
+        };
+        return updatedState;
+    });
+    } else {
+      const newDocuments = [
+        ...state.document_files
+          .slice(0, fileId)
+          .concat(...state.document_files.slice(fileId + 1)),
+      ];
+      setState((prevState) => ({
+        ...prevState,
+        document_files: newDocuments,
+        documentsError: '',
+      }));
+    }
   };
 
   const addTeamMember = () => {
@@ -903,6 +927,50 @@ export const AddProduct = () => {
     }
   };
 
+  const modifyUrl = (url: any, webLinkFileName:string, newRelativePath: string, currentUrls: any[]): any => {
+    const key = currentUrls.length;
+    const modifiedUrls = {
+      key: key,
+      name: `${newRelativePath}/${url}`,
+      file_name: webLinkFileName,
+      lastModified: new Date().getTime(),
+      lastModifiedDate: new Date(),
+      type: 'url',
+    };
+    return modifiedUrls;
+};
+
+  const uploadDocumentLink = (link: string, webLinkFileName: string, mainFolder: string, subFolder: string) => {
+    const httpsRegex = /^https:\/\//i;
+    const modifiedLink = modifyUrl(link, webLinkFileName, `${mainFolder.replace(/\s+/g, '_')}/${subFolder.replace(/\s+/g, '_')}`, state.document_url);
+    if (!link || !webLinkFileName) {
+      // If either link or webLinkFileName is missing
+      dispatch(
+          pushAlertMessage({
+              message: 'Please enter both the web link and the file name.',
+              type: 'error',
+          })
+      );
+    } else if (!httpsRegex.test(link)) {
+        // If the link is not a valid HTTPS link
+        dispatch(
+            pushAlertMessage({
+                message: 'Invalid web link. Please provide a valid HTTPS link starting with https://',
+                type: 'error',
+            })
+        );
+    } else {
+        // If the link is a valid HTTPS link and file name is provided, add it to the state
+        setState((prevState) => ({
+            ...prevState,
+            document_url: [...prevState.document_url, modifiedLink],
+            document_url_error: '',
+        }));
+        setWebLink("");
+        setWebLinkFileName("");
+    }
+};
+
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     if (validate()) {
@@ -914,6 +982,7 @@ export const AddProduct = () => {
         product_description,
         is_test,
         document_files,
+        document_url,
         product_varient,
         product_flavors
       } = state;
@@ -1031,13 +1100,22 @@ export const AddProduct = () => {
                   );
                 }
 
-                if (document_files.length) {
+                if (state.document_url.length || document_files.length) {
                   const productDocFormData = new FormData();
-                  _.map(document_files, async (documentFile: File, index: number) => {
-                    // Append the file to FormData with the entire path included
-                    productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
-                  });
-
+                  if(state.document_url.length){
+                    let productDocURL:any = []
+                    _.map(state.document_url, async (documentFile: string, index: number) => {
+                      productDocURL.push(documentFile)
+                      // productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
+                    });
+                    productDocFormData.append("productDocURL", JSON.stringify(productDocURL));
+                  }
+                  if(state.document_files.length){
+                    _.map(document_files, async (documentFile: File, index: number) => {
+                      // Append the file to FormData with the entire path included
+                      productDocFormData.append(`documents/${documentFile.name}/${index + 1}`, documentFile);
+                      });
+                }
 
                   await dispatch(
                     AddProductDocuments({
@@ -2085,32 +2163,86 @@ export const AddProduct = () => {
                                           </div>
                                         </div>
                                       </FileUploader>
-                                    </div>
-                                    <div className='files-stack pt-4'>
-                                      <ul className='list-inline'>
-                                        {state.document_files.map((el, index) => {
-                                          const valueBeforeSlash = el?.name?.split('/');
-                                          if (valueBeforeSlash && valueBeforeSlash.length > 1) {
-                                            const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
-                                            if (changeFileName && [currentSubFolder].includes(changeFileName)) {
-                                              return (
-                                                <li key={index} className='list-inline-item me-4'>
-                                                  <UploadedDocumentView
-                                                    existingDocuments={[]}
-                                                    newDocuments={[el]}
-                                                    disabled={state.loading}
-                                                    // deletedIds={state.existingDocumentDeletedIds}
-                                                    removeDocument={removeFile}
-                                                  />
-                                                </li>
-                                              );
+                                      <div className="mt-3">
+                                        <label>Add Web Link:</label>
+                                        <div className="input-group">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Enter File Name"
+                                            value={webLinkFileName}
+                                            onChange={(e) => setWebLinkFileName(e.target.value)}
+                                          />
+                                          <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Enter web link"
+                                            value={webLink}
+                                            onChange={(e) => setWebLink(e.target.value)}
+                                          />
+                                          <button type="button" className="btn btn-primary" 
+                                          onClick={() => uploadDocumentLink(webLink, webLinkFileName, currentFolder.name, currentSubFolder)}
+                                          >Add Link</button>
+                                        </div>
+                                      </div>
+                                    </div>                                    
+                                    <table className='show-docs table table withoutStrips'>
+                                      <thead>
+                                        <tr>
+                                          <th>File</th>
+                                          <th>File Name</th>
+                                          <th>Uploaded By</th>
+                                          <th>Created Date</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {
+                                        [...state.document_files, ...state.document_url].map((el, index) => {
+                                            const isURL = el?.name?.includes("https://");
+                                            let weblink = "";
+                                            if (isURL) {
+                                              const startIndex = el.name.indexOf("https://") + "https://".length;
+                                              weblink = "https://" + el.name.substring(startIndex);
                                             }
-                                          }
-
-                                          return null; // Return null if the conditions aren't met
-                                        })}
-                                      </ul>
-                                    </div>
+                                            const userName = el?.created_by ? `${el?.user?.first_name} ${el?.user?.last_name}` : `${authDetails?.firstName} ${authDetails?.lastName}`;
+                                            const FormatDate = (date: string | null) => moment(date).format("l");
+                                            const valueBeforeSlash = el?.id ? el?.name?.split('/') : el?.name?.split('/');
+                                            if (valueBeforeSlash && valueBeforeSlash.length > 0) {
+                                              const changeFileName = valueBeforeSlash[1]?.replace(/_/g, ' ');
+                                              if (changeFileName && [currentSubFolder].includes(changeFileName)) {
+                                                const date = el?.id ? FormatDate(el?.updated_at) : FormatDate(el?.lastModifiedDate);
+                                                return (
+                                                  <tr key={index}>
+                                                    <td>
+                                                      <UploadedDocumentView_table
+                                                        existingDocuments={el.id ? [el] : []}
+                                                        newDocuments={el.id ? [] : [el]}
+                                                        disabled={state.loading}
+                                                        removeDocument={removeFile}
+                                                        isName={true}
+                                                        userName={userName}
+                                                        isURL={isURL}
+                                                        weblink={weblink}
+                                                      />
+                                                    </td>
+                                                    <td>
+                                                      {isURL ? (
+                                                        <a href={weblink} target='_blank' rel='noopener noreferrer'>{el?.file_name ? el?.file_name || el?.file_path : el?.name}</a>
+                                                      ) : (
+                                                        <span className={`${!el?.id ? "spna_new" : ""}`}>{el?.id ? el?.file_name || el?.file_path : el?.name}</span>
+                                                      )}
+                                                    </td>
+                                                    <td>{userName}</td>
+                                                    <td>{date}</td>
+                                                  </tr>
+                                                );
+                                              }
+                                            }
+                                            return null;
+                                          })
+                                        }
+                                      </tbody>
+                                    </table>
                                   </div>
                                 ) : (currentFolder && (!currentSubFolder && currentFolder.folders.length > 0)) ? (
                                   <div className='sub-file-list'>

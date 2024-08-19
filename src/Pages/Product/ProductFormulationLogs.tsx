@@ -735,13 +735,14 @@ export const UploadedDocumentView_table = (props: UploadedDocumentViewPropInterf
           })}
         {newDocuments &&
           newDocuments.length > 0 &&
-          newDocuments.map((file: File, key: number) =>{
+          newDocuments.map((file: any, key: number) =>{
+            
             const date = FormatDate(file?.lastModifiedDate);
             return (
               <UploadedDocFile_table
                 onDelete={(e: any) => {
                   e.preventDefault();
-                  removeDocument(key, true);
+                  removeDocument(file.type=='url'?file:key, true);
                 }}
                 fileName={file.name}
                 type={'new'}
