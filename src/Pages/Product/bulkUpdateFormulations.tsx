@@ -189,7 +189,7 @@ interface AccordianKpiFormulationInterface {
 
 export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const navigate = useNavigate();
-    const { title, id, defaultOpen, data, productId, formulationIds, productKpiData } = props;
+    const { title, id, defaultOpen, data, productId, formulationIds, productKpiData } = props;    
     const dispatch = useAppDispatch();
     const [kpisList, setKpisLists]  = useState<any[]>([]);
     const [selectedKpis, setSelectedKpis] = useState<any[]>([]);
@@ -213,6 +213,21 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     const formulationId = data?.map((item) => item?.formulationId);
     const [isEdit, setIsEdit] = useState<any>(null);
     const [editableData, setEditableData] = useState<any[]>();
+    const [weights, setWeights] = useState<{ [key: string]: string }>({});
+
+    useEffect(() => {
+      const initialWeights: { [key: string]: string } = {};
+      data?.forEach((item: any) => {
+        item?.formulationResult?.weight?.forEach((weight: any) => {
+            const key = `${item.formulationId}-${weight.ingredient_id}`;
+            initialWeights[key] =parseFloat(weight.weight).toFixed(3);;
+        });
+      });
+  
+      setWeights(initialWeights);
+      AddSelectedKpis(data);
+  }, [data]);
+  
     
     useEffect(()=>{
         const updatedData = data?.map((item:any) => {
@@ -496,6 +511,15 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                   setFieldErrors({ formulationId: formulation?.formulationId, error: "formulationName" });
                 } 
 
+                // Validate weights
+                formulation?.formulationResult?.weight?.forEach((weight: any) => {
+                  if (!weight?.weight?.trim().length) {
+                      errorFlag = true;
+                      errorMessage = `Weight cannot be empty in ${formulation?.formulationName} Formulation.`;
+                      setFieldErrors({ formulationId: formulation?.formulationId, error: "weight" });
+                  }
+                });
+
                 formulation?.formulationResult?.kpi?.kpis?.forEach((ele:any, i:number)=>{
                     // if (ele?.kpi_id == data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.kpi_id) {
                         // if (ele?.observation_log !== data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.observation_log || ele?.kpi_result !== data?.[index]?.formulationResult?.kpi?.kpis?.[i]?.kpi_result){
@@ -665,39 +689,44 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
     };
 
     const handleWeightChange = (e: React.ChangeEvent<HTMLInputElement>, formulationId: number, ingredient_id: number) => {
-      const newWeight = parseFloat(e.target.value);
+      const newWeight = e.target.value;
+      const key = `${formulationId}-${ingredient_id}`;
+      
+      // Update the weights state
+      setWeights(prevWeights => ({
+          ...prevWeights,
+          [key]: newWeight,
+      }));
+      
       const updatedData = editableData?.map((item) => {
-        if (item.formulationId === formulationId) {
-          // Update the weight of the relevant ingredient
-          const updatedWeights = item.formulationResult.weight?.map((weight: any) =>
-            weight.ingredient_id === ingredient_id ? { ...weight, weight: newWeight.toString() } : weight
-          ) || [];
-    
-          // Calculate the new total weight
-          const totalWeight = updatedWeights.reduce((acc: number, weight: any) => acc + parseFloat(weight.weight), 0);
-    
-          // Update the percentage based on the new weights
-          const updatedPercentages = updatedWeights.map((weight: any) => ({
-            ...weight,
-            percentage: ((parseFloat(weight.weight) / totalWeight) * 100).toFixed(3),
-          }));
-    
-          return {
-            ...item,
-            formulationResult: {
-              ...item.formulationResult,
-              weight: updatedWeights,
-              percentage: updatedPercentages,
-            },
-          };
-        }
-        return item;
+          if (item.formulationId === formulationId) {
+              const updatedWeights = item.formulationResult.weight?.map((weight: any) =>
+                  weight.ingredient_id === ingredient_id ? { ...weight, weight: newWeight } : weight
+              ) || [];
+      
+              const totalWeight = updatedWeights.reduce((acc: number, weight: any) => acc + parseFloat(weight.weight), 0);
+      
+              const updatedPercentages = updatedWeights.map((weight: any) => ({
+                  ...weight,
+                  percentage: ((parseFloat(weight.weight) / totalWeight) * 100).toFixed(3),
+              }));
+      
+              return {
+                  ...item,
+                  formulationResult: {
+                      ...item.formulationResult,
+                      weight: updatedWeights,
+                      percentage: updatedPercentages,
+                  },
+              };
+          }
+          return item;
       });
       setEditableData(updatedData);
-    };
+  };
     
     
-    
+  
     const ingredientMap = preprocessData();
 
     const isCreatedBiggerMap: { [key: string]: boolean } = {};
@@ -814,6 +843,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                            const ingredientId = formulation.formulationResult.weight.find(
                             (weight:any) => weight.ingredient_name === ingredientName
                           )?.ingredient_id;
+                          const key = `${formulation.formulationId}-${ingredientId}`;
                            return (
                             <React.Fragment key={formulation.formulationId}>
                               <td style={commonCellStyle}>{dataSet ? 
@@ -826,9 +856,16 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                                 {dataSet ? (
                                   <>
                                     <input
-                                      type="text"
-                                      value={dataSet.weight}
-                                      onChange={(e) => handleWeightChange(e, formulation.formulationId, ingredientId)}
+                                        type="text"
+                                        value={weights[key] || ''}
+                                        step="0.001"
+                                        onInput={(e) => {
+                                          const value = e.currentTarget.value;
+                                          if (value.includes('.') && value.split('.')[1].length > 3) {
+                                              e.currentTarget.value = parseFloat(value).toFixed(3);
+                                          }
+                                      }}
+                                        onChange={(e) => handleWeightChange(e, formulation.formulationId, ingredientId)}
                                     />
                                     {formulation.formulationId > 0 && dataSet && dataSet.diff ? (
                                       <sup
@@ -860,7 +897,7 @@ export const KpiFormulation = (props: AccordianKpiFormulationInterface) => {
                       return (
                         <React.Fragment key={formulation.formulationId}>
                           <td></td>
-                          <td align="center">{totalWeight}</td>
+                          <td align="center">{totalWeight.toFixed(3)}</td>
                         </React.Fragment>
                       );
                     })}
