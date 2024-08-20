@@ -812,8 +812,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-
-              <button
+              {!productData?.isSharedProduct && (
+                <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
                 onClick={handleDuplicateGroup}
@@ -836,6 +836,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 )}
                 Add Duplicate Formulation
               </button>
+              )}
               {/* <Link
               className="addADDItive cursor-pointer"
               to={''}
@@ -868,7 +869,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
+              {!productData?.isSharedProduct && (
+                <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick} disabled={productData?.isSharedProduct}>
 
                 <img
                   className="me-2"
@@ -878,6 +880,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                   onClick={handleAddFormulationClick}
                 /> Add Formulation
               </button>
+              )}             
             </div>
 
           </div>
@@ -1199,22 +1202,24 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                <Link
-                                  className="tableBtn cursor-pointer"
-                                  to={''}
-                                >
-                                  <img
-                                    src={Images.DeleteBlackSvg}
-                                    alt={Images.DeleteBlackSvg}
-                                    aria-hidden={true}
-                                    onClick={() =>
-                                      handleDelete(
-                                        grp.formulationId,
-                                        grp.formulationName
-                                      )
-                                    }
-                                  />
-                                </Link>
+                                {!productData?.isSharedProduct && (
+                                  <Link
+                                    className="tableBtn cursor-pointer"
+                                    to={''}
+                                  >
+                                    <img
+                                      src={Images.DeleteBlackSvg}
+                                      alt={Images.DeleteBlackSvg}
+                                      aria-hidden={true}
+                                      onClick={() =>
+                                        handleDelete(
+                                          grp.formulationId,
+                                          grp.formulationName
+                                        )
+                                      }
+                                    />
+                                  </Link>
+                                )}
                                 <button
                                   // to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
                                   className="tableBtn smallIcon cursor-pointer"
