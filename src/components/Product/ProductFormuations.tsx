@@ -56,6 +56,7 @@ interface CheckboxState {
 export const ProductFormuations = (props: ReplacementGroupsProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate()
+  const currentUser = useAppSelector((state) => state.auth.userDetails);
   const { productId, encryptedProductId } = props;
   const [filteredData, setFilteredData] = useState<any>(null);
   const [filterProductFormulationList, seFilterProductFormulationList] = useState<any>([])
@@ -812,7 +813,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-              {!productData?.isSharedProduct && (
+              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
@@ -869,8 +870,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              {!productData?.isSharedProduct && (
-                <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick} disabled={productData?.isSharedProduct}>
+              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+                <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
 
                 <img
                   className="me-2"
@@ -1202,7 +1203,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                {!productData?.isSharedProduct && (
+                                {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
                                     to={''}
