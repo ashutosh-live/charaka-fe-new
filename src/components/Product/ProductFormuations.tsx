@@ -813,7 +813,11 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+              {(
+              (!productData?.isSharedProduct || 
+              currentUser?.id==productData?.user_id ||
+              productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)
+             ) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
@@ -837,6 +841,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 )}
                 Add Duplicate Formulation
               </button>
+              )
               )}
               {/* <Link
               className="addADDItive cursor-pointer"
@@ -870,18 +875,27 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
-                <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
-
-                <img
-                  className="me-2"
-                  src={Images.PlusGreenSvg}
-                  alt={Images.PlusGreenSvg}
-                  aria-hidden={true}
-                  onClick={handleAddFormulationClick}
-                /> Add Formulation
-              </button>
-              )}             
+              {(
+                (!productData?.isSharedProduct || 
+                currentUser?.id === productData?.user_id || 
+                productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)) && 
+                (
+                  <button 
+                    type="button" 
+                    className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} 
+                    onClick={handleAddFormulationClick}
+                  >
+                    <img
+                      className="me-2"
+                      src={Images.PlusGreenSvg}
+                      alt={Images.PlusGreenSvg}
+                      aria-hidden={true}
+                      onClick={handleAddFormulationClick}
+                    /> 
+                    Add Formulation
+                  </button>
+                )
+              )}     
             </div>
 
           </div>
@@ -1203,7 +1217,11 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+                                {(
+                                  (!productData?.isSharedProduct || 
+                                    currentUser?.id==productData?.user_id ||
+                                    productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)
+                                  ) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
                                     to={''}
@@ -1220,7 +1238,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                       }
                                     />
                                   </Link>
-                                )}
+                                ))}
                                 <button
                                   // to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
                                   className="tableBtn smallIcon cursor-pointer"
