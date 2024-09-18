@@ -814,9 +814,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 }
               </div>
               {(
-              (!productData?.isSharedProduct || 
-              currentUser?.id==productData?.user_id ||
-              productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)
+              (productData?.isOwnerTeammemberShared
              ) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
@@ -876,9 +874,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 Base Formulation
               </button>
               {(
-                (!productData?.isSharedProduct || 
-                currentUser?.id === productData?.user_id || 
-                productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)) && 
+                (productData?.isOwnerTeammemberShared ) && 
                 (
                   <button 
                     type="button" 
@@ -1218,9 +1214,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                   />
                                 </Link>
                                 {(
-                                  (!productData?.isSharedProduct || 
-                                    currentUser?.id==productData?.user_id ||
-                                    productData?.shared_team_members?.some(member => member.user_id === currentUser?.id)
+                                  (productData?.isOwnerTeammemberShared 
                                   ) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
