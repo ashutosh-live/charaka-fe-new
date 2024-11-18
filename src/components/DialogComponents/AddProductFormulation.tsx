@@ -1429,7 +1429,7 @@ const AddProductFormulation = (props: Props) => {
                 const weightData = {
                   price: '',
                   dataId: 0,
-                  quantity: `-${labSampleWeightValue}`,
+                  quantity: `${labSampleWeightValue}`,
                   priceUnit: 'INR',
                   quantityUnit: 'g',
                 };
