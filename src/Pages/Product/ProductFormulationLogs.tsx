@@ -1723,7 +1723,7 @@ export const ProductFormulationLogs = () => {
                   <td>
                     {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
                   </td>
-                  <td>{val?.lab_sample_price?"$"+val?.lab_sample_price:null}
+                  <td>{val?.lab_sample_price?val?.lab_sample_price:null}
                   </td>
                   <td
                     style={{
@@ -1753,7 +1753,7 @@ export const ProductFormulationLogs = () => {
                   <td></td>
                   <td><b>Total </b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
-                  <td>${totalPrice.toFixed(3)}</td>
+                  <td>{totalPrice.toFixed(3)}</td>
                   <td></td>
                 </tr> : ''
             }
