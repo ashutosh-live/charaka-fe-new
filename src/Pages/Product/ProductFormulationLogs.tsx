@@ -1626,7 +1626,8 @@ export const ProductFormulationLogs = () => {
             plantForm: data.plantForm ?? 'N/A',
             percentage: data.weight === null ? data.percentage : "0.0",
             weight: data.weight || "0",
-            measurement_type: data.measurement_type || null
+            measurement_type: data.measurement_type || null,
+            lab_sample_price: data.lab_sample_price || null
           };
         });
     }
@@ -1659,7 +1660,12 @@ export const ProductFormulationLogs = () => {
       }
       return total;
     }, 0);
-
+    const totalPrice = data.reduce((total, item) => {
+      if (item.lab_sample_price) {
+        return total + parseFloat(item.lab_sample_price);
+      }
+      return total;
+    }, 0);
     return data.length === 0 ? null : <>
       <div className='d-flex justify-content-between'>
         <h4>Formulation Ingredient Details</h4>
@@ -1677,6 +1683,7 @@ export const ProductFormulationLogs = () => {
               <th>S.no</th>
               <th>Ingredients</th>
               <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
+              <th>Cost</th>
               <th>Nutritional Value</th>
             </tr>
           </thead>
@@ -1716,6 +1723,8 @@ export const ProductFormulationLogs = () => {
                   <td>
                     {productFormulationData?.toggle ? Number(val?.weight).toFixed(3) : val?.percentage}
                   </td>
+                  <td>{val?.lab_sample_price?"$"+val?.lab_sample_price:null}
+                  </td>
                   <td
                     style={{
                       whiteSpace: 'nowrap',
@@ -1742,8 +1751,9 @@ export const ProductFormulationLogs = () => {
               productFormulationData?.toggle ?
                 <tr>
                   <td></td>
-                  <td><b>Total Weight</b> </td>
+                  <td><b>Total </b> </td>
                   <td>{totalWeight.toFixed(3)}</td>
+                  <td>${totalPrice.toFixed(3)}</td>
                   <td></td>
                 </tr> : ''
             }
