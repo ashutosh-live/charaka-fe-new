@@ -1631,8 +1631,11 @@ export const ProductFormulationLogs = () => {
           };
         });
     }
-    let nutrionalData = productFormulationData.formulationData[0]?.nutrional_data;
     
+    let nutrionalData = [];
+    if(productFormulationData && productFormulationData.formulationData &&  productFormulationData.formulationData[0] &&  productFormulationData.formulationData[0]?.nutrional_data){
+      nutrionalData = productFormulationData.formulationData[0]?.nutrional_data;
+    }
     let baseFormulationData = [];
     if (productFormulationData && productFormulationData.isBaseFormulationExist) {
       baseFormulationData = productFormulationData.formulationData
