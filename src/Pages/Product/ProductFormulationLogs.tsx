@@ -1627,10 +1627,12 @@ export const ProductFormulationLogs = () => {
             percentage: data.weight === null ? data.percentage : "0.0",
             weight: data.weight || "0",
             measurement_type: data.measurement_type || null,
-            lab_sample_price: data.lab_sample_price || null
+            lab_sample_price: data.lab_sample_price || null           
           };
         });
     }
+    let nutrionalData = productFormulationData.formulationData[0]?.nutrional_data;
+    
     let baseFormulationData = [];
     if (productFormulationData && productFormulationData.isBaseFormulationExist) {
       baseFormulationData = productFormulationData.formulationData
@@ -1684,7 +1686,6 @@ export const ProductFormulationLogs = () => {
               <th>Ingredients</th>
               <th>{productFormulationData?.toggle ? "Weight" : "% Range"}</th>
               <th>Cost</th>
-              <th>Nutritional Value</th>
             </tr>
           </thead>
 
@@ -1697,21 +1698,12 @@ export const ProductFormulationLogs = () => {
                 val.percentage = parseInt(val.percentage).toFixed(1);
               }
 
-              let nutritionalValues = [];
 
               if (val?.extractionSample) {
                 const extractionSample = val.extractionSample.find(sample => sample.lab_sample_id === val.labSampleId);
                 const nutritionalData = extractionSample?.labSamples?.[0]?.lab_samples_validation?.observation_inputs?.nutritional;
                 const weight = val?.weight;
 
-                if (nutritionalData) {
-                  for (const [key, value] of Object.entries(nutritionalData)) {
-                    if (typeof value === 'number') {
-                      const calculatedValue = (value * weight) / 100;
-                      nutritionalValues.push(`${key}: ${calculatedValue.toFixed(2)}`);
-                    }
-                  }
-                }
               }
 
               return (
@@ -1725,23 +1717,7 @@ export const ProductFormulationLogs = () => {
                   </td>
                   <td>{val?.lab_sample_price?val?.lab_sample_price:null}
                   </td>
-                  <td
-                    style={{
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: '150px',
-                    }}
-                    title={nutritionalValues.join(', ')}
-                  >
-                    {val?.extractionSample ? (
-                      <>
-                        {nutritionalValues.join(', ')}
-                      </>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
+
                 </tr>
               );
             })
@@ -1757,6 +1733,38 @@ export const ProductFormulationLogs = () => {
                   <td></td>
                 </tr> : ''
             }
+          </tbody>
+        </table>
+      </div>
+      <div className='d-flex justify-content-between'>
+        <h4><br></br>Nutrional Information Table</h4>
+      </div>
+      <div className="addTables table-responsive">
+        <table className="table withoutStrips">
+          <thead>
+            <tr>
+              <th> </th>
+              <th>100 g</th>
+              <th>Serving size : (100g)</th>
+              <th>(%) Daily Value</th>
+            </tr>
+          </thead>
+
+          <tbody> { nutrionalData.map((nturionDt: any) => {
+            console.log(nturionDt)
+            return (
+                  <tr>
+                  <td>{nturionDt.name}</td>
+                  <td>{nturionDt.value} </td>
+                  <td>{nturionDt.value*100}</td>
+                  <td>
+                      {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(100/nturionDt.value)).toFixed(3):"":""}
+                  </td>
+                </tr> 
+            );
+           } )
+          }
+                
           </tbody>
         </table>
       </div>
