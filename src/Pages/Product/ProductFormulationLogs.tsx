@@ -1633,7 +1633,7 @@ export const ProductFormulationLogs = () => {
     }
     
     let nutrionalData = [];
-    if(productFormulationData.formulationData &&  productFormulationData.formulationData[0] &&  productFormulationData.formulationData[0]?.nutrional_data){
+    if(productFormulationData && productFormulationData.formulationData &&  productFormulationData.formulationData[0] &&  productFormulationData.formulationData[0]?.nutrional_data){
       nutrionalData = productFormulationData.formulationData[0]?.nutrional_data;
     }
     let baseFormulationData = [];
