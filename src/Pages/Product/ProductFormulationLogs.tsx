@@ -1671,6 +1671,7 @@ export const ProductFormulationLogs = () => {
       }
       return total;
     }, 0);
+    const servingSize = 100;
     return data.length === 0 ? null : <>
       <div className='d-flex justify-content-between'>
         <h4>Formulation Ingredient Details</h4>
@@ -1758,8 +1759,8 @@ export const ProductFormulationLogs = () => {
             return (
                   <tr>
                   <td>{nturionDt.name}</td>
-                  <td>{nturionDt.value} </td>
-                  <td>{nturionDt.value*100}</td>
+                  <td>{nturionDt.value/100} </td>
+                  <td>{(nturionDt.value*100)}</td>
                   <td>
                       {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(100/nturionDt.value)).toFixed(3):"":""}
                   </td>

@@ -1420,6 +1420,7 @@ const EditProductFormulation = (props: Props) => {
     ) {
       const {
         approvedByUserId,
+        servingSize,
         conductedByUserId,
         formulationResult,
         preparationSteps,
@@ -1440,6 +1441,7 @@ const EditProductFormulation = (props: Props) => {
         update,
         ['productId']: productId,
         approvedByUserId,
+        servingSize,
         conductedByUserId,
         preparationSteps,
         inference,
@@ -2363,6 +2365,26 @@ const EditProductFormulation = (props: Props) => {
                 type={'error'}
               />
             </div>
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">
+                Serving Size
+                <b className="text-danger m-lg-1">*</b>
+              </label>
+              <input type="text"
+                value={kpiDataProp.servingSize}
+                placeholder={'Enter Serving size'}
+                name="servingSize"
+                onChange={handleSelectProp}
+                onFocus={() => resetSelectError('servingSize')}
+                onBlur={() => checkValidation('servingSize')}
+                className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''
+                  }`}
+                disabled={['trial_complete'].includes(
+                  currentEditGroup.worksFlowStatus
+                )}
+              />
+
+            </div>            
             <div className="form-outline mb-4 formInput col-sm-12">
               <label className="form-label" htmlFor="form2Example1">
                 Preparation Steps

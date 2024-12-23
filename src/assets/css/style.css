@@ -1006,7 +1006,7 @@ footer a {
   font-family: 'PT Sans';
 }
 
-.formInput textarea {
+.formInput textarea, input {
   border: 1px solid #bdbdbd;
   box-sizing: border-box;
   border-radius: 8px;
