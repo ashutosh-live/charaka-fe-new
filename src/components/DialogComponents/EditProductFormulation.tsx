@@ -2377,7 +2377,7 @@ const EditProductFormulation = (props: Props) => {
                 onChange={handleSelectProp}
                 onFocus={() => resetSelectError('servingSize')}
                 onBlur={() => checkValidation('servingSize')}
-                className={`single-form-select ${kpiDataProp.approvedByUserIdError ? 'error' : ''
+                className={`form-control ${kpiDataProp.approvedByUserIdError ? 'error' : ''
                   }`}
                 disabled={['trial_complete'].includes(
                   currentEditGroup.worksFlowStatus
