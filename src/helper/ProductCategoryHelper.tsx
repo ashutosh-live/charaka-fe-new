@@ -1,7 +1,7 @@
 import { ProductCategoryInterface, ProductInterface } from '../slices';
 import _ from 'lodash';
 import { Camelize } from './Common';
-import { FoodCategoryInterface } from '../slices/foodCategory';
+import { FoodCategoryInterface,FormListInterface } from '../slices/foodCategory';
 import {ProductSensoryKpiLisitng} from '../slices/productKpis'
 
 export function GetCategoryName(
@@ -41,7 +41,11 @@ export const GetFoodCategoryOption = (
   return [];
 };
 
-
+export const GetFormListOption = (
+  formList: FormListInterface[]
+) => {
+  return formList;
+};
 export const GetKpiListing = (
   sensoryKpiLists:ProductSensoryKpiLisitng[]
 ) => {

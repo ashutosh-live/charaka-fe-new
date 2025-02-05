@@ -20,4 +20,10 @@ export const UpdateLabSampleById = async (labSampleID:any) => {
     .then(ReturnData)
     .catch(ReturnError)
   }
+  export const getFormList = () => {
+    return API.get('/plants/form-list')
+        .then((response) => response.data)
+        .then(ReturnData)
+        .catch(ReturnError);
+} 
   

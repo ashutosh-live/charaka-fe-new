@@ -1,7 +1,8 @@
-import { MessageAlertDiv } from '../../helper';
+import { MessageAlertDiv,GetFormListOption } from '../../helper';
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import * as Images from '../../assets/images';
 import { pushAlertMessage } from '../../slices';
+import { getFormList } from '../../slices/foodCategory';
 import { useAppDispatch } from '../../hooks';
 import TinyMCEEditor from '../Editor';
 import Select, {
@@ -361,6 +362,7 @@ const EditProductFormulation = (props: Props) => {
     preparedByUserIdError: '',
     conductedByUserIdError: '',
     approvedByUserIdError: '',
+    servingSize: '',
     formulationResultError: '',
     objectiveError: '',
     inferenceError: '',
@@ -370,7 +372,8 @@ const EditProductFormulation = (props: Props) => {
     varient: '',
     flavor: '',
     version: '',
-    foodCategoryId:productData?.food_category_id
+    foodCategoryId:productData?.food_category_id,
+    formId:0
   });
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
@@ -520,6 +523,7 @@ const EditProductFormulation = (props: Props) => {
         objective,
         inference,
         preparedByUserId,
+        formId
       } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData;
       const kpiWithVariant = kpis.find((val: any)=>val?.user_product_variant_id);
@@ -558,6 +562,7 @@ const EditProductFormulation = (props: Props) => {
         inference,
         objective,
         preparedByUserId,
+        formId,
         kpiVarient: kpiWithVariant ? kpiWithVariant.user_product_variant_id : null,
         kpis: selectedKpis,
         varient: selectedVarient,
@@ -616,6 +621,15 @@ const EditProductFormulation = (props: Props) => {
       // }
     }
   }, [currentEditGroup]);
+  useEffect(() => {
+    async function GetFormList() {
+      await dispatch(getFormList());
+    }
+    GetFormList();
+  }, []);
+
+  const formList = useSelector((state: any) => state.formList);
+
 
   useEffect(() => {
     if (totalWeight) {
@@ -1432,7 +1446,8 @@ const EditProductFormulation = (props: Props) => {
         varient,
         flavour,
         version,
-        foodCategoryId
+        foodCategoryId,
+        formId
       } = kpiDataProp;
       
       const update = isEdit ? true : false;
@@ -1451,6 +1466,7 @@ const EditProductFormulation = (props: Props) => {
         varient,
         flavour,
         foodCategoryId,
+        formId,
         version: versionList.find((v) => v.value === version)
         ? { name: version, code: versionList.find((v) => v.value === version)!.label }
         : { name: version, code: '' },
@@ -1718,7 +1734,7 @@ const EditProductFormulation = (props: Props) => {
       kpis: cloned,
     });
   };
-
+  const formListOptions = GetFormListOption(formList.formList);
   const prepardListOption = Array.from(
     new Set(productTeamMemberList.map((val: any) => val.user_id))
   ).map((outerVal) => {
@@ -2384,7 +2400,26 @@ const EditProductFormulation = (props: Props) => {
                 )}
               />
 
-            </div>            
+            </div>        
+            <div className="form-outline mb-4 formInput col-sm-6">
+              <label className="form-label" htmlFor="form2Example1">Form </label>
+              <Select
+                value={kpiDataProp.formId}
+                placeholder={'Select forms'}
+                name="formId"
+                onChange={handleSelectProp}
+                required={true}
+                options={formListOptions}
+                onFocus={() => resetSelectError('formId')}
+                onBlur={() => checkValidation('formId')}
+                className={`single-form-select ${kpiDataProp.formIdError ? 'error' : ''
+                  }`}
+                disabled={['trial_complete'].includes(
+                  currentEditGroup.worksFlowStatus
+                )}
+              />
+
+            </div>                  
             <div className="form-outline mb-4 formInput col-sm-12">
               <label className="form-label" htmlFor="form2Example1">
                 Preparation Steps

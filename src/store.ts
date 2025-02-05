@@ -41,6 +41,7 @@ const appReducer = combineReducers({
   productVersion: productVersion,
   productCategories: productCategoryReducer,
   foodCategories: foodCategoryReducer,
+  formList: foodCategoryReducer,
   ingredients: ingredientsReducer,
   animation: animationReducer,
   searchReplacement: searchReplacementReducer,
