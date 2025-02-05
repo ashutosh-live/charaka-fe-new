@@ -372,7 +372,8 @@ const EditProductFormulation = (props: Props) => {
     varient: '',
     flavor: '',
     version: '',
-    foodCategoryId:productData?.food_category_id
+    foodCategoryId:productData?.food_category_id,
+    formId:0
   });
   const { alerts } = useSelector((state: any) => state.alerts);
   const [totalWeight, setTotalWeight] = useState<TotalWeight[]>([]);
@@ -522,6 +523,7 @@ const EditProductFormulation = (props: Props) => {
         objective,
         inference,
         preparedByUserId,
+        formId
       } = formulationDataForKPI;
       const kpis = currentEditGroup.kpiData;
       const kpiWithVariant = kpis.find((val: any)=>val?.user_product_variant_id);
@@ -560,6 +562,7 @@ const EditProductFormulation = (props: Props) => {
         inference,
         objective,
         preparedByUserId,
+        formId,
         kpiVarient: kpiWithVariant ? kpiWithVariant.user_product_variant_id : null,
         kpis: selectedKpis,
         varient: selectedVarient,
