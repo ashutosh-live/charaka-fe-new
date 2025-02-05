@@ -2,6 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { AppDispatch } from '../store';
 import { pushAlertMessage } from '.';
 import * as ProductService from '../services/products';
+import * as PlantService from '../services/plants';
+
 
 export interface FoodCategoryInterface {
   id: number;
@@ -13,13 +15,20 @@ export interface FoodCategoryInterface {
   updated_by: string | null;
 }
 
+export interface FormListInterface {
+  label: string; 
+  value: number;
+
+}
 interface FoodCategoryState {
   data: FoodCategoryInterface[];
+  formList: FormListInterface[];
 }
 
 // Define the initial state using that type
 const initialState: FoodCategoryState = {
   data: [],
+  formList: [],
 };
 
 export const foodCategorySlice = createSlice({
@@ -32,10 +41,16 @@ export const foodCategorySlice = createSlice({
     ) => {
       state.data = action.payload;
     },
+    saveFormListData: (
+      state,
+      action: PayloadAction<FormListInterface[]>
+    ) => {
+      state.formList = action.payload;
+    },
   },
 });
 
-const { saveFoodCategoryData } = foodCategorySlice.actions;
+const { saveFoodCategoryData,saveFormListData } = foodCategorySlice.actions;
 
 export const getFoodCategories = () => async (dispatch: AppDispatch) => {
   const response = await ProductService.getFoodCategories();
@@ -45,5 +60,12 @@ export const getFoodCategories = () => async (dispatch: AppDispatch) => {
     dispatch(saveFoodCategoryData(response.data));
   }
 };
-
+export const getFormList = () => async (dispatch: AppDispatch) => {
+  const response = await PlantService.getFormList();
+  if (!response.status) {
+    dispatch(pushAlertMessage({ type: 'error', message: response.message }));
+  } else {
+    dispatch(saveFormListData(response.data));
+  }
+};
 export default foodCategorySlice.reducer;
