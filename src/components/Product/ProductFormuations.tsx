@@ -853,8 +853,6 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
               Add Formulation
             </Link> */}
 
-
-
             </div>
             <div className='wk-button bulk-button-down'>
             <button
