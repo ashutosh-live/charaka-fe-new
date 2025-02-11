@@ -837,8 +837,8 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 )}
                 Add Duplicate Formulation
               </button>
-              )
               )}
+              
               {/* <Link
               className="addADDItive cursor-pointer"
               to={''}
@@ -1219,7 +1219,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                       }
                                     />
                                   </Link>
-                                ))}
+                                )}
                                 <button
                                   // to={`/productFormulationLog/${encryptedProductId}/${grp?.formulationId}`}
                                   className="tableBtn smallIcon cursor-pointer"
