@@ -813,9 +813,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-              {(
-              (productData?.isOwnerTeammemberShared
-             ) &&(
+              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
@@ -856,8 +854,6 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
               Add Formulation
             </Link> */}
 
-
-
             </div>
             <div className='wk-button bulk-button-down'>
             <button
@@ -873,25 +869,18 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              {(
-                (productData?.isOwnerTeammemberShared ) && 
-                (
-                  <button 
-                    type="button" 
-                    className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} 
-                    onClick={handleAddFormulationClick}
-                  >
-                    <img
-                      className="me-2"
-                      src={Images.PlusGreenSvg}
-                      alt={Images.PlusGreenSvg}
-                      aria-hidden={true}
-                      onClick={handleAddFormulationClick}
-                    /> 
-                    Add Formulation
-                  </button>
-                )
-              )}     
+              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
+                <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
+
+                <img
+                  className="me-2"
+                  src={Images.PlusGreenSvg}
+                  alt={Images.PlusGreenSvg}
+                  aria-hidden={true}
+                  onClick={handleAddFormulationClick}
+                /> Add Formulation
+              </button>
+              )}             
             </div>
 
           </div>
@@ -1213,9 +1202,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                {(
-                                  (productData?.isOwnerTeammemberShared 
-                                  ) &&(
+                                {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
                                     to={''}
