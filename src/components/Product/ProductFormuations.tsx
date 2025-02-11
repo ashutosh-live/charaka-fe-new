@@ -813,7 +813,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
@@ -1201,7 +1201,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+                                {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
                                     to={''}
