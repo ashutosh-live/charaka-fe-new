@@ -868,7 +868,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              {(!productData?.isSharedProduct || currentUser?.id==productData?.user_id) &&(
+              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
                 <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
 
                 <img
