@@ -64,3 +64,4 @@ export type TabMenuInterface = {
     { value: 8, label: 8 },
     { value: 9, label: 9},
   ];
+  export const PLANT_FORM_EXCLUDE_IDS = [18]; //Generic Form

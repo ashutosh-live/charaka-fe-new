@@ -3,6 +3,7 @@ import _ from 'lodash';
 import { Camelize } from './Common';
 import { FoodCategoryInterface,FormListInterface } from '../slices/foodCategory';
 import {ProductSensoryKpiLisitng} from '../slices/productKpis'
+import { PLANT_FORM_EXCLUDE_IDS } from './Constants';
 
 export function GetCategoryName(
   categoryId: number,
@@ -44,7 +45,12 @@ export const GetFoodCategoryOption = (
 export const GetFormListOption = (
   formList: FormListInterface[]
 ) => {
-  return formList;
+  if (formList) {
+    const filterdData = formList.filter( (Obj) => !PLANT_FORM_EXCLUDE_IDS.includes(Obj.value));
+    
+    return filterdData;
+  }
+  return [];
 };
 export const GetKpiListing = (
   sensoryKpiLists:ProductSensoryKpiLisitng[]
