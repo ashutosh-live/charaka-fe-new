@@ -1439,17 +1439,22 @@ const AddProductFormulation = (props: Props) => {
               }
             }
           }
-          const res= await UpdateLabSampleById(labSampleId);
-          if(res.status == false){
-            dispatch(
-              pushAlertMessage({
-                type: 'error',
-                message: `No stock entry present!`,
-              })
-            );
-          }else{
+          if(!labSampleId.id.length){
             handleCreateFormulation(updatedData);
+          }else{
+            const res= await UpdateLabSampleById(labSampleId);
+            if(res.status == false){
+              dispatch(
+                pushAlertMessage({
+                  type: 'error',
+                  message: `No stock entry present!`,
+                })
+              );
+            }else{
+              handleCreateFormulation(updatedData);
+            }
           }
+          
         } else if (alertShow) {
           dispatch(
             pushAlertMessage({
