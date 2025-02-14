@@ -930,7 +930,8 @@ export const ProductFormulationLogs = () => {
         is_control_formulation,
         objective,
         inference,
-        workflow_status
+        workflow_status,
+        servingSize
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -943,6 +944,7 @@ export const ProductFormulationLogs = () => {
         workFlowStatus: workflow_status,
         preparedByUserId: prepared_by_user_id,
         isControlFormulation: is_control_formulation,
+        servingSize:  servingSize,
         kpis:
           kpis &&
           kpis.map((val: any) => {
@@ -1464,6 +1466,7 @@ export const ProductFormulationLogs = () => {
         isControlFormulation,
         preparedByUserId,
         kpis,
+        servingSize
       } = kpiDataProp;
 
       const { comment } = state
@@ -1480,6 +1483,7 @@ export const ProductFormulationLogs = () => {
         preparedByUserId,
         formulationName: grp.formulation_name,
         comment,
+        servingSize,
         formulationKPIData: kpis.map((val: any) => {
           return {
             id: val.id,

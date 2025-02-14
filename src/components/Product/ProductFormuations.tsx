@@ -813,7 +813,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                     </button>
                 }
               </div>
-              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
+              {(!productData?.isOwnerTeammemberShared) &&(
                 <button
                 className={`custom-group-btn p-0 bg-none ${state.productFormuationGroupIds?.length ? 'duplicateFormulation' : ''}`}
                 disabled={!state.productFormuationGroupIds?.length}
@@ -869,7 +869,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                 />
                 Base Formulation
               </button>
-              {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
+              {(!productData?.isOwnerTeammemberShared) &&(
                 <button type="button" className={`addADDItive cursor-pointer ${isAddFormulationOpen ? 'active' : ''}`} onClick={handleAddFormulationClick}>
 
                 <img
@@ -1202,7 +1202,7 @@ const [selectedFormulation, setSelectedFormulation] = useState<Array<any>>([]);
                                     onClick={() => handleEdit(grp)}
                                   />
                                 </Link>
-                                {(!productData?.isSharedProduct ||  currentUser?.id==productData?.user_id) &&(
+                                {(!productData?.isOwnerTeammemberShared) &&(
                                   <Link
                                     className="tableBtn cursor-pointer"
                                     to={''}
