@@ -1753,7 +1753,7 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th> </th>
               <th>100 g</th>
-              <th>Serving size : (100g)</th>
+              <th>Serving size : ({productFormulationData?.servingSize}g)</th>
               <th>(%) Daily Value</th>
             </tr>
           </thead>
@@ -1764,9 +1764,9 @@ export const ProductFormulationLogs = () => {
                   <tr>
                   <td>{nturionDt.name}</td>
                   <td>{nturionDt.value/100} </td>
-                  <td>{(nturionDt.value*100)}</td>
+                  <td>{(nturionDt.value*productFormulationData?.servingSize)}</td>
                   <td>
-                      {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(100/nturionDt.value)).toFixed(3):"":""}
+                      {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(productFormulationData?.servingSize/nturionDt.value)).toFixed(3):"":""}
                   </td>
                 </tr> 
             );
