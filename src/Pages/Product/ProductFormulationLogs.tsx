@@ -930,7 +930,8 @@ export const ProductFormulationLogs = () => {
         is_control_formulation,
         objective,
         inference,
-        workflow_status
+        workflow_status,
+        servingSize
       } = formulationDataForProduct;
       setkpiDataProp({
         ...kpiDataProp,
@@ -943,6 +944,7 @@ export const ProductFormulationLogs = () => {
         workFlowStatus: workflow_status,
         preparedByUserId: prepared_by_user_id,
         isControlFormulation: is_control_formulation,
+        servingSize:  servingSize,
         kpis:
           kpis &&
           kpis.map((val: any) => {
@@ -1464,6 +1466,7 @@ export const ProductFormulationLogs = () => {
         isControlFormulation,
         preparedByUserId,
         kpis,
+        servingSize
       } = kpiDataProp;
 
       const { comment } = state
@@ -1480,11 +1483,13 @@ export const ProductFormulationLogs = () => {
         preparedByUserId,
         formulationName: grp.formulation_name,
         comment,
+        servingSize,
         formulationKPIData: kpis.map((val: any) => {
           return {
             id: val.id,
             user_product_kpi_lookup_id: val.value,
             user_product_kpi_id: val.user_product_kpi_id?val.user_product_kpi_id : val.productkpiId,
+            kpi_name:val.label,
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,
@@ -1749,7 +1754,7 @@ export const ProductFormulationLogs = () => {
             <tr>
               <th> </th>
               <th>100 g</th>
-              <th>Serving size : (100g)</th>
+              <th>Serving size : ({productFormulationData?.servingSize}g)</th>
               <th>(%) Daily Value</th>
             </tr>
           </thead>
@@ -1760,9 +1765,9 @@ export const ProductFormulationLogs = () => {
                   <tr>
                   <td>{nturionDt.name}</td>
                   <td>{nturionDt.value/100} </td>
-                  <td>{(nturionDt.value*100)}</td>
+                  <td>{(nturionDt.value*productFormulationData?.servingSize)}</td>
                   <td>
-                      {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(100/nturionDt.value)).toFixed(3):"":""}
+                      {nturionDt.value>0?['proteins', 'saturatedFats', 'cholesterol','fiber','carbohydrates','addedSugars','sodium'].includes(nturionDt.column)?(100*(productFormulationData?.servingSize/nturionDt.value)).toFixed(3):"":""}
                   </td>
                 </tr> 
             );
