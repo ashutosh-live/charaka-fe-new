@@ -1489,6 +1489,7 @@ export const ProductFormulationLogs = () => {
             id: val.id,
             user_product_kpi_lookup_id: val.value,
             user_product_kpi_id: val.user_product_kpi_id?val.user_product_kpi_id : val.productkpiId,
+            kpi_name:val.label,
             user_product_kpi_lookup_value: val.lookupValue,
             user_product_kpi_lookup_result: val.lookupResult,
             observation_log: val.observationLog,
