@@ -90,9 +90,6 @@ export const PrivateLayout = () => {
   const appName = 'charaka';
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
-  const [question, setQuestion] = useState<string>('');
-  const [buttonSearchClick, setButtonSearchClick] = useState<boolean>(false);
-  const [searchResult, setSearchResult] = useState<string>("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
   const [userFullName, setUserFullName] = useState<string>('');
   const buttonRef = useRef<HTMLButtonElement>();
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -147,11 +144,6 @@ export const PrivateLayout = () => {
   //   getNotificationData()
   // }, [])
 
-  useEffect(() => {
-    if (buttonSearchClick) {
-      HandleSearchApi(question)
-    }
-  }, [buttonSearchClick])
 
   const dispatchNotificationList = () => {
     dispatch(getNotificationList());
@@ -219,41 +211,6 @@ export const PrivateLayout = () => {
   };
 
 
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuestion(e.target.value);
-  };
-
-  const handleSearchButton = () => {
-    if (question.length <= 0) {
-      dispatch(pushAlertMessage({
-        type: 'error',
-        message: 'Please enter a search query',
-      }));
-    } else {
-      setButtonSearchClick(true);
-    }
-    
-  }
-
-
-  const HandleSearchApi = async (question: string) => {
-    fetch("http://127.0.0.1:8000/query_pdfs", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        question: question
-      })
-    })
-      .then(response => response.json())
-      .then(data => {
-        console.log(data)
-        setSearchResult(data)
-      })
-      .catch(error => console.error("Error:", error));
-  };
 
   return (
     <>
@@ -330,10 +287,6 @@ export const PrivateLayout = () => {
               </div>
             </div>
 
-            {/* <div className="search-bar position-relative">
-              <input type="text" placeholder="Search" onChange={handleSearch} value={question} />
-              <button onClick={handleSearchButton} className="position-absolute top-50   translate-middle-y">Search</button>
-            </div> */}
             <div className="d-flex">
               <div className="dropdown text-end ms-auto">
                 <Link
@@ -396,19 +349,6 @@ export const PrivateLayout = () => {
         </nav>
       </header>
 
-
-      <div className={`position-absolute top-10 start-0 w-100  bg-dark   search-forms ${buttonSearchClick ? ' show' : 'hide'}`}>
-        <div className="search-form-inner">
-          <div className="search-result-inner">
-            {
-              JSON.stringify(searchResult)
-            }
-          </div>
-          <div className="close-search-result" onClick={() => setButtonSearchClick(false)}>
-            close
-          </div>
-        </div>
-      </div>
 
       <div className="main-layout-section">
         <Outlet />
