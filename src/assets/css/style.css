@@ -8774,7 +8774,7 @@ table.formulation-table-update textarea {
   position: relative;
   width: 100%;
   max-width: 650px;
-  margin: 0 auto;
+  margin: 20px auto;
   align-items: start;
 
   input[type="text"] {
@@ -8852,4 +8852,10 @@ table.formulation-table-update textarea {
   padding: 5px 10px;
   border-radius: 5px;
 
+}
+
+
+.large-btn{ 
+  margin: 15px 0px 10px 0px !important;
+  width: 100% !important;
 }

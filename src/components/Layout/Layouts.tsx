@@ -316,14 +316,24 @@ export const PrivateLayout = () => {
                       Reports
                     </Link>
                   </li>
+                  <li className="nav-item">
+                    <Link
+                      to={'/document-search'}
+                      onClick={handleButtonEventData}
+                      className={`nav-link ${location.pathname === '/document-search' ? 'active' : ''
+                        }`}
+                    >
+                      Document Search
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
 
-            <div className="search-bar position-relative">
+            {/* <div className="search-bar position-relative">
               <input type="text" placeholder="Search" onChange={handleSearch} value={question} />
               <button onClick={handleSearchButton} className="position-absolute top-50   translate-middle-y">Search</button>
-            </div>
+            </div> */}
             <div className="d-flex">
               <div className="dropdown text-end ms-auto">
                 <Link

@@ -37,6 +37,7 @@ import TriangleTestReport from './components/Product/ProductFormulationDetail/Se
 import HeadonicTestReport from './components/Product/ProductFormulationDetail/SensoryEvaluations/Reports/HedonicTestReport';
 import { BulkUpdateFormulation } from './Pages/Product/bulkUpdateFormulations';
 import { SingleFormulation } from './Pages/Product/SingleFormulation';
+import DocumentSearch from './Pages/DocumentSearch/DocumentSearch';
 
 const App = () => (
   <Routes>
@@ -135,6 +136,7 @@ const App = () => (
       {/* Compared Formulations Route Start*/}
       <Route path='/viewComparedFormulation/:compared_formulation_id' element={<ViewComparedFormulation />}/>
       {/* Compared Formulations Route End*/}
+      <Route path='/document-search' element={<DocumentSearch />}/>
       <Route path="*" element={<NotFound />} />
     </Route>
   </Routes>
