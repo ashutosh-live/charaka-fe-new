@@ -15,6 +15,7 @@ export interface JsonBody {
 }
 
 const apiUrl = process.env.API_URL;
+const mlUrl = process.env.ML_API_URL;
 
 export interface Request {
   method: HTTPMethod;
@@ -23,7 +24,7 @@ export interface Request {
   params?: any;
 }
 
-const buildRequest = (request: Request) => {
+const buildRequest = (request: Request,  objectApiUrl: string= '') => {
   const { body, method, url, params } = request;
 
   const contentType =
@@ -36,7 +37,7 @@ const buildRequest = (request: Request) => {
   };
 
   const requestConfig: AxiosRequestConfig = {
-    baseURL: apiUrl,
+    baseURL: objectApiUrl.length? objectApiUrl :apiUrl,
     data: body,
     headers,
     withCredentials: true,
@@ -96,6 +97,16 @@ export const makeRequest = async (request: Request) => {
 
 export const makeGoogleRequest = async (request: Request) => {
   const requestConfig = buildGoogleRequest(request);
+  return new Promise((resolve, reject) => {
+    const axiosRequest: AxiosPromise = axios(requestConfig);
+    axiosRequest.then(resolve).catch((error: AxiosError) => {
+      reject(formatError(error));
+    });
+  });
+};
+
+export const makeMlRequest = async (request: Request) => {
+  const requestConfig = buildRequest(request, mlUrl);
   return new Promise((resolve, reject) => {
     const axiosRequest: AxiosPromise = axios(requestConfig);
     axiosRequest.then(resolve).catch((error: AxiosError) => {
