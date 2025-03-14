@@ -321,7 +321,7 @@ export const PrivateLayout = () => {
             </div>
 
             <div className="search-bar position-relative">
-              <input type="text" placeholder="Search" onChange={handleSearch} value={question} />
+              <input type="text" placeholder="Document Search" onChange={handleSearch} value={question} />
               <button onClick={handleSearchButton} className="position-absolute top-50   translate-middle-y">Search</button>
             </div>
             <div className="d-flex">
