@@ -6,6 +6,7 @@ import {
   getProjectSettings,
   logout,
   openDialog,
+  pushAlertMessage,
   startAnimation,
   stopAnimation,
 } from '../../slices';
@@ -21,7 +22,7 @@ import { S3UserImage } from '../../helper';
 import { CHAT_POP_UP } from '../DialogComponents';
 import { io } from 'socket.io-client';
 import { getNotificationList } from '../../slices/notifications';
-
+import * as MlService from '../../services/mlService';
 export const BaseLayout = () => {
   const authStatus = useAppSelector((state) => state.auth.status);
   const location = useLocation();
@@ -58,9 +59,8 @@ export const BaseLayout = () => {
               <div className="col-md-6">
                 <Link
                   to={'/login'}
-                  className={`logo-white ${
-                    location.pathname === '/login' ? 'disabled' : ''
-                  }`}
+                  className={`logo-white ${location.pathname === '/login' ? 'disabled' : ''
+                    }`}
                 >
                   <img
                     src={Images.CharakaWhiteLogo}
@@ -90,6 +90,9 @@ export const PrivateLayout = () => {
   const appName = 'charaka';
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
+  const [question, setQuestion] = useState<string>('');
+  const [buttonSearchClick, setButtonSearchClick] = useState<boolean>(false);
+  const [searchResult, setSearchResult] = useState<string>("");
   const [userFullName, setUserFullName] = useState<string>('');
   const buttonRef = useRef<HTMLButtonElement>();
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -144,6 +147,10 @@ export const PrivateLayout = () => {
   //   getNotificationData()
   // }, [])
 
+  useEffect(() => {
+    if (buttonSearchClick) {  handleSearchApi(question)}
+  }, [buttonSearchClick])
+
   const dispatchNotificationList = () => {
     dispatch(getNotificationList());
   };
@@ -192,7 +199,7 @@ export const PrivateLayout = () => {
       try {
         buttonRef.current && buttonRef.current.click();
         toggleButton(!buttonClick);
-      } catch (e) {}
+      } catch (e) { }
     }
   };
 
@@ -209,6 +216,44 @@ export const PrivateLayout = () => {
     );
   };
 
+
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuestion(e.target.value);
+  };
+
+  const handleSearchButton = () => {
+    if (question.length <= 0) {
+      dispatch(pushAlertMessage({
+        type: 'error',
+        message: 'Please enter a search query',
+      }));
+    } else {
+      setButtonSearchClick(true);
+    }
+
+  }
+
+
+  const handleSearchApi = async (question: string) => {
+    if (question.length) {
+      //dispatch(hideOverlay());
+      dispatch(startAnimation());
+      const response = await MlService.getDocumentSearchData(question);
+      if (response) {
+        setSearchResult(response)
+        // dispatch(hideOverlay());
+        dispatch(stopAnimation());
+      } else {
+        dispatch(stopAnimation());
+        dispatch(pushAlertMessage({
+          type: 'error',
+          message: 'Something went wrong!',
+        }));
+      }
+    }
+
+  };
 
   return (
     <>
@@ -245,9 +290,8 @@ export const PrivateLayout = () => {
                     <Link
                       to={'/addProduct'}
                       onClick={handleButtonEventData}
-                      className={`nav-link ${
-                        location.pathname === '/addProduct' ? 'active' : ''
-                      }`}
+                      className={`nav-link ${location.pathname === '/addProduct' ? 'active' : ''
+                        }`}
                     >
                       Add Product
                     </Link>
@@ -256,9 +300,8 @@ export const PrivateLayout = () => {
                     <Link
                       to={'/products'}
                       onClick={handleButtonEventData}
-                      className={`nav-link ${
-                        location.pathname === '/products' ? 'active' : ''
-                      }`}
+                      className={`nav-link ${location.pathname === '/products' ? 'active' : ''
+                        }`}
                     >
                       My Products
                     </Link>
@@ -267,15 +310,19 @@ export const PrivateLayout = () => {
                     <Link
                       to={'/reports'}
                       onClick={handleButtonEventData}
-                      className={`nav-link ${
-                        location.pathname === '/reports' ? 'active' : ''
-                      }`}
+                      className={`nav-link ${location.pathname === '/reports' ? 'active' : ''
+                        }`}
                     >
                       Reports
                     </Link>
                   </li>
                 </ul>
               </div>
+            </div>
+
+            <div className="search-bar position-relative">
+              <input type="text" placeholder="Search" onChange={handleSearch} value={question} />
+              <button onClick={handleSearchButton} className="position-absolute top-50   translate-middle-y">Search</button>
             </div>
             <div className="d-flex">
               <div className="dropdown text-end ms-auto">
@@ -338,6 +385,32 @@ export const PrivateLayout = () => {
           </div>
         </nav>
       </header>
+
+
+      <div className={`position-absolute top-10 start-0 w-100  bg-dark   search-forms ${buttonSearchClick ? ' show' : 'hide'}`}>
+        <div className="search-form-inner">
+          <div className="search-result-inner">
+            {searchResult && (
+              <div>
+                <div> <b>Result: </b>
+                  <span>{searchResult.response}</span>
+                </div>
+                <div></div>
+                <div> <b>Sources:</b>
+                  <span>
+                  {searchResult.sources && searchResult.sources.map((str, index) => (
+                      <li key={index}>{str}</li>
+                    ))}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="close-search-result" onClick={() => setButtonSearchClick(false)}>
+            close
+          </div>
+        </div>
+      </div>
 
       <div className="main-layout-section">
         <Outlet />

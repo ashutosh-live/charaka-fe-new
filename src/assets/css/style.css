@@ -8767,3 +8767,89 @@ table.formulation-table-update textarea {
 {
   position: relative;
 }
+
+
+
+.search-bar {
+  position: relative;
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  align-items: start;
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    font-size: 16px;
+    padding-left: 40px;
+    background-image: url('../../assets/images/search.svg');
+    background-size: 20px;
+    background-position: 10px 50%;
+    background-repeat: no-repeat;
+    background-color: #fff;
+    color: #000;
+    font-weight: 500;
+    font-family: 'Roboto', sans-serif;
+  }
+  &:focus{
+    box-shadow: none;
+    border-color: #5e8e22;
+    outline: none;
+  }
+  &:focus-visible{
+    box-shadow: none;
+    border-color: #5e8e22;
+    outline: none;
+  }
+}
+
+
+.search-forms{
+  z-index: 9999;
+  padding: 20px;
+  color: #fff;
+  transition: all 0.5s ease;
+  overflow: hidden;
+  height: 0;
+  opacity: 0;
+
+
+}
+.search-bar button{right: 10px; background: transparent; color: blue;}
+
+.search-bar input{
+  padding: 10px 60px 10px 40px !important;
+}
+
+
+
+.show{height: 350px; opacity: 1;}
+.hide{height: 0;}
+
+.search-form-inner{
+ background: #fff;
+ border-radius: 10px;
+ color: #000;
+}
+
+.search-result-inner{
+  height: 300px;
+  overflow-y: auto;
+  padding: 30px;
+  padding-top: 40px;
+}
+
+
+.close-search-result{
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  cursor: pointer;
+  background: #5e8e22;
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 5px;
+
+}
