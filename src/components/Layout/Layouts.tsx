@@ -148,7 +148,12 @@ export const PrivateLayout = () => {
   // }, [])
 
   useEffect(() => {
-    if (buttonSearchClick) {  handleSearchApi(question)}
+    if (buttonSearchClick) {  
+      handleSearchApi(question)
+    }
+    else{
+      dispatch(stopAnimation());
+    }
   }, [buttonSearchClick])
 
   const dispatchNotificationList = () => {

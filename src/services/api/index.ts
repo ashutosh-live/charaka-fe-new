@@ -1,5 +1,5 @@
 import { AxiosResponse } from 'axios';
-import { JsonBody, makeGoogleRequest, makeRequest } from './requestBuilder';
+import { JsonBody, makeGoogleRequest, makeRequest,makeMlRequest } from './requestBuilder';
 
 export type RequestBody = JsonBody | FormData;
 
@@ -15,6 +15,7 @@ export interface ApiWrapper {
   put: RequestMethod;
   delete: RequestMethod;
   googleVision: RequestMethod;
+  mlPost: RequestMethod;
 }
 
 export const API: ApiWrapper = {
@@ -59,4 +60,10 @@ export const API: ApiWrapper = {
       body,
       url,
     }),
+    mlPost: async (url: string, body?: JsonBody) =>
+    makeMlRequest({
+      method: 'post',
+      body,
+      url,
+    }),    
 };
