@@ -238,7 +238,64 @@ export const PrivateLayout = () => {
     }
 
   }
+  const parseAnswerToHTML = (text: string): string => {
+    const lines = text.split('\n');
+    let html = '';
+    let inTable = false;
+    let tableRows: string[] = [];
 
+    for (const line of lines) {
+      const trimmedLine = line.trim();
+      if (trimmedLine.startsWith('|')) {
+        if (!inTable) {
+          inTable = true;
+          tableRows = [];
+        }
+        tableRows.push(line);
+      } else {
+        if (inTable) {
+          html += convertTableToHTML(tableRows);
+          tableRows = [];
+          inTable = false;
+        }
+        html += `${line}<br/>`;
+      }
+    }
+
+    if (inTable) {
+      html += convertTableToHTML(tableRows);
+    }
+
+    return html;
+  };
+
+  const convertTableToHTML = (rows: string[]): string => {
+    let tableHtml = '<table style="border-collapse: collapse; width: 100%; margin: 20px 0;">';
+    rows.forEach((row, index) => {
+      const cells = row.split('|').map(cell => cell.trim().replace(/\*\*/g, '')).filter(cell => cell !== '');
+
+      if (index === 0) {
+        // Header row
+        tableHtml += '<thead><tr>';
+        cells.forEach(cell => {
+          tableHtml += `<th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2;">${cell}</th>`;
+        });
+        tableHtml += '</tr></thead><tbody>';
+      } else if (index === 1 && cells.every(cell => cell.replace(/[-\s]/g, '') === '')) {
+        // Skip separator row
+        return;
+      } else {
+        // Data row
+        tableHtml += '<tr>';
+        cells.forEach(cell => {
+          tableHtml += `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`;
+        });
+        tableHtml += '</tr>';
+      }
+    });
+    tableHtml += '</tbody></table>';
+    return tableHtml;
+  };
 
   const handleSearchApi = async (question: string) => {
     if (question.length) {
@@ -398,15 +455,18 @@ export const PrivateLayout = () => {
             {searchResult && (
               <div>
                 <div> <b>Result: </b>
-                  <span>{searchResult.response}</span>
+                  <div
+                        className="received_withd_msg"
+                        dangerouslySetInnerHTML={{ __html: parseAnswerToHTML(searchResult.response) }}
+                      ></div>
                 </div>
                 <div></div>
                 <div> <b>Sources:</b>
-                  <span>
+                  <div>
                   {searchResult.sources && searchResult.sources.map((str, index) => (
                       <li key={index}>{str}</li>
                     ))}
-                  </span>
+                  </div>
                 </div>
               </div>
             )}
