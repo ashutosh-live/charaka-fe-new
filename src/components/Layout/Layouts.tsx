@@ -87,12 +87,16 @@ export const BaseLayout = () => {
 };
 
 export const PrivateLayout = () => {
+  type SearchResultType = {
+    response: string;
+    sources: string[];
+  };
   const appName = 'charaka';
   const [buttonClick, toggleButton] = useState<boolean>(false);
   const [showChatPopUp, setShowChatPopUp] = useState(false);
   const [question, setQuestion] = useState<string>('');
   const [buttonSearchClick, setButtonSearchClick] = useState<boolean>(false);
-  const [searchResult, setSearchResult] = useState<string>("");
+  const [searchResult, setSearchResult] = useState<SearchResultType | null>(null); 
   const [userFullName, setUserFullName] = useState<string>('');
   const buttonRef = useRef<HTMLButtonElement>();
   const authStatus = useAppSelector((state) => state.auth.status);
@@ -449,7 +453,7 @@ export const PrivateLayout = () => {
       </header>
 
 
-      <div className={`position-absolute top-10 start-0 w-100  bg-dark   search-forms ${buttonSearchClick ? ' show' : 'hide'}`}>
+      <div className={`position-absolute top-10 start-0 w-100  bg-dark   search-forms ${buttonSearchClick ? ' show-document' : 'hide-document'}`}>
         <div className="search-form-inner">
           <div className="search-result-inner">
             {searchResult && (

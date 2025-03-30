@@ -57,6 +57,8 @@ interface productStateType {
   product_name_error: string;
   product_category_id: string;
   product_category_id_error: string;
+  product_group: string;
+  product_group_error: string;
   food_category_id: string;
   food_category_id_error: string;
   product_description: string;
@@ -160,6 +162,8 @@ export const AddProduct = () => {
     product_name_error: '',
     product_category_id: '',
     product_category_id_error: '',
+    product_group: '',
+    product_group_error:'',
     food_category_id: '',
     food_category_id_error: '',
     product_description: '',
@@ -977,6 +981,7 @@ export const AddProduct = () => {
       const {
         image_files,
         product_name,
+        product_group,
         product_category_id,
         food_category_id,
         product_description,
@@ -988,6 +993,7 @@ export const AddProduct = () => {
       } = state;
       const formData = new FormData();
       formData.append('product_name', product_name.trim());
+      formData.append('product_group', product_group.trim());
       formData.append('product_category_id', product_category_id);
       formData.append('food_category_id', food_category_id);
       formData.append('is_test', JSON.stringify(is_test));
@@ -1188,14 +1194,21 @@ export const AddProduct = () => {
       }));
       error = true;
     }
-    if (state.product_category_id === '') {
+    if (state.product_group === '' ) {
+      setState((prevState) => ({
+        ...prevState,
+        product_group_error: 'product_group_error.required',
+      }));
+      error = true;
+    }
+    if (state.product_category_id === '' && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,
         product_category_id_error: 'product_category_id.required',
       }));
       error = true;
     }
-    if (state.food_category_id === '') {
+    if (state.food_category_id === '' && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,
         food_category_id_error: 'food_category_id.required',
@@ -1209,7 +1222,7 @@ export const AddProduct = () => {
       }));
       error = true;
     }
-    if (!state.image_files?.length) {
+    if (!state.image_files?.length && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,
         image_files_error: 'imageFile.required',
@@ -1399,7 +1412,10 @@ export const AddProduct = () => {
     setUserProductKPIs(cloned);
   };
 
-
+  const productGroupOptions = [
+    { label: 'FoodScience', value: 'foodscience' },
+    { label: 'Cosmetics', value: 'cosmetics' },
+  ];
   const handleSelectProductKPI = (
     e: ReactSelectInterface,
     index: number,
@@ -1485,6 +1501,35 @@ export const AddProduct = () => {
                         />
                         <MessageAlertDiv
                           message={state.product_name_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Group
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_group}
+                          placeholder={'Select Product Group'}
+                          name="product_group"
+                          onChange={handleSelect}
+                          required={true}
+                          disabled={state.loading}
+                          options={productGroupOptions}
+                          onFocus={() =>
+                            resetSelectError('product_group')
+                          }
+                          onBlur={() =>
+                            checkSelectValidation('product_group')
+                          }
+                          className={`single-form-select ${state.product_group_error ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_group_error}
                           type={'error'}
                         />
                       </div>

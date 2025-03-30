@@ -82,6 +82,7 @@ interface DefaultImageInterface {
 
 interface productDataInterfaceType {
   product_name: string;
+  product_group: string;
   product_category_id: string | number | undefined;
   food_category_id: string | number | undefined;
   product_description: string;
@@ -104,6 +105,7 @@ interface productStateType extends productDataInterfaceType {
   document_files_error: string;
   product_name_error: string;
   product_category_id_error: string;
+  product_group_error: string;
   food_category_id_error: string;
   product_description_error: string;
   loading: boolean;
@@ -340,6 +342,8 @@ export const EditProduct = () => {
     document_files_error: '',
     product_name: '',
     product_name_error: '',
+    product_group: '',
+    product_group_error: '',
     product_category_id: '',
     product_category_id_error: '',
     food_category_id: '',
@@ -729,6 +733,7 @@ export const EditProduct = () => {
     const {
       product_name,
       product_category_id,
+      product_group,
       food_category_id,
       description,
       product_photos,
@@ -756,6 +761,7 @@ export const EditProduct = () => {
     return {
       product_name: DecodeEntities(product_name),
       product_category_id: product_category_id,
+      product_group: product_group,
       food_category_id: food_category_id,
       product_description: DecodeEntities(description),
       existing_images: existing_images,
@@ -2006,7 +2012,7 @@ export const EditProduct = () => {
       }));
       error = true;
     }
-    if (!state.image_files?.length && !state.existing_images?.length) {
+    if (!state.image_files?.length && !state.existing_images?.length  && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,
         image_files_error: 'imageFile.required',
@@ -2281,7 +2287,10 @@ export const EditProduct = () => {
       },
     ]);
   };
-
+  const productGroupOptions = [
+    { label: 'FoodScience', value: 'foodscience' },
+    { label: 'Cosmetics', value: 'cosmetics' },
+  ];
   function goBack() {
     // dispatch(setProductTabMenu('product-ingredients'));
     dispatch(setProductTabMenu('project-report'));
@@ -2365,7 +2374,31 @@ export const EditProduct = () => {
                         />
                       </div>
                     </div>
-
+                    <div className="col-sm-6">
+                      <div className="form-outline mb-4 formInput">
+                        <label className="form-label" htmlFor="form2Example1">
+                          Product Group
+                          <b className="text-danger m-lg-1">*</b>
+                        </label>
+                        <Select
+                          value={state.product_group}
+                          name="product_group"
+                          onChange={handleSelect}
+                          onBlur={checkValidation}
+                          onFocus={resetErrorMessage}
+                          required={true}
+                          disabled={state.loading}
+                          options={productGroupOptions}
+                          className={`single-form-select ${
+                            state.product_category_id_error ? 'error' : ''
+                            }`}
+                        />
+                        <MessageAlertDiv
+                          message={state.product_group_error}
+                          type={'error'}
+                        />
+                      </div>
+                    </div>
                     <div className="col-sm-6">
                       <div className="form-outline mb-4 formInput">
                         <label className="form-label" htmlFor="form2Example1">
