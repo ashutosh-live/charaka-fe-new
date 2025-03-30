@@ -123,6 +123,7 @@ export interface NewProductInterface {
 
 export interface UpdateProductInterface {
   product_name: string;
+  product_group: string;
   product_category_id?: number | string | undefined;
   food_category_id?: number | string | undefined;
   product_description: string;
