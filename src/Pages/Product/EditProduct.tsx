@@ -2012,7 +2012,7 @@ export const EditProduct = () => {
       }));
       error = true;
     }
-    if (!state.image_files?.length && !state.existing_images?.length) {
+    if (!state.image_files?.length && !state.existing_images?.length  && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,
         image_files_error: 'imageFile.required',
