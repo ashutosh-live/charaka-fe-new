@@ -8825,8 +8825,8 @@ table.formulation-table-update textarea {
 
 
 
-.show{height: 350px; opacity: 1;}
-.hide{height: 0;}
+.show-document{height: 350px; opacity: 1;}
+.hide-document{height: 0;}
 
 .search-form-inner{
  background: #fff;
