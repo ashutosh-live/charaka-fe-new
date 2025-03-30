@@ -1194,6 +1194,13 @@ export const AddProduct = () => {
       }));
       error = true;
     }
+    if (state.product_group === '' ) {
+      setState((prevState) => ({
+        ...prevState,
+        product_group_error: 'product_group_error.required',
+      }));
+      error = true;
+    }
     if (state.product_category_id === '' && state.product_group === 'foodscience') {
       setState((prevState) => ({
         ...prevState,

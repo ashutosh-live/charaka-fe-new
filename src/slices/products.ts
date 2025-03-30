@@ -39,6 +39,7 @@ export interface UserProductDocumentsInterface {
 export interface ProductInterface {
   id: number;
   product_name: string;
+  product_group: string;
   product_category_id: number;
   food_category_id: number;
   user_id: number;
