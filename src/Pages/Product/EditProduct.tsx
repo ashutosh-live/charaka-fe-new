@@ -653,11 +653,11 @@ export const EditProduct = () => {
   const handleSensoryKPI = (event:ReactMultiSelectInterface) => {
     const { value } = event.target;
 
-    // setSensoryKPIs(value);
-    // if(value.length)
-    // {
-    //   setSensoryError('')
-    // }
+     setSensoryKPIs(value);
+     if(value.length)
+     {
+       setSensoryError('')
+     }
 
   };
 
@@ -1763,6 +1763,7 @@ export const EditProduct = () => {
         const {
           product_name,
           product_category_id,
+          product_group,
           food_category_id,
           product_description,
           is_test,
@@ -1772,6 +1773,7 @@ export const EditProduct = () => {
         startLoading();
         const paramsData: UpdateProductInterface = {
           product_name: product_name.trim(),
+          product_group: product_group,
           product_category_id: product_category_id,
           food_category_id: food_category_id,
           is_test,
@@ -2823,6 +2825,7 @@ export const EditProduct = () => {
                               id: val.id,
                             };
                           })}
+                          options={state.product_group=='foodscience'?[]:kpiListingOptions}
                         // options={[]}                        //  options={kpiListingOptions}
 
                         />
