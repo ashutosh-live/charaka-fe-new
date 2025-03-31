@@ -250,6 +250,7 @@ export const AddProduct = () => {
   const sensoryKpiLisitng = useAppSelector(
     (state) => state.productKpis.sensoryKpiListing
   );
+  const kpiListingOptions = GetKpiListing(sensoryKpiLisitng)
 
   const productVersionsData = useAppSelector((state) => state.productVersion);
   const productKPIs = useAppSelector((state) => state.productKpis.kpiListing);
@@ -745,11 +746,12 @@ export const AddProduct = () => {
   };
   const handleSensoryKPI = (event: ReactMultiSelectInterface) => {
     const { value } = event.target;
+    setSensoryKPIs(value);
     if (value.length) {
       setSensoryError('');
     }
 
-    // setSensoryKPIs(value);
+    
   };
 
   const handleKPIValueChange = (e: React.ChangeEvent<HTMLInputElement>, varientIndex: number, index: number, childIndex: number) => {
@@ -1879,7 +1881,14 @@ export const AddProduct = () => {
                           className={`multi-select-tag ${senSoryError ? 'error' : ''
                             }`}
                           onChange={handleSensoryKPI}
-                          selected={filterSensoryKpi}
+                          selected={state.product_group=='foodscience'?filterSensoryKpi:sensoryKPI.map((val: any) => {
+                            return {
+                              value: val.value,
+                              label: val.label,
+                              id: val.id,
+                            };
+                          })}
+                          options={state.product_group=='foodscience'?[]:kpiListingOptions}
                         // options={filterSensoryKpi}
                         />
                       </div>
