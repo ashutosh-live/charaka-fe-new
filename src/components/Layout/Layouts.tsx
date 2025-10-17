@@ -63,7 +63,7 @@ export const BaseLayout = () => {
                     }`}
                 >
                   <img
-                    src={Images.CharakaWhiteLogo}
+                    src={Images.deepBio2}
                     alt="logo"
                     className="charaka-logo"
                   />
@@ -328,7 +328,7 @@ export const PrivateLayout = () => {
           <div className="container-fluid">
             <Link to={'/'} className="navbar-brand p-0">
               <img
-                src={Images.CharakaGreenLogo}
+                src={Images.deepBio2}
                 alt="logo"
                 className="charaka-logo"
               />
