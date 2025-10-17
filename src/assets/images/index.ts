@@ -55,6 +55,7 @@ import DeleteGraySvg from './deleteGray.svg';
 import EditGreenSvg from './editGreen.svg';
 import CharakaWhiteLogo from './CharakaWhiteLogo.png';
 import CharakaGreenLogo from './CharakaGreenLogo.png';
+import deepBio2 from './deepBio2.png';
 import SpinSvg from './spin.svg';
 import ShareIconSvg from './shareIcon.svg';
 import PlusCircleOutlineSvg from './plusCircleOutline.svg';
@@ -168,6 +169,7 @@ export {
   CrossGraySvg,
   CharakaGreenLogo,
   CharakaWhiteLogo,
+  deepBio2,
   SpinSvg,
   UploadLightSvg,
   UserAvatarSvg,
